@@ -118,11 +118,21 @@ Im Originalspiel mit dem Standard Set nachzuprüfen:
 
 ## Spätere Erweiterungen
 
-Der Regelkern liest Einheitenwerte und Regelschalter aus einem Regelsatz. Kandidaten:
+Der Regelkern liest Einheitenwerte und Regelschalter aus einem Regelsatz.
+
+Beschlossene Reihenfolge:
+
+1. Vorerst gelten nur die Originalregeln des Standard Set.
+2. Später als Option zum Standard Set, vorgegeben ist aus: Panzer, die schnell und stark gegen Einheiten sind, aber keine Städte erobern. Eigene Regel, Werte noch offen.
+3. Noch später das Advanced Set nach Handbuch, mit Gelände. Dort erobern Panzer Städte (Bauzeit 12, Bewegung 2, Trefferpunkte 2, Schaden 1, Platzbedarf 2); war der Panzer beim Sieg unbeschädigt, bleibt eine Infanterie in der Stadt.
+
+Erweiterungen richten sich nach dem Handbuch, Punkt 2 ist die Ausnahme.
+
+Weitere Kandidaten:
 
 - weitere Siegbedingungen (Hauptstadt, Prozentsatz der Städte)
 - Geländearten mit Kampf- und Bewegungseffekten
 - Stadteffizienz und Produktionsbremse
-- Panzer, Bomber, Artillerie
+- Bomber, Artillerie
 - mehr als 4 Spieler
 - gleichzeitige Züge
