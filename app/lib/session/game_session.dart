@@ -16,7 +16,7 @@ abstract class GameSession extends ChangeNotifier {
   /// shown then.
   bool get locked;
 
-  /// What happened to the player since their last turn.
+  /// What happened to the player since their last turn and during this one.
   List<GameEvent> get report;
 
   /// Events caused by the player's own commands.
@@ -116,11 +116,12 @@ class LocalSession extends GameSession {
           _locked = true;
           _report = const [];
         } else if (nextTurn) {
-          _takeReport();
+          _beginTurn();
+        } else {
+          _report = [..._report, ...own];
         }
         notifyListeners();
         if (!nextTurn) _events.add(own);
-        if (nextTurn && !_locked && !isOver) await send(const RunOrders());
         return null;
     }
   }
@@ -129,12 +130,20 @@ class LocalSession extends GameSession {
   Future<void> unlock() async {
     if (!_locked) return;
     _locked = false;
-    _takeReport();
+    _beginTurn();
     notifyListeners();
-    await send(const RunOrders());
   }
 
-  void _takeReport() {
+  /// Carries out standing orders first, so the report covers them as well.
+  void _beginTurn() {
+    if (applyCommand(_state, _viewer, const RunOrders())
+        case final Applied result) {
+      _state = result.state;
+      _view = null;
+      for (var p = 0; p < names.length; p++) {
+        _pending[p].addAll(result.eventsFor(p));
+      }
+    }
     _report = List.of(_pending[_viewer]);
     _pending[_viewer].clear();
   }

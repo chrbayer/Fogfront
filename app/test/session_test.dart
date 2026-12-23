@@ -59,6 +59,36 @@ void main() {
     expect(s.view.units, hasLength(1));
   });
 
+  test('every discovered city is in the report of that very turn', () async {
+    var discovered = 0;
+    for (var seed = 0; seed < 6; seed++) {
+      final s = newSession(seed: seed);
+      final known = [<int>{}, <int>{}];
+      while (s.turn < 40) {
+        await s.unlock();
+        for (final c in s.view.ownCities.values) {
+          known[s.view.player].add(c.pos);
+          if (c.production == null) {
+            await s.send(SetProduction(c.pos, UnitType.army));
+          }
+        }
+        for (final u in s.view.units.values) {
+          if (u.order == null) await s.send(SetOrder(u.id, const Explore()));
+        }
+        final reported = [
+          for (final e in s.report.whereType<CityDiscovered>()) e.city,
+        ];
+        final fresh = s.view.knownCities.keys
+            .where(known[s.view.player].add)
+            .toList();
+        expect(reported, unorderedEquals(fresh));
+        discovered += fresh.length;
+        await s.send(EndTurn(untilEvent: seed.isOdd));
+      }
+    }
+    expect(discovered, greaterThan(10));
+  });
+
   test('saved games are listed, damaged ones cannot be loaded', () async {
     final storage = MemoryStorage();
     final store = SaveStore(storage);
