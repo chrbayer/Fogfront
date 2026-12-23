@@ -1,0 +1,420 @@
+{
+  "@@locale": "en",
+  "appTitle": "Empire",
+  "newGame": "New game",
+  "savedGames": "Saved games",
+  "noSavedGames": "No games yet. Start one and pass the device around.",
+  "turnN": "Turn {n}",
+  "@turnN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "finished": "Finished",
+  "deleteGame": "Delete game",
+  "deleteGameQuestion": "Delete this game for good?",
+  "cancel": "Cancel",
+  "delete": "Delete",
+  "loadFailed": "This saved game cannot be read.",
+  "saveFailed": "The game could not be saved.",
+  "players": "Players",
+  "playerN": "Player {n}",
+  "@playerN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "mapSize": "Map size",
+  "sizeSmall": "Small",
+  "sizeMedium": "Medium",
+  "sizeLarge": "Large",
+  "landShare": "Land",
+  "landLow": "Islands",
+  "landMedium": "Mixed",
+  "landHigh": "Continents",
+  "startGame": "Start game",
+  "mapFailed": "No suitable map found. Please try again.",
+  "passDevice": "Pass the device to",
+  "startTurn": "Start turn",
+  "backToMenu": "Main menu",
+  "gameWon": "{name} wins",
+  "@gameWon": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "gameWonDetail": "The war was decided in turn {n}.",
+  "@gameWonDetail": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "showMap": "Look at the map",
+  "army": "Army",
+  "fighter": "Fighter",
+  "destroyer": "Destroyer",
+  "submarine": "Submarine",
+  "transport": "Transport",
+  "cruiser": "Cruiser",
+  "carrier": "Carrier",
+  "battleship": "Battleship",
+  "city": "City",
+  "cities": "Cities",
+  "neutralCity": "Neutral city",
+  "cityOf": "City of {name}",
+  "@cityOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "nothing": "Nothing",
+  "production": "Production",
+  "turnsLeft": "{n, plural, =1{1 turn left} other{{n} turns left}}",
+  "@turnsLeft": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "turns": "{n, plural, =1{1 turn} other{{n} turns}}",
+  "@turns": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "progressWarning": "Changing the unit discards the progress so far.",
+  "rallyPoint": "Rally point",
+  "setRallyPoint": "Set rally point",
+  "clearRallyPoint": "Remove rally point",
+  "unitsHere": "Units here",
+  "movesOf": "Moves {a}/{b}",
+  "@movesOf": {
+    "placeholders": {
+      "a": {
+        "type": "int"
+      },
+      "b": {
+        "type": "int"
+      }
+    }
+  },
+  "hpOf": "Hits {a}/{b}",
+  "@hpOf": {
+    "placeholders": {
+      "a": {
+        "type": "int"
+      },
+      "b": {
+        "type": "int"
+      }
+    }
+  },
+  "fuelOf": "Fuel for {n, plural, =1{1 turn} other{{n} turns}}",
+  "@fuelOf": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "cargoOf": "Cargo {a}/{b}",
+  "@cargoOf": {
+    "placeholders": {
+      "a": {
+        "type": "int"
+      },
+      "b": {
+        "type": "int"
+      }
+    }
+  },
+  "orderSentry": "On sentry",
+  "orderExplore": "Exploring",
+  "orderGoTo": "On the way",
+  "orderPatrol": "On patrol",
+  "skip": "Skip",
+  "sentry": "Sentry",
+  "explore": "Explore",
+  "patrol": "Patrol",
+  "disband": "Disband",
+  "cancelOrder": "Cancel order",
+  "loadAll": "Load",
+  "unloadAll": "Unload",
+  "goAshore": "Ashore",
+  "disbandQuestion": "Disband this unit including its cargo?",
+  "go": "Go",
+  "open": "Open",
+  "routeTurns": "Arrives in {n, plural, =1{1 turn} other{{n} turns}}",
+  "@routeTurns": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "arrivesNow": "Arrives this turn",
+  "noRoute": "No route there",
+  "choosePatrol": "Tap the other end of the patrol.",
+  "chooseRally": "Tap where new units should go.",
+  "nextUnit": "Next ({n})",
+  "@nextUnit": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "endTurn": "End turn",
+  "endTurnQuestion": "End your turn?",
+  "warnUnits": "{n, plural, =1{1 unit has} other{{n} units have}} no orders yet.",
+  "@warnUnits": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "warnCities": "{n, plural, =1{1 city builds} other{{n} cities build}} nothing.",
+  "@warnCities": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "warnFuel": "{n, plural, =1{1 fighter will} other{{n} fighters will}} crash without fuel.",
+  "@warnFuel": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "report": "Report",
+  "reportEmpty": "Nothing happened since your last turn.",
+  "close": "Close",
+  "resign": "Resign",
+  "resignQuestion": "Give up? Your units disappear and your cities become neutral.",
+  "help": "How to play",
+  "helpText": "Tap a field next to the unit to move or attack.\n\nTap a field further away to see the route, tap it again to go.\n\nTouch and hold a city or unit to open it.\n\nDrag to move the map, pinch to zoom.\n\nArmies capture cities and are used up doing so. Fighters must land in a city or on a carrier in time.",
+  "seenInTurn": "{unit} of {name}, seen in turn {n}",
+  "@seenInTurn": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "evAttackWon": "Attack won: {a} against {b} ({name})",
+  "@evAttackWon": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "evAttackLost": "Attack lost: {a} against {b} ({name})",
+  "@evAttackLost": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "evDefenseWon": "Defended: {a} against {b} ({name})",
+  "@evDefenseWon": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "evDefenseLost": "Unit lost: {a} against {b} ({name})",
+  "@evDefenseLost": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "evBattleSeen": "Battle between {a} and {b}",
+  "@evBattleSeen": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "evCityCaptured": "City captured",
+  "evCityRepelled": "Attack on the city failed",
+  "evCityLost": "City lost to {name}",
+  "@evCityLost": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "evCityHeld": "City held against {name}",
+  "@evCityHeld": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "evRaidUnit": "Air raid: unit in the city destroyed",
+  "evRaidProduction": "Air raid: production set back",
+  "evCitySeen": "{name} attacks a city",
+  "@evCitySeen": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "evBuilt": "Built: {unit}",
+  "@evBuilt": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "evLostFuel": "{unit} crashed without fuel",
+  "@evLostFuel": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "evLostSpace": "{unit} found no place to land",
+  "@evLostSpace": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "evLostShip": "{unit} went down with its ship",
+  "@evLostShip": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "evLostCity": "{unit} lost in the city",
+  "@evLostCity": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "evHaltEnemy": "{unit} stops: enemy in sight",
+  "@evHaltEnemy": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "evHaltRoute": "{unit} stops: no route",
+  "@evHaltRoute": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "evHaltExplored": "{unit}: nothing left to explore",
+  "@evHaltExplored": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "evHaltFuel": "{unit} stops: just enough fuel to return",
+  "@evHaltFuel": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "evSighted": "Sighted: {unit} ({name})",
+  "@evSighted": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "evDiscovered": "City discovered",
+  "evEliminated": "{name} is out of the game",
+  "@evEliminated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "errNoMoves": "This unit has no moves left.",
+  "errImpassable": "This unit cannot go there.",
+  "errOccupied": "There is already a unit.",
+  "errCannotAttack": "This unit cannot attack that.",
+  "errOther": "That is not possible.",
+  "unit": "Unit"
+}

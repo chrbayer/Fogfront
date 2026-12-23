@@ -1,0 +1,490 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for German (`de`).
+class AppLocalizationsDe extends AppLocalizations {
+  AppLocalizationsDe([String locale = 'de']) : super(locale);
+
+  @override
+  String get appTitle => 'Empire';
+
+  @override
+  String get newGame => 'Neues Spiel';
+
+  @override
+  String get savedGames => 'Gespeicherte Spiele';
+
+  @override
+  String get noSavedGames =>
+      'Noch keine Spiele. Starte eines und reicht das Gerät herum.';
+
+  @override
+  String turnN(int n) {
+    return 'Zug $n';
+  }
+
+  @override
+  String get finished => 'Beendet';
+
+  @override
+  String get deleteGame => 'Spiel löschen';
+
+  @override
+  String get deleteGameQuestion => 'Dieses Spiel endgültig löschen?';
+
+  @override
+  String get cancel => 'Abbrechen';
+
+  @override
+  String get delete => 'Löschen';
+
+  @override
+  String get loadFailed => 'Dieser Spielstand ist nicht lesbar.';
+
+  @override
+  String get saveFailed => 'Das Spiel konnte nicht gespeichert werden.';
+
+  @override
+  String get players => 'Spieler';
+
+  @override
+  String playerN(int n) {
+    return 'Spieler $n';
+  }
+
+  @override
+  String get mapSize => 'Kartengröße';
+
+  @override
+  String get sizeSmall => 'Klein';
+
+  @override
+  String get sizeMedium => 'Mittel';
+
+  @override
+  String get sizeLarge => 'Groß';
+
+  @override
+  String get landShare => 'Land';
+
+  @override
+  String get landLow => 'Inseln';
+
+  @override
+  String get landMedium => 'Gemischt';
+
+  @override
+  String get landHigh => 'Kontinente';
+
+  @override
+  String get startGame => 'Spiel starten';
+
+  @override
+  String get mapFailed =>
+      'Keine passende Karte gefunden. Bitte noch einmal versuchen.';
+
+  @override
+  String get passDevice => 'Gib das Gerät an';
+
+  @override
+  String get startTurn => 'Zug beginnen';
+
+  @override
+  String get backToMenu => 'Hauptmenü';
+
+  @override
+  String gameWon(String name) {
+    return '$name gewinnt';
+  }
+
+  @override
+  String gameWonDetail(int n) {
+    return 'Der Krieg war in Zug $n entschieden.';
+  }
+
+  @override
+  String get showMap => 'Karte ansehen';
+
+  @override
+  String get army => 'Armee';
+
+  @override
+  String get fighter => 'Jäger';
+
+  @override
+  String get destroyer => 'Zerstörer';
+
+  @override
+  String get submarine => 'U-Boot';
+
+  @override
+  String get transport => 'Transporter';
+
+  @override
+  String get cruiser => 'Kreuzer';
+
+  @override
+  String get carrier => 'Träger';
+
+  @override
+  String get battleship => 'Schlachtschiff';
+
+  @override
+  String get city => 'Stadt';
+
+  @override
+  String get cities => 'Städte';
+
+  @override
+  String get neutralCity => 'Neutrale Stadt';
+
+  @override
+  String cityOf(String name) {
+    return 'Stadt von $name';
+  }
+
+  @override
+  String get nothing => 'Nichts';
+
+  @override
+  String get production => 'Produktion';
+
+  @override
+  String turnsLeft(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'noch $n Züge',
+      one: 'noch 1 Zug',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String turns(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n Züge',
+      one: '1 Zug',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get progressWarning =>
+      'Ein Wechsel verwirft den bisherigen Fortschritt.';
+
+  @override
+  String get rallyPoint => 'Sammelpunkt';
+
+  @override
+  String get setRallyPoint => 'Sammelpunkt setzen';
+
+  @override
+  String get clearRallyPoint => 'Sammelpunkt entfernen';
+
+  @override
+  String get unitsHere => 'Einheiten hier';
+
+  @override
+  String movesOf(int a, int b) {
+    return 'Bewegung $a/$b';
+  }
+
+  @override
+  String hpOf(int a, int b) {
+    return 'Treffer $a/$b';
+  }
+
+  @override
+  String fuelOf(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n Züge',
+      one: '1 Zug',
+    );
+    return 'Treibstoff für $_temp0';
+  }
+
+  @override
+  String cargoOf(int a, int b) {
+    return 'Ladung $a/$b';
+  }
+
+  @override
+  String get orderSentry => 'Auf Wache';
+
+  @override
+  String get orderExplore => 'Erkundet';
+
+  @override
+  String get orderGoTo => 'Unterwegs';
+
+  @override
+  String get orderPatrol => 'Auf Patrouille';
+
+  @override
+  String get skip => 'Aussetzen';
+
+  @override
+  String get sentry => 'Wache';
+
+  @override
+  String get explore => 'Erkunden';
+
+  @override
+  String get patrol => 'Patrouille';
+
+  @override
+  String get disband => 'Auflösen';
+
+  @override
+  String get cancelOrder => 'Befehl aufheben';
+
+  @override
+  String get loadAll => 'Beladen';
+
+  @override
+  String get unloadAll => 'Entladen';
+
+  @override
+  String get goAshore => 'An Land';
+
+  @override
+  String get disbandQuestion => 'Diese Einheit samt Ladung auflösen?';
+
+  @override
+  String get go => 'Los';
+
+  @override
+  String get open => 'Öffnen';
+
+  @override
+  String routeTurns(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n Zügen',
+      one: '1 Zug',
+    );
+    return 'Ankunft in $_temp0';
+  }
+
+  @override
+  String get arrivesNow => 'Ankunft in diesem Zug';
+
+  @override
+  String get noRoute => 'Kein Weg dorthin';
+
+  @override
+  String get choosePatrol => 'Tippe auf den Endpunkt der Patrouille.';
+
+  @override
+  String get chooseRally => 'Tippe auf das Ziel für neue Einheiten.';
+
+  @override
+  String nextUnit(int n) {
+    return 'Nächste ($n)';
+  }
+
+  @override
+  String get endTurn => 'Zug beenden';
+
+  @override
+  String get endTurnQuestion => 'Zug wirklich beenden?';
+
+  @override
+  String warnUnits(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n Einheiten haben',
+      one: '1 Einheit hat',
+    );
+    return '$_temp0 noch keinen Befehl.';
+  }
+
+  @override
+  String warnCities(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n Städte bauen',
+      one: '1 Stadt baut',
+    );
+    return '$_temp0 nichts.';
+  }
+
+  @override
+  String warnFuel(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n Jäger stürzen',
+      one: '1 Jäger stürzt',
+    );
+    return '$_temp0 ohne Treibstoff ab.';
+  }
+
+  @override
+  String get report => 'Bericht';
+
+  @override
+  String get reportEmpty => 'Seit deinem letzten Zug ist nichts passiert.';
+
+  @override
+  String get close => 'Schließen';
+
+  @override
+  String get resign => 'Aufgeben';
+
+  @override
+  String get resignQuestion =>
+      'Wirklich aufgeben? Deine Einheiten verschwinden, deine Städte werden neutral.';
+
+  @override
+  String get help => 'Bedienung';
+
+  @override
+  String get helpText =>
+      'Tippe auf ein Feld neben der Einheit, um zu ziehen oder anzugreifen.\n\nTippe auf ein entferntes Feld, um den Weg zu sehen, und noch einmal, um loszugehen.\n\nHalte eine Stadt oder Einheit gedrückt, um sie zu öffnen.\n\nVerschiebe die Karte mit einem Finger, zoome mit zweien.\n\nArmeen erobern Städte und werden dabei verbraucht. Jäger müssen rechtzeitig in einer Stadt oder auf einem Träger landen.';
+
+  @override
+  String seenInTurn(String unit, String name, int n) {
+    return '$unit von $name, gesehen in Zug $n';
+  }
+
+  @override
+  String evAttackWon(String a, String b, String name) {
+    return 'Angriff gewonnen: $a gegen $b ($name)';
+  }
+
+  @override
+  String evAttackLost(String a, String b, String name) {
+    return 'Angriff verloren: $a gegen $b ($name)';
+  }
+
+  @override
+  String evDefenseWon(String a, String b, String name) {
+    return 'Abgewehrt: $a gegen $b ($name)';
+  }
+
+  @override
+  String evDefenseLost(String a, String b, String name) {
+    return 'Einheit verloren: $a gegen $b ($name)';
+  }
+
+  @override
+  String evBattleSeen(String a, String b) {
+    return 'Kampf zwischen $a und $b';
+  }
+
+  @override
+  String get evCityCaptured => 'Stadt erobert';
+
+  @override
+  String get evCityRepelled => 'Angriff auf die Stadt gescheitert';
+
+  @override
+  String evCityLost(String name) {
+    return 'Stadt an $name verloren';
+  }
+
+  @override
+  String evCityHeld(String name) {
+    return 'Stadt gegen $name gehalten';
+  }
+
+  @override
+  String get evRaidUnit => 'Luftangriff: Einheit in der Stadt zerstört';
+
+  @override
+  String get evRaidProduction => 'Luftangriff: Produktion zurückgeworfen';
+
+  @override
+  String evCitySeen(String name) {
+    return '$name greift eine Stadt an';
+  }
+
+  @override
+  String evBuilt(String unit) {
+    return 'Gebaut: $unit';
+  }
+
+  @override
+  String evLostFuel(String unit) {
+    return '$unit ohne Treibstoff abgestürzt';
+  }
+
+  @override
+  String evLostSpace(String unit) {
+    return '$unit fand keinen Landeplatz';
+  }
+
+  @override
+  String evLostShip(String unit) {
+    return '$unit mit dem Schiff gesunken';
+  }
+
+  @override
+  String evLostCity(String unit) {
+    return '$unit in der Stadt verloren';
+  }
+
+  @override
+  String evHaltEnemy(String unit) {
+    return '$unit hält an: Gegner in Sicht';
+  }
+
+  @override
+  String evHaltRoute(String unit) {
+    return '$unit hält an: kein Weg';
+  }
+
+  @override
+  String evHaltExplored(String unit) {
+    return '$unit: nichts mehr zu erkunden';
+  }
+
+  @override
+  String evHaltFuel(String unit) {
+    return '$unit hält an: Treibstoff reicht gerade für den Rückweg';
+  }
+
+  @override
+  String evSighted(String unit, String name) {
+    return 'Gesichtet: $unit ($name)';
+  }
+
+  @override
+  String get evDiscovered => 'Stadt entdeckt';
+
+  @override
+  String evEliminated(String name) {
+    return '$name ist ausgeschieden';
+  }
+
+  @override
+  String get errNoMoves => 'Diese Einheit kann nicht mehr ziehen.';
+
+  @override
+  String get errImpassable => 'Dorthin kann diese Einheit nicht.';
+
+  @override
+  String get errOccupied => 'Dort steht schon eine Einheit.';
+
+  @override
+  String get errCannotAttack => 'Das kann diese Einheit nicht angreifen.';
+
+  @override
+  String get errOther => 'Das geht nicht.';
+
+  @override
+  String get unit => 'Einheit';
+}

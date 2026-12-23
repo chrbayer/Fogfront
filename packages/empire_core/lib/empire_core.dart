@@ -9,6 +9,7 @@ export 'src/new_game.dart';
 export 'src/order.dart';
 export 'src/pathfinding.dart';
 export 'src/rng.dart';
+export 'src/route.dart';
 export 'src/ruleset.dart';
 export 'src/state.dart';
 export 'src/view.dart';

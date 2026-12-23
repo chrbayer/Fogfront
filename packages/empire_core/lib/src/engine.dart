@@ -1,7 +1,7 @@
 import 'command.dart';
 import 'event.dart';
 import 'order.dart';
-import 'pathfinding.dart';
+import 'route.dart';
 import 'ruleset.dart';
 import 'state.dart';
 
@@ -335,7 +335,7 @@ class _Engine {
         case null || Sentry():
           return;
         case Explore():
-          final path = _pathToUnexplored(u);
+          final path = _plannerFor(u).routeToUnexplored(u);
           if (path == null) return _halt(u, HaltReason.nothingToExplore);
           next = path.first;
         case GoTo(:final target) || Patrol(:final target):
@@ -343,9 +343,7 @@ class _Engine {
             _arrived(u);
             continue;
           }
-          final path =
-              _path(u, target, avoidOwn: true) ??
-              _path(u, target, avoidOwn: false);
+          final path = _plannerFor(u).route(u, target);
           if (path == null) return _halt(u, HaltReason.noRoute);
           next = path.first;
       }
@@ -377,49 +375,16 @@ class _Engine {
     };
   }
 
-  /// Which fields the owner believes [u] can enter. Uses only what the owner
-  /// knows, so that routes do not reveal hidden information.
-  bool Function(int) _passableFor(Unit u, {required bool avoidOwn}) {
+  RoutePlanner _plannerFor(Unit u) {
     final me = s.players[u.owner];
-    final blocked = <int>{
-      // Outdated sightings do not block: the enemy has probably moved on.
-      for (final e in me.sightings.entries)
-        if (s.sees(u.owner, e.key, stealth: rules[e.value.type].stealth)) e.key,
-      if (avoidOwn && rules[u.type].domain != Domain.air)
-        for (final o in s.unitsOf(u.owner))
-          if (o.host == null && !s.cities.containsKey(o.pos)) o.pos,
-    };
-    return (pos) {
-      if (me.explored[pos] == 0) return true;
-      if (blocked.contains(pos)) return false;
-      if (me.knownCities.containsKey(pos)) {
-        return me.knownCities[pos] == u.owner;
-      }
-      return _terrainAllows(u, pos);
-    };
-  }
-
-  List<int>? _path(Unit u, int target, {required bool avoidOwn}) {
-    if (_hostAt(u, target) != null) {
-      final passable = _passableFor(u, avoidOwn: avoidOwn);
-      return findPath(
-        s.grid,
-        u.pos,
-        target,
-        (pos) => pos == target || passable(pos),
-      );
-    }
-    return findPath(s.grid, u.pos, target, _passableFor(u, avoidOwn: avoidOwn));
-  }
-
-  List<int>? _pathToUnexplored(Unit u) {
-    final explored = s.players[u.owner].explored;
-    final passable = _passableFor(u, avoidOwn: true);
-    return findNearest(
-      s.grid,
-      u.pos,
-      (pos) => explored[pos] == 1 && passable(pos),
-      (pos) => s.grid.neighbors(pos).any((n) => explored[n] == 0),
+    return RoutePlanner(
+      rules: rules,
+      grid: s.grid,
+      player: u.owner,
+      terrainAt: (pos) => me.explored[pos] == 1 ? s.terrain[pos] : null,
+      knownCities: me.knownCities,
+      contacts: s.contactsOf(u.owner),
+      units: s.unitsOf(u.owner).toList(),
     );
   }
 

@@ -2,7 +2,7 @@
 
 Rundenbasiertes Strategiespiel nach dem Vorbild von *Empire: Wargame of the Century*.
 
-**Status:** Der Regelkern ist fertig und getestet. Die App ist noch ein leeres Gerüst.
+**Status:** Hotseat für 2 bis 4 Spieler an einem Gerät ist spielbar. Computergegner und Online-Modi fehlen noch.
 
 - [Regelwerk](docs/regelwerk.md)
 - [Architektur](docs/architektur.md)
@@ -29,4 +29,10 @@ flutter pub get                 # im Hauptordner, für alle Pakete
 cd packages/empire_core
 dart test                       # Regelkern nativ
 dart test -p chrome             # Regelkern im Browser
+cd ../../app
+flutter test                    # App
+flutter run                     # App starten
+flutter build apk --release --target-platform android-arm64
 ```
+
+Texte stehen in `app/lib/l10n/*.arb`. Nach Änderungen `flutter gen-l10n` ausführen.

@@ -1,0 +1,143 @@
+import 'package:empire_app/main.dart';
+import 'package:empire_app/map/map_view.dart';
+import 'package:empire_app/screens/game_screen.dart';
+import 'package:empire_app/session/save_store.dart';
+import 'package:empire_core/empire_core.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'helpers.dart';
+
+void main() {
+  Future<SaveStore> open(
+    WidgetTester tester, {
+    Size size = const Size(400, 860),
+    double textScale = 1,
+    Locale locale = const Locale('de'),
+    int armies = 0,
+  }) async {
+    tester.view
+      ..physicalSize = size
+      ..devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = textScale;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+    final store = SaveStore(MemoryStorage());
+    final session = newSession();
+    if (armies > 0) await playUntilArmy(session);
+    await store.save(session);
+    await tester.pumpWidget(EmpireApp(store: store, locale: locale));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Anna, Ben'));
+    await tester.pumpAndSettle();
+    return store;
+  }
+
+  testWidgets('a turn from handover to handover', (tester) async {
+    final store = await open(tester);
+    expect(find.text('Anna'), findsOneWidget);
+    expect(find.byType(MapView), findsNothing);
+
+    await tester.tap(find.text('Zug beginnen'));
+    await tester.pumpAndSettle();
+    expect(find.byType(MapView), findsOneWidget);
+
+    // The own city is in the middle of the map.
+    await tester.tap(find.byType(MapView));
+    await tester.pumpAndSettle();
+    expect(find.text('Produktion'), findsOneWidget);
+    await tester.tap(find.text('Armee'));
+    await tester.pumpAndSettle();
+    expect(find.text('Produktion'), findsNothing);
+
+    await tester.tap(find.text('Zug beenden'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ben'), findsOneWidget);
+    expect(find.byType(MapView), findsNothing);
+
+    final saved = (await store.load('test'))!;
+    expect(saved.view.player, 1);
+    await tester.tap(find.text('Hauptmenü'));
+    await tester.pumpAndSettle();
+    expect(find.text('Gespeicherte Spiele'), findsOneWidget);
+  });
+
+  testWidgets('idle cities cause a question before the turn ends', (
+    tester,
+  ) async {
+    await open(tester);
+    await tester.tap(find.text('Zug beginnen'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Zug beenden'));
+    await tester.pumpAndSettle();
+    expect(find.text('1 Stadt baut nichts.'), findsOneWidget);
+    await tester.tap(find.text('Abbrechen'));
+    await tester.pumpAndSettle();
+    expect(find.byType(MapView), findsOneWidget);
+  });
+
+  testWidgets('resigning shows the winner', (tester) async {
+    await open(tester, locale: const Locale('en'));
+    await tester.tap(find.text('Start turn'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(PopupMenuButton<VoidCallback>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Resign'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Resign'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ben wins'), findsOneWidget);
+    await tester.tap(find.text('Look at the map'));
+    await tester.pumpAndSettle();
+    expect(find.byType(GameScreen), findsOneWidget);
+    expect(find.byType(MapView), findsOneWidget);
+  });
+
+  // Overflowing layouts make these tests fail.
+  for (final (name, size, scale) in [
+    ('small phone', const Size(320, 568), 1.0),
+    ('small phone with large text', const Size(320, 568), 1.6),
+    ('landscape', const Size(740, 360), 1.0),
+    ('landscape with large text', const Size(740, 360), 1.6),
+    ('tablet', const Size(1280, 800), 1.0),
+  ]) {
+    testWidgets('fits on: $name', (tester) async {
+      await open(tester, size: size, textScale: scale, armies: 1);
+      await tester.ensureVisible(find.text('Zug beginnen'));
+      await tester.tap(find.text('Zug beginnen'));
+      await tester.pumpAndSettle();
+      expect(find.text('Armee'), findsOneWidget);
+      await tester.tap(find.byTooltip('Städte'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(ListTile).at(1));
+      await tester.pumpAndSettle();
+      expect(find.text('Einheiten hier'), findsOneWidget);
+    });
+  }
+
+  testWidgets('a new game can be set up', (tester) async {
+    tester.view
+      ..physicalSize = const Size(400, 1400)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      EmpireApp(store: SaveStore(MemoryStorage()), locale: const Locale('de')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Neues Spiel'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('3'));
+    await tester.tap(find.text('Klein'));
+    await tester.pumpAndSettle();
+    expect(find.byType(TextField), findsNWidgets(3));
+    await tester.enterText(find.byType(TextField).first, 'Kim');
+    await tester.runAsync(() async {
+      await tester.tap(find.text('Spiel starten'));
+      await Future<void>.delayed(const Duration(seconds: 2));
+    });
+    await tester.pumpAndSettle();
+    expect(find.text('Kim'), findsOneWidget);
+    expect(find.text('Zug beginnen'), findsOneWidget);
+    expect(UnitType.values, hasLength(8));
+  });
+}

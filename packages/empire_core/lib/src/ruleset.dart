@@ -99,6 +99,14 @@ class RuleSet {
     return repeat ? time * 5 ~/ 6 : time;
   }
 
+  /// How many units a ship with [hp] hit points left can carry.
+  int capacity(UnitType type, int hp) {
+    final stats = this[type];
+    return stats.capacityFollowsHp
+        ? stats.capacity * hp ~/ stats.hp
+        : stats.capacity;
+  }
+
   bool canAttack(UnitType attacker, UnitType defender) =>
       this[attacker].domain != Domain.sea ||
       this[defender].domain != Domain.land ||

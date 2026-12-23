@@ -1,4 +1,5 @@
 import 'grid.dart';
+import 'route.dart';
 import 'ruleset.dart';
 import 'state.dart';
 
@@ -20,6 +21,7 @@ class PlayerView {
     required this.ownCities,
     required this.knownCities,
     required this.sightings,
+    required this.contacts,
   });
 
   final int player;
@@ -50,6 +52,22 @@ class PlayerView {
   /// Last known enemy units by position. Outdated unless the field is visible.
   final Map<int, Sighting> sightings;
 
+  /// Fields where an enemy is in sight right now.
+  final Set<int> contacts;
+
+  late final RoutePlanner routes = RoutePlanner(
+    rules: rules,
+    grid: grid,
+    player: player,
+    terrainAt: (pos) => terrain[pos],
+    knownCities: knownCities,
+    contacts: contacts,
+    units: units.values.toList(),
+  );
+
+  bool isCoastal(int pos) =>
+      grid.neighbors(pos).any((n) => terrain[n] == Terrain.sea);
+
   bool get isMyTurn => winner == null && currentPlayer == player;
 }
 
@@ -79,5 +97,6 @@ PlayerView viewFor(GameState state, int player) {
     },
     knownCities: {...me.knownCities},
     sightings: {...me.sightings},
+    contacts: state.contactsOf(player),
   );
 }

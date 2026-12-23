@@ -5,6 +5,57 @@ import 'ruleset.dart';
 /// Events are created per player and contain only what that player may know.
 sealed class GameEvent {
   const GameEvent();
+
+  Map<String, dynamic> toJson();
+
+  static GameEvent fromJson(Map<String, dynamic> j) {
+    UnitType type(String key) => UnitType.values.byName(j[key] as String);
+    int number(String key) => j[key] as int;
+    int? optional(String key) => j[key] as int?;
+    return switch (j['event']) {
+      'moved' => UnitMoved(
+        number('owner'),
+        type('type'),
+        optional('from'),
+        optional('to'),
+        unit: optional('unit'),
+      ),
+      'combat' => Combat(
+        pos: number('pos'),
+        attackerOwner: number('attackerOwner'),
+        attacker: type('attacker'),
+        defenderOwner: number('defenderOwner'),
+        defender: type('defender'),
+        attackerWon: j['attackerWon'] as bool,
+        survivorHp: number('hp'),
+      ),
+      'city' => CityAttacked(
+        number('city'),
+        number('attackerOwner'),
+        type('attacker'),
+        optional('previousOwner'),
+        CityAttackResult.values.byName(j['result'] as String),
+      ),
+      'built' => UnitBuilt(number('unit'), type('type'), number('city')),
+      'lost' => UnitLost(
+        number('unit'),
+        type('type'),
+        number('pos'),
+        LossReason.values.byName(j['reason'] as String),
+      ),
+      'halted' => OrderHalted(
+        number('unit'),
+        number('pos'),
+        HaltReason.values.byName(j['reason'] as String),
+      ),
+      'sighted' => EnemySighted(number('owner'), type('type'), number('pos')),
+      'discovered' => CityDiscovered(number('city'), optional('owner')),
+      'turn' => TurnStarted(number('player'), number('turn')),
+      'eliminated' => PlayerEliminated(number('player')),
+      'won' => GameWon(number('player')),
+      final other => throw FormatException('Unknown event "$other"'),
+    };
+  }
 }
 
 /// A unit moved. [from] or [to] is null if the player cannot see that field.
@@ -16,6 +67,15 @@ class UnitMoved extends GameEvent {
   final int? from;
   final int? to;
   final int? unit;
+  @override
+  Map<String, dynamic> toJson() => {
+    'event': 'moved',
+    'owner': owner,
+    'type': type.name,
+    'from': from,
+    'to': to,
+    'unit': unit,
+  };
 }
 
 class Combat extends GameEvent {
@@ -35,6 +95,17 @@ class Combat extends GameEvent {
   final UnitType defender;
   final bool attackerWon;
   final int survivorHp;
+  @override
+  Map<String, dynamic> toJson() => {
+    'event': 'combat',
+    'pos': pos,
+    'attackerOwner': attackerOwner,
+    'attacker': attacker.name,
+    'defenderOwner': defenderOwner,
+    'defender': defender.name,
+    'attackerWon': attackerWon,
+    'hp': survivorHp,
+  };
 }
 
 enum CityAttackResult { repelled, captured, unitDestroyed, productionReset }
@@ -54,6 +125,15 @@ class CityAttacked extends GameEvent {
   /// Null for a neutral city.
   final int? previousOwner;
   final CityAttackResult result;
+  @override
+  Map<String, dynamic> toJson() => {
+    'event': 'city',
+    'city': city,
+    'attackerOwner': attackerOwner,
+    'attacker': attacker.name,
+    'previousOwner': previousOwner,
+    'result': result.name,
+  };
 }
 
 class UnitBuilt extends GameEvent {
@@ -61,6 +141,13 @@ class UnitBuilt extends GameEvent {
   final int unit;
   final UnitType type;
   final int city;
+  @override
+  Map<String, dynamic> toJson() => {
+    'event': 'built',
+    'unit': unit,
+    'type': type.name,
+    'city': city,
+  };
 }
 
 enum LossReason {
@@ -78,6 +165,14 @@ class UnitLost extends GameEvent {
   final UnitType type;
   final int pos;
   final LossReason reason;
+  @override
+  Map<String, dynamic> toJson() => {
+    'event': 'lost',
+    'unit': unit,
+    'type': type.name,
+    'pos': pos,
+    'reason': reason.name,
+  };
 }
 
 enum HaltReason { enemySighted, noRoute, nothingToExplore, lowFuel }
@@ -88,6 +183,13 @@ class OrderHalted extends GameEvent {
   final int unit;
   final int pos;
   final HaltReason reason;
+  @override
+  Map<String, dynamic> toJson() => {
+    'event': 'halted',
+    'unit': unit,
+    'pos': pos,
+    'reason': reason.name,
+  };
 }
 
 class EnemySighted extends GameEvent {
@@ -95,26 +197,49 @@ class EnemySighted extends GameEvent {
   final int owner;
   final UnitType type;
   final int pos;
+  @override
+  Map<String, dynamic> toJson() => {
+    'event': 'sighted',
+    'owner': owner,
+    'type': type.name,
+    'pos': pos,
+  };
 }
 
 class CityDiscovered extends GameEvent {
   const CityDiscovered(this.city, this.owner);
   final int city;
   final int? owner;
+  @override
+  Map<String, dynamic> toJson() => {
+    'event': 'discovered',
+    'city': city,
+    'owner': owner,
+  };
 }
 
 class TurnStarted extends GameEvent {
   const TurnStarted(this.player, this.turn);
   final int player;
   final int turn;
+  @override
+  Map<String, dynamic> toJson() => {
+    'event': 'turn',
+    'player': player,
+    'turn': turn,
+  };
 }
 
 class PlayerEliminated extends GameEvent {
   const PlayerEliminated(this.player);
   final int player;
+  @override
+  Map<String, dynamic> toJson() => {'event': 'eliminated', 'player': player};
 }
 
 class GameWon extends GameEvent {
   const GameWon(this.player);
   final int player;
+  @override
+  Map<String, dynamic> toJson() => {'event': 'won', 'player': player};
 }

@@ -1,0 +1,333 @@
+import 'dart:async';
+
+import 'package:empire_core/empire_core.dart';
+import 'package:flutter/foundation.dart';
+
+import 'session/game_session.dart';
+
+/// A route the player is looking at before confirming it.
+class RoutePreview {
+  const RoutePreview(this.target, this.path, this.turns);
+
+  /// The field the player tapped.
+  final int target;
+
+  /// Where the unit will stop: next to the target if that is hostile.
+  int? get destination => path?.last;
+
+  /// Null if there is no route.
+  final List<int>? path;
+
+  /// Additional turns after the current one.
+  final int turns;
+}
+
+/// What the next tap on the map means.
+enum TapMode { normal, patrol, rally }
+
+/// Things worth asking about before a turn ends.
+typedef TurnWarnings = ({int units, int cities, int fighters});
+
+/// Selection and tap handling on top of a [GameSession].
+class GameController extends ChangeNotifier {
+  GameController(
+    this.session, {
+    this.advanceDelay = const Duration(milliseconds: 350),
+  }) {
+    session.addListener(_sessionChanged);
+  }
+
+  final GameSession session;
+
+  /// Pause before the next unit is selected, so the last move can be seen.
+  final Duration advanceDelay;
+
+  /// Moves the map to a field; set by the map.
+  void Function(int pos)? onFocus;
+
+  /// Opens details of an own city; set by the screen.
+  void Function(int pos)? onOpenCity;
+  void Function(Violation reason)? onRejected;
+
+  /// Shows what is known about a foreign unit or city.
+  void Function(int pos)? onInspect;
+
+  int? _selected;
+  final Set<int> _skipped = {};
+  RoutePreview? preview;
+  TapMode mode = TapMode.normal;
+  int? _rallyCity;
+  Timer? _advance;
+  bool _wasLocked = true;
+
+  PlayerView get view => session.view;
+  Unit? get selected => view.units[_selected];
+
+  void _sessionChanged() {
+    if (session.locked && !_wasLocked) _reset();
+    _wasLocked = session.locked;
+    notifyListeners();
+  }
+
+  void _reset() {
+    _advance?.cancel();
+    _selected = null;
+    _skipped.clear();
+    preview = null;
+    mode = TapMode.normal;
+  }
+
+  Future<void> startTurn() async {
+    _reset();
+    await session.unlock();
+    if (!selectNext() && view.ownCities.isNotEmpty) {
+      onFocus?.call(view.ownCities.keys.first);
+    }
+  }
+
+  // --------------------------------------------------------------- Selection
+
+  void select(int? unit, {bool focus = false}) {
+    _advance?.cancel();
+    _selected = unit;
+    preview = null;
+    mode = TapMode.normal;
+    final u = selected;
+    if (focus && u != null) onFocus?.call(u.pos);
+    notifyListeners();
+  }
+
+  /// Units that still wait for an order this turn.
+  List<Unit> get waiting => [
+    if (view.isMyTurn)
+      for (final u in view.units.values)
+        if (u.movesLeft > 0 &&
+            u.order == null &&
+            !_skipped.contains(u.id) &&
+            _worthAsking(u))
+          u,
+  ];
+
+  /// Cargo is only of interest where armies could go ashore.
+  bool _worthAsking(Unit u) {
+    if (u.host == null) return true;
+    if (view.rules[u.type].domain != Domain.land) return false;
+    return !view.ownCities.containsKey(u.pos) &&
+        view.grid.neighbors(u.pos).any((n) => view.terrain[n] == Terrain.land);
+  }
+
+  /// Selects the nearest waiting unit other than the current one.
+  bool selectNext() {
+    final units = waiting;
+    if (units.isEmpty) {
+      select(null);
+      return false;
+    }
+    final from = selected?.pos ?? units.first.pos;
+    final others = units.where((u) => u.id != _selected).toList()
+      ..sort((a, b) {
+        final d =
+            view.grid.distance(from, a.pos) - view.grid.distance(from, b.pos);
+        return d != 0 ? d : a.id - b.id;
+      });
+    select((others.firstOrNull ?? units.first).id, focus: true);
+    return true;
+  }
+
+  void _advanceSoon() {
+    _advance?.cancel();
+    if (session.locked || !view.isMyTurn) return;
+    final u = selected;
+    if (u != null && u.movesLeft > 0 && u.order == null) return;
+    _advance = Timer(advanceDelay, selectNext);
+  }
+
+  // ------------------------------------------------------------------ Orders
+
+  Future<bool> send(Command command) async {
+    preview = null;
+    mode = TapMode.normal;
+    final violation = await session.send(command);
+    if (violation != null) {
+      onRejected?.call(violation);
+      notifyListeners();
+      return false;
+    }
+    return true;
+  }
+
+  Future<void> move(int to) async {
+    final u = selected;
+    if (u == null) return;
+    if (await send(MoveUnit(u.id, to))) {
+      if (selected case final moved?) onFocus?.call(moved.pos);
+      _advanceSoon();
+    }
+  }
+
+  Future<void> order(Order? order) async {
+    final u = selected;
+    if (u == null) return;
+    if (await send(SetOrder(u.id, order)) && order != null) _advanceSoon();
+  }
+
+  void skip() {
+    final u = selected;
+    if (u == null) return;
+    _skipped.add(u.id);
+    selectNext();
+  }
+
+  Future<void> disband() async {
+    final u = selected;
+    if (u != null && await send(Disband(u.id))) _advanceSoon();
+  }
+
+  List<Unit> cargoOf(Unit host) => [
+    for (final u in view.units.values)
+      if (u.host == host.id) u,
+  ];
+
+  /// Units in the same city that [host] could take on board.
+  List<Unit> loadable(Unit host) => [
+    if (view.ownCities.containsKey(host.pos))
+      for (final u in view.units.values)
+        if (u.pos == host.pos && u.host == null && view.routes.canHost(host, u))
+          u,
+  ];
+
+  Future<void> loadAll() async {
+    final host = selected;
+    if (host == null) return;
+    final free = view.rules.capacity(host.type, host.hp) - cargoOf(host).length;
+    for (final u in loadable(host).take(free)) {
+      await send(Board(u.id, host.id));
+    }
+  }
+
+  Future<void> unloadAll() async {
+    final host = selected;
+    if (host == null) return;
+    for (final u in cargoOf(host)) {
+      await send(Unload(u.id));
+    }
+  }
+
+  void choosePatrol() {
+    mode = TapMode.patrol;
+    preview = null;
+    notifyListeners();
+  }
+
+  void chooseRallyPoint(int city) {
+    select(null);
+    mode = TapMode.rally;
+    _rallyCity = city;
+    notifyListeners();
+  }
+
+  void cancelMode() {
+    mode = TapMode.normal;
+    preview = null;
+    notifyListeners();
+  }
+
+  // -------------------------------------------------------------------- Taps
+
+  Future<void> tap(int pos) async {
+    if (session.locked || !view.isMyTurn) return;
+    final u = selected;
+    switch (mode) {
+      case TapMode.patrol when u != null:
+        if (pos != u.pos) await order(Patrol(pos, u.pos));
+        return;
+      case TapMode.rally:
+        final city = _rallyCity!;
+        if (pos != city) await send(SetRallyPoint(city, pos));
+        return;
+      case _:
+    }
+    if (u == null || pos == u.pos) return open(pos);
+
+    final city = view.ownCities.containsKey(pos);
+    final friend = _unitsAt(pos).firstOrNull;
+    final boards = view.routes.hostAt(u, pos) != null;
+    if (friend != null && !city && !boards) return select(friend.id);
+
+    if (view.grid.distance(u.pos, pos) == 1) return move(pos);
+    if (preview?.target == pos && preview?.path != null) return go();
+    final path = view.routes.route(u, pos) ?? _approach(u, pos);
+    preview = RoutePreview(pos, path, path == null ? 0 : _turnsFor(u, path));
+    notifyListeners();
+  }
+
+  /// Starts the journey that is being previewed.
+  Future<void> go() async {
+    if (preview?.destination case final to?) await order(GoTo(to));
+  }
+
+  /// The shortest route to a field next to a foreign city or an enemy.
+  /// Orders never attack, so that last step is left to the player.
+  List<int>? _approach(Unit u, int pos) {
+    final foreignCity =
+        view.knownCities.containsKey(pos) && !view.ownCities.containsKey(pos);
+    if (!foreignCity && !view.contacts.contains(pos)) return null;
+    List<int>? best;
+    for (final n in view.grid.neighbors(pos)) {
+      if (view.terrain[n] == null) continue;
+      final path = view.routes.route(u, n);
+      if (path != null && (best == null || path.length < best.length)) {
+        best = path;
+      }
+    }
+    return best;
+  }
+
+  int _turnsFor(Unit u, List<int> path) {
+    final speed = view.rules[u.type].speed;
+    final rest = path.length - u.movesLeft;
+    return rest <= 0 ? 0 : (rest + speed - 1) ~/ speed;
+  }
+
+  List<Unit> _unitsAt(int pos) => [
+    for (final u in view.units.values)
+      if (u.pos == pos && u.host == null) u,
+  ];
+
+  /// Opens whatever is on a field, regardless of the selection.
+  void open(int pos) {
+    if (session.locked) return;
+    if (view.ownCities.containsKey(pos)) {
+      onOpenCity?.call(pos);
+    } else if (_unitsAt(pos).firstOrNull case final unit?) {
+      select(unit.id);
+    } else {
+      if (selected != null) select(null);
+      onInspect?.call(pos);
+    }
+  }
+
+  // ---------------------------------------------------------------- End turn
+
+  TurnWarnings get warnings => (
+    units: waiting.length,
+    cities: view.ownCities.values.where((c) => c.production == null).length,
+    fighters: view.units.values
+        .where(
+          (u) =>
+              u.fuel == 1 &&
+              u.host == null &&
+              !view.ownCities.containsKey(u.pos),
+        )
+        .length,
+  );
+
+  Future<void> endTurn() => send(const EndTurn());
+
+  @override
+  void dispose() {
+    _advance?.cancel();
+    session.removeListener(_sessionChanged);
+    super.dispose();
+  }
+}

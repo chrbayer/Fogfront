@@ -1,0 +1,596 @@
+import 'dart:async';
+
+import 'package:empire_core/empire_core.dart';
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../game_controller.dart';
+import '../l10n/app_localizations.dart';
+import '../map/camera.dart';
+import '../map/glyphs.dart';
+import '../map/map_view.dart';
+import '../session/game_session.dart';
+import '../session/save_store.dart';
+import '../texts.dart';
+import '../theme.dart';
+import 'city_sheet.dart';
+import 'dialogs.dart';
+import 'unit_panel.dart';
+
+class GameScreen extends StatefulWidget {
+  const GameScreen({super.key, required this.session, required this.store});
+
+  final LocalSession session;
+  final SaveStore store;
+
+  @override
+  State<GameScreen> createState() => _GameScreenState();
+}
+
+class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
+  late final GameController _controller = GameController(widget.session)
+    ..onOpenCity = _openCity
+    ..onInspect = _inspect
+    ..onRejected = _rejected;
+  late final MapCamera _camera = MapCamera(widget.session.view.grid);
+  late final StreamSubscription<List<GameEvent>> _events;
+
+  /// The latest events as short lines above the map.
+  List<({String text, int? pos})> _news = const [];
+  Timer? _newsTimer;
+  Timer? _saveTimer;
+  bool _resultClosed = false;
+
+  LocalSession get _session => widget.session;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _session.addListener(_changed);
+    _events = _session.events.listen(_showNews);
+    unawaited(_save());
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _session.removeListener(_changed);
+    _newsTimer?.cancel();
+    if (_saveTimer?.isActive ?? false) {
+      _saveTimer!.cancel();
+      unawaited(widget.store.save(_session).catchError((_) {}));
+    }
+    _events.cancel();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  // ------------------------------------------------------------------ Saving
+
+  void _changed() {
+    _saveTimer?.cancel();
+    if (_session.locked || _session.isOver) {
+      _newsTimer?.cancel();
+      _news = const [];
+      // Old messages are not meant for the next player.
+      ScaffoldMessenger.of(context).clearSnackBars();
+      unawaited(_save());
+    } else {
+      _saveTimer = Timer(const Duration(seconds: 1), _save);
+    }
+    setState(() {});
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.hidden) {
+      _saveTimer?.cancel();
+      unawaited(_save());
+    }
+  }
+
+  Future<void> _save() async {
+    try {
+      await widget.store.save(_session);
+    } on Object {
+      if (mounted) {
+        showMessage(context, AppLocalizations.of(context).saveFailed);
+      }
+    }
+  }
+
+  // ---------------------------------------------------------------- Messages
+
+  void _showNews(List<GameEvent> events) {
+    final lines = _describe(events);
+    if (lines.isEmpty) return;
+    _newsTimer?.cancel();
+    _newsTimer = Timer(const Duration(seconds: 5), () {
+      setState(() => _news = const []);
+    });
+    setState(() => _news = lines.reversed.take(3).toList());
+  }
+
+  List<({String text, int? pos})> _describe(List<GameEvent> events) {
+    final l = AppLocalizations.of(context);
+    return [
+      for (final e in events)
+        if (l.describe(e, _session.view.player, _session.names)
+            case final text?)
+          (text: text, pos: positionOf(e)),
+    ];
+  }
+
+  void _rejected(Violation reason) =>
+      showMessage(context, AppLocalizations.of(context).violation(reason));
+
+  void _inspect(int pos) {
+    final l = AppLocalizations.of(context);
+    final view = _session.view;
+    final names = _session.names;
+    if (view.sightings[pos] case final s?) {
+      showMessage(
+        context,
+        l.seenInTurn(l.unitName(s.type), names[s.owner], s.turn),
+      );
+    } else if (view.knownCities.containsKey(pos)) {
+      final owner = view.knownCities[pos];
+      showMessage(
+        context,
+        owner == null ? l.neutralCity : l.cityOf(names[owner]),
+      );
+    }
+  }
+
+  // ------------------------------------------------------------------ Sheets
+
+  void _openCity(int city) =>
+      _sheet((_) => CitySheet(controller: _controller, city: city));
+
+  Future<void> _sheet(WidgetBuilder builder) => showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    showDragHandle: true,
+    constraints: BoxConstraints(
+      maxWidth: 640,
+      maxHeight: MediaQuery.sizeOf(context).height * 0.8,
+    ),
+    builder: builder,
+  );
+
+  void _openReport() {
+    final l = AppLocalizations.of(context);
+    final lines = _describe(_session.report);
+    _sheet(
+      (context) => SafeArea(
+        child: ListView(
+          shrinkWrap: true,
+          children: [
+            ListTile(
+              title: Text(
+                l.report,
+                style: Theme.of(context).textTheme.headlineSmall,
+              ),
+            ),
+            if (lines.isEmpty) ListTile(title: Text(l.reportEmpty)),
+            for (final line in lines)
+              ListTile(
+                title: Text(line.text),
+                trailing: line.pos == null
+                    ? null
+                    : const Icon(Icons.my_location),
+                onTap: line.pos == null
+                    ? null
+                    : () {
+                        Navigator.pop(context);
+                        _controller.onFocus?.call(line.pos!);
+                      },
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _openCities() {
+    final l = AppLocalizations.of(context);
+    final view = _session.view;
+    // Idle cities first.
+    final cities = view.ownCities.values.toList()
+      ..sort((a, b) {
+        final idle =
+            (a.production == null ? 0 : 1) - (b.production == null ? 0 : 1);
+        return idle != 0 ? idle : a.pos - b.pos;
+      });
+    _sheet(
+      (context) => SafeArea(
+        child: ListView(
+          shrinkWrap: true,
+          children: [
+            ListTile(
+              title: Text(
+                l.cities,
+                style: Theme.of(context).textTheme.headlineSmall,
+              ),
+            ),
+            for (final c in cities)
+              ListTile(
+                leading: c.production == null
+                    ? const SizedBox.square(
+                        dimension: 36,
+                        child: Icon(Icons.error_outline),
+                      )
+                    : UnitBadge(c.production!, colorOf(view.player)),
+                title: Text(
+                  c.production == null ? l.nothing : l.unitName(c.production!),
+                ),
+                subtitle: c.production == null
+                    ? null
+                    : Text(
+                        l.turnsLeft(
+                          view.rules.buildTime(
+                                c.production!,
+                                repeat: c.repeat,
+                              ) -
+                              c.progress,
+                        ),
+                      ),
+                onTap: () {
+                  Navigator.pop(context);
+                  _controller.onFocus?.call(c.pos);
+                  _openCity(c.pos);
+                },
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _resign() async {
+    final l = AppLocalizations.of(context);
+    final sure = await confirm(
+      context,
+      title: l.resign,
+      text: l.resignQuestion,
+      action: l.resign,
+    );
+    if (sure) await _controller.send(const Resign());
+  }
+
+  void _help() {
+    final l = AppLocalizations.of(context);
+    showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        scrollable: true,
+        title: Text(l.help),
+        content: Text(l.helpText),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(l.close),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ------------------------------------------------------------------- Turns
+
+  Future<void> _startTurn() async {
+    await _controller.startTurn();
+    // The map does not exist yet when the first unit is selected.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _session.locked) return;
+      final pos =
+          _controller.selected?.pos ?? _session.view.ownCities.keys.firstOrNull;
+      if (pos != null) _camera.moveTo(_camera.centerOf(pos));
+      if (_describe(_session.report).isNotEmpty) _openReport();
+    });
+  }
+
+  Future<void> _endTurn() async {
+    final l = AppLocalizations.of(context);
+    final w = _controller.warnings;
+    final lines = [
+      if (w.units > 0) l.warnUnits(w.units),
+      if (w.cities > 0) l.warnCities(w.cities),
+      if (w.fighters > 0) l.warnFuel(w.fighters),
+    ];
+    if (lines.isNotEmpty) {
+      final sure = await confirm(
+        context,
+        title: l.endTurnQuestion,
+        text: lines.join('\n'),
+        action: l.endTurn,
+      );
+      if (!sure) return;
+    }
+    await _controller.endTurn();
+  }
+
+  // ---------------------------------------------------------------- Keyboard
+
+  static final _directions = {
+    LogicalKeyboardKey.arrowUp: (0, -1),
+    LogicalKeyboardKey.arrowDown: (0, 1),
+    LogicalKeyboardKey.arrowLeft: (-1, 0),
+    LogicalKeyboardKey.arrowRight: (1, 0),
+    LogicalKeyboardKey.numpad8: (0, -1),
+    LogicalKeyboardKey.numpad2: (0, 1),
+    LogicalKeyboardKey.numpad4: (-1, 0),
+    LogicalKeyboardKey.numpad6: (1, 0),
+    LogicalKeyboardKey.numpad7: (-1, -1),
+    LogicalKeyboardKey.numpad9: (1, -1),
+    LogicalKeyboardKey.numpad1: (-1, 1),
+    LogicalKeyboardKey.numpad3: (1, 1),
+  };
+
+  KeyEventResult _key(FocusNode _, KeyEvent event) {
+    if (event is! KeyDownEvent || _session.locked) {
+      return KeyEventResult.ignored;
+    }
+    final unit = _controller.selected;
+    final direction = _directions[event.logicalKey];
+    if (direction != null && unit != null) {
+      final grid = _session.view.grid;
+      final x = grid.x(unit.pos) + direction.$1;
+      final y = grid.y(unit.pos) + direction.$2;
+      if (x >= 0 && y >= 0 && x < grid.width && y < grid.height) {
+        _controller.move(grid.at(x, y));
+      }
+      return KeyEventResult.handled;
+    }
+    switch (event.logicalKey) {
+      case LogicalKeyboardKey.space:
+        _controller.skip();
+      case LogicalKeyboardKey.keyN:
+        _controller.selectNext();
+      case LogicalKeyboardKey.keyS:
+        _controller.order(const Sentry());
+      case LogicalKeyboardKey.keyE:
+        _controller.order(const Explore());
+      case LogicalKeyboardKey.escape:
+        _controller.cancelMode();
+      default:
+        return KeyEventResult.ignored;
+    }
+    return KeyEventResult.handled;
+  }
+
+  // ------------------------------------------------------------------ Layout
+
+  @override
+  Widget build(BuildContext context) {
+    // While the device is passed on, nothing of the game exists on screen.
+    if (_session.locked) {
+      return _HandoverScreen(
+        name: _session.names[_session.view.player],
+        color: colorOf(_session.view.player),
+        turn: _session.view.turn,
+        onStart: _startTurn,
+      );
+    }
+    final winner = _session.view.winner;
+    if (winner != null && !_resultClosed) {
+      return _ResultScreen(
+        name: _session.names[winner],
+        color: colorOf(winner),
+        turn: _session.view.turn,
+        onShowMap: () => setState(() => _resultClosed = true),
+      );
+    }
+    final wide = MediaQuery.orientationOf(context) == Orientation.landscape;
+    final map = Stack(
+      children: [
+        Positioned.fill(
+          child: MapView(controller: _controller, camera: _camera),
+        ),
+        Positioned(left: 8, right: 8, top: 8, child: _newsList()),
+      ],
+    );
+    final panel = UnitPanel(
+      controller: _controller,
+      onEndTurn: _endTurn,
+      wide: wide,
+    );
+    return Focus(
+      autofocus: true,
+      onKeyEvent: _key,
+      child: Scaffold(
+        appBar: _appBar(),
+        body: SafeArea(
+          child: wide
+              ? Row(
+                  children: [
+                    Expanded(child: map),
+                    Container(
+                      width: 300,
+                      height: double.infinity,
+                      color: Theme.of(context).colorScheme.surfaceContainer,
+                      child: SingleChildScrollView(child: panel),
+                    ),
+                  ],
+                )
+              : Column(
+                  children: [
+                    Expanded(child: map),
+                    panel,
+                  ],
+                ),
+        ),
+      ),
+    );
+  }
+
+  PreferredSizeWidget _appBar() {
+    final l = AppLocalizations.of(context);
+    final view = _session.view;
+    return AppBar(
+      toolbarHeight: 48,
+      titleSpacing: 0,
+      title: Row(
+        children: [
+          Icon(Icons.flag, color: colorOf(view.player)),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              '${_session.names[view.player]} · ${l.turnN(view.turn)}',
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+          ),
+        ],
+      ),
+      actions: [
+        IconButton(
+          icon: const Icon(Icons.location_city),
+          tooltip: l.cities,
+          onPressed: _openCities,
+        ),
+        IconButton(
+          icon: const Icon(Icons.article_outlined),
+          tooltip: l.report,
+          onPressed: _openReport,
+        ),
+        PopupMenuButton<VoidCallback>(
+          onSelected: (action) => action(),
+          itemBuilder: (_) => [
+            PopupMenuItem(value: _help, child: Text(l.help)),
+            if (view.isMyTurn)
+              PopupMenuItem(value: _resign, child: Text(l.resign)),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _newsList() => Column(
+    children: [
+      for (final line in _news)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 4),
+          child: Material(
+            color: Colors.black.withValues(alpha: 0.7),
+            borderRadius: BorderRadius.circular(8),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(8),
+              onTap: line.pos == null
+                  ? null
+                  : () => _controller.onFocus?.call(line.pos!),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
+                child: Text(
+                  line.text,
+                  style: const TextStyle(color: Colors.white),
+                ),
+              ),
+            ),
+          ),
+        ),
+    ],
+  );
+}
+
+class _HandoverScreen extends StatelessWidget {
+  const _HandoverScreen({
+    required this.name,
+    required this.color,
+    required this.turn,
+    required this.onStart,
+  });
+
+  final String name;
+  final Color color;
+  final int turn;
+  final VoidCallback onStart;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    return Scaffold(
+      body: _Centered([
+        Icon(Icons.flag, size: 72, color: color),
+        const SizedBox(height: 24),
+        Text(l.passDevice, style: text.titleMedium),
+        Text(name, style: text.displaySmall, textAlign: TextAlign.center),
+        const SizedBox(height: 8),
+        Text(l.turnN(turn)),
+        const SizedBox(height: 40),
+        FilledButton(
+          onPressed: onStart,
+          style: FilledButton.styleFrom(minimumSize: const Size(220, 56)),
+          child: Text(l.startTurn),
+        ),
+        const SizedBox(height: 12),
+        TextButton(
+          onPressed: () => Navigator.maybePop(context),
+          child: Text(l.backToMenu),
+        ),
+      ]),
+    );
+  }
+}
+
+class _ResultScreen extends StatelessWidget {
+  const _ResultScreen({
+    required this.name,
+    required this.color,
+    required this.turn,
+    required this.onShowMap,
+  });
+
+  final String name;
+  final Color color;
+  final int turn;
+  final VoidCallback onShowMap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    return Scaffold(
+      body: _Centered([
+        Icon(Icons.emoji_events, size: 72, color: color),
+        const SizedBox(height: 24),
+        Text(
+          l.gameWon(name),
+          style: text.displaySmall,
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: 8),
+        Text(l.gameWonDetail(turn), textAlign: TextAlign.center),
+        const SizedBox(height: 40),
+        FilledButton(
+          onPressed: () => Navigator.maybePop(context),
+          style: FilledButton.styleFrom(minimumSize: const Size(220, 56)),
+          child: Text(l.backToMenu),
+        ),
+        const SizedBox(height: 12),
+        TextButton(onPressed: onShowMap, child: Text(l.showMap)),
+      ]),
+    );
+  }
+}
+
+class _Centered extends StatelessWidget {
+  const _Centered(this.children);
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => SafeArea(
+    child: Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: Column(children: children),
+      ),
+    ),
+  );
+}

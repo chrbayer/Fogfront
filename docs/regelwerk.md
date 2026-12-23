@@ -101,7 +101,7 @@ reine Bedienung und gehören in die App.
 
 - Dauerbefehle greifen nie an und enden, sobald ein neuer Gegner in Sichtweite der Einheit kommt. [A]
 - Jäger brechen einen Dauerbefehl ab, bevor die sichere Rückkehr unmöglich wird. [A]
-- Dauerbefehle laufen spätestens beim Beenden des Zuges. [A]
+- Dauerbefehle laufen zu Beginn des eigenen Zuges und noch einmal beim Beenden. [A]
 
 ## Offene Punkte
 

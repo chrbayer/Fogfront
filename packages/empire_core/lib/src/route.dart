@@ -1,0 +1,99 @@
+import 'grid.dart';
+import 'pathfinding.dart';
+import 'ruleset.dart';
+import 'state.dart';
+
+/// Plans routes using only what the owner of the units knows.
+///
+/// The engine and the interface share this code, so a previewed route is the
+/// one a unit will take.
+class RoutePlanner {
+  RoutePlanner({
+    required this.rules,
+    required this.grid,
+    required this.player,
+    required this.terrainAt,
+    required this.knownCities,
+    required this.contacts,
+    required this.units,
+  });
+
+  final RuleSet rules;
+  final Grid grid;
+  final int player;
+
+  /// Null for unexplored fields.
+  final Terrain? Function(int pos) terrainAt;
+  final Map<int, int?> knownCities;
+
+  /// Fields where an enemy is in sight right now. Outdated sightings do not
+  /// block: the enemy has probably moved on.
+  final Set<int> contacts;
+
+  /// The player's own units.
+  final List<Unit> units;
+
+  int cargoCount(Unit host) => units.where((u) => u.host == host.id).length;
+
+  bool canHost(Unit host, Unit guest) =>
+      host.owner == guest.owner &&
+      rules[host.type].hosts == guest.type &&
+      cargoCount(host) < rules.capacity(host.type, host.hp);
+
+  /// An own ship at sea on [pos] that [unit] could board.
+  Unit? hostAt(Unit unit, int pos) => knownCities.containsKey(pos)
+      ? null
+      : units
+            .where((h) => h.pos == pos && h.host == null && canHost(h, unit))
+            .firstOrNull;
+
+  bool _terrainAllows(Unit unit, int pos, Terrain terrain) =>
+      switch (rules[unit.type].domain) {
+        Domain.air => true,
+        Domain.land => terrain == Terrain.land,
+        Domain.sea => terrain == Terrain.sea,
+      };
+
+  bool Function(int) _passable(Unit unit, {required bool avoidOwn}) {
+    final occupied = {
+      if (avoidOwn && rules[unit.type].domain != Domain.air)
+        for (final o in units)
+          if (o.host == null && !knownCities.containsKey(o.pos)) o.pos,
+    };
+    return (pos) {
+      final terrain = terrainAt(pos);
+      if (terrain == null) return true;
+      if (contacts.contains(pos) || occupied.contains(pos)) return false;
+      if (knownCities.containsKey(pos)) return knownCities[pos] == player;
+      return _terrainAllows(unit, pos, terrain);
+    };
+  }
+
+  /// The route to [target] without the start field, or null if there is none.
+  /// Avoids own units if possible.
+  List<int>? route(Unit unit, int target) {
+    final boards = hostAt(unit, target) != null;
+    for (final avoidOwn in const [true, false]) {
+      final passable = _passable(unit, avoidOwn: avoidOwn);
+      final path = findPath(
+        grid,
+        unit.pos,
+        target,
+        (pos) => (boards && pos == target) || passable(pos),
+      );
+      if (path != null) return path;
+    }
+    return null;
+  }
+
+  /// The route to the nearest field that borders unexplored territory.
+  List<int>? routeToUnexplored(Unit unit) {
+    final passable = _passable(unit, avoidOwn: true);
+    return findNearest(
+      grid,
+      unit.pos,
+      (pos) => terrainAt(pos) != null && passable(pos),
+      (pos) => grid.neighbors(pos).any((n) => terrainAt(n) == null),
+    );
+  }
+}

@@ -1,0 +1,126 @@
+import 'package:empire_core/empire_core.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../game_controller.dart';
+import '../l10n/app_localizations.dart';
+import '../map/glyphs.dart';
+import '../texts.dart';
+import '../theme.dart';
+
+/// Production, rally point and garrison of an own city.
+class CitySheet extends StatelessWidget {
+  const CitySheet({super.key, required this.controller, required this.city});
+
+  final GameController controller;
+  final int city;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: controller,
+    builder: (context, _) {
+      final view = controller.view;
+      final c = view.ownCities[city];
+      if (controller.session.locked || c == null) return const SizedBox();
+      final l = AppLocalizations.of(context);
+      final theme = Theme.of(context);
+      final color = colorOf(view.player);
+      final units = [
+        for (final u in view.units.values)
+          if (u.pos == city) u,
+      ];
+      final coastal = view.isCoastal(city);
+      return SafeArea(
+        child: ListView(
+          shrinkWrap: true,
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          children: [
+            Text(l.city, style: theme.textTheme.headlineSmall),
+            if (units.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              Text(l.unitsHere, style: theme.textTheme.titleMedium),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final u in units)
+                    ActionChip(
+                      avatar: UnitBadge(u.type, color, size: 24),
+                      label: Text(
+                        [
+                          l.unitName(u.type),
+                          if (u.order != null) l.orderName(u.order!),
+                        ].join(' · '),
+                      ),
+                      onPressed: () {
+                        Navigator.pop(context);
+                        controller.select(u.id, focus: true);
+                      },
+                    ),
+                ],
+              ),
+            ],
+            const SizedBox(height: 16),
+            Text(l.production, style: theme.textTheme.titleMedium),
+            if (c.progress > 0) Text(l.progressWarning),
+            for (final type in UnitType.values)
+              if (coastal || view.rules[type].domain != Domain.sea)
+                ListTile(
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+                  leading: UnitBadge(type, color),
+                  title: Text(l.unitName(type)),
+                  selected: c.production == type,
+                  trailing: Text(
+                    c.production == type
+                        ? l.turnsLeft(
+                            view.rules.buildTime(type, repeat: c.repeat) -
+                                c.progress,
+                          )
+                        : l.turns(view.rules.buildTime(type, repeat: false)),
+                    style: theme.textTheme.bodyMedium,
+                  ),
+                  onTap: () {
+                    controller.send(SetProduction(city, type));
+                    Navigator.pop(context);
+                  },
+                ),
+            ListTile(
+              contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+              leading: const SizedBox.square(
+                dimension: 36,
+                child: Icon(Icons.block),
+              ),
+              title: Text(l.nothing),
+              selected: c.production == null,
+              onTap: () {
+                controller.send(SetProduction(city, null));
+                Navigator.pop(context);
+              },
+            ),
+            const SizedBox(height: 8),
+            Text(l.rallyPoint, style: theme.textTheme.titleMedium),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              children: [
+                OutlinedButton.icon(
+                  icon: const Icon(Icons.flag_outlined),
+                  label: Text(l.setRallyPoint),
+                  onPressed: () {
+                    Navigator.pop(context);
+                    controller.chooseRallyPoint(city);
+                  },
+                ),
+                if (c.rallyPoint != null)
+                  TextButton(
+                    onPressed: () => controller.send(SetRallyPoint(city, null)),
+                    child: Text(l.clearRallyPoint),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      );
+    },
+  );
+}

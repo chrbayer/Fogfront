@@ -75,6 +75,12 @@ Lokale Modi laufen vollständig offline.
 
 ## App
 
+- `GameSession` ist die Schnittstelle zum Spiel, `LocalSession` die Umsetzung für Hotseat. `GameController` enthält Auswahl und Tipp-Logik, die Bildschirme zeigen nur an.
+- Während der Übergabe ist die Sitzung gesperrt, und die Karte wird gar nicht erst aufgebaut.
+- Gespeichert wird automatisch: nach jedem Zug, kurz nach jedem Befehl und wenn die App in den Hintergrund geht. Ablage über `shared_preferences`.
+- Symbole der Einheiten sind im Code gezeichnet (`app/lib/map/glyphs.dart`).
+- Tippen neben die Einheit zieht oder greift an. Entfernte Ziele zeigen erst den Weg und werden mit einem zweiten Tipp bestätigt. Vor fremden Städten und Gegnern hält die Einheit an.
+
 - Karte als eigene, gekachelte Zeichenfläche mit Zoom und Verschieben; nur der sichtbare Ausschnitt wird gezeichnet.
 - Hoch- und Querformat, Touch zuerst. Maus und Tastatur auf Desktop und Web.
 - Oberfläche von Anfang an übersetzbar, zuerst Deutsch und Englisch.
@@ -90,6 +96,7 @@ Lokale Modi laufen vollständig offline.
 
 ## Bekannte Grenzen
 
+- Die Web-Version muss mit `--no-web-resources-cdn` gebaut werden, sonst lädt sie Dateien von Google-Servern.
 - Karten ab 100 x 60 mit 60 % Land brauchen beim Erzeugen auf dem Desktop bis zu mehrere Sekunden. Die Voreinstellung braucht etwa 30 ms.
 - Jeder Befehl kopiert den Spielzustand. Bei rund 250 Einheiten kostete ein Befehl samt Sicht im Desktop-Test etwa 5 ms.
 
@@ -104,7 +111,7 @@ Lokale Modi laufen vollständig offline.
 ## Meilensteine
 
 1. **Regelkern** *(fertig)*: Karte, Einheiten, Bewegung, Kampf, Produktion, Sicht; KI-freie Partie per Test spielbar
-2. **App mit Hotseat:** auf Android spielbar, mit Speichern und Laden
+2. **App mit Hotseat** *(fertig)*: auf Android spielbar, mit Speichern und Laden
 3. **Einzelspieler:** erste KI
 4. **Online:** Konten, Einladungen, Live-Partien
 5. **Asynchron:** Fristen und Benachrichtigungen

@@ -379,6 +379,17 @@ void main() {
       expect(g.unit(army).order, isNotNull);
     });
 
+    test('the previewed route is the one a unit takes', () {
+      final g = TestGame(flat);
+      final army = g.add(0, UnitType.army, 1, 1);
+      g.add(0, UnitType.army, 3, 1);
+      final view = viewFor(g.state, 0);
+      final route = view.routes.route(view.units[army]!, g.at(5, 1))!;
+      expect(route, hasLength(4));
+      g.run(SetOrder(army, GoTo(g.at(5, 1))));
+      expect(g.unit(army).pos, route.first);
+    });
+
     test('patrols go back and forth', () {
       final g = TestGame(coast);
       final ship = g.add(0, UnitType.destroyer, 2, 2);

@@ -309,12 +309,13 @@ class GameState {
   Iterable<Unit> cargoOf(Unit host) =>
       units.values.where((u) => u.host == host.id);
 
-  int capacityOf(Unit host) {
-    final stats = statsOf(host);
-    return stats.capacityFollowsHp
-        ? stats.capacity * host.hp ~/ stats.hp
-        : stats.capacity;
-  }
+  int capacityOf(Unit host) => rules.capacity(host.type, host.hp);
+
+  /// Fields where [player] has an enemy in sight right now.
+  Set<int> contactsOf(int player) => {
+    for (final e in players[player].sightings.entries)
+      if (sees(player, e.key, stealth: rules[e.value.type].stealth)) e.key,
+  };
 
   bool canHost(Unit host, Unit guest) =>
       host.owner == guest.owner &&

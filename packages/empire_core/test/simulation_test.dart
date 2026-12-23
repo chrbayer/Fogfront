@@ -86,9 +86,22 @@ GameState playRandomly(GameConfig config, int commands, {bool check = false}) {
     final wire = Command.fromJson(
       jsonDecode(jsonEncode(command.toJson())) as Map<String, dynamic>,
     );
-    if (applyCommand(s, s.currentPlayer, wire) case Applied(:final state)) {
+    if (applyCommand(s, s.currentPlayer, wire) case final Applied result) {
+      final state = result.state;
       s = state;
-      if (check) checkInvariants(s);
+      if (check) {
+        checkInvariants(s);
+        for (var p = 0; p < s.players.length; p++) {
+          for (final event in result.eventsFor(p)) {
+            final json = jsonEncode(event.toJson());
+            final copy = GameEvent.fromJson(
+              jsonDecode(json) as Map<String, dynamic>,
+            );
+            expect(copy.runtimeType, event.runtimeType);
+            expect(jsonEncode(copy.toJson()), json);
+          }
+        }
+      }
     }
   }
   return s;

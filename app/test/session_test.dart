@@ -1,0 +1,165 @@
+import 'dart:convert';
+
+import 'package:empire_app/game_controller.dart';
+import 'package:empire_app/session/save_store.dart';
+import 'package:empire_core/empire_core.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'helpers.dart';
+
+void main() {
+  test('the device is locked between two turns', () async {
+    final s = newSession();
+    expect(s.locked, isTrue);
+    expect(await s.send(const EndTurn()), Violation.notYourTurn);
+    await s.unlock();
+    expect(s.view.player, 0);
+    await s.send(const EndTurn());
+    expect(s.locked, isTrue);
+    expect(s.view.player, 1);
+    expect(s.report, isEmpty);
+  });
+
+  test('a report survives saving and is shown only to its player', () async {
+    final storage = MemoryStorage();
+    final store = SaveStore(storage);
+    final s = newSession();
+    while (true) {
+      await s.unlock();
+      if (s.view.units.isNotEmpty) break;
+      final city = s.view.ownCities.keys.first;
+      await s.send(SetProduction(city, UnitType.army));
+      await s.send(const EndTurn());
+      if (s.turn == 7) break;
+    }
+    expect(s.locked, isTrue);
+    await store.save(s);
+    final loaded = (await store.load('test'))!;
+    expect(loaded.locked, isTrue);
+    await loaded.unlock();
+    expect(loaded.report.whereType<UnitBuilt>(), hasLength(1));
+    expect(loaded.view.units, hasLength(1));
+  });
+
+  test('saved games are listed, damaged ones cannot be loaded', () async {
+    final storage = MemoryStorage();
+    final store = SaveStore(storage);
+    final s = newSession(players: 3);
+    await store.save(s);
+    expect((await store.list()).single.names, ['Anna', 'Ben', 'Cleo']);
+    final again = (await store.load('test'))!;
+    expect(jsonEncode(again.toJson()), jsonEncode(s.toJson()));
+
+    storage.values['game.test'] = '{"id":"test"}';
+    storage.values['info.other'] = 'nonsense';
+    expect(await store.load('test'), isNull);
+    expect(await store.list(), hasLength(1));
+    await store.delete('test');
+    expect(await store.list(), isEmpty);
+  });
+
+  group('taps', () {
+    test('next to the unit move it, further away preview a route', () async {
+      final s = newSession();
+      await playUntilArmy(s);
+      final c = GameController(s, advanceDelay: Duration.zero);
+      addTearDown(c.dispose);
+      expect(c.selectNext(), isTrue);
+      final army = c.selected!;
+      final view = s.view;
+      final near = view.grid
+          .neighbors(army.pos)
+          .firstWhere(
+            (p) =>
+                view.terrain[p] == Terrain.land &&
+                !view.knownCities.containsKey(p),
+          );
+      final far = [
+        for (var p = 0; p < view.grid.size; p++)
+          if (view.grid.distance(p, army.pos) == 3 && view.terrain[p] == null)
+            p,
+      ].firstWhere((p) => view.routes.route(army, p) != null);
+
+      await c.tap(far);
+      expect(c.preview!.target, far);
+      expect(s.view.units[army.id]!.pos, army.pos);
+      await c.tap(near);
+      expect(s.view.units[army.id]!.pos, near);
+    });
+
+    test('a second tap on the target starts the journey', () async {
+      final s = newSession();
+      await playUntilArmy(s);
+      final c = GameController(s, advanceDelay: Duration.zero);
+      addTearDown(c.dispose);
+      c.selectNext();
+      final army = c.selected!;
+      final far = [
+        for (var p = 0; p < s.view.grid.size; p++)
+          if (s.view.grid.distance(p, army.pos) == 4) p,
+      ].firstWhere((p) => s.view.routes.route(army, p) != null);
+      await c.tap(far);
+      final first = c.preview!.path!.first;
+      expect(c.preview!.turns, c.preview!.path!.length - 1);
+      await c.tap(far);
+      expect(s.view.units[army.id]!.pos, first);
+    });
+
+    test('a foreign city is approached but not attacked', () async {
+      final s = newSession();
+      await playUntilArmy(s);
+      final c = GameController(s, advanceDelay: Duration.zero);
+      addTearDown(c.dispose);
+      c.selectNext();
+      await c.order(const Explore());
+      // Explore until some other city is at least two steps away.
+      while (true) {
+        await s.send(const EndTurn());
+        await s.unlock();
+        if (s.view.player != 0 || s.view.units.isEmpty) continue;
+        final army = s.view.units.values.first;
+        c.select(army.id);
+        for (final city in s.view.knownCities.keys) {
+          if (s.view.ownCities.containsKey(city)) continue;
+          if (s.view.grid.distance(city, army.pos) < 2) continue;
+          await c.tap(city);
+          final stop = c.preview!.destination;
+          if (stop == null) continue;
+          expect(c.preview!.target, city);
+          expect(s.view.grid.distance(stop, city), 1);
+          await c.tap(city);
+          expect(c.preview, isNull);
+          return;
+        }
+        if (army.order == null) await c.order(const Explore());
+        expect(s.turn, lessThan(100));
+      }
+    });
+
+    test('nothing reacts while the device is locked', () async {
+      final s = newSession();
+      final c = GameController(s);
+      addTearDown(c.dispose);
+      var opened = false;
+      c.onOpenCity = (_) => opened = true;
+      final city = s.view.ownCities.keys.first;
+      await c.tap(city);
+      c.open(city);
+      expect(opened, isFalse);
+      expect(c.waiting, isNotNull);
+    });
+  });
+
+  test('ending a turn warns about idle units and cities', () async {
+    final s = newSession();
+    final c = GameController(s, advanceDelay: Duration.zero);
+    addTearDown(c.dispose);
+    await c.startTurn();
+    expect(c.warnings, (units: 0, cities: 1, fighters: 0));
+    await playUntilArmy(s);
+    expect(c.warnings.units, 1);
+    c.selectNext();
+    c.skip();
+    expect(c.warnings.units, 0);
+  });
+}

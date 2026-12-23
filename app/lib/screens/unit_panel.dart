@@ -1,0 +1,246 @@
+import 'package:empire_core/empire_core.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../game_controller.dart';
+import '../l10n/app_localizations.dart';
+import '../map/glyphs.dart';
+import '../texts.dart';
+import '../theme.dart';
+import 'dialogs.dart';
+
+/// The active unit with everything it can do, plus next unit and end of turn.
+class UnitPanel extends StatelessWidget {
+  const UnitPanel({
+    super.key,
+    required this.controller,
+    required this.onEndTurn,
+    this.wide = false,
+  });
+
+  final GameController controller;
+  final VoidCallback onEndTurn;
+
+  /// Whether there is room for several rows of actions.
+  final bool wide;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: controller,
+    builder: (context, _) {
+      if (controller.session.locked) return const SizedBox();
+      final l = AppLocalizations.of(context);
+      final unit = controller.selected;
+      final waiting = controller.waiting.length;
+      return Material(
+        color: Theme.of(context).colorScheme.surfaceContainer,
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (controller.mode != TapMode.normal)
+                _Hint(controller)
+              else if (unit != null) ...[
+                _Info(controller, unit),
+                const SizedBox(height: 8),
+                if (controller.preview != null)
+                  _Preview(controller)
+                else
+                  _Actions(controller, unit, wide: wide),
+              ],
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: waiting > 0 ? controller.selectNext : null,
+                      child: Text(l.nextUnit(waiting), maxLines: 1),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: waiting > 0
+                        ? FilledButton.tonal(
+                            onPressed: onEndTurn,
+                            child: Text(l.endTurn, maxLines: 1),
+                          )
+                        : FilledButton(
+                            onPressed: controller.view.isMyTurn
+                                ? onEndTurn
+                                : null,
+                            child: Text(l.endTurn, maxLines: 1),
+                          ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      );
+    },
+  );
+}
+
+class _Hint extends StatelessWidget {
+  const _Hint(this.controller);
+  final GameController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            controller.mode == TapMode.patrol ? l.choosePatrol : l.chooseRally,
+          ),
+        ),
+        TextButton(onPressed: controller.cancelMode, child: Text(l.cancel)),
+      ],
+    );
+  }
+}
+
+class _Info extends StatelessWidget {
+  const _Info(this.controller, this.unit);
+  final GameController controller;
+  final Unit unit;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final view = controller.view;
+    final stats = view.rules[unit.type];
+    final cargo = controller.cargoOf(unit);
+    final details = [
+      l.movesOf(unit.movesLeft, stats.speed),
+      if (stats.hp > 1) l.hpOf(unit.hp, stats.hp),
+      if (unit.fuel != null) l.fuelOf(unit.fuel!),
+      if (stats.hosts != null)
+        l.cargoOf(cargo.length, view.rules.capacity(unit.type, unit.hp)),
+      if (unit.order != null) l.orderName(unit.order!),
+    ];
+    return Row(
+      children: [
+        UnitBadge(unit.type, colorOf(unit.owner), size: 40),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l.unitName(unit.type),
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              Text(details.join(' · ')),
+            ],
+          ),
+        ),
+        if (cargo.isNotEmpty)
+          IconButton(
+            onPressed: () => controller.select(cargo.first.id),
+            icon: UnitBadge(cargo.first.type, colorOf(unit.owner), size: 28),
+            tooltip: l.unitName(cargo.first.type),
+          ),
+      ],
+    );
+  }
+}
+
+class _Preview extends StatelessWidget {
+  const _Preview(this.controller);
+  final GameController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final preview = controller.preview!;
+    final view = controller.view;
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            preview.path == null
+                ? l.noRoute
+                : preview.turns == 0
+                ? l.arrivesNow
+                : l.routeTurns(preview.turns),
+          ),
+        ),
+        if (view.ownCities.containsKey(preview.target))
+          TextButton(
+            onPressed: () => controller.open(preview.target),
+            child: Text(l.open),
+          ),
+        if (preview.path != null)
+          FilledButton(onPressed: controller.go, child: Text(l.go))
+        else
+          TextButton(onPressed: controller.cancelMode, child: Text(l.cancel)),
+      ],
+    );
+  }
+}
+
+class _Actions extends StatelessWidget {
+  const _Actions(this.controller, this.unit, {required this.wide});
+  final bool wide;
+  final GameController controller;
+  final Unit unit;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final inCity = controller.view.ownCities.containsKey(unit.pos);
+    final cargo = controller.cargoOf(unit);
+    Widget action(IconData icon, String label, VoidCallback onPressed) =>
+        ActionChip(
+          avatar: Icon(icon),
+          label: Text(label),
+          onPressed: onPressed,
+        );
+    final actions = [
+      if (unit.order != null)
+        action(Icons.close, l.cancelOrder, () => controller.order(null)),
+      if (unit.movesLeft > 0 && unit.order == null)
+        action(Icons.redo, l.skip, controller.skip),
+      if (controller.loadable(unit).isNotEmpty)
+        action(Icons.download, l.loadAll, controller.loadAll),
+      if (inCity && cargo.isNotEmpty)
+        action(Icons.upload, l.unloadAll, controller.unloadAll),
+      if (inCity && unit.host != null)
+        action(
+          Icons.logout,
+          l.goAshore,
+          () => controller.send(Unload(unit.id)),
+        ),
+      if (unit.order is! Sentry)
+        action(
+          Icons.shield_outlined,
+          l.sentry,
+          () => controller.order(const Sentry()),
+        ),
+      if (unit.order is! Explore)
+        action(
+          Icons.explore_outlined,
+          l.explore,
+          () => controller.order(const Explore()),
+        ),
+      action(Icons.sync_alt, l.patrol, controller.choosePatrol),
+      action(Icons.delete_outline, l.disband, () async {
+        final sure = await confirm(
+          context,
+          title: l.disbandQuestion,
+          action: l.disband,
+        );
+        if (sure) await controller.disband();
+      }),
+    ];
+    return wide
+        ? Wrap(spacing: 8, children: actions)
+        : SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(spacing: 8, children: actions),
+          );
+  }
+}
