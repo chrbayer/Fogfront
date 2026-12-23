@@ -1,0 +1,234 @@
+import 'dart:convert';
+
+import 'package:empire_core/empire_core.dart';
+import 'package:test/test.dart';
+
+/// Order-independent of the platform: only small integers are involved.
+int checksum(String text) {
+  var a = 1, b = 0;
+  for (final c in text.codeUnits) {
+    a = (a + c) % 65521;
+    b = (b + a) % 65521;
+  }
+  return b * 65536 + a;
+}
+
+Command randomCommand(GameState s, Rng rng) {
+  final me = s.currentPlayer;
+  final units = s.unitsOf(me).toList();
+  final cities = s.cities.values.where((c) => c.owner == me).toList();
+  final any = rng.nextInt(s.grid.size);
+  if (cities.isNotEmpty && rng.chance(15)) {
+    final city = cities[rng.nextInt(cities.length)];
+    if (city.production == null) {
+      // Mostly armies and fighters, or nothing would happen for a long time.
+      final type = rng.chance(60)
+          ? UnitType.values[rng.nextInt(2)]
+          : UnitType.values[rng.nextInt(UnitType.values.length)];
+      return SetProduction(city.pos, type);
+    }
+    return SetRallyPoint(city.pos, rng.chance(50) ? any : null);
+  }
+  if (units.isEmpty || rng.chance(15)) return const EndTurn();
+  final u = units[rng.nextInt(units.length)];
+  final near = s.grid.neighbors(u.pos).toList();
+  return switch (rng.nextInt(12)) {
+    0 => SetOrder(u.id, GoTo(any)),
+    1 => SetOrder(u.id, const Explore()),
+    2 => SetOrder(u.id, Patrol(any, rng.nextInt(s.grid.size))),
+    3 => SetOrder(u.id, const Sentry()),
+    4 => Board(u.id, units[rng.nextInt(units.length)].id),
+    5 => Unload(u.id),
+    6 => const RunOrders(),
+    _ => MoveUnit(u.id, near[rng.nextInt(near.length)]),
+  };
+}
+
+void checkInvariants(GameState s) {
+  final open = <int, int>{};
+  for (final u in s.units.values) {
+    final stats = s.rules[u.type];
+    expect(u.hp, inInclusiveRange(1, stats.hp));
+    expect(u.movesLeft, inInclusiveRange(0, stats.speed));
+    expect(s.players[u.owner].alive, isTrue);
+    if (u.host != null) {
+      final host = s.units[u.host]!;
+      expect(host.pos, u.pos);
+      expect(host.owner, u.owner);
+      expect(s.rules[host.type].hosts, u.type);
+      expect(s.cargoOf(host).length, lessThanOrEqualTo(8));
+      continue;
+    }
+    final city = s.cities[u.pos];
+    if (city != null) {
+      expect(city.owner, u.owner);
+      continue;
+    }
+    if (stats.domain != Domain.air) {
+      expect(
+        s.terrain[u.pos],
+        stats.domain == Domain.land ? Terrain.land : Terrain.sea,
+      );
+    }
+    // Aircraft may be above other own units during their own turn.
+    if (stats.domain != Domain.air || u.owner != s.currentPlayer) {
+      open.update(u.pos, (n) => n + 1, ifAbsent: () => 1);
+    }
+  }
+  expect(open.values.every((n) => n == 1), isTrue);
+}
+
+GameState playRandomly(GameConfig config, int commands, {bool check = false}) {
+  var s = newGame(config);
+  final rng = Rng(config.seed + 1);
+  for (var i = 0; i < commands && s.winner == null; i++) {
+    final command = randomCommand(s, rng);
+    final wire = Command.fromJson(
+      jsonDecode(jsonEncode(command.toJson())) as Map<String, dynamic>,
+    );
+    if (applyCommand(s, s.currentPlayer, wire) case Applied(:final state)) {
+      s = state;
+      if (check) checkInvariants(s);
+    }
+  }
+  return s;
+}
+
+/// Simple player that only builds armies and only uses its own view.
+Command simpleCommand(PlayerView v, Set<int> done) {
+  for (final c in v.ownCities.values) {
+    if (c.production == null) return SetProduction(c.pos, UnitType.army);
+  }
+  for (final u in v.units.values) {
+    if (u.movesLeft == 0 || !done.add(u.id)) continue;
+    for (final n in v.grid.neighbors(u.pos)) {
+      final foreignCity =
+          v.knownCities.containsKey(n) && v.knownCities[n] != v.player;
+      if (foreignCity || v.sightings.containsKey(n)) return MoveUnit(u.id, n);
+    }
+    final targets = [
+      for (final e in v.knownCities.entries)
+        if (e.value != v.player) e.key,
+    ]..sort((a, b) => v.grid.distance(u.pos, a) - v.grid.distance(u.pos, b));
+    for (final t in targets) {
+      for (final n in v.grid.neighbors(t)) {
+        final path = findPath(
+          v.grid,
+          u.pos,
+          n,
+          (p) =>
+              v.terrain[p] == Terrain.land &&
+              (!v.knownCities.containsKey(p) || v.ownCities.containsKey(p)),
+        );
+        if (path != null) return SetOrder(u.id, GoTo(n));
+      }
+    }
+    return SetOrder(u.id, const Explore());
+  }
+  return const EndTurn();
+}
+
+void main() {
+  test('random games never break the basic rules', () {
+    for (var seed = 0; seed < 12; seed++) {
+      playRandomly(
+        GameConfig(
+          seed: seed,
+          players: 2 + seed % 3,
+          width: 24,
+          height: 24,
+          landPercent: 45,
+          cities: 14,
+        ),
+        2500,
+        check: true,
+      );
+    }
+  }, timeout: const Timeout(Duration(minutes: 3)));
+
+  test('saving and loading in between changes nothing', () {
+    const config = GameConfig(seed: 5, width: 24, height: 24);
+    var a = playRandomly(config, 1500);
+    var b = GameState.fromJson(
+      jsonDecode(jsonEncode(a.toJson())) as Map<String, dynamic>,
+    );
+    expect(jsonEncode(b.toJson()), jsonEncode(a.toJson()));
+    final rng = Rng(9);
+    for (var i = 0; i < 500 && a.winner == null; i++) {
+      final command = randomCommand(a, rng);
+      final ra = applyCommand(a, a.currentPlayer, command);
+      final rb = applyCommand(b, b.currentPlayer, command);
+      expect(ra.runtimeType, rb.runtimeType);
+      if (ra is Applied && rb is Applied) (a, b) = (ra.state, rb.state);
+    }
+    expect(jsonEncode(b.toJson()), jsonEncode(a.toJson()));
+  });
+
+  test('the same game has the same result on every platform', () {
+    final s = playRandomly(const GameConfig(seed: 123456789012), 3000);
+    // Update this value only after a deliberate change of rules or maps.
+    expect(checksum(jsonEncode(s.toJson())), 2390279910);
+  });
+
+  test('two simple players finish a game', () {
+    var finished = 0;
+    // Seeds whose starting cities are connected by land: these players build
+    // no ships.
+    const seeds = [0, 2, 4, 5, 6, 7];
+    for (final seed in seeds) {
+      var s = newGame(
+        GameConfig(
+          seed: seed,
+          width: 20,
+          height: 20,
+          landPercent: 60,
+          cities: 8,
+        ),
+      );
+      var done = <int>{};
+      while (s.winner == null && s.turn < 300) {
+        final command = simpleCommand(viewFor(s, s.currentPlayer), done);
+        if (command is EndTurn) done = {};
+        if (applyCommand(s, s.currentPlayer, command) case Applied(
+          :final state,
+        )) {
+          s = state;
+        }
+      }
+      if (s.winner != null) finished++;
+    }
+    expect(finished, seeds.length);
+  }, timeout: const Timeout(Duration(minutes: 3)));
+
+  group('maps', () {
+    test('are reproducible and fair in many configurations', () {
+      for (var seed = 0; seed < 40; seed++) {
+        final config = GameConfig(
+          seed: seed,
+          players: 2 + seed % 3,
+          width: 40 + seed % 21,
+          height: 30,
+          landPercent: 21 + seed,
+        );
+        final s = newGame(config);
+        expect(jsonEncode(newGame(config).toJson()), jsonEncode(s.toJson()));
+        expect(s.cities, hasLength(config.width * 30 ~/ 80));
+        for (var p = 0; p < config.players; p++) {
+          final start = s.cities.values.singleWhere((c) => c.owner == p);
+          expect(s.isCoastal(start.pos), isTrue);
+        }
+      }
+    });
+
+    test('invalid configurations are refused', () {
+      expect(
+        () => newGame(const GameConfig(seed: 1, players: 5)),
+        throwsArgumentError,
+      );
+      expect(
+        () => newGame(const GameConfig(seed: 1, width: 10)),
+        throwsArgumentError,
+      );
+    });
+  });
+}

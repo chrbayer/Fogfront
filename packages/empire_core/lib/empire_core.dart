@@ -1,0 +1,14 @@
+/// Rules, game state and map generator. Pure Dart without input or output.
+library;
+
+export 'src/command.dart';
+export 'src/engine.dart' hide updateKnowledge;
+export 'src/event.dart';
+export 'src/grid.dart';
+export 'src/new_game.dart';
+export 'src/order.dart';
+export 'src/pathfinding.dart';
+export 'src/rng.dart';
+export 'src/ruleset.dart';
+export 'src/state.dart';
+export 'src/view.dart';

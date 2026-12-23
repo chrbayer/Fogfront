@@ -1,0 +1,367 @@
+import 'dart:typed_data';
+
+import 'grid.dart';
+import 'order.dart';
+import 'rng.dart';
+import 'ruleset.dart';
+
+class Unit {
+  Unit({
+    required this.id,
+    required this.owner,
+    required this.type,
+    required this.pos,
+    required this.hp,
+    required this.movesLeft,
+    this.fuel,
+    this.host,
+    this.order,
+  });
+
+  Unit.fromJson(Map<String, dynamic> j)
+    : id = j['id'] as int,
+      owner = j['owner'] as int,
+      type = UnitType.values.byName(j['type'] as String),
+      pos = j['pos'] as int,
+      hp = j['hp'] as int,
+      movesLeft = j['moves'] as int,
+      fuel = j['fuel'] as int?,
+      host = j['host'] as int?,
+      order = switch (j['order']) {
+        null => null,
+        final o => Order.fromJson(o as Map<String, dynamic>),
+      };
+
+  final int id;
+  final int owner;
+  final UnitType type;
+  int pos;
+  int hp;
+  int movesLeft;
+
+  /// Turns left in the air including the current one.
+  int? fuel;
+
+  /// Id of the ship carrying this unit.
+  int? host;
+  Order? order;
+
+  Unit clone() => Unit(
+    id: id,
+    owner: owner,
+    type: type,
+    pos: pos,
+    hp: hp,
+    movesLeft: movesLeft,
+    fuel: fuel,
+    host: host,
+    order: order,
+  );
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'owner': owner,
+    'type': type.name,
+    'pos': pos,
+    'hp': hp,
+    'moves': movesLeft,
+    'fuel': ?fuel,
+    'host': ?host,
+    'order': ?order?.toJson(),
+  };
+}
+
+/// A city. Its position is also its identity.
+class City {
+  City({
+    required this.pos,
+    this.owner,
+    this.production,
+    this.progress = 0,
+    this.repeat = false,
+    this.rallyPoint,
+  });
+
+  City.fromJson(Map<String, dynamic> j)
+    : pos = j['pos'] as int,
+      owner = j['owner'] as int?,
+      production = switch (j['production']) {
+        null => null,
+        final t => UnitType.values.byName(t as String),
+      },
+      progress = j['progress'] as int,
+      repeat = j['repeat'] as bool,
+      rallyPoint = j['rally'] as int?;
+
+  final int pos;
+
+  /// Null for a neutral city.
+  int? owner;
+  UnitType? production;
+
+  /// Turns already spent on the current unit.
+  int progress;
+
+  /// Whether the current production follows a unit of the same type.
+  bool repeat;
+  int? rallyPoint;
+
+  City clone() => City(
+    pos: pos,
+    owner: owner,
+    production: production,
+    progress: progress,
+    repeat: repeat,
+    rallyPoint: rallyPoint,
+  );
+
+  Map<String, dynamic> toJson() => {
+    'pos': pos,
+    'owner': ?owner,
+    'production': ?production?.name,
+    'progress': progress,
+    'repeat': repeat,
+    'rally': ?rallyPoint,
+  };
+}
+
+/// The last thing a player knows about an enemy unit on a field.
+class Sighting {
+  const Sighting(this.owner, this.type, this.turn);
+
+  Sighting.fromJson(Map<String, dynamic> j)
+    : owner = j['owner'] as int,
+      type = UnitType.values.byName(j['type'] as String),
+      turn = j['turn'] as int;
+
+  final int owner;
+  final UnitType type;
+  final int turn;
+
+  Map<String, dynamic> toJson() => {
+    'owner': owner,
+    'type': type.name,
+    'turn': turn,
+  };
+}
+
+class PlayerState {
+  PlayerState({
+    required this.explored,
+    Map<int, Sighting>? sightings,
+    Map<int, int?>? knownCities,
+    this.alive = true,
+    this.nextUnit = 1,
+  }) : sightings = sightings ?? {},
+       knownCities = knownCities ?? {};
+
+  factory PlayerState.fromJson(Map<String, dynamic> j) {
+    final explored = j['explored'] as String;
+    return PlayerState(
+      explored: Uint8List.fromList([
+        for (final c in explored.codeUnits) c == 0x31 ? 1 : 0,
+      ]),
+      sightings: {
+        for (final e in j['sightings'] as List)
+          (e as Map<String, dynamic>)['pos'] as int: Sighting.fromJson(e),
+      },
+      knownCities: {
+        for (final e in j['cities'] as List)
+          (e as Map<String, dynamic>)['pos'] as int: e['owner'] as int?,
+      },
+      alive: j['alive'] as bool,
+      nextUnit: j['nextUnit'] as int,
+    );
+  }
+
+  /// 1 for every field seen so far.
+  final Uint8List explored;
+  final Map<int, Sighting> sightings;
+
+  /// Position to last known owner; null means neutral.
+  final Map<int, int?> knownCities;
+  bool alive;
+  int nextUnit;
+
+  PlayerState clone() => PlayerState(
+    explored: Uint8List.fromList(explored),
+    sightings: {...sightings},
+    knownCities: {...knownCities},
+    alive: alive,
+    nextUnit: nextUnit,
+  );
+
+  // Lists instead of objects with positions as keys: JavaScript would sort
+  // such keys and so change the order.
+  Map<String, dynamic> toJson() => {
+    'explored': explored.join(),
+    'sightings': [
+      for (final e in sightings.entries) {'pos': e.key, ...e.value.toJson()},
+    ],
+    'cities': [
+      for (final e in knownCities.entries) {'pos': e.key, 'owner': e.value},
+    ],
+    'alive': alive,
+    'nextUnit': nextUnit,
+  };
+}
+
+/// The complete truth about a game, including everything hidden.
+///
+/// Treat it as immutable: only `applyCommand` creates new states. Interfaces
+/// and computer players must use `viewFor` instead.
+class GameState {
+  GameState({
+    required this.rules,
+    required this.grid,
+    required this.terrain,
+    required this.cities,
+    required this.units,
+    required this.players,
+    required this.rng,
+    this.turn = 1,
+    this.currentPlayer = 0,
+    this.winner,
+  });
+
+  factory GameState.fromJson(Map<String, dynamic> j) {
+    if (j['format'] != formatVersion) {
+      throw FormatException('Unsupported save format ${j['format']}');
+    }
+    final grid = Grid(j['width'] as int, j['height'] as int);
+    return GameState(
+      rules: RuleSet.byId(j['rules'] as String),
+      grid: grid,
+      terrain: [
+        for (final c in (j['terrain'] as String).codeUnits)
+          c == 0x31 ? Terrain.land : Terrain.sea,
+      ],
+      cities: {
+        for (final c in j['cities'] as List)
+          (c as Map<String, dynamic>)['pos'] as int: City.fromJson(c),
+      },
+      units: {
+        for (final u in j['units'] as List)
+          (u as Map<String, dynamic>)['id'] as int: Unit.fromJson(u),
+      },
+      players: [
+        for (final p in j['players'] as List)
+          PlayerState.fromJson(p as Map<String, dynamic>),
+      ],
+      rng: Rng.fromJson(j['rng'] as List),
+      turn: j['turn'] as int,
+      currentPlayer: j['current'] as int,
+      winner: j['winner'] as int?,
+    );
+  }
+
+  static const formatVersion = 1;
+  static const maxPlayers = 4;
+
+  final RuleSet rules;
+  final Grid grid;
+  final List<Terrain> terrain;
+  final Map<int, City> cities;
+  final Map<int, Unit> units;
+  final List<PlayerState> players;
+  final Rng rng;
+  int turn;
+  int currentPlayer;
+  int? winner;
+
+  GameState clone() => GameState(
+    rules: rules,
+    grid: grid,
+    terrain: terrain,
+    cities: {for (final e in cities.entries) e.key: e.value.clone()},
+    units: {for (final e in units.entries) e.key: e.value.clone()},
+    players: [for (final p in players) p.clone()],
+    rng: rng.clone(),
+    turn: turn,
+    currentPlayer: currentPlayer,
+    winner: winner,
+  );
+
+  Map<String, dynamic> toJson() => {
+    'format': formatVersion,
+    'rules': rules.id,
+    'width': grid.width,
+    'height': grid.height,
+    'terrain': [for (final t in terrain) t == Terrain.land ? '1' : '0'].join(),
+    'cities': [for (final c in cities.values) c.toJson()],
+    'units': [for (final u in units.values) u.toJson()],
+    'players': [for (final p in players) p.toJson()],
+    'rng': rng.toJson(),
+    'turn': turn,
+    'current': currentPlayer,
+    'winner': winner,
+  };
+
+  UnitStats statsOf(Unit unit) => rules[unit.type];
+
+  Iterable<Unit> unitsOf(int player) =>
+      units.values.where((u) => u.owner == player);
+
+  /// Units on a field, without those carried by a ship.
+  Iterable<Unit> unitsAt(int pos) =>
+      units.values.where((u) => u.pos == pos && u.host == null);
+
+  Iterable<Unit> cargoOf(Unit host) =>
+      units.values.where((u) => u.host == host.id);
+
+  int capacityOf(Unit host) {
+    final stats = statsOf(host);
+    return stats.capacityFollowsHp
+        ? stats.capacity * host.hp ~/ stats.hp
+        : stats.capacity;
+  }
+
+  bool canHost(Unit host, Unit guest) =>
+      host.owner == guest.owner &&
+      statsOf(host).hosts == guest.type &&
+      cargoOf(host).length < capacityOf(host);
+
+  bool isCoastal(int pos) =>
+      grid.neighbors(pos).any((n) => terrain[n] == Terrain.sea);
+
+  /// Whether [player] currently sees [pos], or a stealthy unit there.
+  bool sees(int player, int pos, {bool stealth = false}) {
+    for (final c in cities.values) {
+      if (c.owner == player && grid.distance(c.pos, pos) <= rules.citySight) {
+        return true;
+      }
+    }
+    for (final u in units.values) {
+      if (u.owner != player) continue;
+      final stats = statsOf(u);
+      if (stealth && !stats.detectsStealth) continue;
+      if (grid.distance(u.pos, pos) <= stats.sight) return true;
+    }
+    return false;
+  }
+
+  /// What [player] currently sees: for every field 0 for nothing, 1 for
+  /// visible, 3 if stealthy units would be noticed as well.
+  Uint8List visionOf(int player) {
+    final vision = Uint8List(grid.size);
+    void look(int pos, int radius, int level) {
+      final px = grid.x(pos), py = grid.y(pos);
+      for (var y = py - radius; y <= py + radius; y++) {
+        if (y < 0 || y >= grid.height) continue;
+        for (var x = px - radius; x <= px + radius; x++) {
+          if (x >= 0 && x < grid.width) vision[grid.at(x, y)] |= level;
+        }
+      }
+    }
+
+    for (final c in cities.values) {
+      if (c.owner == player) look(c.pos, rules.citySight, 3);
+    }
+    for (final u in units.values) {
+      if (u.owner != player) continue;
+      final stats = statsOf(u);
+      look(u.pos, stats.sight, stats.detectsStealth ? 3 : 1);
+    }
+    return vision;
+  }
+}

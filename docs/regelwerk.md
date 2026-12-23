@@ -13,7 +13,8 @@ Kennzeichnung:
 
 - 2 bis 4 Spieler, Menschen und KI beliebig gemischt. [A]
 - Sieg durch Vernichtung: Es gewinnt, wer als Letzter noch Städte erobern kann. [H]
-- Ausgeschieden ist, wer weder eine Stadt noch eine Armee besitzt. [A]
+- Ausgeschieden ist, wer weder eine Stadt noch eine Armee besitzt. Seine übrigen Einheiten verschwinden. [A]
+- Aufgeben ist jederzeit möglich. Die Städte werden neutral. [A]
 - Die Spieler ziehen nacheinander. Kämpfe werden sofort beim Ziehen ausgewertet. [H]
 - Zugbeginn: Produktion fortschreiben, Reparaturen, Bewegungspunkte auffüllen. [A]
 - Zugende: Treibstoff der Jäger prüfen. [A]
@@ -24,7 +25,8 @@ Kennzeichnung:
 - Klassisches Gelände: Land und Meer, darauf Städte. [A]
 - Größe einstellbar, mindestens 20 x 20. [H] Voreinstellung 60 x 40 für das Handy. [A]
 - Kein Umlauf an den Kartenrändern. [H]
-- Zufallskarte aus Seed, Wasseranteil und Städtezahl. [A]
+- Zufallskarte aus Seed, Landanteil (10 bis 60 %, Vorgabe 35 %) und Städtezahl (Vorgabe: eine je 80 Felder). [A]
+- Alle Meere hängen zusammen, kleine Seen werden zu Land. Der tatsächliche Landanteil liegt daher etwas höher. [A]
 - Jeder Spieler beginnt mit einer Stadt, alle anderen sind neutral. [A]
 - Startstädte liegen an der Küste und möglichst fair verteilt. [A]
 
@@ -34,6 +36,8 @@ Kennzeichnung:
 - Fremde Einheiten sieht man nur in Sichtweite eigener Einheiten und Städte. [H]
 - Erkundetes Gelände bleibt sichtbar, fremde Einheiten und Stadtbesitzer als letzter bekannter Stand. [A]
 - Sichtweite: alle 1 Feld. [A] **Das Handbuch nennt keine Werte.**
+- Den Typ gesichteter Einheiten sieht man sofort, die Besatzung fremder Städte nie. [A]
+- Wer eine Stadt verliert, erfährt es immer. [A]
 - U-Boote werden nur von Städten, Zerstörern, Kreuzern und U-Booten gesehen. [H]
 
 ## Einheiten [H]
@@ -51,7 +55,9 @@ Kennzeichnung:
 
 Bauzeiten gelten in Zügen.
 
-- Beschädigte Träger tragen so viele Jäger, wie sie Trefferpunkte haben. [A]
+- Beschädigte Träger tragen so viele Jäger, wie sie Trefferpunkte haben. [A] Bereits geladene Jäger bleiben an Bord. [A]
+- Einsteigen auf See kostet einen Bewegungspunkt, Laden und Entladen in einer Stadt nichts. [A]
+- Truppen an Bord dürfen direkt vom Schiff aus angreifen. [A]
 - Jäger tanken in eigenen Städten und auf Trägern. [H]
 
 ## Produktion
@@ -60,12 +66,13 @@ Bauzeiten gelten in Zügen.
 - Schiffe können nur Küstenstädte bauen. [A]
 - Folgebauten desselben Typs dauern rund ein Sechstel kürzer. [H] Also 5, 10, 20, 20, 25, 30, 40 und 50 Züge in der Reihenfolge der Tabelle. [A]
 - Ein Wechsel des Typs verwirft den Fortschritt. [A]
+- Neue und eroberte Städte bauen nichts, bis der Besitzer etwas wählt. [A]
 - Nicht aktiv: Stadteffizienz, Spezialisierung, Produktionsbremse, Nachschub. [H]
 
 ## Stapeln
 
 - Auf einem offenen Feld steht am Zugende höchstens eine Einheit. [H]
-- Jäger dürfen Bodeneinheiten überfliegen, aber nicht dort enden. [H]
+- Jäger dürfen Bodeneinheiten überfliegen, aber nicht dort enden. [H] Am Zugende weichen sie mit ihrer Restbewegung auf das nächste freie Feld aus; ist keines erreichbar, gehen sie verloren. [A]
 - In Städten ist die Zahl der Einheiten unbegrenzt. [A]
 
 ## Kampf
@@ -83,14 +90,18 @@ Bauzeiten gelten in Zügen.
 - Eine angreifende Armee wird immer verbraucht. Gewinnt sie, gehört die Stadt dem Angreifer. [H]
 - Bei Eroberung werden alle Einheiten in der Stadt zerstört. [H] Laut Handbuch ist das eine Neuerung der Combined Edition.
 - Die Stadt verteidigt sich mit 1 Trefferpunkt, die Chance beträgt also 50 %. [A]
-- Jäger können Städte bombardieren: Bei Erfolg wird eine Einheit darin zerstört oder die Produktion zurückgesetzt. [H] Verteilung der beiden Fälle offen. [A]
+- Jäger können Städte bombardieren: Bei Erfolg wird eine Einheit darin zerstört oder die Produktion zurückgesetzt. [H] Erfolgschance 50 %; sind Einheiten in der Stadt, trifft es zu 50 % eine davon. [A] Neutrale Städte sind kein Ziel. [A]
 - Schiffe können Städte nicht angreifen. [A]
 
 ## Befehle
 
-Bewegen, Ziel anfliegen/anfahren, Wache, Warten, Überspringen, Patrouille, Erkunden,
-Laden/Entladen, Auflösen, Sammelpunkt für neue Einheiten einer Stadt.
-Befehle über mehrere Züge halten an, sobald ein Gegner in Sicht kommt.
+Umgesetzt: Bewegen, Ziel ansteuern, Wache, Patrouille, Erkunden, Laden/Entladen,
+Auflösen, Sammelpunkt für neue Einheiten einer Stadt. Warten und Überspringen sind
+reine Bedienung und gehören in die App.
+
+- Dauerbefehle greifen nie an und enden, sobald ein neuer Gegner in Sichtweite der Einheit kommt. [A]
+- Jäger brechen einen Dauerbefehl ab, bevor die sichere Rückkehr unmöglich wird. [A]
+- Dauerbefehle laufen spätestens beim Beenden des Zuges. [A]
 
 ## Offene Punkte
 

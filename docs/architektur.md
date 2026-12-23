@@ -30,7 +30,7 @@ docs/
 ## Regelkern
 
 ```
-apply(Zustand, Befehl) -> neuer Zustand + Ereignisse | Regelverstoß
+applyCommand(Zustand, Spieler, Befehl) -> neuer Zustand + Ereignisse je Spieler | Regelverstoß
 viewFor(Zustand, Spieler) -> Spielersicht
 ```
 
@@ -39,6 +39,7 @@ viewFor(Zustand, Spieler) -> Spielersicht
 - **Deterministisch:** Derselbe Startzustand und dieselben Befehle ergeben dasselbe Spiel. Das ermöglicht Wiederholungen und einfache Fehlersuche.
 - **Eigener Zufallsgenerator**, dessen Zustand zum Spielzustand gehört. `dart:math` garantiert keine gleichbleibenden Folgen über Versionen. Er muss nativ und im Web gleich rechnen; ganze Zahlen sind in JavaScript nur bis 53 Bit exakt.
 - Spielstände und Regelsätze tragen eine Versionsnummer.
+- Ereignisse entstehen getrennt je Spieler und enthalten nur, was dieser wissen darf. Einheitennummern werden je Spieler gezählt, damit sie nichts verraten.
 - App und KI arbeiten nur mit der Spielersicht, nie mit dem vollen Zustand.
 
 ## Spielmodi
@@ -58,8 +59,8 @@ Lokale Modi laufen vollständig offline.
 
 - Beendet ein Spieler seinen Zug, ist **sofort** der nächste dran. Die Frist ist nur die Obergrenze.
 - Sie ist pro Partie einstellbar, Vorgabe 24 Stunden.
-- Bei Ablauf beendet der Server den Zug. Bereits gesendete Befehle gelten, Produktion und Dauerbefehle laufen weiter. *(Vorschlag)*
-- Nach drei versäumten Zügen in Folge übernimmt die KI, bis der Spieler zurückkehrt. *(Vorschlag)*
+- Bei Ablauf beendet der Server den Zug. Bereits gesendete Befehle gelten, Produktion und Dauerbefehle laufen weiter.
+- Nach drei versäumten Zügen in Folge übernimmt die KI, bis der Spieler zurückkehrt.
 - Fristen stehen in der Datenbank und überstehen einen Neustart.
 
 ## Server
@@ -87,6 +88,11 @@ Lokale Modi laufen vollständig offline.
 - Grafik, Ton und Schriften selbst erstellt oder frei lizenziert. Material aus Empire Deluxe scheidet aus, es darf nur nichtkommerziell genutzt werden.
 - Vor der Veröffentlichung braucht das Spiel einen eigenen Namen: *Empire Deluxe* ist laut Lizenztext eine eingetragene Marke.
 
+## Bekannte Grenzen
+
+- Karten ab 100 x 60 mit 60 % Land brauchen beim Erzeugen auf dem Desktop bis zu mehrere Sekunden. Die Voreinstellung braucht etwa 30 ms.
+- Jeder Befehl kopiert den Spielzustand. Bei rund 250 Einheiten kostete ein Befehl samt Sicht im Desktop-Test etwa 5 ms.
+
 ## Tests
 
 - Regelkern: Unit-Tests je Regel, dazu zufällige Partien, die Grundregeln wie „höchstens eine Einheit pro Feld“ prüfen.
@@ -97,7 +103,7 @@ Lokale Modi laufen vollständig offline.
 
 ## Meilensteine
 
-1. **Regelkern:** Karte, Einheiten, Bewegung, Kampf, Produktion, Sicht; KI-freie Partie per Test spielbar
+1. **Regelkern** *(fertig)*: Karte, Einheiten, Bewegung, Kampf, Produktion, Sicht; KI-freie Partie per Test spielbar
 2. **App mit Hotseat:** auf Android spielbar, mit Speichern und Laden
 3. **Einzelspieler:** erste KI
 4. **Online:** Konten, Einladungen, Live-Partien

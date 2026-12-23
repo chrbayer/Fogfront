@@ -1,0 +1,139 @@
+import 'order.dart';
+import 'ruleset.dart';
+
+/// Something a player wants to do. The only way to change a game.
+sealed class Command {
+  const Command();
+
+  Map<String, dynamic> toJson();
+
+  static Command fromJson(Map<String, dynamic> j) => switch (j['cmd']) {
+    'move' => MoveUnit(j['unit'] as int, j['to'] as int),
+    'order' => SetOrder(j['unit'] as int, switch (j['order']) {
+      null => null,
+      final o => Order.fromJson(o as Map<String, dynamic>),
+    }),
+    'board' => Board(j['unit'] as int, j['host'] as int),
+    'unload' => Unload(j['unit'] as int),
+    'disband' => Disband(j['unit'] as int),
+    'produce' => SetProduction(j['city'] as int, switch (j['type']) {
+      null => null,
+      final t => _unitType(t as String),
+    }),
+    'rally' => SetRallyPoint(j['city'] as int, j['to'] as int?),
+    'runOrders' => const RunOrders(),
+    'endTurn' => const EndTurn(),
+    'resign' => const Resign(),
+    final other => throw FormatException('Unknown command "$other"'),
+  };
+
+  static UnitType _unitType(String name) =>
+      UnitType.values.asNameMap()[name] ??
+      (throw FormatException('Unknown unit type "$name"'));
+}
+
+/// Move one step to a neighbouring field, attack it, or board a ship there.
+class MoveUnit extends Command {
+  const MoveUnit(this.unit, this.to);
+  final int unit;
+  final int to;
+  @override
+  Map<String, dynamic> toJson() => {'cmd': 'move', 'unit': unit, 'to': to};
+}
+
+/// Give a standing order and carry it out as far as possible this turn.
+class SetOrder extends Command {
+  const SetOrder(this.unit, this.order);
+  final int unit;
+  final Order? order;
+  @override
+  Map<String, dynamic> toJson() => {
+    'cmd': 'order',
+    'unit': unit,
+    'order': order?.toJson(),
+  };
+}
+
+/// Load a unit onto a ship on the same field, usually in a city.
+class Board extends Command {
+  const Board(this.unit, this.host);
+  final int unit;
+  final int host;
+  @override
+  Map<String, dynamic> toJson() => {'cmd': 'board', 'unit': unit, 'host': host};
+}
+
+/// Put a carried unit ashore in the city its ship is in.
+class Unload extends Command {
+  const Unload(this.unit);
+  final int unit;
+  @override
+  Map<String, dynamic> toJson() => {'cmd': 'unload', 'unit': unit};
+}
+
+/// Remove an own unit, including everything it carries.
+class Disband extends Command {
+  const Disband(this.unit);
+  final int unit;
+  @override
+  Map<String, dynamic> toJson() => {'cmd': 'disband', 'unit': unit};
+}
+
+/// Choose what a city builds. Changing the type discards all progress.
+class SetProduction extends Command {
+  const SetProduction(this.city, this.type);
+  final int city;
+  final UnitType? type;
+  @override
+  Map<String, dynamic> toJson() => {
+    'cmd': 'produce',
+    'city': city,
+    'type': type?.name,
+  };
+}
+
+/// Send every new unit of a city to [to].
+class SetRallyPoint extends Command {
+  const SetRallyPoint(this.city, this.to);
+  final int city;
+  final int? to;
+  @override
+  Map<String, dynamic> toJson() => {'cmd': 'rally', 'city': city, 'to': to};
+}
+
+/// Carry out all standing orders now. [EndTurn] does this as well.
+class RunOrders extends Command {
+  const RunOrders();
+  @override
+  Map<String, dynamic> toJson() => {'cmd': 'runOrders'};
+}
+
+class EndTurn extends Command {
+  const EndTurn();
+  @override
+  Map<String, dynamic> toJson() => {'cmd': 'endTurn'};
+}
+
+/// Give up. The only command allowed outside the own turn.
+class Resign extends Command {
+  const Resign();
+  @override
+  Map<String, dynamic> toJson() => {'cmd': 'resign'};
+}
+
+/// Why a command was rejected.
+enum Violation {
+  gameOver,
+  notYourTurn,
+  unknownUnit,
+  unknownCity,
+  noMovesLeft,
+  notAdjacent,
+  impassable,
+  occupied,
+  cannotAttack,
+  cannotBoard,
+  notInCity,
+  notCoastal,
+  invalidTarget,
+}
