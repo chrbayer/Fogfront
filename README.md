@@ -2,7 +2,10 @@
 
 Rundenbasiertes Strategiespiel nach dem Vorbild von *Empire: Wargame of the Century*.
 
-**Status:** Planung. Spielkonzept und Architektur sind noch nicht festgelegt.
+**Status:** Planung. Es gibt noch keinen Code.
+
+- [Regelwerk](docs/regelwerk.md)
+- [Architektur](docs/architektur.md)
 
 ## Plattformen
 
@@ -14,5 +17,5 @@ Rundenbasiertes Strategiespiel nach dem Vorbild von *Empire: Wargame of the Cent
 
 - Einzelspieler
 - Hotseat an einem Gerät
-- Online über Server, Zug um Zug
-- Asynchron über Server, etwa ein Zug pro 24 Stunden
+- Online über Server, live Zug um Zug
+- Asynchron über Server, mit einstellbarer Zugfrist (Vorgabe 24 Stunden)
