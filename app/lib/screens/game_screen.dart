@@ -103,8 +103,9 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
 
   // ---------------------------------------------------------------- Messages
 
-  void _showNews(List<GameEvent> events) {
-    final lines = _describe(events);
+  void _showNews(List<GameEvent> events) => _addNews(_describe(events));
+
+  void _addNews(List<({String text, int? pos})> lines) {
     if (lines.isEmpty) return;
     _newsTimer?.cancel();
     _newsTimer = Timer(const Duration(seconds: 5), () {
@@ -292,7 +293,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     });
   }
 
-  Future<void> _endTurn() async {
+  Future<void> _endTurn({bool untilEvent = false}) async {
     final l = AppLocalizations.of(context);
     final w = _controller.warnings;
     final lines = [
@@ -309,7 +310,13 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       );
       if (!sure) return;
     }
-    await _controller.endTurn();
+    await _controller.endTurn(untilEvent: untilEvent);
+    if (!mounted || _session.locked || _session.isOver) return;
+    // Nobody else had anything to do, so the device stays here.
+    if (_describe(_session.report).isEmpty) {
+      _addNews([(text: l.yourTurnAgain(_session.turn), pos: null)]);
+    }
+    await _startTurn();
   }
 
   // ---------------------------------------------------------------- Keyboard
@@ -395,6 +402,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     final panel = UnitPanel(
       controller: _controller,
       onEndTurn: _endTurn,
+      onFastForward: () => _endTurn(untilEvent: true),
       wide: wide,
     );
     return Focus(

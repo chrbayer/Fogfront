@@ -29,7 +29,9 @@ Command randomCommand(GameState s, Rng rng) {
     }
     return SetRallyPoint(city.pos, rng.chance(50) ? any : null);
   }
-  if (units.isEmpty || rng.chance(15)) return const EndTurn();
+  if (units.isEmpty || rng.chance(15)) {
+    return EndTurn(untilEvent: rng.chance(30));
+  }
   final u = units[rng.nextInt(units.length)];
   final near = s.grid.neighbors(u.pos).toList();
   return switch (rng.nextInt(12)) {
@@ -180,7 +182,7 @@ void main() {
   test('the same game has the same result on every platform', () {
     final s = playRandomly(const GameConfig(seed: 123456789012), 3000);
     // Update this value only after a deliberate change of rules or maps.
-    expect(checksum(jsonEncode(s.toJson())), 2390279910);
+    expect(checksum(jsonEncode(s.toJson())), 3720670942);
   });
 
   test('two simple players finish a game', () {

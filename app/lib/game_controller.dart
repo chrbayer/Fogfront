@@ -322,7 +322,9 @@ class GameController extends ChangeNotifier {
         .length,
   );
 
-  Future<void> endTurn() => send(const EndTurn());
+  /// With [untilEvent], standing orders go on until something happens.
+  Future<void> endTurn({bool untilEvent = false}) =>
+      send(EndTurn(untilEvent: untilEvent));
 
   @override
   void dispose() {

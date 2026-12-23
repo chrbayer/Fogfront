@@ -16,6 +16,7 @@ class GameConfig {
     this.landPercent = 35,
     this.cities,
     this.rules = RuleSet.standard,
+    this.skipIdle = true,
   });
 
   /// Same configuration, same map and same dice.
@@ -28,6 +29,9 @@ class GameConfig {
   /// Number of cities, by default one per 80 fields.
   final int? cities;
   final RuleSet rules;
+
+  /// Whether turns are skipped while a player has no units to command.
+  final bool skipIdle;
 }
 
 /// Creates a random map and places every player in a coastal city.
@@ -70,6 +74,7 @@ GameState newGame(GameConfig config) {
           PlayerState(explored: Uint8List(grid.size)),
       ],
       rng: rng,
+      skipIdle: config.skipIdle,
     );
     for (var i = 0; i < starts.length; i++) {
       state.cities[starts[i]]!.owner = i;

@@ -87,6 +87,8 @@ extension GameTexts on AppLocalizations {
         return evSighted(unitName(type), names[owner]);
       case CityDiscovered():
         return evDiscovered;
+      case TurnsSkipped(:final count):
+        return evSkipped(count);
       case PlayerEliminated(:final player):
         return evEliminated(names[player]);
     }
@@ -103,5 +105,5 @@ int? positionOf(GameEvent event) => switch (event) {
   OrderHalted(:final pos) => pos,
   EnemySighted(:final pos) => pos,
   CityDiscovered(:final city) => city,
-  TurnStarted() || PlayerEliminated() || GameWon() => null,
+  TurnStarted() || TurnsSkipped() || PlayerEliminated() || GameWon() => null,
 };

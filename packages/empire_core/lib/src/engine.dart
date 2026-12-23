@@ -60,11 +60,20 @@ class _Engine {
 
   Never _reject(Violation reason) => throw _Reject(reason);
 
-  void _tell(int player, GameEvent event) => events[player].add(event);
+  void _tell(int player, GameEvent event) {
+    events[player].add(event);
+    // A new unit asks for an order itself unless the city gave it one.
+    if (event is! UnitMoved &&
+        event is! UnitBuilt &&
+        event is! TurnStarted &&
+        event is! TurnsSkipped) {
+      s.players[player].news = true;
+    }
+  }
 
   void _tellAll(GameEvent event) {
-    for (final list in events) {
-      list.add(event);
+    for (var p = 0; p < s.players.length; p++) {
+      _tell(p, event);
     }
   }
 
@@ -132,8 +141,13 @@ class _Engine {
         c.rallyPoint = to;
       case RunOrders():
         _runOrders(player);
-      case EndTurn():
-        _endTurn(player);
+      case EndTurn(:final untilEvent):
+        s.players[player]
+          ..untilEvent = untilEvent
+          ..news = false;
+        _finishTurn(player);
+        // Losing the last units already passes the turn on.
+        if (s.winner == null && s.currentPlayer == player) _nextPlayer();
       case Resign():
         _eliminate(player);
     }
@@ -461,15 +475,53 @@ class _Engine {
 
   // ------------------------------------------------------------------- Turns
 
-  void _endTurn(int player) {
+  void _finishTurn(int player) {
     _runOrders(player);
     for (final u in s.unitsOf(player).toList()) {
       if (u.fuel != null) _landOrBurnFuel(u);
     }
     look();
     _checkSurvival();
-    // Losing the last units already passes the turn on.
-    if (s.winner == null && s.currentPlayer == player) _nextPlayer();
+  }
+
+  /// Limits how long a player can be away, and keeps players who all wait for
+  /// something to happen from waiting forever.
+  static const _maxSkipped = 20;
+
+  /// Whether nobody needs to ask [player] for anything this turn.
+  bool _canSkip(int player) {
+    final me = s.players[player];
+    if (me.news || me.skipped >= _maxSkipped) return false;
+    if (s.cities.values.any((c) => c.owner == player && c.production == null)) {
+      return false;
+    }
+    final units = s.unitsOf(player);
+    if (units.isEmpty) return me.untilEvent || s.skipIdle;
+    // Cargo travels with its ship and needs no order of its own.
+    return me.untilEvent &&
+        units.every((u) => u.host != null || (u.order != null && !_falling(u)));
+  }
+
+  /// Whether an aircraft crashes unless it lands this turn.
+  bool _falling(Unit u) => u.fuel == 1 && s.cities[u.pos]?.owner != u.owner;
+
+  /// Plays the turn of [player] without them if possible. Returns whether the
+  /// next player is up.
+  bool _playedAlone(int player) {
+    final me = s.players[player];
+    if (_canSkip(player)) {
+      _runOrders(player);
+      if (_canSkip(player)) {
+        me.skipped++;
+        _finishTurn(player);
+        return s.winner == null && s.currentPlayer == player;
+      }
+    }
+    if (me.skipped > 0) _tell(player, TurnsSkipped(me.skipped));
+    me
+      ..skipped = 0
+      ..untilEvent = false;
+    return false;
   }
 
   void _landOrBurnFuel(Unit u) {
@@ -500,14 +552,16 @@ class _Engine {
 
   void _nextPlayer() {
     do {
-      s.currentPlayer++;
-      if (s.currentPlayer == s.players.length) {
-        s.currentPlayer = 0;
-        s.turn++;
-      }
-    } while (!s.players[s.currentPlayer].alive);
-    _tellAll(TurnStarted(s.currentPlayer, s.turn));
-    _beginTurn(s.currentPlayer);
+      do {
+        s.currentPlayer++;
+        if (s.currentPlayer == s.players.length) {
+          s.currentPlayer = 0;
+          s.turn++;
+        }
+      } while (!s.players[s.currentPlayer].alive);
+      _tellAll(TurnStarted(s.currentPlayer, s.turn));
+      _beginTurn(s.currentPlayer);
+    } while (_playedAlone(s.currentPlayer));
   }
 
   void _beginTurn(int player) {

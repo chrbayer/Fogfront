@@ -203,13 +203,21 @@
       }
     }
   },
+  "fastForward": "Fast forward",
+  "fastForwardHint": "End the turn and carry out standing orders until something happens",
+  "yourTurnAgain": "Turn {n}: it is your turn again.",
+  "@yourTurnAgain": {"placeholders": {"n": {"type": "int"}}},
+  "evSkipped": "{n, plural, =1{1 turn} other{{n} turns}} skipped",
+  "@evSkipped": {"placeholders": {"n": {"type": "int"}}},
+  "skipIdle": "Skip empty turns",
+  "skipIdleHint": "While a player has no units and all their cities are building",
   "report": "Report",
   "reportEmpty": "Nothing happened since your last turn.",
   "close": "Close",
   "resign": "Resign",
   "resignQuestion": "Give up? Your units disappear and your cities become neutral.",
   "help": "How to play",
-  "helpText": "Tap a field next to the unit to move or attack.\n\nTap a field further away to see the route, tap it again to go.\n\nTouch and hold a city or unit to open it.\n\nDrag to move the map, pinch to zoom.\n\nArmies capture cities and are used up doing so. Fighters must land in a city or on a carrier in time.",
+  "helpText": "Tap a field next to the unit to move or attack.\n\nTap a field further away to see the route, tap it again to go.\n\nTouch and hold a city or unit to open it.\n\nDrag to move the map, pinch to zoom.\n\n“Fast forward” ends the turn and keeps carrying out standing orders until something happens or a unit needs an order.\n\nArmies capture cities and are used up doing so. Fighters must land in a city or on a carrier in time.",
   "seenInTurn": "{unit} of {name}, seen in turn {n}",
   "@seenInTurn": {
     "placeholders": {

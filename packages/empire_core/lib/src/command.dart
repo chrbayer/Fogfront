@@ -22,7 +22,7 @@ sealed class Command {
     }),
     'rally' => SetRallyPoint(j['city'] as int, j['to'] as int?),
     'runOrders' => const RunOrders(),
-    'endTurn' => const EndTurn(),
+    'endTurn' => EndTurn(untilEvent: j['untilEvent'] == true),
     'resign' => const Resign(),
     final other => throw FormatException('Unknown command "$other"'),
   };
@@ -109,9 +109,16 @@ class RunOrders extends Command {
 }
 
 class EndTurn extends Command {
-  const EndTurn();
+  const EndTurn({this.untilEvent = false});
+
+  /// Also play the following turns with standing orders only, until something
+  /// happens or a unit or city needs an order.
+  final bool untilEvent;
   @override
-  Map<String, dynamic> toJson() => {'cmd': 'endTurn'};
+  Map<String, dynamic> toJson() => {
+    'cmd': 'endTurn',
+    if (untilEvent) 'untilEvent': true,
+  };
 }
 
 /// Give up. The only command allowed outside the own turn.

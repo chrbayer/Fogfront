@@ -14,11 +14,15 @@ class UnitPanel extends StatelessWidget {
     super.key,
     required this.controller,
     required this.onEndTurn,
+    required this.onFastForward,
     this.wide = false,
   });
 
   final GameController controller;
   final VoidCallback onEndTurn;
+
+  /// Ends the turn and lets standing orders go on until something happens.
+  final VoidCallback onFastForward;
 
   /// Whether there is room for several rows of actions.
   final bool wide;
@@ -53,10 +57,20 @@ class UnitPanel extends StatelessWidget {
               Row(
                 children: [
                   Expanded(
-                    child: OutlinedButton(
-                      onPressed: waiting > 0 ? controller.selectNext : null,
-                      child: Text(l.nextUnit(waiting), maxLines: 1),
-                    ),
+                    child: waiting > 0
+                        ? OutlinedButton(
+                            onPressed: controller.selectNext,
+                            child: Text(l.nextUnit(waiting), maxLines: 1),
+                          )
+                        : Tooltip(
+                            message: l.fastForwardHint,
+                            child: OutlinedButton(
+                              onPressed: controller.view.isMyTurn
+                                  ? onFastForward
+                                  : null,
+                              child: Text(l.fastForward, maxLines: 1),
+                            ),
+                          ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(

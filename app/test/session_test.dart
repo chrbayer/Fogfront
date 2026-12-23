@@ -41,6 +41,24 @@ void main() {
     expect(loaded.view.units, hasLength(1));
   });
 
+  test('a player whose opponent has nothing to do keeps the device', () async {
+    final s = newSession();
+    await s.unlock();
+    await s.send(SetProduction(s.view.ownCities.keys.first, UnitType.army));
+    await s.send(const EndTurn());
+    await s.unlock();
+    await s.send(SetProduction(s.view.ownCities.keys.first, UnitType.fighter));
+    await s.send(const EndTurn());
+    expect((s.turn, s.view.player, s.locked), (7, 0, true));
+    await s.unlock();
+    expect(s.report.whereType<UnitBuilt>(), hasLength(1));
+    expect(s.report.whereType<TurnsSkipped>().single.count, 5);
+    await s.send(const EndTurn());
+    expect((s.turn, s.view.player, s.locked), (8, 0, false));
+    expect(s.report.whereType<UnitBuilt>(), isEmpty);
+    expect(s.view.units, hasLength(1));
+  });
+
   test('saved games are listed, damaged ones cannot be loaded', () async {
     final storage = MemoryStorage();
     final store = SaveStore(storage);

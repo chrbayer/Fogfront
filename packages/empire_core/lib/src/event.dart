@@ -51,6 +51,7 @@ sealed class GameEvent {
       'sighted' => EnemySighted(number('owner'), type('type'), number('pos')),
       'discovered' => CityDiscovered(number('city'), optional('owner')),
       'turn' => TurnStarted(number('player'), number('turn')),
+      'skipped' => TurnsSkipped(number('count')),
       'eliminated' => PlayerEliminated(number('player')),
       'won' => GameWon(number('player')),
       final other => throw FormatException('Unknown event "$other"'),
@@ -228,6 +229,14 @@ class TurnStarted extends GameEvent {
     'player': player,
     'turn': turn,
   };
+}
+
+/// The player's last [count] turns were played without them.
+class TurnsSkipped extends GameEvent {
+  const TurnsSkipped(this.count);
+  final int count;
+  @override
+  Map<String, dynamic> toJson() => {'event': 'skipped', 'count': count};
 }
 
 class PlayerEliminated extends GameEvent {

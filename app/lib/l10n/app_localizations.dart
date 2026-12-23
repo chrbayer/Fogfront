@@ -587,6 +587,42 @@ abstract class AppLocalizations {
   /// **'{n, plural, =1{1 fighter will} other{{n} fighters will}} crash without fuel.'**
   String warnFuel(int n);
 
+  /// No description provided for @fastForward.
+  ///
+  /// In en, this message translates to:
+  /// **'Fast forward'**
+  String get fastForward;
+
+  /// No description provided for @fastForwardHint.
+  ///
+  /// In en, this message translates to:
+  /// **'End the turn and carry out standing orders until something happens'**
+  String get fastForwardHint;
+
+  /// No description provided for @yourTurnAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn {n}: it is your turn again.'**
+  String yourTurnAgain(int n);
+
+  /// No description provided for @evSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 turn} other{{n} turns}} skipped'**
+  String evSkipped(int n);
+
+  /// No description provided for @skipIdle.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip empty turns'**
+  String get skipIdle;
+
+  /// No description provided for @skipIdleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'While a player has no units and all their cities are building'**
+  String get skipIdleHint;
+
   /// No description provided for @report.
   ///
   /// In en, this message translates to:
@@ -626,7 +662,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpText.
   ///
   /// In en, this message translates to:
-  /// **'Tap a field next to the unit to move or attack.\n\nTap a field further away to see the route, tap it again to go.\n\nTouch and hold a city or unit to open it.\n\nDrag to move the map, pinch to zoom.\n\nArmies capture cities and are used up doing so. Fighters must land in a city or on a carrier in time.'**
+  /// **'Tap a field next to the unit to move or attack.\n\nTap a field further away to see the route, tap it again to go.\n\nTouch and hold a city or unit to open it.\n\nDrag to move the map, pinch to zoom.\n\n“Fast forward” ends the turn and keeps carrying out standing orders until something happens or a unit needs an order.\n\nArmies capture cities and are used up doing so. Fighters must land in a city or on a carrier in time.'**
   String get helpText;
 
   /// No description provided for @seenInTurn.

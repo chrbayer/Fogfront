@@ -42,6 +42,7 @@ class _NewGameScreenState extends State<NewGameScreen> {
   int _players = 2;
   _MapSize _size = _MapSize.medium;
   int _land = 35;
+  bool _skipIdle = true;
   bool _busy = false;
 
   @override
@@ -63,6 +64,7 @@ class _NewGameScreenState extends State<NewGameScreen> {
         width: _size.width,
         height: _size.height,
         landPercent: _land,
+        skipIdle: _skipIdle,
       ),
     );
     if (!mounted) return;
@@ -155,7 +157,15 @@ class _NewGameScreenState extends State<NewGameScreen> {
                   selected: {_land},
                   onSelectionChanged: (s) => setState(() => _land = s.first),
                 ),
-                const SizedBox(height: 32),
+                const SizedBox(height: 16),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(l.skipIdle),
+                  subtitle: Text(l.skipIdleHint),
+                  value: _skipIdle,
+                  onChanged: (v) => setState(() => _skipIdle = v),
+                ),
+                const SizedBox(height: 16),
                 FilledButton(
                   onPressed: _busy ? null : _start,
                   style: FilledButton.styleFrom(

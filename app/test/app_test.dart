@@ -62,6 +62,58 @@ void main() {
     expect(find.text('Gespeicherte Spiele'), findsOneWidget);
   });
 
+  testWidgets('fast forward lets an explorer go on without handover', (
+    tester,
+  ) async {
+    final store = SaveStore(MemoryStorage());
+    final session = newSession();
+    await session.unlock();
+    await session.send(
+      SetProduction(session.view.ownCities.keys.first, UnitType.army),
+    );
+    await session.send(const EndTurn());
+    await session.unlock();
+    // The opponent is busy for a long time.
+    await session.send(
+      SetProduction(session.view.ownCities.keys.first, UnitType.battleship),
+    );
+    await session.send(const EndTurn());
+    await store.save(session);
+    tester.view
+      ..physicalSize = const Size(400, 860)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      EmpireApp(store: store, locale: const Locale('de')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Anna, Ben'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Zug beginnen'));
+    await tester.pumpAndSettle();
+    expect(find.text('5 Züge übersprungen'), findsOneWidget);
+    await tester.tapAt(const Offset(200, 20));
+    await tester.pumpAndSettle();
+    expect(find.text('Vorspulen'), findsNothing);
+    await tester.tap(find.text('Wache'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Vorspulen'));
+    await tester.pumpAndSettle();
+    // The next army is ready five turns later.
+    expect(find.text('4 Züge übersprungen'), findsOneWidget);
+    expect(find.text('Gebaut: Armee'), findsOneWidget);
+    expect(find.text('Zug beginnen'), findsNothing);
+    expect(find.byType(MapView), findsOneWidget);
+    await tester.tapAt(const Offset(200, 20));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Wache'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Zug beenden'));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('Zug 13: Du bist gleich wieder dran.'), findsOneWidget);
+    await tester.pumpAndSettle(const Duration(seconds: 6));
+  });
+
   testWidgets('idle cities cause a question before the turn ends', (
     tester,
   ) async {
@@ -107,6 +159,10 @@ void main() {
       await tester.tap(find.text('Zug beginnen'));
       await tester.pumpAndSettle();
       expect(find.text('Armee'), findsOneWidget);
+      await tester.ensureVisible(find.text('Wache'));
+      await tester.tap(find.text('Wache'));
+      await tester.pumpAndSettle();
+      expect(find.text('Vorspulen'), findsOneWidget);
       await tester.tap(find.byTooltip('Städte'));
       await tester.pumpAndSettle();
       await tester.tap(find.byType(ListTile).at(1));

@@ -332,6 +332,36 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get fastForward => 'Fast forward';
+
+  @override
+  String get fastForwardHint =>
+      'End the turn and carry out standing orders until something happens';
+
+  @override
+  String yourTurnAgain(int n) {
+    return 'Turn $n: it is your turn again.';
+  }
+
+  @override
+  String evSkipped(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n turns',
+      one: '1 turn',
+    );
+    return '$_temp0 skipped';
+  }
+
+  @override
+  String get skipIdle => 'Skip empty turns';
+
+  @override
+  String get skipIdleHint =>
+      'While a player has no units and all their cities are building';
+
+  @override
   String get report => 'Report';
 
   @override
@@ -352,7 +382,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpText =>
-      'Tap a field next to the unit to move or attack.\n\nTap a field further away to see the route, tap it again to go.\n\nTouch and hold a city or unit to open it.\n\nDrag to move the map, pinch to zoom.\n\nArmies capture cities and are used up doing so. Fighters must land in a city or on a carrier in time.';
+      'Tap a field next to the unit to move or attack.\n\nTap a field further away to see the route, tap it again to go.\n\nTouch and hold a city or unit to open it.\n\nDrag to move the map, pinch to zoom.\n\n“Fast forward” ends the turn and keeps carrying out standing orders until something happens or a unit needs an order.\n\nArmies capture cities and are used up doing so. Fighters must land in a city or on a carrier in time.';
 
   @override
   String seenInTurn(String unit, String name, int n) {

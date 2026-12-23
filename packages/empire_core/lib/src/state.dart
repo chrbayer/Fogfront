@@ -152,6 +152,9 @@ class PlayerState {
     Map<int, int?>? knownCities,
     this.alive = true,
     this.nextUnit = 1,
+    this.untilEvent = false,
+    this.news = false,
+    this.skipped = 0,
   }) : sightings = sightings ?? {},
        knownCities = knownCities ?? {};
 
@@ -171,6 +174,9 @@ class PlayerState {
       },
       alive: j['alive'] as bool,
       nextUnit: j['nextUnit'] as int,
+      untilEvent: j['untilEvent'] as bool? ?? false,
+      news: j['news'] as bool? ?? false,
+      skipped: j['skipped'] as int? ?? 0,
     );
   }
 
@@ -183,12 +189,24 @@ class PlayerState {
   bool alive;
   int nextUnit;
 
+  /// Whether the player wants no turn until something happens.
+  bool untilEvent;
+
+  /// Whether something worth knowing happened since the player ended a turn.
+  bool news;
+
+  /// Turns in a row that were played without the player.
+  int skipped;
+
   PlayerState clone() => PlayerState(
     explored: Uint8List.fromList(explored),
     sightings: {...sightings},
     knownCities: {...knownCities},
     alive: alive,
     nextUnit: nextUnit,
+    untilEvent: untilEvent,
+    news: news,
+    skipped: skipped,
   );
 
   // Lists instead of objects with positions as keys: JavaScript would sort
@@ -203,6 +221,9 @@ class PlayerState {
     ],
     'alive': alive,
     'nextUnit': nextUnit,
+    'untilEvent': untilEvent,
+    'news': news,
+    'skipped': skipped,
   };
 }
 
@@ -222,6 +243,7 @@ class GameState {
     this.turn = 1,
     this.currentPlayer = 0,
     this.winner,
+    this.skipIdle = false,
   });
 
   factory GameState.fromJson(Map<String, dynamic> j) {
@@ -252,6 +274,7 @@ class GameState {
       turn: j['turn'] as int,
       currentPlayer: j['current'] as int,
       winner: j['winner'] as int?,
+      skipIdle: j['skipIdle'] as bool? ?? true,
     );
   }
 
@@ -265,6 +288,9 @@ class GameState {
   final Map<int, Unit> units;
   final List<PlayerState> players;
   final Rng rng;
+
+  /// Whether turns are skipped while a player has no units to command.
+  final bool skipIdle;
   int turn;
   int currentPlayer;
   int? winner;
@@ -280,6 +306,7 @@ class GameState {
     turn: turn,
     currentPlayer: currentPlayer,
     winner: winner,
+    skipIdle: skipIdle,
   );
 
   Map<String, dynamic> toJson() => {
@@ -295,6 +322,7 @@ class GameState {
     'turn': turn,
     'current': currentPlayer,
     'winner': winner,
+    'skipIdle': skipIdle,
   };
 
   UnitStats statsOf(Unit unit) => rules[unit.type];

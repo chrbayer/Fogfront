@@ -333,6 +333,36 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get fastForward => 'Vorspulen';
+
+  @override
+  String get fastForwardHint =>
+      'Zug beenden und Dauerbefehle ausführen, bis etwas passiert';
+
+  @override
+  String yourTurnAgain(int n) {
+    return 'Zug $n: Du bist gleich wieder dran.';
+  }
+
+  @override
+  String evSkipped(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n Züge',
+      one: '1 Zug',
+    );
+    return '$_temp0 übersprungen';
+  }
+
+  @override
+  String get skipIdle => 'Leere Züge überspringen';
+
+  @override
+  String get skipIdleHint =>
+      'Solange ein Spieler keine Einheiten hat und alle seine Städte bauen';
+
+  @override
   String get report => 'Bericht';
 
   @override
@@ -353,7 +383,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get helpText =>
-      'Tippe auf ein Feld neben der Einheit, um zu ziehen oder anzugreifen.\n\nTippe auf ein entferntes Feld, um den Weg zu sehen, und noch einmal, um loszugehen.\n\nHalte eine Stadt oder Einheit gedrückt, um sie zu öffnen.\n\nVerschiebe die Karte mit einem Finger, zoome mit zweien.\n\nArmeen erobern Städte und werden dabei verbraucht. Jäger müssen rechtzeitig in einer Stadt oder auf einem Träger landen.';
+      'Tippe auf ein Feld neben der Einheit, um zu ziehen oder anzugreifen.\n\nTippe auf ein entferntes Feld, um den Weg zu sehen, und noch einmal, um loszugehen.\n\nHalte eine Stadt oder Einheit gedrückt, um sie zu öffnen.\n\nVerschiebe die Karte mit einem Finger, zoome mit zweien.\n\n„Vorspulen“ beendet den Zug und führt Dauerbefehle weiter aus, bis etwas passiert oder eine Einheit einen Befehl braucht.\n\nArmeen erobern Städte und werden dabei verbraucht. Jäger müssen rechtzeitig in einer Stadt oder auf einem Träger landen.';
 
   @override
   String seenInTurn(String unit, String name, int n) {

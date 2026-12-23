@@ -99,11 +99,14 @@ class LocalSession extends GameSession {
       case Rejected(:final reason):
         return reason;
       case final Applied result:
+        final before = _state.turn;
         _state = result.state;
         _view = null;
         final passedOn = _state.currentPlayer != _viewer;
+        // The others may have had nothing to do.
+        final nextTurn = passedOn || _state.turn != before;
         for (var p = 0; p < names.length; p++) {
-          if (p != _viewer || passedOn) _pending[p].addAll(result.eventsFor(p));
+          if (p != _viewer || nextTurn) _pending[p].addAll(result.eventsFor(p));
         }
         final own = result.eventsFor(_viewer);
         if (isOver) {
@@ -112,9 +115,12 @@ class LocalSession extends GameSession {
           _viewer = _state.currentPlayer;
           _locked = true;
           _report = const [];
+        } else if (nextTurn) {
+          _takeReport();
         }
         notifyListeners();
-        if (!passedOn) _events.add(own);
+        if (!nextTurn) _events.add(own);
+        if (nextTurn && !_locked && !isOver) await send(const RunOrders());
         return null;
     }
   }
@@ -123,10 +129,14 @@ class LocalSession extends GameSession {
   Future<void> unlock() async {
     if (!_locked) return;
     _locked = false;
-    _report = List.of(_pending[_viewer]);
-    _pending[_viewer].clear();
+    _takeReport();
     notifyListeners();
     await send(const RunOrders());
+  }
+
+  void _takeReport() {
+    _report = List.of(_pending[_viewer]);
+    _pending[_viewer].clear();
   }
 
   @override

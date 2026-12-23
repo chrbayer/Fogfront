@@ -76,6 +76,7 @@ Lokale Modi laufen vollständig offline.
 ## App
 
 - `GameSession` ist die Schnittstelle zum Spiel, `LocalSession` die Umsetzung für Hotseat. `GameController` enthält Auswahl und Tipp-Logik, die Bildschirme zeigen nur an.
+- Hat sonst niemand etwas zu tun, bleibt derselbe Spieler ohne Übergabe dran. Das Überspringen selbst entscheidet der Regelkern (`_playedAlone`).
 - Während der Übergabe ist die Sitzung gesperrt, und die Karte wird gar nicht erst aufgebaut.
 - Gespeichert wird automatisch: nach jedem Zug, kurz nach jedem Befehl und wenn die App in den Hintergrund geht. Ablage über `shared_preferences`.
 - Symbole der Einheiten sind im Code gezeichnet (`app/lib/map/glyphs.dart`).

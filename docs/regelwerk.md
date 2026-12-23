@@ -18,6 +18,7 @@ Kennzeichnung:
 - Die Spieler ziehen nacheinander. Kämpfe werden sofort beim Ziehen ausgewertet. [H]
 - Zugbeginn: Produktion fortschreiben, Reparaturen, Bewegungspunkte auffüllen. [A]
 - Zugende: Treibstoff der Jäger prüfen. [A]
+- Leere Züge entfallen, solange ein Spieler keine Einheiten hat, alle seine Städte bauen und ihm nichts gemeldet wird. Je Spiel abschaltbar. [A]
 
 ## Karte
 
@@ -102,6 +103,7 @@ reine Bedienung und gehören in die App.
 - Dauerbefehle greifen nie an und enden, sobald ein neuer Gegner in Sichtweite der Einheit kommt. [A]
 - Jäger brechen einen Dauerbefehl ab, bevor die sichere Rückkehr unmöglich wird. [A]
 - Dauerbefehle laufen zu Beginn des eigenen Zuges und noch einmal beim Beenden. [A]
+- Vorspulen: Der Spieler kann beim Beenden wählen, dass auch seine nächsten Züge nur mit Dauerbefehlen ablaufen. Er ist wieder dran, sobald ihm etwas gemeldet wird, eine Einheit ohne Befehl dasteht, eine Stadt nichts baut oder ein Jäger abzustürzen droht, spätestens nach 20 Zügen. Neue Einheiten mit Sammelpunkt halten das Vorspulen nicht an. [A]
 
 ## Offene Punkte
 
