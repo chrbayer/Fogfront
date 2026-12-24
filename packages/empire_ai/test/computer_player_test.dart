@@ -81,8 +81,8 @@ void main() {
     }
     expect(applied, greaterThan(5000));
     expect(refused * 100, lessThan(applied));
-    // Some follow prey without a safe way back, about one in three games.
-    expect(crashed, lessThanOrEqualTo(4));
+    // Rarely, enemies turn up and block the way back.
+    expect(crashed, lessThanOrEqualTo(1));
   });
 
   test('normal beats easy most of the time', () {

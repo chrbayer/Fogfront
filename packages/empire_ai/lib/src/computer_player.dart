@@ -532,22 +532,44 @@ class ComputerPlayer {
     final atBase = _v.ownCities.containsKey(u.pos);
     if (atBase && u.fuel! < stats.fuel!) return null; // Refuels overnight.
     final range = u.movesLeft + (u.fuel! - 1) * stats.speed;
-    int home(int pos) => _v.ownCities.keys.fold(
-      1 << 20,
-      (best, c) => _min(best, _grid.distance(pos, c)),
+    bool open(int pos) => !_v.contacts.contains(pos) && !_w.isForeignCity(pos);
+    final toBase = _w.distances(_v.ownCities.keys, open);
+    final reach = _w.distances([u.pos], open);
+    const never = 1 << 20;
+    int home(int pos) => toBase[pos] < 0 ? never : toBase[pos];
+    // Enemies turning up on the way cost some detours.
+    const reserve = 2;
+    // Whoever cannot get back anyway does as much damage as possible.
+    final doomed = home(u.pos) > range;
+    final crowded = _v.units.values.any(
+      (o) => o.id != u.id && o.pos == u.pos && o.host == null,
     );
-    bool free(int pos) =>
-        !_v.contacts.contains(pos) &&
-        !_w.isForeignCity(pos) &&
-        (u.movesLeft > 1 || !_w.occupied.contains(pos));
     int? towards(int target) {
+      final rest = _w.distances([target], open);
       int? best;
       for (final n in _w.near[u.pos]) {
-        if (n != target && !free(n)) continue;
-        if (best == null ||
-            _grid.distance(n, target) < _grid.distance(best, target)) {
-          best = n;
-        }
+        if (n == target) return n;
+        if (!open(n) || rest[n] < 0) continue;
+        // A turn cannot end above an own unit.
+        if (u.movesLeft == 1 && _w.occupied.contains(n)) continue;
+        if (best == null || rest[n] < rest[best]) best = n;
+      }
+      return best;
+    }
+
+    /// Steps to attack [target], or null if the fighter would not get back.
+    int? attack(int target, {bool raid = false}) {
+      // The winner of a fight takes the place of its prey, a raider stays where
+      // it is, and that must not be above an own unit when the turn ends.
+      if (raid && u.movesLeft == 1 && crowded) return null;
+      final back = raid ? 0 : 1 + _w.near[target].map(home).reduce(_min);
+      int? best;
+      for (final n in _w.near[target]) {
+        if (reach[n] < 0) continue;
+        final steps = reach[n] + 1;
+        final whole = steps + (raid ? home(n) : back);
+        if (doomed ? steps > range : whole > range - reserve) continue;
+        if (best == null || steps < best) best = steps;
       }
       return best;
     }
@@ -557,8 +579,8 @@ class ComputerPlayer {
     var bestWorth = 0.0;
     for (final pos in _v.contacts) {
       if (_v.knownCities.containsKey(pos)) continue;
-      final d = _grid.distance(u.pos, pos);
-      if (d > range) continue;
+      final d = attack(pos);
+      if (d == null) continue;
       final type = _v.sightings[pos]!.type;
       final danger =
           type == UnitType.army &&
@@ -575,7 +597,8 @@ class ComputerPlayer {
     int? next;
     var mostSeen = 0;
     for (final n in _w.near[u.pos]) {
-      if (!free(n) || home(n) > range - 2) continue;
+      if (!open(n) || home(n) > range - reserve) continue;
+      if (u.movesLeft == 1 && _w.occupied.contains(n)) continue;
       final seen = _w.near[n].where(_w.isUnknown).length;
       if (seen > mostSeen) {
         mostSeen = seen;
@@ -587,8 +610,8 @@ class ComputerPlayer {
     var best = 1 << 20;
     for (var pos = 0; pos < _grid.size; pos++) {
       if (_w.isUnknown(pos) || !_w.bordersUnknown(pos)) continue;
-      final d = _grid.distance(u.pos, pos);
-      if (d == 0 || d >= best || d + home(pos) > range - 2) continue;
+      final d = reach[pos];
+      if (d <= 0 || d >= best || d + home(pos) > range - reserve) continue;
       final cost = d + 10 * _claimed(u.id, (p) => _grid.distance(p, pos) <= 5);
       if (cost < best) {
         best = cost;
@@ -600,12 +623,13 @@ class ComputerPlayer {
       return _move(u, towards(target));
     }
 
-    // Raid an enemy city, even without a way back.
     int? raid;
+    var shortest = never;
     for (final e in _v.knownCities.entries) {
       if (e.value == null || e.value == _v.player) continue;
-      final d = _grid.distance(u.pos, e.key);
-      if (d <= range && (raid == null || d < _grid.distance(u.pos, raid))) {
+      final d = attack(e.key, raid: true);
+      if (d != null && d < shortest) {
+        shortest = d;
         raid = e.key;
       }
     }
@@ -624,10 +648,11 @@ class ComputerPlayer {
     }
 
     int? base;
-    var bestBase = 1 << 20;
+    var bestBase = never * 2;
     for (final c in _v.ownCities.keys) {
-      if (_grid.distance(u.pos, c) > range) continue;
-      final cost = interest(c);
+      if (reach[c] < 0 || reach[c] > range) continue;
+      // In doubt the nearest one counts, not the most interesting.
+      final cost = reach[c] > range - reserve ? never + reach[c] : interest(c);
       if (cost < bestBase) {
         bestBase = cost;
         base = c;
