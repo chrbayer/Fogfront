@@ -641,5 +641,13 @@
         "type": "int"
       }
     }
+  },
+  "evRepaired": "{unit} fully repaired",
+  "@evRepaired": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
   }
 }

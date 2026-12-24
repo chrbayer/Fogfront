@@ -85,7 +85,7 @@ Bauzeiten gelten in Zügen.
 - Trefferchance des Angreifers: 50 %. Greift ein Schiff einen Jäger an: 33 %. [H]
 - Der Sieger rückt vor, sofern er das Gelände betreten darf. [H]
 - Mit einem Träger oder Transporter geht auch die Ladung unter. [H]
-- Schäden bleiben bestehen. Reparatur durch Ruhen in einer Stadt, 1 Punkt pro Zug. Wer sich in einem Zug bewegt oder angreift, wird danach nicht repariert. [H]
+- Schäden bleiben bestehen. Reparatur durch Ruhen in einer Stadt, 1 Punkt pro Zug. Wer sich in einem Zug bewegt oder angreift, wird danach nicht repariert. [H] Eine Einheit auf Wache meldet sich, sobald sie voll repariert ist. [A]
 - Keine Sonderregeln für stark beschädigte Einheiten. [H]
 
 ### Städte

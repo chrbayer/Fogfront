@@ -636,6 +636,9 @@ class _Engine {
       if (rested && u.hp < stats.hp && s.cities.containsKey(u.pos)) {
         final hp = u.hp + rules.repairPerTurn;
         u.hp = hp > stats.hp ? stats.hp : hp;
+        if (u.hp == stats.hp && u.order is Sentry) {
+          _halt(u, HaltReason.repaired);
+        }
       }
       u.movesLeft = stats.speed;
     }

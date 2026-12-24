@@ -832,4 +832,9 @@ class AppLocalizationsDe extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String evRepaired(String unit) {
+    return '$unit ist voll repariert';
+  }
 }

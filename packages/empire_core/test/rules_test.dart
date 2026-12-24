@@ -461,6 +461,38 @@ void main() {
       expect(g.state.unitsOf(0).first.pos, g.at(2, 1));
     });
 
+    test('a ship on guard reports once it is repaired', () {
+      final g = TestGame(coast);
+      final ship = g.add(0, UnitType.transport, 0, 0, hp: 1);
+      final sound = g.add(0, UnitType.transport, 0, 0);
+      g.run(const SetProduction(0, UnitType.battleship));
+      g.run(SetOrder(ship, const Sentry()));
+      g.run(SetOrder(sound, const Sentry()));
+      g.endRound();
+      expect(g.unit(ship).hp, 2);
+      expect(g.unit(ship).order, isA<Sentry>());
+      expect(g.events<OrderHalted>(0), isEmpty);
+      g.endRound();
+      expect((g.unit(ship).hp, g.unit(ship).order), (3, null));
+      final report = g.events<OrderHalted>(0).single;
+      expect((report.unit, report.reason), (ship, HaltReason.repaired));
+      expect(g.unit(sound).order, isA<Sentry>());
+    });
+
+    test('fast forward ends once a ship is repaired', () {
+      final g = TestGame(coast);
+      final ship = g.add(0, UnitType.transport, 0, 0, hp: 1);
+      g.add(1, UnitType.army, 10, 4);
+      g.run(const SetProduction(0, UnitType.battleship));
+      g.run(SetOrder(ship, const Sentry()));
+      g.run(const EndTurn(untilEvent: true));
+      while (g.state.currentPlayer == 1) {
+        g.run(const EndTurn());
+      }
+      expect(g.state.turn, 3);
+      expect(g.unit(ship).hp, 3);
+    });
+
     test('resting in a city repairs one point per turn', () {
       final g = TestGame(coast);
       final ship = g.add(0, UnitType.cruiser, 1, 0, hp: 3);

@@ -1366,6 +1366,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{n, plural, =1{1 army will board on departure} other{{n} armies will board on departure}}'**
   String willBoard(int n);
+
+  /// No description provided for @evRepaired.
+  ///
+  /// In en, this message translates to:
+  /// **'{unit} fully repaired'**
+  String evRepaired(String unit);
 }
 
 class _AppLocalizationsDelegate
