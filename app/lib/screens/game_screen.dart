@@ -288,13 +288,17 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   // ------------------------------------------------------------------- Turns
 
   Future<void> _startTurn() async {
-    await _controller.startTurn();
-    // The map does not exist yet when the first unit is selected.
+    // While the device is locked there is no map, and the camera is still
+    // where the previous player left it.
+    final newMap = _session.locked;
+    final pos = await _controller.startTurn(newMap: newMap);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || _session.locked) return;
-      final pos =
-          _controller.selected?.pos ?? _session.view.ownCities.keys.firstOrNull;
-      if (pos != null) _camera.moveTo(_camera.centerOf(pos));
+      if (pos != null) {
+        newMap
+            ? _camera.moveTo(_camera.centerOf(pos))
+            : _controller.onFocus?.call(pos);
+      }
       if (_describe(_session.report).isNotEmpty) _openReport();
     });
   }

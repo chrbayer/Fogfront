@@ -4,6 +4,7 @@ import 'package:empire_core/empire_core.dart';
 import 'package:flutter/foundation.dart';
 
 import 'session/game_session.dart';
+import 'texts.dart';
 
 /// A route the player is looking at before confirming it.
 class RoutePreview {
@@ -77,12 +78,41 @@ class GameController extends ChangeNotifier {
     mode = TapMode.normal;
   }
 
-  Future<void> startTurn() async {
+  /// Begins the turn and selects the first unit waiting for an order.
+  ///
+  /// Returns the field that deserves attention, or null if the map may stay
+  /// where it is. With [newMap] there always is one, unless nothing is left.
+  Future<int?> startTurn({bool newMap = false}) async {
     _reset();
     await session.unlock();
-    if (!selectNext() && view.ownCities.isNotEmpty) {
-      onFocus?.call(view.ownCities.keys.first);
+    selectNext(focus: false);
+    return selected?.pos ??
+        view.ownCities.values
+            .where((c) => c.production == null)
+            .firstOrNull
+            ?.pos ??
+        _latestIncident() ??
+        // Has arrived, but cannot move before the next turn.
+        view.units.values
+            .where((u) => u.order == null && u.host == null)
+            .firstOrNull
+            ?.pos ??
+        (newMap
+            ? view.units.values.firstOrNull?.pos ??
+                  view.ownCities.keys.firstOrNull
+            : null);
+  }
+
+  /// Where something happened last, apart from what goes as planned.
+  int? _latestIncident() {
+    for (final e in session.report.reversed) {
+      final pos = switch (e) {
+        UnitBuilt() || UnitMoved() => null,
+        _ => positionOf(e),
+      };
+      if (pos != null) return pos;
     }
+    return null;
   }
 
   // --------------------------------------------------------------- Selection
@@ -117,7 +147,7 @@ class GameController extends ChangeNotifier {
   }
 
   /// Selects the nearest waiting unit other than the current one.
-  bool selectNext() {
+  bool selectNext({bool focus = true}) {
     final units = waiting;
     if (units.isEmpty) {
       select(null);
@@ -130,7 +160,7 @@ class GameController extends ChangeNotifier {
             view.grid.distance(from, a.pos) - view.grid.distance(from, b.pos);
         return d != 0 ? d : a.id - b.id;
       });
-    select((others.firstOrNull ?? units.first).id, focus: true);
+    select((others.firstOrNull ?? units.first).id, focus: focus);
     return true;
   }
 

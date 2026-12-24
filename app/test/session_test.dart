@@ -4,6 +4,7 @@ import 'package:empire_ai/empire_ai.dart';
 import 'package:empire_app/game_controller.dart';
 import 'package:empire_app/session/game_session.dart';
 import 'package:empire_app/session/save_store.dart';
+import 'package:empire_app/texts.dart';
 import 'package:empire_core/empire_core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -275,6 +276,65 @@ void main() {
       c.open(city);
       expect(opened, isFalse);
       expect(c.waiting, isNotNull);
+    });
+  });
+
+  group('a turn starts at', () {
+    late LocalSession s;
+    late GameController c;
+    late int city;
+
+    void start(int seed) {
+      s = newSession(seed: seed, computers: [null, ComputerLevel.easy]);
+      c = GameController(s, advanceDelay: Duration.zero);
+      addTearDown(c.dispose);
+      city = s.view.ownCities.keys.first;
+    }
+
+    test('a city without production, then a waiting unit', () async {
+      start(0);
+      expect(await c.startTurn(newMap: true), city);
+      await s.send(SetProduction(city, UnitType.army));
+      await s.send(const EndTurn(untilEvent: true));
+      final pos = await c.startTurn();
+      expect(c.selected, isNotNull);
+      expect(pos, c.selected!.pos);
+    });
+
+    test('an incident, or nowhere if all goes as planned', () async {
+      var incidents = 0;
+      var quiet = 0;
+      for (var seed = 0; seed < 5; seed++) {
+        start(seed);
+        await c.startTurn(newMap: true);
+        await s.send(SetProduction(city, UnitType.army));
+        await s.send(const EndTurn(untilEvent: true));
+        await c.startTurn();
+        await s.send(SetProduction(city, UnitType.battleship));
+        await c.order(const Explore());
+        while (s.turn < 40 && !s.isOver) {
+          await s.send(const EndTurn());
+          final pos = await c.startTurn();
+          if (c.selected != null) {
+            expect(pos, c.selected!.pos);
+            await c.order(const Sentry());
+            continue;
+          }
+          final places = [
+            for (final e in s.report)
+              if (e is! UnitMoved && e is! UnitBuilt) ?positionOf(e),
+          ];
+          if (places.isNotEmpty) {
+            incidents++;
+            expect(pos, places.last);
+          } else if (s.view.units.values.every((u) => u.order != null)) {
+            quiet++;
+            expect(pos, isNull);
+          }
+        }
+      }
+      expect(incidents, greaterThan(0));
+      expect(quiet, greaterThan(0));
     });
   });
 
