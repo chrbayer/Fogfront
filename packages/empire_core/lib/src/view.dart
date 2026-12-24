@@ -176,7 +176,9 @@ PlayerView viewFor(GameState state, int player) {
         if (c.owner == player) c.pos: c.clone(),
     },
     knownCities: {...me.knownCities},
-    sightings: {...me.sightings},
+    sightings: {
+      for (final e in me.sightings.entries) e.key: e.value.withoutUnit,
+    },
     contacts: state.contactsOf(player),
     autoCargo: me.autoCargo,
   );

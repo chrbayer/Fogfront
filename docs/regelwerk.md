@@ -35,7 +35,7 @@ Kennzeichnung:
 
 - Die Karte ist anfangs verdeckt und wird durch Bewegung aufgedeckt. [H]
 - Fremde Einheiten sieht man nur in Sichtweite eigener Einheiten und Städte. [H]
-- Erkundetes Gelände bleibt sichtbar, fremde Einheiten und Stadtbesitzer als letzter bekannter Stand. [A]
+- Erkundetes Gelände bleibt sichtbar, fremde Einheiten und Stadtbesitzer als letzter bekannter Stand. Jede fremde Einheit steht nur an dem Ort, an dem sie zuletzt gesehen wurde; geht sie vor den eigenen Augen unter, verschwindet sie ganz. [A]
 - Sichtweite: alle 1 Feld. [A] **Das Handbuch nennt keine Werte.**
 - Den Typ gesichteter Einheiten sieht man sofort, die Besatzung fremder Städte nie. [A]
 - Wer eine Stadt verliert, erfährt es immer. [A]

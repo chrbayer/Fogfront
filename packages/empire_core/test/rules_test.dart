@@ -674,6 +674,46 @@ void main() {
       expect(viewFor(g.state, 0).sightings, isEmpty);
     });
 
+    test('a unit is remembered in one place only', () {
+      final g = TestGame('0######1');
+      final scout = g.add(0, UnitType.army, 2, 0);
+      final enemy = g.add(1, UnitType.army, 3, 0);
+      final other = g.add(1, UnitType.army, 6, 0);
+      // The first one is left behind, then turns up beside another own unit.
+      g.run(Disband(scout));
+      expect(viewFor(g.state, 0).sightings.keys, [3]);
+      g.add(0, UnitType.army, 5, 0);
+      expect(viewFor(g.state, 0).sightings.keys, unorderedEquals([3, 6]));
+      g.run(const EndTurn());
+      g.run(MoveUnit(enemy, 4));
+      expect(viewFor(g.state, 0).sightings.keys, unorderedEquals([4, 6]));
+      expect(g.exists(other), isTrue);
+      // Ids would tell how much the enemy has built.
+      final json = viewFor(g.state, 0).toJson()['sightings'] as List;
+      expect(json, everyElement(isNot(contains('unit'))));
+      final copy = GameState.fromJson(g.state.toJson());
+      expect(copy.players[0].sightings[4]!.unit, enemy);
+    });
+
+    test('a unit destroyed before my eyes leaves no trace', () {
+      for (var seed = 0; ; seed++) {
+        final g = TestGame('0*#####1', seed: seed);
+        final scout = g.add(0, UnitType.army, 3, 0);
+        final enemy = g.add(1, UnitType.army, 4, 0);
+        g.run(Disband(scout));
+        expect(viewFor(g.state, 0).sightings.keys, [4]);
+        final target = g.add(0, UnitType.army, 6, 0);
+        g.run(const EndTurn());
+        // Seen last on field 4, it strikes from field 5.
+        g.unit(enemy).pos = 5;
+        g.run(MoveUnit(enemy, 6));
+        if (g.exists(enemy)) continue;
+        expect(g.exists(target), isTrue);
+        expect(viewFor(g.state, 0).sightings, isEmpty);
+        break;
+      }
+    });
+
     test('the loser of a city knows about it', () {
       for (var seed = 0; ; seed++) {
         final g = TestGame('0#1####1', seed: seed);

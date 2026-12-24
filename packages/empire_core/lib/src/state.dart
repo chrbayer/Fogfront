@@ -175,21 +175,29 @@ class City {
 
 /// The last thing a player knows about an enemy unit on a field.
 class Sighting {
-  const Sighting(this.owner, this.type, this.turn);
+  const Sighting(this.owner, this.type, this.turn, {this.unit});
 
   Sighting.fromJson(Map<String, dynamic> j)
     : owner = j['owner'] as int,
       type = UnitType.values.byName(j['type'] as String),
-      turn = j['turn'] as int;
+      turn = j['turn'] as int,
+      unit = j['unit'] as int?;
 
   final int owner;
   final UnitType type;
   final int turn;
 
+  /// Which unit it was, so that it is not remembered in two places. Never part
+  /// of a view: ids tell how much a player has built.
+  final int? unit;
+
+  Sighting get withoutUnit => Sighting(owner, type, turn);
+
   Map<String, dynamic> toJson() => {
     'owner': owner,
     'type': type.name,
     'turn': turn,
+    if (unit != null) 'unit': unit,
   };
 }
 

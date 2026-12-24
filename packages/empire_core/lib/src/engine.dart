@@ -314,7 +314,10 @@ class _Engine {
       survivorDamage: won ? attHp - att.hp : defHp - def.hp,
     );
     for (var p = 0; p < s.players.length; p++) {
-      if (p == att.owner || p == def.owner || s.sees(p, pos)) _tell(p, event);
+      if (p == att.owner || p == def.owner || s.sees(p, pos)) {
+        _tell(p, event);
+        _forget(p, won ? def : att);
+      }
     }
     _destroy(won ? def : att);
     _dropExcess(won ? att : def);
@@ -367,10 +370,15 @@ class _Engine {
     for (var p = 0; p < s.players.length; p++) {
       if (p == att.owner || p == previous || s.sees(p, city.pos)) {
         _tell(p, event);
+        if (!s.units.containsKey(att.id)) _forget(p, att);
       }
     }
     look();
   }
+
+  /// [player] saw the end of [u] and need not look for it any more.
+  void _forget(int player, Unit u) =>
+      s.players[player].sightings.removeWhere((_, e) => e.unit == u.id);
 
   /// Removes a unit beaten in combat. Its cargo is lost with it.
   void _destroy(Unit u) {
@@ -508,6 +516,16 @@ class _Engine {
               vision[u.pos] >= (rules[u.type].stealth ? 3 : 1))
             u.pos: u,
       };
+      // Whoever is in sight is no longer where they were seen before. Games
+      // from before 0.4.2 do not know who it was and forget these places.
+      final present = {
+        for (final u in seen.values)
+          if (!s.cities.containsKey(u.pos)) u.id,
+      };
+      me.sightings.removeWhere(
+        (pos, e) =>
+            vision[pos] == 0 && (e.unit == null || present.contains(e.unit)),
+      );
       for (var pos = 0; pos < vision.length; pos++) {
         if (vision[pos] == 0) continue;
         me.explored[pos] = 1;
@@ -525,7 +543,12 @@ class _Engine {
           me.sightings.remove(pos);
           continue;
         }
-        me.sightings[pos] = Sighting(enemy.owner, enemy.type, s.turn);
+        me.sightings[pos] = Sighting(
+          enemy.owner,
+          enemy.type,
+          s.turn,
+          unit: enemy.id,
+        );
         if (before?.owner == enemy.owner && before?.type == enemy.type) {
           continue;
         }
