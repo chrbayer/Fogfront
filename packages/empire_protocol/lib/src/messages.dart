@@ -2,7 +2,7 @@ import 'package:empire_core/empire_core.dart';
 
 /// Increased whenever app and server of different versions would no longer
 /// understand each other. This includes changes to the rules.
-const protocolVersion = 2;
+const protocolVersion = 3;
 
 /// Characters of game codes, without those that look alike.
 const codeAlphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';

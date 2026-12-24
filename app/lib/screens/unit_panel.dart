@@ -163,6 +163,8 @@ class _Info extends StatelessWidget {
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               Text(details.join(' · ')),
+              if (controller.boardingOnDeparture(unit) case final n when n > 0)
+                Text(l.willBoard(n)),
             ],
           ),
         ),

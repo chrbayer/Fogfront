@@ -29,6 +29,28 @@ class CitySheet extends StatelessWidget {
           if (u.pos == city) u,
       ];
       final coastal = view.isCoastal(city);
+      Widget chip(Unit u) => ActionChip(
+        avatar: UnitBadge(u.type, color, size: 24),
+        label: Text(
+          [
+            l.unitName(u.type),
+            if (u.order != null) l.orderName(u.order!),
+          ].join(' · '),
+        ),
+        onPressed: () {
+          Navigator.pop(context);
+          controller.select(u.id, focus: true);
+        },
+      );
+      Widget chips(Iterable<Unit> units) => Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [for (final u in units) chip(u)],
+      );
+      final cargo = {
+        for (final u in units)
+          if (controller.cargoOf(u) case final on when on.isNotEmpty) u: on,
+      };
       return SafeArea(
         child: ListView(
           shrinkWrap: true,
@@ -39,25 +61,27 @@ class CitySheet extends StatelessWidget {
               const SizedBox(height: 12),
               Text(l.unitsHere, style: theme.textTheme.titleMedium),
               const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final u in units)
-                    ActionChip(
-                      avatar: UnitBadge(u.type, color, size: 24),
-                      label: Text(
-                        [
-                          l.unitName(u.type),
-                          if (u.order != null) l.orderName(u.order!),
-                        ].join(' · '),
+              for (final MapEntry(key: ship, value: on) in cargo.entries) ...[
+                Wrap(
+                  spacing: 8,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    chip(ship),
+                    Text(
+                      l.cargoOf(
+                        on.length,
+                        view.rules.capacity(ship.type, ship.hp),
                       ),
-                      onPressed: () {
-                        Navigator.pop(context);
-                        controller.select(u.id, focus: true);
-                      },
                     ),
-                ],
+                  ],
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 8, 0, 12),
+                  child: chips(on),
+                ),
+              ],
+              chips(
+                units.where((u) => u.host == null && !cargo.containsKey(u)),
               ),
             ],
             const SizedBox(height: 16),

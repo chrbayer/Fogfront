@@ -1354,6 +1354,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'repeat build'**
   String get repeatBuild;
+
+  /// No description provided for @evLostOverboard.
+  ///
+  /// In en, this message translates to:
+  /// **'{unit} lost overboard: ship damaged'**
+  String evLostOverboard(String unit);
+
+  /// No description provided for @willBoard.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 army will board on departure} other{{n} armies will board on departure}}'**
+  String willBoard(int n);
 }
 
 class _AppLocalizationsDelegate

@@ -311,6 +311,7 @@ class _Engine {
       if (p == att.owner || p == def.owner || s.sees(p, pos)) _tell(p, event);
     }
     _destroy(won ? def : att);
+    _dropExcess(won ? att : def);
     if (won && _terrainAllows(att, pos) && s.unitsAt(pos).isEmpty) {
       _relocate(att, pos, null);
     }
@@ -370,6 +371,17 @@ class _Engine {
     s.units.remove(u.id);
     for (final c in s.cargoOf(u).toList()) {
       _lose(c, LossReason.lostWithShip);
+    }
+  }
+
+  /// A damaged ship cannot keep everyone. In a city they just go ashore.
+  void _dropExcess(Unit ship) {
+    for (final c in s.cargoOf(ship).skip(s.capacityOf(ship)).toList()) {
+      if (s.cities.containsKey(ship.pos)) {
+        c.host = null;
+      } else {
+        _lose(c, LossReason.shipDamaged);
+      }
     }
   }
 

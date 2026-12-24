@@ -48,3 +48,35 @@ Future<void> playUntilArmy(LocalSession s) async {
     await s.send(const EndTurn());
   }
 }
+
+/// The first city of Anna with a damaged transport, two armies on board, three
+/// waiting ones and one on guard.
+LocalSession harbourSession() {
+  final game = GameState.fromJson(
+    newSession().toJson()['state'] as Map<String, dynamic>,
+  );
+  final city = game.cities.values.firstWhere((c) => c.owner == 0);
+  city.production = UnitType.army;
+  Unit add(UnitType type, {int? hp, int? host, Order? order}) {
+    final id = game.players[0].nextUnit++ * GameState.maxPlayers;
+    return game.units[id] = Unit(
+      id: id,
+      owner: 0,
+      type: type,
+      pos: city.pos,
+      hp: hp ?? game.rules[type].hp,
+      movesLeft: game.rules[type].speed,
+      host: host,
+      order: order,
+    );
+  }
+
+  final ship = add(UnitType.transport, hp: 2);
+  add(UnitType.army, host: ship.id);
+  add(UnitType.army, host: ship.id);
+  for (var i = 0; i < 3; i++) {
+    add(UnitType.army);
+  }
+  add(UnitType.army, order: const Sentry());
+  return LocalSession.start(id: 'test', names: ['Anna', 'Ben'], state: game);
+}

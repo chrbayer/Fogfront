@@ -209,5 +209,7 @@
   "seatOut": "Ausgeschieden",
   "landTroops": "Ausladen",
   "autoCargo": "Transporter automatisch be- und entladen",
-  "repeatBuild": "Folgebau"
+  "repeatBuild": "Folgebau",
+  "evLostOverboard": "{unit} über Bord: Schiff beschädigt",
+  "willBoard": "{n, plural, =1{Beim Auslaufen steigt 1 Armee zu} other{Beim Auslaufen steigen {n} Armeen zu}}"
 }

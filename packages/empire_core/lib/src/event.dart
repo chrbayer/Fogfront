@@ -155,6 +155,7 @@ enum LossReason {
   outOfFuel,
   noLandingSpace,
   lostWithShip,
+  shipDamaged,
   lostInCity,
   disbanded,
 }

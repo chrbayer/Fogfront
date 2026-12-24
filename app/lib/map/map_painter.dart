@@ -139,12 +139,14 @@ class MapPainter extends CustomPainter {
     final garrison = <int, int>{};
     final top = <int, Unit>{};
     final cargo = <int, int>{};
+    // Drawn last, so that the ring around the active unit leaves them legible.
+    final counts = <VoidCallback>[];
     for (final u in view.units.values) {
+      garrison.update(u.pos, (n) => n + 1, ifAbsent: () => 1);
       if (u.host != null) {
         cargo.update(u.host!, (n) => n + 1, ifAbsent: () => 1);
         continue;
       }
-      garrison.update(u.pos, (n) => n + 1, ifAbsent: () => 1);
       if (top[u.pos] == null || u.id == selected?.id) top[u.pos] = u;
     }
 
@@ -158,7 +160,10 @@ class MapPainter extends CustomPainter {
       }
       final count = garrison[e.key] ?? 0;
       if (own != null && count > 0) {
-        _badge(canvas, rectOf(e.key).topRight, '$count', Colors.black87);
+        counts.add(
+          () =>
+              _badge(canvas, rectOf(e.key).topRight, '$count', Colors.black87),
+        );
       }
     }
 
@@ -189,7 +194,15 @@ class MapPainter extends CustomPainter {
       if (t < 20) continue;
       _health(canvas, area, u.hp / view.rules[u.type].hp);
       if (cargo[u.id] case final n?) {
-        _badge(canvas, area.topRight, '$n', Colors.black87);
+        // At the bottom, as the top shows how many units are in a city.
+        counts.add(
+          () => _badge(
+            canvas,
+            area.bottomRight - Offset(0, t * 0.12),
+            '$n/${view.rules.capacity(u.type, u.hp)}',
+            Colors.black87,
+          ),
+        );
       }
       if (u.order case final order?) {
         final sign = switch (order) {
@@ -214,6 +227,9 @@ class MapPainter extends CustomPainter {
     if (selected != null) {
       _route(canvas, rectOf, selected);
       _ring(canvas, rectOf(selected.pos));
+    }
+    for (final draw in counts) {
+      draw();
     }
 
     if (flash.value < 1) {
@@ -336,7 +352,14 @@ class MapPainter extends CustomPainter {
     );
     final radius = size * 0.68;
     final center = corner + Offset(0, radius * 0.6);
-    canvas.drawCircle(center, radius, Paint()..color = color);
+    final width = math.max(radius * 2, painter.width + radius * 0.8);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromCenter(center: center, width: width, height: radius * 2),
+        Radius.circular(radius),
+      ),
+      Paint()..color = color,
+    );
     painter.paint(
       canvas,
       center - Offset(painter.width / 2, painter.height / 2),

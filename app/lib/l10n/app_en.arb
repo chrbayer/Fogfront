@@ -625,5 +625,21 @@
   "seatOut": "Eliminated",
   "landTroops": "Land troops",
   "autoCargo": "Load and unload transports automatically",
-  "repeatBuild": "repeat build"
+  "repeatBuild": "repeat build",
+  "evLostOverboard": "{unit} lost overboard: ship damaged",
+  "willBoard": "{n, plural, =1{1 army will board on departure} other{{n} armies will board on departure}}",
+  "@evLostOverboard": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "@willBoard": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  }
 }

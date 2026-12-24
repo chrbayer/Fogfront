@@ -119,6 +119,7 @@ extension GameTexts on AppLocalizations {
           LossReason.outOfFuel => evLostFuel(unit),
           LossReason.noLandingSpace => evLostSpace(unit),
           LossReason.lostWithShip => evLostShip(unit),
+          LossReason.shipDamaged => evLostOverboard(unit),
           LossReason.lostInCity => evLostCity(unit),
           LossReason.disbanded => null,
         };

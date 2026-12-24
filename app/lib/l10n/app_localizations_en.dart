@@ -815,4 +815,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get repeatBuild => 'repeat build';
+
+  @override
+  String evLostOverboard(String unit) {
+    return '$unit lost overboard: ship damaged';
+  }
+
+  @override
+  String willBoard(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n armies will board on departure',
+      one: '1 army will board on departure',
+    );
+    return '$_temp0';
+  }
 }

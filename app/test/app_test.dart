@@ -18,6 +18,7 @@ void main() {
     double textScale = 1,
     Locale locale = const Locale('de'),
     int armies = 0,
+    bool harbour = false,
   }) async {
     tester.view
       ..physicalSize = size
@@ -26,7 +27,7 @@ void main() {
     addTearDown(tester.view.reset);
     addTearDown(tester.platformDispatcher.clearAllTestValues);
     final store = SaveStore(MemoryStorage());
-    final session = newSession();
+    final session = harbour ? harbourSession() : newSession();
     if (armies > 0) await playUntilArmy(session);
     await store.save(session);
     await tester.pumpWidget(
@@ -158,6 +159,33 @@ void main() {
     expect(find.text('noch 5 Züge'), findsOneWidget);
     expect(find.text('Folgebau'), findsOneWidget);
   });
+
+  for (final scale in [1.0, 1.6]) {
+    testWidgets('a city shows who is on board, text x$scale', (tester) async {
+      await open(
+        tester,
+        harbour: true,
+        textScale: scale,
+        size: const Size(360, 760),
+      );
+      await tester.tap(find.text('Zug beginnen'));
+      await tester.pumpAndSettle();
+      // The ship was built first, so it is asked first. Four fit when damaged.
+      expect(find.text('Transporter'), findsOneWidget);
+      expect(find.textContaining('Ladung 2/4'), findsOneWidget);
+      expect(find.text('Beim Auslaufen steigen 2 Armeen zu'), findsOneWidget);
+      await tester.tap(find.byIcon(Icons.location_city));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(ListTile).at(1));
+      await tester.pumpAndSettle();
+      expect(find.text('Ladung 2/4'), findsOneWidget);
+      expect(find.widgetWithText(ActionChip, 'Armee'), findsNWidgets(5));
+      expect(
+        find.widgetWithText(ActionChip, 'Armee · Auf Wache'),
+        findsOneWidget,
+      );
+    });
+  }
 
   testWidgets('idle cities cause a question before the turn ends', (
     tester,

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:empire_core/empire_core.dart';
 import 'package:flutter/foundation.dart';
@@ -269,11 +270,27 @@ class GameController extends ChangeNotifier {
           u,
   ];
 
+  int _roomOn(Unit host) => math.max(
+    0,
+    view.rules.capacity(host.type, host.hp) - cargoOf(host).length,
+  );
+
+  /// How many units go aboard by themselves when [ship] leaves its city.
+  int boardingOnDeparture(Unit ship) {
+    final waits = ship.order == null || ship.order is GoTo;
+    if (!view.autoCargo ||
+        !waits ||
+        view.rules[ship.type].hosts != UnitType.army) {
+      return 0;
+    }
+    final idle = loadable(ship).where((u) => u.order == null).length;
+    return math.min(idle, _roomOn(ship));
+  }
+
   Future<void> loadAll() async {
     final host = selected;
     if (host == null) return;
-    final free = view.rules.capacity(host.type, host.hp) - cargoOf(host).length;
-    for (final u in loadable(host).take(free)) {
+    for (final u in loadable(host).take(_roomOn(host))) {
       await send(Board(u.id, host.id));
     }
   }

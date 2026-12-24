@@ -200,6 +200,48 @@ void main() {
       expect(g.state.capacityOf(g.unit(ship)), 3);
     });
 
+    test('damage throws units overboard that no longer fit', () {
+      final seen = <int>{};
+      for (var seed = 0; seed < 60; seed++) {
+        final g = TestGame(coast, seed: seed);
+        final ship = g.add(0, UnitType.transport, 4, 2);
+        for (var i = 0; i < 6; i++) {
+          g.add(0, UnitType.army, 4, 2, host: ship);
+        }
+        final enemy = g.add(1, UnitType.transport, 5, 2);
+        g.run(MoveUnit(ship, g.at(5, 2)));
+        if (!g.exists(ship)) continue;
+        expect(g.exists(enemy), isFalse);
+        final hp = g.unit(ship).hp;
+        seen.add(hp);
+        final left = g.state.cargoOf(g.unit(ship)).toList();
+        expect(left, hasLength(hp * 2));
+        expect(left.every((u) => u.pos == g.at(5, 2)), isTrue);
+        final lost = g.events<UnitLost>(0);
+        expect(lost, hasLength(6 - hp * 2));
+        expect(lost.every((e) => e.reason == LossReason.shipDamaged), isTrue);
+      }
+      expect(seen, {1, 2, 3});
+    });
+
+    test('in a city they go ashore instead', () {
+      for (var seed = 0; seed < 30; seed++) {
+        final g = TestGame(coast, seed: seed);
+        final ship = g.add(0, UnitType.transport, 0, 0);
+        final armies = [
+          for (var i = 0; i < 6; i++) g.add(0, UnitType.army, 0, 0, host: ship),
+        ];
+        g.add(1, UnitType.transport, 1, 0);
+        g.run(MoveUnit(ship, g.at(1, 0)));
+        if (!g.exists(ship)) continue;
+        expect(armies.every(g.exists), isTrue);
+        expect(
+          g.state.unitsAt(0).length,
+          6 - g.state.cargoOf(g.unit(ship)).length,
+        );
+      }
+    });
+
     test('cargo sinks with its ship', () {
       final sunk = share((seed) {
         final g = TestGame(coast, seed: seed);

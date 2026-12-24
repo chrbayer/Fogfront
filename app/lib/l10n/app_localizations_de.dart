@@ -816,4 +816,20 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get repeatBuild => 'Folgebau';
+
+  @override
+  String evLostOverboard(String unit) {
+    return '$unit über Bord: Schiff beschädigt';
+  }
+
+  @override
+  String willBoard(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Beim Auslaufen steigen $n Armeen zu',
+      one: 'Beim Auslaufen steigt 1 Armee zu',
+    );
+    return '$_temp0';
+  }
 }

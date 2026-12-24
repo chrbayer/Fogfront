@@ -49,14 +49,14 @@ Kennzeichnung:
 | Jäger | 12 | 5 | 1 | 1 | stürzt nach 4 Zügen ohne Landung ab |
 | Zerstörer | 24 | 3 | 3 | 1 | sieht U-Boote |
 | U-Boot | 24 | 2 | 2 | 3 | getarnt |
-| Transporter | 30 | 2 | 3 | 1 | trägt 6 Armeen |
+| Transporter | 30 | 2 | 3 | 1 | trägt 6 Armeen, beschädigt weniger |
 | Kreuzer | 36 | 2 | 8 | 2 | greift Landeinheiten an der Küste an, sieht U-Boote |
 | Träger | 48 | 2 | 8 | 1 | trägt 8 Jäger, beschädigt weniger |
 | Schlachtschiff | 60 | 2 | 12 | 3 | greift Landeinheiten an der Küste an |
 
 Bauzeiten gelten in Zügen.
 
-- Beschädigte Träger tragen so viele Jäger, wie sie Trefferpunkte haben. [A] Bereits geladene Jäger bleiben an Bord. [A]
+- Schäden verringern den Platz auf Transportern und Trägern im gleichen Verhältnis: 6, 4 oder 2 Armeen bei 3, 2 oder 1 Trefferpunkten, beim Träger 1 Jäger je Trefferpunkt. Wer nicht mehr hineinpasst, geht verloren [H], in einer Stadt dagegen an Land. [A]
 - Einsteigen auf See kostet einen Bewegungspunkt, Laden und Entladen in einer Stadt nichts. [A]
 - Automatisches Be- und Entladen in eigenen Städten, je Spieler abschaltbar [H als Option], Vorgabe ein [A]: Läuft ein Transporter ein, gehen alle Armeen an Land und verlieren ihren Befehl. Läuft er aus, nimmt er Armeen ohne Befehl mit, bis er voll ist; Armeen mit Befehl (auch Wache) bleiben. Fährt er mit „Ziel ansteuern“ nur durch, behält er seine Ladung. Auf Patrouille gilt das alles nicht. [A]
 - Armeen an Bord fragen nur neben einer fremden Stadt oder einem Gegner an Land nach Befehlen, sonst erst nach „Ausladen“. Das ist reine Bedienung und liegt in der App. [H]
@@ -76,7 +76,7 @@ Bauzeiten gelten in Zügen.
 
 - Auf einem offenen Feld steht am Zugende höchstens eine Einheit. [H]
 - Jäger dürfen Bodeneinheiten überfliegen, aber nicht dort enden. [H] Am Zugende weichen sie mit ihrer Restbewegung auf das nächste freie Feld aus; ist keines erreichbar, gehen sie verloren. [A]
-- In Städten ist die Zahl der Einheiten unbegrenzt. [A]
+- In Städten ist die Zahl der Einheiten unbegrenzt. [H]
 
 ## Kampf
 
@@ -85,7 +85,7 @@ Bauzeiten gelten in Zügen.
 - Trefferchance des Angreifers: 50 %. Greift ein Schiff einen Jäger an: 33 %. [H]
 - Der Sieger rückt vor, sofern er das Gelände betreten darf. [H]
 - Mit einem Träger oder Transporter geht auch die Ladung unter. [H]
-- Schäden bleiben bestehen. Reparatur durch Ruhen in einer Stadt [H], 1 Punkt pro Zug. [A]
+- Schäden bleiben bestehen. Reparatur durch Ruhen in einer Stadt, 1 Punkt pro Zug. Wer sich in einem Zug bewegt oder angreift, wird danach nicht repariert. [H]
 - Keine Sonderregeln für stark beschädigte Einheiten. [H]
 
 ### Städte
@@ -114,9 +114,7 @@ Im Originalspiel mit dem Standard Set nachzuprüfen:
 1. Sichtweiten aller Einheiten und der Städte
 2. Stärke einer Stadt gegen Armeen, neutral und besetzt
 3. Ergebnis eines Jägerangriffs auf eine Stadt
-4. Reparaturtempo
-5. Bauzeiten bei Folgeproduktion
-6. Kapazität beschädigter Transporter und Träger
+4. Bauzeiten bei Folgeproduktion
 
 ## Spätere Erweiterungen
 

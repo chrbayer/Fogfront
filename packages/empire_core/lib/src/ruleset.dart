@@ -24,7 +24,6 @@ class UnitStats {
     this.fuel,
     this.hosts,
     this.capacity = 0,
-    this.capacityFollowsHp = false,
     this.stealth = false,
     this.detectsStealth = false,
     this.attacksLand = false,
@@ -47,9 +46,6 @@ class UnitStats {
   /// The unit type this unit can carry.
   final UnitType? hosts;
   final int capacity;
-
-  /// Whether damage reduces the capacity proportionally.
-  final bool capacityFollowsHp;
 
   /// Only seen by cities and units that detect stealth.
   final bool stealth;
@@ -99,12 +95,11 @@ class RuleSet {
     return repeat ? time * 5 ~/ 6 : time;
   }
 
-  /// How many units a ship with [hp] hit points left can carry.
+  /// How many units a ship with [hp] hit points left can carry. Damage reduces
+  /// it proportionally.
   int capacity(UnitType type, int hp) {
     final stats = this[type];
-    return stats.capacityFollowsHp
-        ? stats.capacity * hp ~/ stats.hp
-        : stats.capacity;
+    return stats.capacity * hp ~/ stats.hp;
   }
 
   bool canAttack(UnitType attacker, UnitType defender) =>
@@ -184,7 +179,6 @@ class RuleSet {
         damage: 1,
         hosts: UnitType.fighter,
         capacity: 8,
-        capacityFollowsHp: true,
       ),
       UnitType.battleship: UnitStats(
         domain: Domain.sea,
