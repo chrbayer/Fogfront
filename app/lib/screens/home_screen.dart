@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
+import '../online/online_games.dart';
+import '../online/online_store.dart';
 import '../session/game_session.dart';
 import '../session/save_store.dart';
 import 'dialogs.dart';
@@ -8,9 +10,10 @@ import 'game_screen.dart';
 import 'new_game_screen.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key, required this.store});
+  const HomeScreen({super.key, required this.store, required this.online});
 
   final SaveStore store;
+  final OnlineStore online;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -95,6 +98,8 @@ class _HomeScreenState extends State<HomeScreen> {
                     minimumSize: const Size.fromHeight(56),
                   ),
                 ),
+                const SizedBox(height: 12),
+                OnlineGames(store: widget.online),
                 const SizedBox(height: 32),
                 Text(l.savedGames, style: text.titleMedium),
                 const SizedBox(height: 8),

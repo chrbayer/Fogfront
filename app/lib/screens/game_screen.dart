@@ -9,6 +9,8 @@ import '../l10n/app_localizations.dart';
 import '../map/camera.dart';
 import '../map/glyphs.dart';
 import '../map/map_view.dart';
+import '../online/online_session.dart';
+import '../online/players_sheet.dart';
 import '../session/game_session.dart';
 import '../session/save_store.dart';
 import '../texts.dart';
@@ -18,10 +20,12 @@ import 'dialogs.dart';
 import 'unit_panel.dart';
 
 class GameScreen extends StatefulWidget {
-  const GameScreen({super.key, required this.session, required this.store});
+  const GameScreen({super.key, required this.session, this.store});
 
-  final LocalSession session;
-  final SaveStore store;
+  final GameSession session;
+
+  /// Null if the game is kept elsewhere.
+  final SaveStore? store;
 
   @override
   State<GameScreen> createState() => _GameScreenState();
@@ -39,9 +43,19 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   List<({String text, int? pos})> _news = const [];
   Timer? _newsTimer;
   Timer? _saveTimer;
+  Timer? _clock;
   bool _resultClosed = false;
 
-  LocalSession get _session => widget.session;
+  /// The last turn that was opened on this screen, for games in which the
+  /// turn begins without the player doing anything.
+  int _openedTurn = 0;
+  bool _hasMap = false;
+
+  GameSession get _session => widget.session;
+  OnlineSession? get _online => switch (_session) {
+    final OnlineSession s => s,
+    _ => null,
+  };
 
   @override
   void initState() {
@@ -50,22 +64,44 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     _session.addListener(_changed);
     _events = _session.events.listen(_showNews);
     unawaited(_save());
+    if (_online?.info.limitSeconds != null) {
+      _clock = Timer.periodic(
+        const Duration(seconds: 10),
+        (_) => setState(() {}),
+      );
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) => _open());
   }
 
   Future<void> _open() async {
+    if (_online != null) return _openOnline();
     await _session.resume();
     if (mounted && _session.isSolo && _session.locked) await _startTurn();
   }
 
+  void _openOnline() {
+    if (!mounted) return;
+    final view = _session.view;
+    if (view.isMyTurn && _openedTurn != view.turn) {
+      _openedTurn = view.turn;
+      unawaited(_startTurn());
+    } else if (!_hasMap) {
+      _hasMap = true;
+      final pos =
+          view.units.values.firstOrNull?.pos ?? view.ownCities.keys.firstOrNull;
+      if (pos != null) _camera.moveTo(_camera.centerOf(pos));
+    }
+  }
+
   @override
   void dispose() {
+    _clock?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     _session.removeListener(_changed);
     _newsTimer?.cancel();
     if (_saveTimer?.isActive ?? false) {
       _saveTimer!.cancel();
-      unawaited(widget.store.save(_session).catchError((_) {}));
+      unawaited(_store().catchError((_) {}));
     }
     _events.cancel();
     _controller.dispose();
@@ -74,7 +110,20 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
 
   // ------------------------------------------------------------------ Saving
 
+  Future<void> _store() async {
+    if ((widget.store, _session) case (
+      final store?,
+      final LocalSession session,
+    )) {
+      await store.save(session);
+    }
+  }
+
   void _changed() {
+    if (_online != null) {
+      setState(() {});
+      return _openOnline();
+    }
     _saveTimer?.cancel();
     if (_session.locked || _session.isOver) {
       _newsTimer?.cancel();
@@ -99,7 +148,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
 
   Future<void> _save() async {
     try {
-      await widget.store.save(_session);
+      await _store();
     } on Object {
       if (mounted) {
         showMessage(context, AppLocalizations.of(context).saveFailed);
@@ -167,9 +216,20 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     builder: builder,
   );
 
+  List<({String text, int? pos})> _report() {
+    final l = AppLocalizations.of(context);
+    return [
+      for (final n in _session.notices)
+        (text: l.notice(n, _session.names), pos: null),
+      ..._describe(_session.report),
+    ];
+  }
+
+  void _openPlayers() => _sheet((_) => PlayersSheet(session: _online!));
+
   void _openReport() {
     final l = AppLocalizations.of(context);
-    final lines = _describe(_session.report);
+    final lines = _report();
     _sheet(
       (context) => SafeArea(
         child: ListView(
@@ -290,7 +350,8 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   Future<void> _startTurn() async {
     // While the device is locked there is no map, and the camera is still
     // where the previous player left it.
-    final newMap = _session.locked;
+    final newMap = _session.locked || (_online != null && !_hasMap);
+    _hasMap = true;
     final pos = await _controller.startTurn(newMap: newMap);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || _session.locked) return;
@@ -299,7 +360,10 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
             ? _camera.moveTo(_camera.centerOf(pos))
             : _controller.onFocus?.call(pos);
       }
-      if (_describe(_session.report).isNotEmpty) _openReport();
+      if (_report().isEmpty) return;
+      // The report says the same in full.
+      setState(() => _news = const []);
+      _openReport();
     });
   }
 
@@ -321,6 +385,8 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       if (!sure) return;
     }
     await _controller.endTurn(untilEvent: untilEvent);
+    // The next turn begins when the server says so.
+    if (_online != null) return;
     if (!mounted || _session.locked || _session.isOver) return;
     // Nobody else had anything to do, so the device stays here.
     if (!_session.isSolo && _describe(_session.report).isEmpty) {
@@ -395,11 +461,12 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       );
     }
     if (_session.isOver && !_resultClosed) {
-      final winner = _session.humanWon! ? _session.view.winner : null;
+      final winner = _session.victor;
       return _ResultScreen(
         name: winner == null ? null : _session.names[winner],
         color: colorOf(winner ?? _session.view.player),
         turn: _session.view.turn,
+        eliminated: _online != null,
         onShowMap: () => setState(() => _resultClosed = true),
       );
     }
@@ -410,6 +477,22 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
           child: MapView(controller: _controller, camera: _camera),
         ),
         Positioned(left: 8, right: 8, top: 8, child: _newsList()),
+        if (!(_online?.online ?? true))
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: Material(
+              color: Theme.of(context).colorScheme.errorContainer,
+              child: Padding(
+                padding: const EdgeInsets.all(8),
+                child: Text(
+                  AppLocalizations.of(context).connectionLost,
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            ),
+          ),
         if (_session.busy)
           const Positioned(
             left: 0,
@@ -466,7 +549,12 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              '${_session.names[view.player]} · ${l.turnN(view.turn)}',
+              // The flag shows whose side it is if there is no room for a name.
+              switch (_online?.timeLeft) {
+                final left? when view.isMyTurn =>
+                  '${l.turnN(view.turn)} · ${l.timeLeft(left)}',
+                _ => '${_session.names[view.player]} · ${l.turnN(view.turn)}',
+              },
               overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.titleMedium,
             ),
@@ -487,6 +575,8 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
         PopupMenuButton<VoidCallback>(
           onSelected: (action) => action(),
           itemBuilder: (_) => [
+            if (_online != null)
+              PopupMenuItem(value: _openPlayers, child: Text(l.players)),
             PopupMenuItem(value: _help, child: Text(l.help)),
             if (view.isMyTurn)
               PopupMenuItem(value: _resign, child: Text(l.resign)),
@@ -586,8 +676,12 @@ class _ResultScreen extends StatelessWidget {
     required this.name,
     required this.color,
     required this.turn,
+    required this.eliminated,
     required this.onShowMap,
   });
+
+  /// Whether a defeat concerns only this player, not all humans.
+  final bool eliminated;
 
   /// Null if no human won.
   final String? name;
@@ -614,7 +708,11 @@ class _ResultScreen extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         Text(
-          name == null ? l.defeatDetail(turn) : l.gameWonDetail(turn),
+          name != null
+              ? l.gameWonDetail(turn)
+              : eliminated
+              ? l.eliminatedDetail
+              : l.defeatDetail(turn),
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 40),

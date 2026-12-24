@@ -59,14 +59,15 @@ class GameController extends ChangeNotifier {
   TapMode mode = TapMode.normal;
   int? _rallyCity;
   Timer? _advance;
-  bool _wasLocked = true;
+  bool _wasIdle = true;
 
   PlayerView get view => session.view;
   Unit? get selected => view.units[_selected];
 
   void _sessionChanged() {
-    if (session.locked && !_wasLocked) _reset();
-    _wasLocked = session.locked;
+    final idle = session.locked || !view.isMyTurn;
+    if (idle && !_wasIdle) _reset();
+    _wasIdle = idle;
     notifyListeners();
   }
 
@@ -265,7 +266,9 @@ class GameController extends ChangeNotifier {
   // -------------------------------------------------------------------- Taps
 
   Future<void> tap(int pos) async {
-    if (session.locked || !view.isMyTurn) return;
+    if (session.locked) return;
+    // While others move, there is only something to look at.
+    if (!view.isMyTurn) return onInspect?.call(pos);
     final u = selected;
     switch (mode) {
       case TapMode.patrol when u != null:
@@ -327,7 +330,9 @@ class GameController extends ChangeNotifier {
   /// Opens whatever is on a field, regardless of the selection.
   void open(int pos) {
     if (session.locked) return;
-    if (view.ownCities.containsKey(pos)) {
+    if (!view.isMyTurn) {
+      onInspect?.call(pos);
+    } else if (view.ownCities.containsKey(pos)) {
       onOpenCity?.call(pos);
     } else if (_unitsAt(pos).firstOrNull case final unit?) {
       select(unit.id);

@@ -544,4 +544,267 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get unit => 'Einheit';
+
+  @override
+  String get online => 'Online';
+
+  @override
+  String get createOnline => 'Online-Partie erstellen';
+
+  @override
+  String get joinOnline => 'Online-Partie beitreten';
+
+  @override
+  String get server => 'Server';
+
+  @override
+  String get serverHint => 'z. B. spiel.example.org';
+
+  @override
+  String get serverInvalid => 'Bitte eine Serveradresse eingeben.';
+
+  @override
+  String get yourName => 'Dein Name';
+
+  @override
+  String get nameMissing => 'Bitte einen Namen eingeben.';
+
+  @override
+  String get serverPassword => 'Serverpasswort';
+
+  @override
+  String get codeOrLink => 'Code oder Link';
+
+  @override
+  String get codeInvalid => 'Das ist kein gültiger Code oder Link.';
+
+  @override
+  String get join => 'Beitreten';
+
+  @override
+  String get openInApp => 'In der App öffnen';
+
+  @override
+  String get seatOpen => 'Freier Platz';
+
+  @override
+  String get timeForTurn => 'Zeit pro Zug';
+
+  @override
+  String get limitHint =>
+      'Wer die Zeit dreimal hintereinander verpasst, wird vom Computer vertreten, bis er zurückkommt.';
+
+  @override
+  String get limitNone => 'Ohne Frist';
+
+  @override
+  String limitDays(int n) {
+    return '$n Tage';
+  }
+
+  @override
+  String limitHours(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n Stunden',
+      one: '1 Stunde',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String limitMinutes(int n) {
+    return '$n Minuten';
+  }
+
+  @override
+  String leftDays(int n) {
+    return 'noch $n Tage';
+  }
+
+  @override
+  String leftHours(int n) {
+    return 'noch $n Std.';
+  }
+
+  @override
+  String leftMinutes(int n) {
+    return 'noch $n Min.';
+  }
+
+  @override
+  String get createGame => 'Partie erstellen';
+
+  @override
+  String get waitingForPlayers => 'Warten auf Mitspieler';
+
+  @override
+  String get gameCode => 'Code';
+
+  @override
+  String get inviteHint =>
+      'Schick den anderen den Code oder den Link. Sind alle da, geht es von selbst los.';
+
+  @override
+  String get copyLink => 'Link kopieren';
+
+  @override
+  String get copied => 'Kopiert.';
+
+  @override
+  String get startNow => 'Jetzt starten';
+
+  @override
+  String get startNowHint => 'Freie Plätze übernimmt der Computer.';
+
+  @override
+  String get leaveGame => 'Partie verlassen';
+
+  @override
+  String get leaveCreatorQuestion => 'Die Partie wird für alle gelöscht.';
+
+  @override
+  String get leaveQuestion => 'Dein Platz wird wieder frei.';
+
+  @override
+  String get connecting => 'Verbindung wird aufgebaut …';
+
+  @override
+  String get connectionLost => 'Verbindung unterbrochen, neuer Versuch läuft …';
+
+  @override
+  String get reconnect => 'Hier weiterspielen';
+
+  @override
+  String get retry => 'Noch einmal versuchen';
+
+  @override
+  String get unreachable => 'Der Server ist nicht erreichbar.';
+
+  @override
+  String get statusYourTurn => 'Du bist dran';
+
+  @override
+  String statusTurnOf(String name) {
+    return '$name ist dran';
+  }
+
+  @override
+  String get statusGone => 'Nicht mehr auf dem Server';
+
+  @override
+  String get statusLobby => 'Wartet auf Mitspieler';
+
+  @override
+  String get removeGame => 'Aus der Liste entfernen';
+
+  @override
+  String get removeGameQuestion =>
+      'Ohne das gespeicherte Ticket kommst du nicht mehr in diese Partie.';
+
+  @override
+  String get remove => 'Entfernen';
+
+  @override
+  String get refresh => 'Aktualisieren';
+
+  @override
+  String get computerForYou => 'Der Computer spielt für dich.';
+
+  @override
+  String get takeOver => 'Selbst weiterspielen';
+
+  @override
+  String get eliminatedDetail => 'Du hast keine Städte und Einheiten mehr.';
+
+  @override
+  String get seatYou => 'Du';
+
+  @override
+  String get seatConnected => 'Verbunden';
+
+  @override
+  String get seatOffline => 'Nicht verbunden';
+
+  @override
+  String get seatAway => 'Vom Computer vertreten';
+
+  @override
+  String seatMissed(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n Züge',
+      one: '1 Zug',
+    );
+    return '$_temp0 versäumt';
+  }
+
+  @override
+  String get otherDevice => 'Auf anderem Gerät weiterspielen';
+
+  @override
+  String get ticketWarning =>
+      'Wer diesen Link hat, spielt auf diesem Platz. Gib ihn nicht weiter, wenn es dein eigener ist.';
+
+  @override
+  String get newTicket => 'Neues Ticket';
+
+  @override
+  String newTicketQuestion(String name) {
+    return 'Das alte Ticket von $name gilt dann nicht mehr. Alle Mitspieler sehen, dass du ein neues ausgegeben hast.';
+  }
+
+  @override
+  String noticeNewTicket(String name) {
+    return 'Neues Ticket ausgegeben für $name';
+  }
+
+  @override
+  String noticeMissed(String name) {
+    return 'Zeit abgelaufen: $name';
+  }
+
+  @override
+  String noticeAway(String name) {
+    return 'Der Computer vertritt jetzt $name';
+  }
+
+  @override
+  String noticeReturned(String name) {
+    return 'Wieder da: $name';
+  }
+
+  @override
+  String get srvVersion =>
+      'App und Server haben unterschiedliche Versionen. Bitte aktualisieren.';
+
+  @override
+  String get srvPassword =>
+      'Dieser Server verlangt zum Erstellen ein Passwort. Bitte prüfe deine Eingabe.';
+
+  @override
+  String get srvUnknownCode => 'Zu diesem Code wartet keine Partie.';
+
+  @override
+  String get srvUnknownTicket => 'Dieses Ticket gilt nicht mehr.';
+
+  @override
+  String get srvTooLate => 'Dafür ist es zu spät, die Partie läuft schon.';
+
+  @override
+  String get srvFull => 'Auf diesem Server laufen schon zu viele Partien.';
+
+  @override
+  String get srvTooMany => 'Zu viele Versuche. Bitte warte ein paar Minuten.';
+
+  @override
+  String get srvReplaced => 'Du spielst inzwischen auf einem anderen Gerät.';
+
+  @override
+  String get srvOther => 'Der Server konnte das nicht ausführen.';
+
+  @override
+  String get seatOut => 'Ausgeschieden';
 }

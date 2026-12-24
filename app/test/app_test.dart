@@ -1,6 +1,7 @@
 import 'package:empire_ai/empire_ai.dart';
 import 'package:empire_app/main.dart';
 import 'package:empire_app/map/map_view.dart';
+import 'package:empire_app/online/online_store.dart';
 import 'package:empire_app/screens/game_screen.dart';
 import 'package:empire_app/session/computers.dart';
 import 'package:empire_app/session/save_store.dart';
@@ -28,7 +29,16 @@ void main() {
     final session = newSession();
     if (armies > 0) await playUntilArmy(session);
     await store.save(session);
-    await tester.pumpWidget(EmpireApp(store: store, locale: locale));
+    await tester.pumpWidget(
+      EmpireApp(
+        store: store,
+        online: OnlineStore(MemoryStorage()),
+        locale: locale,
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Anna, Ben'), 100);
+    await tester.ensureVisible(find.text('Anna, Ben'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Anna, Ben'));
     await tester.pumpAndSettle();
@@ -86,7 +96,11 @@ void main() {
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      EmpireApp(store: store, locale: const Locale('de')),
+      EmpireApp(
+        store: store,
+        online: OnlineStore(MemoryStorage()),
+        locale: const Locale('de'),
+      ),
     );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Anna, Ben'));
@@ -156,7 +170,11 @@ void main() {
     final store = SaveStore(MemoryStorage());
     await store.save(newSession(computers: [null, ComputerLevel.normal]));
     await tester.pumpWidget(
-      EmpireApp(store: store, locale: const Locale('de')),
+      EmpireApp(
+        store: store,
+        online: OnlineStore(MemoryStorage()),
+        locale: const Locale('de'),
+      ),
     );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Anna, Ben'));
@@ -214,7 +232,11 @@ void main() {
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      EmpireApp(store: SaveStore(MemoryStorage()), locale: const Locale('de')),
+      EmpireApp(
+        store: SaveStore(MemoryStorage()),
+        online: OnlineStore(MemoryStorage()),
+        locale: const Locale('de'),
+      ),
     );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Neues Spiel'));

@@ -1,0 +1,181 @@
+import 'package:empire_protocol/client.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../l10n/app_localizations.dart';
+import '../screens/dialogs.dart';
+import '../screens/map_form.dart';
+import '../texts.dart';
+import '../theme.dart';
+import 'form.dart';
+import 'online_game_screen.dart';
+import 'online_store.dart';
+import 'request.dart';
+
+class CreateScreen extends StatefulWidget {
+  const CreateScreen({super.key, required this.store});
+  final OnlineStore store;
+
+  @override
+  State<CreateScreen> createState() => _CreateScreenState();
+}
+
+class _CreateScreenState extends State<CreateScreen> {
+  static const _limits = [null, 5 * 60, 3600, 24 * 3600, 3 * 86400, 7 * 86400];
+
+  final _server = TextEditingController();
+  final _name = TextEditingController();
+  final _password = TextEditingController();
+  final List<SeatKind> _others = List.filled(3, SeatKind.open);
+  int _players = 2;
+  int? _limit = 24 * 3600;
+  MapOptions _map = const MapOptions();
+  bool _askPassword = false;
+  bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _fill();
+  }
+
+  Future<void> _fill() async {
+    final server = await widget.store.lastServer();
+    final name = await widget.store.lastName();
+    if (!mounted) return;
+    if (_server.text.isEmpty) _server.text = server;
+    if (_name.text.isEmpty) _name.text = name;
+  }
+
+  @override
+  void dispose() {
+    _server.dispose();
+    _name.dispose();
+    _password.dispose();
+    super.dispose();
+  }
+
+  Future<void> _create() async {
+    final l = AppLocalizations.of(context);
+    final server = serverAddress(_server.text);
+    if (server == null) return showMessage(context, l.serverInvalid);
+    final name = _name.text.trim();
+    if (name.isEmpty) return showMessage(context, l.nameMissing);
+    setState(() => _busy = true);
+    await widget.store.remember(server, name);
+    if (!mounted) return;
+    final ticket = await request(context, server, (api) async {
+      // Ask before the attempt, as wrong passwords are counted.
+      if (!_askPassword && await api.needsPassword()) {
+        if (mounted) setState(() => _askPassword = true);
+        return null;
+      }
+      return api.create(
+        GameRequest(
+          name: name,
+          others: _others.take(_players - 1).toList(),
+          width: _map.size.width,
+          height: _map.size.height,
+          landPercent: _map.land,
+          skipIdle: _map.skipIdle,
+          limitSeconds: _limit,
+          password: _password.text,
+        ),
+      );
+    });
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (ticket == null) return;
+    final entry = OnlineTicket(server, ticket, names: [name]);
+    await widget.store.add(entry);
+    if (!mounted) return;
+    await Navigator.pushReplacement(
+      context,
+      MaterialPageRoute<void>(
+        builder: (_) => OnlineGameScreen(ticket: entry, store: widget.store),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return OnlineForm(
+      title: l.createOnline,
+      action: l.createGame,
+      busy: _busy,
+      onSubmit: _create,
+      children: [
+        ServerField(_server),
+        if (_askPassword)
+          Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: TextField(
+              controller: _password,
+              obscureText: true,
+              autofocus: true,
+              decoration: InputDecoration(
+                border: const OutlineInputBorder(),
+                labelText: l.serverPassword,
+              ),
+            ),
+          ),
+        NameField(_name),
+        FormHeading(l.players),
+        SegmentedButton<int>(
+          segments: const [
+            ButtonSegment(value: 2, label: Text('2')),
+            ButtonSegment(value: 3, label: Text('3')),
+            ButtonSegment(value: 4, label: Text('4')),
+          ],
+          selected: {_players},
+          onSelectionChanged: (s) => setState(() => _players = s.first),
+        ),
+        for (var i = 0; i < _players - 1; i++)
+          Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: DropdownButtonFormField<SeatKind>(
+              key: ValueKey('seat$i'),
+              initialValue: _others[i],
+              isExpanded: true,
+              decoration: InputDecoration(
+                border: const OutlineInputBorder(),
+                prefixIcon: Icon(Icons.flag, color: playerColors[i + 1]),
+              ),
+              items: [
+                for (final (kind, text) in [
+                  (SeatKind.open, l.seatOpen),
+                  (SeatKind.easy, '${l.computerN(i + 2)} · ${l.computerEasy}'),
+                  (
+                    SeatKind.normal,
+                    '${l.computerN(i + 2)} · ${l.computerNormal}',
+                  ),
+                ])
+                  DropdownMenuItem(
+                    value: kind,
+                    child: Text(text, overflow: TextOverflow.ellipsis),
+                  ),
+              ],
+              onChanged: (kind) => setState(() => _others[i] = kind!),
+            ),
+          ),
+        FormHeading(l.timeForTurn),
+        DropdownButtonFormField<int?>(
+          key: const ValueKey('limit'),
+          initialValue: _limit,
+          isExpanded: true,
+          decoration: InputDecoration(
+            border: const OutlineInputBorder(),
+            helperText: l.limitHint,
+            helperMaxLines: 6,
+          ),
+          items: [
+            for (final s in _limits)
+              DropdownMenuItem(value: s, child: Text(l.limit(s))),
+          ],
+          onChanged: (s) => setState(() => _limit = s),
+        ),
+        MapForm(options: _map, onChanged: (map) => setState(() => _map = map)),
+      ],
+    );
+  }
+}

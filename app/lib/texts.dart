@@ -1,4 +1,5 @@
 import 'package:empire_core/empire_core.dart';
+import 'package:empire_protocol/empire_protocol.dart';
 
 import 'l10n/app_localizations.dart';
 
@@ -28,6 +29,46 @@ extension GameTexts on AppLocalizations {
     Violation.cannotAttack => errCannotAttack,
     _ => errOther,
   };
+
+  String notice(Notice notice, List<String> names) {
+    final name = names[notice.seat];
+    return switch (notice.kind) {
+      NoticeKind.newTicket => noticeNewTicket(name),
+      NoticeKind.missedTurn => noticeMissed(name),
+      NoticeKind.away => noticeAway(name),
+      NoticeKind.returned => noticeReturned(name),
+    };
+  }
+
+  String serverError(ServerError error) => switch (error) {
+    ServerError.version => srvVersion,
+    ServerError.wrongPassword => srvPassword,
+    ServerError.unknownCode => srvUnknownCode,
+    ServerError.unknownTicket => srvUnknownTicket,
+    ServerError.tooLate => srvTooLate,
+    ServerError.serverFull => srvFull,
+    ServerError.tooManyAttempts => srvTooMany,
+    ServerError.mapFailed => mapFailed,
+    ServerError.replaced => srvReplaced,
+    ServerError.badRequest ||
+    ServerError.notAllowed ||
+    ServerError.internal => srvOther,
+  };
+
+  /// How long a turn may take.
+  String limit(int? seconds) => switch (seconds) {
+    null => limitNone,
+    final s when s >= 2 * 86400 => limitDays(s ~/ 86400),
+    final s when s >= 3600 => limitHours(s ~/ 3600),
+    final s => limitMinutes(s ~/ 60),
+  };
+
+  /// Time left, as short as possible.
+  String timeLeft(Duration left) => left.inHours >= 48
+      ? leftDays(left.inDays)
+      : left.inMinutes >= 60
+      ? leftHours(left.inHours)
+      : leftMinutes(left.inMinutes + 1);
 
   /// A line for the report, or null if the event is not worth one.
   String? describe(GameEvent event, int viewer, List<String> names) {

@@ -6,7 +6,7 @@
 |---|---|
 | App | Flutter: Android, Web, Linux, Windows |
 | Regelkern, KI, Server | Dart |
-| Datenbank | PostgreSQL |
+| Server | ein Container, SQLite, Tickets statt Konten |
 | Spielreihenfolge | nacheinander, 2 bis 4 Spieler |
 | Verbreitung | zunächst privat, F-Droid soll möglich bleiben |
 
@@ -78,13 +78,27 @@ Lokale Modi laufen vollständig offline.
 
 ## Server
 
-- HTTP für Konten, Partien und Einladungen; WebSocket für laufende Partien.
-- Der Server ist maßgeblich: Er prüft jeden Befehl, würfelt und speichert.
-- Jeder Spieler erhält nur seine Sicht. Verdeckte Einheiten und der Zustand des Zufallsgenerators verlassen den Server nie.
-- Befehle gehen einzeln an den Server, weil Kampf und Erkundung sofort Ergebnisse liefern. Für einen Online-Zug ist daher eine Verbindung nötig; man kann ihn jederzeit unterbrechen und fortsetzen.
-- Befehle sind nummeriert, damit eine Wiederholung nach Verbindungsabbruch nichts doppelt ausführt.
-- Gespeichert werden das Befehlsprotokoll und der aktuelle Zustand.
-- Betrieb als Container, Serveradresse in der App einstellbar.
+Reines Dart (`server/`), ein Prozess, eine SQLite-Datei. Betrieb: [server.md](server.md).
+
+**Tickets statt Konten**
+
+- Ein sechsstelliger **Code** führt in eine wartende Partie. Mit dem Start verfällt er.
+- Jeder Spieler erhält ein geheimes **Ticket** für seinen Platz. Die App speichert es; wer es hat, spielt diesen Platz. Der Server kennt nur den Hash.
+- Links tragen Code oder Ticket hinter dem `#`. Browser senden diesen Teil nicht, er landet also in keinem Protokoll.
+- Verlorenes Ticket: Der Ersteller gibt ein neues aus, das alte gilt nicht mehr. Alle Mitspieler sehen das im Bericht, denn so könnte er auch einen Platz übernehmen.
+- Öffnet jemand sein Ticket auf einem zweiten Gerät, wird das erste getrennt.
+
+**Ablauf**
+
+- HTTP (`/api/...`) zum Erstellen, Beitreten, Starten und für die Übersicht; WebSocket (`/api/play`) für die Partie.
+- Der Server ist maßgeblich: Er prüft jeden Befehl, würfelt und speichert, bevor er antwortet.
+- Jeder Spieler erhält nur seine Sicht (`PlayerView`), nach jeder Änderung vollständig. Verdeckte Einheiten und der Zustand des Zufallsgenerators verlassen den Server nie.
+- Für einen Online-Zug ist eine Verbindung nötig; man kann ihn jederzeit unterbrechen und fortsetzen.
+- Befehle tragen eine Kennung. Geht die Antwort verloren, wiederholt die App den Befehl, und der Server führt ihn nur einmal aus.
+- Alles, was eine Partie ändert, läuft nacheinander (`Room`). Computer und Kartengenerator rechnen in einem eigenen Isolate.
+- Ist kein Mensch mehr anwesend (alle vom Computer vertreten), ruht die Partie.
+- Nach einem Neustart bleibt für den laufenden Zug mindestens eine Stunde oder die ganze Frist, wenn sie kürzer ist.
+- `protocolVersion` in `empire_protocol` erhöhen, sobald alte Apps und neue Server sich nicht mehr verstehen. Das gilt auch für Regeländerungen.
 
 ## App
 
@@ -121,13 +135,13 @@ Lokale Modi laufen vollständig offline.
 - Gleiche Befehlsfolge nativ und im Web muss denselben Zustand ergeben.
 - Sicht: Test, dass keine verdeckten Informationen enthalten sind.
 - KI gegen KI als Dauertest.
-- Server: Tests mit echter PostgreSQL-Datenbank, besonders für Fristen und Wiederverbindung.
+- Server: Tests über echte Verbindungen mit der Verbindungsschicht der App, besonders für Fristen, Neustart und Wiederverbindung.
 
 ## Meilensteine
 
 1. **Regelkern** *(fertig)*: Karte, Einheiten, Bewegung, Kampf, Produktion, Sicht; KI-freie Partie per Test spielbar
 2. **App mit Hotseat** *(fertig)*: auf Android spielbar, mit Speichern und Laden
 3. **Einzelspieler** *(fertig)*: Computergegner in zwei Stufen, auch gemischt mit mehreren Menschen
-4. **Online:** Konten, Einladungen, Live-Partien
-5. **Asynchron:** Fristen und Benachrichtigungen
+4. **Online** *(fertig)*: Server im Container, Tickets, Einladungen, Fristen
+5. **Benachrichtigungen:** Hinweis, wenn man am Zug ist und die App nicht offen hat
 6. **Feinschliff:** Web, Linux, Windows, Vorbereitung für F-Droid

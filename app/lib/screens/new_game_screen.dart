@@ -9,16 +9,7 @@ import '../l10n/app_localizations.dart';
 import '../session/game_session.dart';
 import '../theme.dart';
 import 'dialogs.dart';
-
-enum _MapSize {
-  small(30, 24),
-  medium(60, 40),
-  large(80, 60);
-
-  const _MapSize(this.width, this.height);
-  final int width;
-  final int height;
-}
+import 'map_form.dart';
 
 /// Returns null if no map fits the configuration.
 GameState? _create(GameConfig config) {
@@ -47,9 +38,7 @@ class _NewGameScreenState extends State<NewGameScreen> {
     for (var i = 1; i < GameState.maxPlayers; i++) ComputerLevel.normal,
   ];
   int _players = 2;
-  _MapSize _size = _MapSize.medium;
-  int _land = 35;
-  bool _skipIdle = true;
+  MapOptions _map = const MapOptions();
   bool _busy = false;
 
   @override
@@ -68,10 +57,10 @@ class _NewGameScreenState extends State<NewGameScreen> {
       GameConfig(
         seed: Random().nextInt(0x7FFFFFFF),
         players: _players,
-        width: _size.width,
-        height: _size.height,
-        landPercent: _land,
-        skipIdle: _skipIdle,
+        width: _map.size.width,
+        height: _map.size.height,
+        landPercent: _map.land,
+        skipIdle: _map.skipIdle,
       ),
     );
     if (!mounted) return;
@@ -145,10 +134,6 @@ class _NewGameScreenState extends State<NewGameScreen> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final hasHuman = _computers.take(_players).contains(null);
-    Widget heading(String text) => Padding(
-      padding: const EdgeInsets.only(top: 24, bottom: 8),
-      child: Text(text, style: Theme.of(context).textTheme.titleMedium),
-    );
     return Scaffold(
       appBar: AppBar(title: Text(l.newGame)),
       body: SafeArea(
@@ -158,7 +143,7 @@ class _NewGameScreenState extends State<NewGameScreen> {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
               children: [
-                heading(l.players),
+                FormHeading(l.players),
                 SegmentedButton<int>(
                   segments: const [
                     ButtonSegment(value: 2, label: Text('2')),
@@ -183,42 +168,9 @@ class _NewGameScreenState extends State<NewGameScreen> {
                       ),
                     ),
                   ),
-                heading(l.mapSize),
-                SegmentedButton<_MapSize>(
-                  segments: [
-                    ButtonSegment(
-                      value: _MapSize.small,
-                      label: Text(l.sizeSmall),
-                    ),
-                    ButtonSegment(
-                      value: _MapSize.medium,
-                      label: Text(l.sizeMedium),
-                    ),
-                    ButtonSegment(
-                      value: _MapSize.large,
-                      label: Text(l.sizeLarge),
-                    ),
-                  ],
-                  selected: {_size},
-                  onSelectionChanged: (s) => setState(() => _size = s.first),
-                ),
-                heading(l.landShare),
-                SegmentedButton<int>(
-                  segments: [
-                    ButtonSegment(value: 25, label: Text(l.landLow)),
-                    ButtonSegment(value: 35, label: Text(l.landMedium)),
-                    ButtonSegment(value: 50, label: Text(l.landHigh)),
-                  ],
-                  selected: {_land},
-                  onSelectionChanged: (s) => setState(() => _land = s.first),
-                ),
-                const SizedBox(height: 16),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(l.skipIdle),
-                  subtitle: Text(l.skipIdleHint),
-                  value: _skipIdle,
-                  onChanged: (v) => setState(() => _skipIdle = v),
+                MapForm(
+                  options: _map,
+                  onChanged: (map) => setState(() => _map = map),
                 ),
                 const SizedBox(height: 16),
                 FilledButton(

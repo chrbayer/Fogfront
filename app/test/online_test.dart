@@ -1,0 +1,455 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:empire_app/main.dart';
+import 'package:empire_app/map/map_view.dart';
+import 'package:empire_app/online/lobby.dart';
+import 'package:empire_app/online/online_store.dart';
+import 'package:empire_app/session/save_store.dart';
+import 'package:empire_core/empire_core.dart';
+import 'package:empire_protocol/client.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'helpers.dart';
+
+/// A server with one game for two, as seen by the first player.
+class FakeConnection implements GameConnection {
+  FakeConnection(this.server, this.ticket);
+
+  @override
+  final Uri server;
+  @override
+  final String ticket;
+  final _messages = StreamController<ServerMessage>.broadcast(sync: true);
+  final _changes = StreamController<void>.broadcast(sync: true);
+  @override
+  bool online = true;
+  @override
+  ServerError? error;
+  GameState? state;
+  List<GameEvent> report = [];
+  List<Notice> notices = [];
+  int backs = 0;
+  bool away = false;
+  int? limit = 24 * 3600;
+
+  GameInfo get info => GameInfo(
+    status: state == null ? GameStatus.lobby : GameStatus.running,
+    seat: 0,
+    seats: [
+      SeatInfo(name: 'Anna', kind: SeatKind.human, connected: true, away: away),
+      state == null
+          ? const SeatInfo(name: '', kind: SeatKind.open)
+          : const SeatInfo(name: 'Ben', kind: SeatKind.human, missed: 1),
+    ],
+    code: state == null ? 'ABC234' : null,
+    limitSeconds: limit,
+    turn: state?.turn ?? 0,
+    currentPlayer: state?.currentPlayer ?? 0,
+    remainingSeconds: state == null ? null : 7300,
+  );
+
+  void push([List<GameEvent> events = const []]) => _messages.add(
+    state == null
+        ? InfoMessage(info)
+        : StateMessage(
+            info: info,
+            view: viewFor(state!, 0),
+            report: report,
+            notices: notices,
+            events: events,
+          ),
+  );
+
+  void apply(int player, Command command) {
+    final result = applyCommand(state!, player, command) as Applied;
+    state = result.state;
+    push(result.eventsFor(0));
+  }
+
+  void change() => _changes.add(null);
+
+  @override
+  Stream<ServerMessage> get messages => _messages.stream;
+  @override
+  Stream<void> get changes => _changes.stream;
+  @override
+  Future<Violation?> send(Command command) async {
+    if (applyCommand(state!, 0, command) case Rejected(:final reason)) {
+      return reason;
+    }
+    apply(0, command);
+    return null;
+  }
+
+  @override
+  void back() => backs++;
+  @override
+  void retry() {
+    error = null;
+    change();
+    push();
+  }
+
+  @override
+  void check() {}
+  @override
+  Future<void> close() async {}
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// Some time, where `pumpAndSettle` would wait for a spinner forever.
+Future<void> wait(WidgetTester tester) async {
+  for (var i = 0; i < 12; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
+void main() {
+  late FakeConnection connection;
+  late OnlineStore store;
+  late List<(String, Map<String, dynamic>)> requests;
+  late Map<String, Object?> Function(String action) answer;
+
+  setUp(() {
+    requests = [];
+    openConnection = (server, ticket) =>
+        connection = FakeConnection(server, ticket);
+    answer = (action) => switch (action) {
+      'info' => {'password': false},
+      'create' || 'join' || 'replace' => {'ticket': 't' * 32},
+      'status' => {
+        'games': [connection.info.toJson()],
+      },
+      _ => {'ok': true},
+    };
+    openApi = (server) => ServerApi(
+      server,
+      client: MockClient((request) async {
+        final action = request.url.pathSegments.last;
+        requests.add((
+          action,
+          jsonDecode(request.body) as Map<String, dynamic>,
+        ));
+        final body = answer(action);
+        return http.Response(
+          jsonEncode(body),
+          body.containsKey('error') ? 400 : 200,
+        );
+      }),
+    );
+  });
+
+  /// The store has to be created within the simulated time of the test.
+  void online(String name, Future<void> Function(WidgetTester tester) body) =>
+      testWidgets(name, (tester) async {
+        store = OnlineStore(MemoryStorage());
+        await body(tester);
+      });
+
+  Future<void> open(
+    WidgetTester tester, {
+    Size size = const Size(400, 1600),
+    double textScale = 1,
+  }) async {
+    tester.view
+      ..physicalSize = size
+      ..devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = textScale;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+    await tester.pumpWidget(
+      EmpireApp(
+        store: SaveStore(MemoryStorage()),
+        online: store,
+        locale: const Locale('de'),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  GameState map() => newGame(
+    const GameConfig(
+      seed: 0,
+      width: 30,
+      height: 24,
+      landPercent: 50,
+      skipIdle: false,
+    ),
+  );
+
+  /// A running game, opened from the start page.
+  Future<void> play(
+    WidgetTester tester, {
+    Size size = const Size(400, 860),
+    double textScale = 1,
+    GameState? state,
+    void Function()? prepare,
+  }) async {
+    await store.add(
+      OnlineTicket(Uri.parse('http://desk/'), 't' * 32, names: ['Anna', 'Ben']),
+    );
+    connection = FakeConnection(Uri.parse('http://desk/'), 't' * 32)
+      ..state = map();
+    await open(tester, size: size, textScale: textScale);
+    await tester.scrollUntilVisible(find.text('Anna, Ben'), 100);
+    await tester.ensureVisible(find.text('Anna, Ben'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Anna, Ben'));
+    await wait(tester);
+    connection.state = state ?? map();
+    prepare?.call();
+    connection.push();
+    await tester.pumpAndSettle();
+  }
+
+  online('a game is created and starts with the last player', (tester) async {
+    await open(tester);
+    await tester.tap(find.text('Online-Partie erstellen'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Partie erstellen'));
+    await tester.pumpAndSettle();
+    expect(find.text('Bitte eine Serveradresse eingeben.'), findsOneWidget);
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Server'),
+      '192.168.1.5:8080',
+    );
+    await tester.enterText(find.widgetWithText(TextField, 'Dein Name'), 'Anna');
+
+    // The password is asked for only where it is needed.
+    answer = (action) =>
+        action == 'info' ? {'password': true} : {'ticket': 't' * 32};
+    await tester.tap(find.text('Partie erstellen'));
+    await tester.pumpAndSettle();
+    expect(requests.map((r) => r.$1), ['info']);
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Serverpasswort'),
+      'secret',
+    );
+    await tester.tap(find.text('Partie erstellen'));
+    await wait(tester);
+    final body = requests.singleWhere((r) => r.$1 == 'create').$2;
+    expect(body['password'], 'secret');
+    expect(body['others'], ['open']);
+    expect(body['limit'], 24 * 3600);
+    expect(connection.server, Uri.parse('http://192.168.1.5:8080/'));
+
+    connection.push();
+    await tester.pumpAndSettle();
+    expect(find.byType(Lobby), findsOneWidget);
+    expect(find.text('ABC234'), findsOneWidget);
+    expect(find.text('Freier Platz'), findsOneWidget);
+
+    connection.state = map();
+    connection.push();
+    await tester.pumpAndSettle();
+    expect(find.byType(Lobby), findsNothing);
+    expect(find.byType(MapView), findsOneWidget);
+    expect(find.text('Zug 1 · noch 2 Std.'), findsOneWidget);
+    expect((await store.tickets()).single.names, ['Anna', 'Ben']);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  online('a pasted link is enough to join', (tester) async {
+    await open(tester);
+    await tester.tap(find.text('Online-Partie beitreten'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextField, 'Dein Name'), 'Ben');
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Code oder Link'),
+      'https://play.example.org/#/join/ABC234',
+    );
+    answer = (_) => {'error': 'unknownCode'};
+    await tester.tap(find.text('Beitreten'));
+    await tester.pumpAndSettle();
+    expect(requests.single.$2, containsPair('code', 'ABC234'));
+    expect(find.text('Zu diesem Code wartet keine Partie.'), findsOneWidget);
+    expect(await store.tickets(), isEmpty);
+    answer = (_) => {'ticket': 't' * 32};
+    await tester.tap(find.text('Beitreten'));
+    await wait(tester);
+    expect(connection.server, Uri.parse('https://play.example.org/'));
+    expect(await store.tickets(), hasLength(1));
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  online('turns begin and end by themselves', (tester) async {
+    await play(tester);
+    await tester.tap(find.byType(MapView));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Armee'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Zug beenden'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Ben ist dran'), findsOneWidget);
+    expect(find.text('Zug beenden'), findsNothing);
+
+    connection
+      ..notices = [const Notice(NoticeKind.newTicket, 1)]
+      ..report = [const TurnsSkipped(3)]
+      ..apply(1, const EndTurn());
+    await tester.pumpAndSettle();
+    expect(find.text('Neues Ticket ausgegeben für Ben'), findsOneWidget);
+    expect(find.text('3 Züge übersprungen'), findsOneWidget);
+    await tester.tapAt(const Offset(200, 20));
+    await tester.pumpAndSettle();
+    // Repeating the state, as after a reconnect, does not open it again.
+    connection.push();
+    await tester.pumpAndSettle();
+    expect(find.text('3 Züge übersprungen'), findsNothing);
+    expect(find.text('Zug beenden'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  online('returning takes over from the computer', (tester) async {
+    await play(tester, prepare: () => connection.away = true);
+    expect(connection.backs, 1);
+    // Later on, only the player decides.
+    connection
+      ..apply(0, const EndTurn())
+      ..push();
+    await tester.pumpAndSettle();
+    expect(connection.backs, 1);
+    await tester.tap(find.text('Selbst weiterspielen'));
+    expect(connection.backs, 2);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  online('connection problems are shown', (tester) async {
+    await play(tester);
+    connection
+      ..online = false
+      ..change();
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Verbindung unterbrochen'), findsOneWidget);
+    connection
+      ..online = true
+      ..error = ServerError.replaced
+      ..change();
+    await tester.pumpAndSettle();
+    expect(find.byType(MapView), findsNothing);
+    await tester.tap(find.text('Hier weiterspielen'));
+    await tester.pumpAndSettle();
+    expect(find.byType(MapView), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  online('an eliminated player sees the defeat', (tester) async {
+    await play(tester);
+    connection.apply(0, const Resign());
+    await tester.pumpAndSettle();
+    // With two players the other one has won.
+    expect(find.text('Ben gewinnt'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  online('the creator can hand out a new ticket', (tester) async {
+    await play(tester);
+    await tester.tap(find.byType(PopupMenuButton<VoidCallback>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Spieler'));
+    await tester.pumpAndSettle();
+    expect(find.text('Nicht verbunden · 1 Zug versäumt'), findsOneWidget);
+    await tester.tap(find.byTooltip('Neues Ticket'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Neues Ticket'));
+    await tester.pumpAndSettle();
+    expect(requests.last.$1, 'replace');
+    expect(requests.last.$2['seat'], 1);
+    String? copied;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.setData') {
+          copied = (call.arguments as Map)['text'] as String;
+        }
+        return null;
+      },
+    );
+    await tester.tap(find.text('Link kopieren'));
+    await tester.pumpAndSettle();
+    expect(copied, 'http://desk/#/ticket/${'t' * 32}');
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  online('the list shows where it is my turn', (tester) async {
+    await store.add(OnlineTicket(Uri.parse('http://desk/'), 'a' * 32));
+    await store.add(OnlineTicket(Uri.parse('http://desk/'), 'b' * 32));
+    connection = FakeConnection(Uri.parse('http://desk/'), 'a' * 32)
+      ..state = map();
+    answer = (_) => {
+      'games': [connection.info.toJson(), null],
+    };
+    await open(tester);
+    expect(find.text('Du bist dran · Zug 1 · noch 2 Std.'), findsOneWidget);
+    expect(find.text('Nicht mehr auf dem Server'), findsOneWidget);
+    await tester.tap(find.byTooltip('Aus der Liste entfernen').last);
+    await tester.pumpAndSettle();
+    expect(await store.tickets(), hasLength(1));
+    openApi = (server) => ServerApi(
+      server,
+      client: MockClient((_) async => throw http.ClientException('offline')),
+    );
+    await tester.tap(find.byTooltip('Aktualisieren'));
+    await tester.pumpAndSettle();
+    expect(find.text('Der Server ist nicht erreichbar.'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  online('links open the right page while the app runs', (tester) async {
+    await open(tester);
+    Future<void> follow(String link) async {
+      await tester.binding.handlePushRoute(link);
+      await tester.pumpAndSettle();
+    }
+
+    await follow('empire://open/join/ABC234?server=http%3A%2F%2Fdesk%2F');
+    expect(find.text('ABC234'), findsOneWidget);
+    expect(find.text('http://desk/'), findsOneWidget);
+    await follow('/ticket/${'t' * 32}?server=http%3A%2F%2Fdesk%2F');
+    expect(await store.tickets(), isEmpty);
+    await tester.tap(find.text('Hier weiterspielen'));
+    await wait(tester);
+    expect((await store.tickets()).single.ticket, 't' * 32);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  // Overflowing layouts make these tests fail.
+  for (final (name, size, scale) in [
+    ('small phone with large text', const Size(320, 568), 1.6),
+    ('landscape with large text', const Size(740, 360), 1.6),
+  ]) {
+    online('fits on: $name', (tester) async {
+      await play(tester, size: size, textScale: scale);
+      await tester.tap(find.byType(PopupMenuButton<VoidCallback>));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Spieler'));
+      await tester.pumpAndSettle();
+      final other = find.text('Auf anderem Gerät weiterspielen');
+      await tester.scrollUntilVisible(
+        other,
+        60,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await tester.ensureVisible(other);
+      await tester.pumpAndSettle();
+      await tester.tap(other);
+      await tester.pumpAndSettle();
+      expect(find.text('Link kopieren'), findsOneWidget);
+      await tester.tap(find.text('Schließen'));
+      await tester.pumpAndSettle();
+      await tester.tapAt(const Offset(5, 5));
+      await tester.pumpAndSettle();
+      connection.apply(0, const EndTurn());
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Ben ist dran'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+      openConnection = FakeConnection.new;
+    });
+  }
+}

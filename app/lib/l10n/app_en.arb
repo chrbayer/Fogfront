@@ -206,21 +206,45 @@
   "fastForward": "Fast forward",
   "fastForwardHint": "End the turn and carry out standing orders until something happens",
   "yourTurnAgain": "Turn {n}: it is your turn again.",
-  "@yourTurnAgain": {"placeholders": {"n": {"type": "int"}}},
+  "@yourTurnAgain": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "evSkipped": "{n, plural, =1{1 turn} other{{n} turns}} skipped",
-  "@evSkipped": {"placeholders": {"n": {"type": "int"}}},
+  "@evSkipped": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "skipIdle": "Skip empty turns",
   "skipIdleHint": "While a player has no units and all their cities are building",
   "human": "Human",
   "computerEasy": "Easy",
   "computerNormal": "Normal",
   "computerN": "Computer {n}",
-  "@computerN": {"placeholders": {"n": {"type": "int"}}},
+  "@computerN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "needsHuman": "At least one human has to play.",
   "computerThinking": "The computer is playing …",
   "defeat": "Defeat",
   "defeatDetail": "No human player is left in turn {n}.",
-  "@defeatDetail": {"placeholders": {"n": {"type": "int"}}},
+  "@defeatDetail": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "report": "Report",
   "reportEmpty": "Nothing happened since your last turn.",
   "close": "Close",
@@ -434,5 +458,169 @@
   "errOccupied": "There is already a unit.",
   "errCannotAttack": "This unit cannot attack that.",
   "errOther": "That is not possible.",
-  "unit": "Unit"
+  "unit": "Unit",
+  "online": "Online",
+  "createOnline": "Create online game",
+  "joinOnline": "Join online game",
+  "server": "Server",
+  "serverHint": "e.g. play.example.org",
+  "serverInvalid": "Please enter the address of a server.",
+  "yourName": "Your name",
+  "nameMissing": "Please enter a name.",
+  "serverPassword": "Server password",
+  "codeOrLink": "Code or link",
+  "codeInvalid": "This is not a valid code or link.",
+  "join": "Join",
+  "openInApp": "Open in the app",
+  "seatOpen": "Open seat",
+  "timeForTurn": "Time per turn",
+  "limitHint": "The computer stands in for players who run out of time three times in a row, until they return.",
+  "limitNone": "No limit",
+  "limitDays": "{n} days",
+  "@limitDays": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "limitHours": "{n, plural, =1{1 hour} other{{n} hours}}",
+  "@limitHours": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "limitMinutes": "{n} minutes",
+  "@limitMinutes": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "leftDays": "{n} days left",
+  "@leftDays": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "leftHours": "{n} h left",
+  "@leftHours": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "leftMinutes": "{n} min left",
+  "@leftMinutes": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "createGame": "Create game",
+  "waitingForPlayers": "Waiting for players",
+  "gameCode": "Code",
+  "inviteHint": "Send the code or the link to the others. The game starts by itself once everyone is there.",
+  "copyLink": "Copy link",
+  "copied": "Copied.",
+  "startNow": "Start now",
+  "startNowHint": "Computers take the open seats.",
+  "leaveGame": "Leave game",
+  "leaveCreatorQuestion": "The game will be deleted for everyone.",
+  "leaveQuestion": "Your seat becomes available again.",
+  "connecting": "Connecting …",
+  "connectionLost": "Connection lost, trying again …",
+  "reconnect": "Continue here",
+  "retry": "Try again",
+  "unreachable": "The server cannot be reached.",
+  "statusYourTurn": "Your turn",
+  "statusTurnOf": "{name} is up",
+  "@statusTurnOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "statusGone": "No longer on the server",
+  "statusLobby": "Waiting for players",
+  "removeGame": "Remove from list",
+  "removeGameQuestion": "Without the saved ticket you cannot return to this game.",
+  "remove": "Remove",
+  "refresh": "Refresh",
+  "computerForYou": "The computer is playing for you.",
+  "takeOver": "Play yourself",
+  "eliminatedDetail": "You have no cities or units left.",
+  "seatYou": "You",
+  "seatConnected": "Connected",
+  "seatOffline": "Not connected",
+  "seatAway": "Played by the computer",
+  "seatMissed": "missed {n, plural, =1{1 turn} other{{n} turns}}",
+  "@seatMissed": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "otherDevice": "Continue on another device",
+  "ticketWarning": "Whoever has this link plays this seat. Keep it to yourself if it is your own.",
+  "newTicket": "New ticket",
+  "newTicketQuestion": "The old ticket of {name} will no longer work. All players will see that you handed out a new one.",
+  "@newTicketQuestion": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "noticeNewTicket": "New ticket handed out for {name}",
+  "@noticeNewTicket": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "noticeMissed": "Out of time: {name}",
+  "@noticeMissed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "noticeAway": "The computer now stands in for {name}",
+  "@noticeAway": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "noticeReturned": "Back again: {name}",
+  "@noticeReturned": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "srvVersion": "App and server have different versions. Please update.",
+  "srvPassword": "This server requires a password for creating games. Please check your input.",
+  "srvUnknownCode": "No game is waiting under this code.",
+  "srvUnknownTicket": "This ticket is no longer valid.",
+  "srvTooLate": "Too late, the game has already started.",
+  "srvFull": "There are already too many games on this server.",
+  "srvTooMany": "Too many attempts. Please wait a few minutes.",
+  "srvReplaced": "You are now playing on another device.",
+  "srvOther": "The server could not do this.",
+  "seatOut": "Eliminated"
 }

@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import '../game_controller.dart';
 import '../l10n/app_localizations.dart';
 import '../map/glyphs.dart';
+import '../online/online_session.dart';
+import '../online/waiting_panel.dart';
 import '../texts.dart';
 import '../theme.dart';
 import 'dialogs.dart';
@@ -41,6 +43,10 @@ class UnitPanel extends StatelessWidget {
             child: Text(l.computerThinking, textAlign: TextAlign.center),
           ),
         );
+      }
+      if (controller.session case final OnlineSession online
+          when !controller.view.isMyTurn) {
+        return WaitingPanel(online);
       }
       final unit = controller.selected;
       final waiting = controller.waiting.length;

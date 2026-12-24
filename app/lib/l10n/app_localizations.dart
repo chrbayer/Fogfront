@@ -898,6 +898,444 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unit'**
   String get unit;
+
+  /// No description provided for @online.
+  ///
+  /// In en, this message translates to:
+  /// **'Online'**
+  String get online;
+
+  /// No description provided for @createOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'Create online game'**
+  String get createOnline;
+
+  /// No description provided for @joinOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'Join online game'**
+  String get joinOnline;
+
+  /// No description provided for @server.
+  ///
+  /// In en, this message translates to:
+  /// **'Server'**
+  String get server;
+
+  /// No description provided for @serverHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. play.example.org'**
+  String get serverHint;
+
+  /// No description provided for @serverInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter the address of a server.'**
+  String get serverInvalid;
+
+  /// No description provided for @yourName.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name'**
+  String get yourName;
+
+  /// No description provided for @nameMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a name.'**
+  String get nameMissing;
+
+  /// No description provided for @serverPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Server password'**
+  String get serverPassword;
+
+  /// No description provided for @codeOrLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Code or link'**
+  String get codeOrLink;
+
+  /// No description provided for @codeInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not a valid code or link.'**
+  String get codeInvalid;
+
+  /// No description provided for @join.
+  ///
+  /// In en, this message translates to:
+  /// **'Join'**
+  String get join;
+
+  /// No description provided for @openInApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in the app'**
+  String get openInApp;
+
+  /// No description provided for @seatOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open seat'**
+  String get seatOpen;
+
+  /// No description provided for @timeForTurn.
+  ///
+  /// In en, this message translates to:
+  /// **'Time per turn'**
+  String get timeForTurn;
+
+  /// No description provided for @limitHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The computer stands in for players who run out of time three times in a row, until they return.'**
+  String get limitHint;
+
+  /// No description provided for @limitNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No limit'**
+  String get limitNone;
+
+  /// No description provided for @limitDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} days'**
+  String limitDays(int n);
+
+  /// No description provided for @limitHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 hour} other{{n} hours}}'**
+  String limitHours(int n);
+
+  /// No description provided for @limitMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} minutes'**
+  String limitMinutes(int n);
+
+  /// No description provided for @leftDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} days left'**
+  String leftDays(int n);
+
+  /// No description provided for @leftHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} h left'**
+  String leftHours(int n);
+
+  /// No description provided for @leftMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} min left'**
+  String leftMinutes(int n);
+
+  /// No description provided for @createGame.
+  ///
+  /// In en, this message translates to:
+  /// **'Create game'**
+  String get createGame;
+
+  /// No description provided for @waitingForPlayers.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for players'**
+  String get waitingForPlayers;
+
+  /// No description provided for @gameCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Code'**
+  String get gameCode;
+
+  /// No description provided for @inviteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Send the code or the link to the others. The game starts by itself once everyone is there.'**
+  String get inviteHint;
+
+  /// No description provided for @copyLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy link'**
+  String get copyLink;
+
+  /// No description provided for @copied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied.'**
+  String get copied;
+
+  /// No description provided for @startNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Start now'**
+  String get startNow;
+
+  /// No description provided for @startNowHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Computers take the open seats.'**
+  String get startNowHint;
+
+  /// No description provided for @leaveGame.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave game'**
+  String get leaveGame;
+
+  /// No description provided for @leaveCreatorQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'The game will be deleted for everyone.'**
+  String get leaveCreatorQuestion;
+
+  /// No description provided for @leaveQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Your seat becomes available again.'**
+  String get leaveQuestion;
+
+  /// No description provided for @connecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting …'**
+  String get connecting;
+
+  /// No description provided for @connectionLost.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection lost, trying again …'**
+  String get connectionLost;
+
+  /// No description provided for @reconnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue here'**
+  String get reconnect;
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get retry;
+
+  /// No description provided for @unreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'The server cannot be reached.'**
+  String get unreachable;
+
+  /// No description provided for @statusYourTurn.
+  ///
+  /// In en, this message translates to:
+  /// **'Your turn'**
+  String get statusYourTurn;
+
+  /// No description provided for @statusTurnOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is up'**
+  String statusTurnOf(String name);
+
+  /// No description provided for @statusGone.
+  ///
+  /// In en, this message translates to:
+  /// **'No longer on the server'**
+  String get statusGone;
+
+  /// No description provided for @statusLobby.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for players'**
+  String get statusLobby;
+
+  /// No description provided for @removeGame.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from list'**
+  String get removeGame;
+
+  /// No description provided for @removeGameQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Without the saved ticket you cannot return to this game.'**
+  String get removeGameQuestion;
+
+  /// No description provided for @remove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get remove;
+
+  /// No description provided for @refresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get refresh;
+
+  /// No description provided for @computerForYou.
+  ///
+  /// In en, this message translates to:
+  /// **'The computer is playing for you.'**
+  String get computerForYou;
+
+  /// No description provided for @takeOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Play yourself'**
+  String get takeOver;
+
+  /// No description provided for @eliminatedDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no cities or units left.'**
+  String get eliminatedDetail;
+
+  /// No description provided for @seatYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get seatYou;
+
+  /// No description provided for @seatConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected'**
+  String get seatConnected;
+
+  /// No description provided for @seatOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Not connected'**
+  String get seatOffline;
+
+  /// No description provided for @seatAway.
+  ///
+  /// In en, this message translates to:
+  /// **'Played by the computer'**
+  String get seatAway;
+
+  /// No description provided for @seatMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'missed {n, plural, =1{1 turn} other{{n} turns}}'**
+  String seatMissed(int n);
+
+  /// No description provided for @otherDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue on another device'**
+  String get otherDevice;
+
+  /// No description provided for @ticketWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Whoever has this link plays this seat. Keep it to yourself if it is your own.'**
+  String get ticketWarning;
+
+  /// No description provided for @newTicket.
+  ///
+  /// In en, this message translates to:
+  /// **'New ticket'**
+  String get newTicket;
+
+  /// No description provided for @newTicketQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'The old ticket of {name} will no longer work. All players will see that you handed out a new one.'**
+  String newTicketQuestion(String name);
+
+  /// No description provided for @noticeNewTicket.
+  ///
+  /// In en, this message translates to:
+  /// **'New ticket handed out for {name}'**
+  String noticeNewTicket(String name);
+
+  /// No description provided for @noticeMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Out of time: {name}'**
+  String noticeMissed(String name);
+
+  /// No description provided for @noticeAway.
+  ///
+  /// In en, this message translates to:
+  /// **'The computer now stands in for {name}'**
+  String noticeAway(String name);
+
+  /// No description provided for @noticeReturned.
+  ///
+  /// In en, this message translates to:
+  /// **'Back again: {name}'**
+  String noticeReturned(String name);
+
+  /// No description provided for @srvVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'App and server have different versions. Please update.'**
+  String get srvVersion;
+
+  /// No description provided for @srvPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'This server requires a password for creating games. Please check your input.'**
+  String get srvPassword;
+
+  /// No description provided for @srvUnknownCode.
+  ///
+  /// In en, this message translates to:
+  /// **'No game is waiting under this code.'**
+  String get srvUnknownCode;
+
+  /// No description provided for @srvUnknownTicket.
+  ///
+  /// In en, this message translates to:
+  /// **'This ticket is no longer valid.'**
+  String get srvUnknownTicket;
+
+  /// No description provided for @srvTooLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Too late, the game has already started.'**
+  String get srvTooLate;
+
+  /// No description provided for @srvFull.
+  ///
+  /// In en, this message translates to:
+  /// **'There are already too many games on this server.'**
+  String get srvFull;
+
+  /// No description provided for @srvTooMany.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Please wait a few minutes.'**
+  String get srvTooMany;
+
+  /// No description provided for @srvReplaced.
+  ///
+  /// In en, this message translates to:
+  /// **'You are now playing on another device.'**
+  String get srvReplaced;
+
+  /// No description provided for @srvOther.
+  ///
+  /// In en, this message translates to:
+  /// **'The server could not do this.'**
+  String get srvOther;
+
+  /// No description provided for @seatOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Eliminated'**
+  String get seatOut;
 }
 
 class _AppLocalizationsDelegate

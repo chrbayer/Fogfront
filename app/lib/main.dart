@@ -2,6 +2,8 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'l10n/app_localizations.dart';
+import 'online/link_screen.dart';
+import 'online/online_store.dart';
 import 'screens/home_screen.dart';
 import 'session/save_store.dart';
 import 'theme.dart';
@@ -9,13 +11,20 @@ import 'theme.dart';
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
-  runApp(EmpireApp(store: SaveStore(PreferencesStorage())));
+  final storage = PreferencesStorage();
+  runApp(EmpireApp(store: SaveStore(storage), online: OnlineStore(storage)));
 }
 
 class EmpireApp extends StatelessWidget {
-  const EmpireApp({super.key, required this.store, this.locale});
+  const EmpireApp({
+    super.key,
+    required this.store,
+    required this.online,
+    this.locale,
+  });
 
   final SaveStore store;
+  final OnlineStore online;
 
   /// Fixed language for tests; otherwise the device decides.
   final Locale? locale;
@@ -32,6 +41,16 @@ class EmpireApp extends StatelessWidget {
       AppLocalizations.delegate,
       ...GlobalMaterialLocalizations.delegates,
     ],
-    home: HomeScreen(store: store),
+    // Links arrive as routes, both at the start and while the app is running.
+    onGenerateInitialRoutes: (name) => [
+      MaterialPageRoute<void>(
+        builder: (_) => HomeScreen(store: store, online: online),
+      ),
+      ?linkRoute(name, online),
+    ],
+    onGenerateRoute: (settings) => linkRoute(settings.name, online),
+    onUnknownRoute: (_) => MaterialPageRoute<void>(
+      builder: (_) => HomeScreen(store: store, online: online),
+    ),
   );
 }

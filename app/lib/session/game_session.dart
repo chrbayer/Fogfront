@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:empire_ai/empire_ai.dart';
 import 'package:empire_core/empire_core.dart';
+import 'package:empire_protocol/empire_protocol.dart';
 import 'package:flutter/foundation.dart';
 
 import 'computers.dart';
@@ -15,6 +16,17 @@ abstract class GameSession extends ChangeNotifier {
   /// What the player in front of the device knows.
   PlayerView get view;
 
+  int get turn => view.turn;
+
+  /// Whether the game is over for the player in front of the device.
+  bool get isOver;
+
+  /// Who is shown as the winner. Null for a defeat.
+  int? get victor;
+
+  /// Whether the device never changes hands.
+  bool get isSolo;
+
   /// True while the device is being handed over. Nothing of the game may be
   /// shown then.
   bool get locked;
@@ -25,7 +37,10 @@ abstract class GameSession extends ChangeNotifier {
   /// What happened to the player since their last turn and during this one.
   List<GameEvent> get report;
 
-  /// Events caused by the player's own commands.
+  /// What happened to the players themselves in that time.
+  List<Notice> get notices => const [];
+
+  /// What just happened, for showing it at once.
   Stream<List<GameEvent>> get events;
 
   /// Returns null if the command was carried out.
@@ -33,6 +48,9 @@ abstract class GameSession extends ChangeNotifier {
 
   /// The next player confirms that they hold the device.
   Future<void> unlock();
+
+  /// Continues a game in which a computer has to move first.
+  Future<void> resume();
 }
 
 /// A game on this device: humans take turns with it, computers play in between.
@@ -88,18 +106,23 @@ class LocalSession extends GameSession {
   PlayerView? _view;
   final _events = StreamController<List<GameEvent>>.broadcast(sync: true);
 
+  @override
   int get turn => _state.turn;
 
   /// Whether somebody won or no human is left.
+  @override
   bool get isOver => _state.winner != null || !hasHumans(_state, computers);
 
-  /// With a single human the device never changes hands.
+  @override
   bool get isSolo => computers.where((c) => c == null).length == 1;
 
   /// Whether the winner is a human. Null while the game goes on.
   bool? get humanWon => isOver
       ? _state.winner != null && computers[_state.winner!] == null
       : null;
+
+  @override
+  int? get victor => humanWon ?? false ? _state.winner : null;
 
   Map<String, dynamic> toJson() => {
     'id': id,
@@ -204,7 +227,7 @@ class LocalSession extends GameSession {
     if (!_disposed) notifyListeners();
   }
 
-  /// Continues a game in which a computer has to move first.
+  @override
   Future<void> resume() async {
     if (_busy || !isComputerUp(_state, computers)) return;
     await _passOn(resuming: true);
