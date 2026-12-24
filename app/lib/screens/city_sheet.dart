@@ -39,7 +39,7 @@ class CitySheet extends StatelessWidget {
         ),
         onPressed: () {
           Navigator.pop(context);
-          controller.select(u.id, focus: true);
+          controller.show(u.pos, unit: u.id);
         },
       );
       Widget chips(Iterable<Unit> units) => Wrap(
@@ -86,7 +86,7 @@ class CitySheet extends StatelessWidget {
             ],
             const SizedBox(height: 16),
             Text(l.production, style: theme.textTheme.titleMedium),
-            if (c.progress > 0) Text(l.progressWarning),
+            if (c.progress > 0 && view.isMyTurn) Text(l.progressWarning),
             for (final type in UnitType.values)
               if (coastal || view.rules[type].domain != Domain.sea)
                 ListTile(
@@ -103,10 +103,12 @@ class CitySheet extends StatelessWidget {
                         : l.turns(c.turnsLeft(view.rules, type)),
                     style: theme.textTheme.bodyMedium,
                   ),
-                  onTap: () {
-                    controller.send(SetProduction(city, type));
-                    Navigator.pop(context);
-                  },
+                  onTap: !view.isMyTurn
+                      ? null
+                      : () {
+                          controller.send(SetProduction(city, type));
+                          Navigator.pop(context);
+                        },
                 ),
             ListTile(
               contentPadding: const EdgeInsets.symmetric(horizontal: 8),
@@ -116,26 +118,38 @@ class CitySheet extends StatelessWidget {
               ),
               title: Text(l.nothing),
               selected: c.production == null,
-              onTap: () {
-                controller.send(SetProduction(city, null));
-                Navigator.pop(context);
-              },
+              onTap: !view.isMyTurn
+                  ? null
+                  : () {
+                      controller.send(SetProduction(city, null));
+                      Navigator.pop(context);
+                    },
             ),
             const SizedBox(height: 8),
-            Text(l.rallyPoint, style: theme.textTheme.titleMedium),
+            if (view.isMyTurn || c.rallyPoint != null)
+              Text(l.rallyPoint, style: theme.textTheme.titleMedium),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
               children: [
-                OutlinedButton.icon(
-                  icon: const Icon(Icons.flag_outlined),
-                  label: Text(l.setRallyPoint),
-                  onPressed: () {
-                    Navigator.pop(context);
-                    controller.chooseRallyPoint(city);
-                  },
-                ),
+                if (view.isMyTurn)
+                  OutlinedButton.icon(
+                    icon: const Icon(Icons.flag_outlined),
+                    label: Text(l.setRallyPoint),
+                    onPressed: () {
+                      Navigator.pop(context);
+                      controller.chooseRallyPoint(city);
+                    },
+                  ),
                 if (c.rallyPoint != null)
+                  TextButton(
+                    onPressed: () {
+                      Navigator.pop(context);
+                      controller.showRallyPoint(city);
+                    },
+                    child: Text(l.show),
+                  ),
+                if (c.rallyPoint != null && view.isMyTurn)
                   TextButton(
                     onPressed: () => controller.send(SetRallyPoint(city, null)),
                     child: Text(l.clearRallyPoint),

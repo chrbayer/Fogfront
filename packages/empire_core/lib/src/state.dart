@@ -16,6 +16,7 @@ class Unit {
     this.fuel,
     this.host,
     this.order,
+    this.stays = false,
   });
 
   Unit.fromJson(Map<String, dynamic> j)
@@ -30,7 +31,8 @@ class Unit {
       order = switch (j['order']) {
         null => null,
         final o => Order.fromJson(o as Map<String, dynamic>),
-      };
+      },
+      stays = j['stays'] as bool? ?? false;
 
   final int id;
   final int owner;
@@ -46,6 +48,9 @@ class Unit {
   int? host;
   Order? order;
 
+  /// Put ashore this turn, so no ship takes it along without being told.
+  bool stays;
+
   Unit clone() => Unit(
     id: id,
     owner: owner,
@@ -56,6 +61,7 @@ class Unit {
     fuel: fuel,
     host: host,
     order: order,
+    stays: stays,
   );
 
   Map<String, dynamic> toJson() => {
@@ -68,6 +74,7 @@ class Unit {
     'fuel': ?fuel,
     'host': ?host,
     'order': ?order?.toJson(),
+    if (stays) 'stays': true,
   };
 }
 

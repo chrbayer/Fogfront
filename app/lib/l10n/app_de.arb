@@ -66,7 +66,7 @@
   "disband": "Auflösen",
   "cancelOrder": "Befehl aufheben",
   "loadAll": "Beladen",
-  "unloadAll": "Entladen",
+  "unloadAll": "Ausladen",
   "goAshore": "An Land",
   "disbandQuestion": "Diese Einheit samt Ladung auflösen?",
   "go": "Los",
@@ -102,7 +102,7 @@
   "resign": "Aufgeben",
   "resignQuestion": "Wirklich aufgeben? Deine Einheiten verschwinden, deine Städte werden neutral.",
   "help": "Bedienung",
-  "helpText": "Tippe auf ein Feld neben der Einheit, um zu ziehen oder anzugreifen.\n\nTippe auf ein entferntes Feld, um den Weg zu sehen, und noch einmal, um loszugehen.\n\nHalte eine Stadt oder Einheit gedrückt, um sie zu öffnen.\n\nVerschiebe die Karte mit einem Finger, zoome mit zweien.\n\n„Vorspulen“ beendet den Zug und führt Dauerbefehle weiter aus, bis etwas passiert oder eine Einheit einen Befehl braucht.\n\nArmeen erobern Städte und werden dabei verbraucht. Jäger müssen rechtzeitig in einer Stadt oder auf einem Träger landen.\n\nTransporter nehmen beim Auslaufen Armeen ohne Befehl mit und setzen sie in eigenen Städten ab. Vor einer Küste schickt „Ausladen“ die Armeen nacheinander an Land.",
+  "helpText": "Tippe auf ein Feld neben der Einheit, um zu ziehen oder anzugreifen.\n\nTippe auf ein entferntes Feld, um den Weg zu sehen, und noch einmal, um loszugehen.\n\nHalte eine Stadt oder Einheit gedrückt, um sie zu öffnen.\n\nVerschiebe die Karte mit einem Finger, zoome mit zweien.\n\n„Nächste“ führt zu Einheiten ohne Befehl und danach zu Städten, die nichts bauen.\n\n„Vorspulen“ beendet den Zug und führt Dauerbefehle weiter aus, bis etwas passiert oder eine Einheit einen Befehl braucht.\n\nArmeen erobern Städte und werden dabei verbraucht. Jäger müssen rechtzeitig in einer Stadt oder auf einem Träger landen.\n\nTransporter nehmen beim Auslaufen Armeen ohne Befehl mit und setzen sie in eigenen Städten ab. Vor einer Küste schickt „Ausladen“ die Armeen nacheinander an Land.",
   "seenInTurn": "{unit} von {name}, gesehen in Zug {n}",
   "evAttackWon": "Angriff gewonnen: {a} gegen {b} ({name})",
   "evAttackLost": "Angriff verloren: {a} gegen {b} ({name})",
@@ -207,10 +207,13 @@
   "srvReplaced": "Du spielst inzwischen auf einem anderen Gerät.",
   "srvOther": "Der Server konnte das nicht ausführen.",
   "seatOut": "Ausgeschieden",
-  "landTroops": "Ausladen",
   "autoCargo": "Transporter automatisch be- und entladen",
   "repeatBuild": "Folgebau",
   "evLostOverboard": "{unit} über Bord: Schiff beschädigt",
   "willBoard": "{n, plural, =1{Beim Auslaufen steigt 1 Armee zu} other{Beim Auslaufen steigen {n} Armeen zu}}",
-  "evRepaired": "{unit} ist voll repariert"
+  "evRepaired": "{unit} ist voll repariert",
+  "goAboard": "An Bord",
+  "onBoard": "An Bord",
+  "show": "Anzeigen",
+  "rallySet": "Neue Einheiten gehen jetzt dorthin."
 }

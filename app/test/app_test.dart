@@ -230,6 +230,50 @@ void main() {
     expect(find.byType(MapView), findsOneWidget);
   });
 
+  testWidgets('the warning leads to the idle city', (tester) async {
+    await open(tester);
+    await tester.tap(find.text('Zug beginnen'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Zug beenden'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Anzeigen'));
+    await tester.pumpAndSettle();
+    expect(find.text('Produktion'), findsOneWidget);
+  });
+
+  testWidgets('going back first ends a choice on the map', (tester) async {
+    await open(tester, harbour: true);
+    await tester.tap(find.text('Zug beginnen'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Patrouille'),
+      100,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.tap(find.text('Patrouille'));
+    await tester.pumpAndSettle();
+    expect(find.text('Tippe auf den Endpunkt der Patrouille.'), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('Tippe auf den Endpunkt der Patrouille.'), findsNothing);
+    expect(find.byType(MapView), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byType(MapView), findsNothing);
+  });
+
+  testWidgets('everyone on board can be picked', (tester) async {
+    await open(tester, harbour: true);
+    await tester.tap(find.text('Zug beginnen'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('An Bord'));
+    await tester.pumpAndSettle();
+    expect(find.byType(PopupMenuItem<int>), findsNWidgets(2));
+    await tester.tap(find.byType(PopupMenuItem<int>).last);
+    await tester.pumpAndSettle();
+    expect(find.text('An Land'), findsOneWidget);
+  });
+
   testWidgets('resigning shows the winner', (tester) async {
     await open(tester, locale: const Locale('en'));
     await tester.tap(find.text('Start turn'));
@@ -298,6 +342,10 @@ void main() {
       await open(tester, size: size, textScale: scale, armies: 1);
       await tester.ensureVisible(find.text('Zug beginnen'));
       await tester.tap(find.text('Zug beginnen'));
+      await tester.pumpAndSettle();
+      // The game was left in the middle of the turn, so the report is back.
+      expect(find.text('Gebaut: Armee'), findsOneWidget);
+      await tester.tapAt(const Offset(5, 5));
       await tester.pumpAndSettle();
       expect(find.text('Armee'), findsOneWidget);
       await tester.ensureVisible(find.text('Wache'));

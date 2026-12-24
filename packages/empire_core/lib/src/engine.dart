@@ -122,14 +122,18 @@ class _Engine {
         if (u.host != null || u.pos != h.pos || !s.canHost(h, u)) {
           _reject(Violation.cannotBoard);
         }
-        u.host = h.id;
-        u.order = null;
+        u
+          ..host = h.id
+          ..order = null
+          ..stays = false;
       case Unload(:final unit):
         final u = _ownUnit(player, unit);
         if (u.host == null || !s.cities.containsKey(u.pos)) {
           _reject(Violation.notInCity);
         }
-        u.host = null;
+        u
+          ..host = null
+          ..stays = true;
       case Disband(:final unit):
         _lose(_ownUnit(player, unit), LossReason.disbanded);
         look();
@@ -241,7 +245,7 @@ class _Engine {
   /// Takes everyone aboard who has nothing else to do.
   void _loadAll(Unit ship) {
     for (final u in s.unitsAt(ship.pos).toList()) {
-      if (u.order == null && s.canHost(ship, u)) u.host = ship.id;
+      if (u.order == null && !u.stays && s.canHost(ship, u)) u.host = ship.id;
     }
   }
 
@@ -640,7 +644,9 @@ class _Engine {
           _halt(u, HaltReason.repaired);
         }
       }
-      u.movesLeft = stats.speed;
+      u
+        ..movesLeft = stats.speed
+        ..stays = false;
     }
     // In the first round there was no time to build anything yet.
     if (s.turn > 1) {

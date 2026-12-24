@@ -130,7 +130,13 @@ class LocalSession extends GameSession {
     'computers': [for (final c in computers) c?.name],
     'state': _state.toJson(),
     'pending': [
-      for (final list in _pending) [for (final e in list) e.toJson()],
+      for (final (p, list) in _pending.indexed)
+        [
+          // Whoever is in the middle of a turn gets the report again.
+          if (p == _viewer && !_locked && !_busy && !isOver)
+            for (final e in _report) e.toJson(),
+          for (final e in list) e.toJson(),
+        ],
     ],
   };
 

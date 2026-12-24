@@ -250,7 +250,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get loadAll => 'Beladen';
 
   @override
-  String get unloadAll => 'Entladen';
+  String get unloadAll => 'Ausladen';
 
   @override
   String get goAshore => 'An Land';
@@ -410,7 +410,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get helpText =>
-      'Tippe auf ein Feld neben der Einheit, um zu ziehen oder anzugreifen.\n\nTippe auf ein entferntes Feld, um den Weg zu sehen, und noch einmal, um loszugehen.\n\nHalte eine Stadt oder Einheit gedrückt, um sie zu öffnen.\n\nVerschiebe die Karte mit einem Finger, zoome mit zweien.\n\n„Vorspulen“ beendet den Zug und führt Dauerbefehle weiter aus, bis etwas passiert oder eine Einheit einen Befehl braucht.\n\nArmeen erobern Städte und werden dabei verbraucht. Jäger müssen rechtzeitig in einer Stadt oder auf einem Träger landen.\n\nTransporter nehmen beim Auslaufen Armeen ohne Befehl mit und setzen sie in eigenen Städten ab. Vor einer Küste schickt „Ausladen“ die Armeen nacheinander an Land.';
+      'Tippe auf ein Feld neben der Einheit, um zu ziehen oder anzugreifen.\n\nTippe auf ein entferntes Feld, um den Weg zu sehen, und noch einmal, um loszugehen.\n\nHalte eine Stadt oder Einheit gedrückt, um sie zu öffnen.\n\nVerschiebe die Karte mit einem Finger, zoome mit zweien.\n\n„Nächste“ führt zu Einheiten ohne Befehl und danach zu Städten, die nichts bauen.\n\n„Vorspulen“ beendet den Zug und führt Dauerbefehle weiter aus, bis etwas passiert oder eine Einheit einen Befehl braucht.\n\nArmeen erobern Städte und werden dabei verbraucht. Jäger müssen rechtzeitig in einer Stadt oder auf einem Träger landen.\n\nTransporter nehmen beim Auslaufen Armeen ohne Befehl mit und setzen sie in eigenen Städten ab. Vor einer Küste schickt „Ausladen“ die Armeen nacheinander an Land.';
 
   @override
   String seenInTurn(String unit, String name, int n) {
@@ -809,9 +809,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get seatOut => 'Ausgeschieden';
 
   @override
-  String get landTroops => 'Ausladen';
-
-  @override
   String get autoCargo => 'Transporter automatisch be- und entladen';
 
   @override
@@ -837,4 +834,16 @@ class AppLocalizationsDe extends AppLocalizations {
   String evRepaired(String unit) {
     return '$unit ist voll repariert';
   }
+
+  @override
+  String get goAboard => 'An Bord';
+
+  @override
+  String get onBoard => 'An Bord';
+
+  @override
+  String get show => 'Anzeigen';
+
+  @override
+  String get rallySet => 'Neue Einheiten gehen jetzt dorthin.';
 }

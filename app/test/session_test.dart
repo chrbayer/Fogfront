@@ -281,6 +281,130 @@ void main() {
     });
   });
 
+  group('control', () {
+    Future<(LocalSession, GameController)> harbour({
+      Duration delay = Duration.zero,
+    }) async {
+      final s = harbourSession();
+      final c = GameController(s, advanceDelay: delay);
+      addTearDown(c.dispose);
+      await c.startTurn();
+      return (s, c);
+    }
+
+    List<Unit> idleArmies(LocalSession s) => [
+      for (final u in s.view.units.values)
+        if (u.type == UnitType.army && u.host == null && u.order == null) u,
+    ];
+    int landNextTo(LocalSession s, int pos) => s.view.grid
+        .neighbors(pos)
+        .firstWhere((n) => s.view.terrain[n] == Terrain.land);
+
+    test('taps meant for the last unit do not reach the next one', () async {
+      final (s, c) = await harbour(delay: const Duration(milliseconds: 50));
+      final army = idleArmies(s).first;
+      c.select(army.id);
+      final to = landNextTo(s, army.pos);
+      await c.tap(to);
+      expect(s.view.units[army.id]!.pos, to);
+      expect(c.isSwitching, isTrue);
+      await c.tap(army.pos);
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      expect(c.selected!.id, isNot(army.id));
+      expect(c.isSwitching, isTrue);
+      final before = s.view.units[c.selected!.id]!.pos;
+      await c.tap(to);
+      expect(c.preview, isNull);
+      expect(c.selected!.pos, before);
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+      expect(c.isSwitching, isFalse);
+    });
+
+    test('a unit without moves plans the way to the next field', () async {
+      final (s, c) = await harbour();
+      final army = idleArmies(s).first;
+      final home = army.pos;
+      c.select(army.id);
+      await c.tap(landNextTo(s, home));
+      c.select(army.id);
+      expect(c.selected!.movesLeft, 0);
+      await c.tap(home);
+      expect(c.preview!.path, [home]);
+      expect(c.preview!.turns, 1);
+      await c.go();
+      expect(s.view.units[army.id]!.order, isA<GoTo>());
+    });
+
+    test('next leads to units, then once to each idle city', () async {
+      final (s, c) = await harbour();
+      final city = s.view.ownCities.keys.first;
+      await c.send(SetProduction(city, null));
+      final opened = <int>[];
+      c.onOpenCity = opened.add;
+      expect(c.openIssues, c.waiting.length + 1);
+      for (final u in c.waiting) {
+        c.select(u.id);
+        await c.send(SetOrder(u.id, const Sentry()));
+      }
+      expect(c.openIssues, 1);
+      c.next();
+      expect(opened, [city]);
+      expect((c.openIssues, c.warnings.cities), (0, 1));
+      c.showWarning();
+      expect(opened, [city, city]);
+    });
+
+    test('loading leaves guards alone, who can board one by one', () async {
+      final (s, c) = await harbour();
+      final ship = c.selected!;
+      final guard = s.view.units.values.firstWhere((u) => u.order is Sentry);
+      for (final u in idleArmies(s).skip(1)) {
+        await c.send(SetOrder(u.id, const Sentry()));
+      }
+      c.select(ship.id);
+      await c.loadAll();
+      expect(c.cargoOf(ship), hasLength(3));
+      expect(c.loadable(ship), isEmpty);
+      c.select(guard.id);
+      await c.board();
+      expect(s.view.units[guard.id]!.host, ship.id);
+
+      c.select(ship.id);
+      await c.unloadAll();
+      expect(c.boardingOnDeparture(s.view.units[ship.id]!), 0);
+      expect(c.loadable(s.view.units[ship.id]!), hasLength(4));
+    });
+
+    test('a rally point is shown until something else is selected', () async {
+      final (s, c) = await harbour();
+      final city = s.view.ownCities.keys.first;
+      var told = 0;
+      c.onRallySet = () => told++;
+      c.chooseRallyPoint(city);
+      final to = landNextTo(s, city);
+      await c.tap(to);
+      expect(s.view.ownCities[city]!.rallyPoint, to);
+      expect((told, c.rallyShown, c.mode), (1, city, TapMode.normal));
+      c.next();
+      expect(c.rallyShown, isNull);
+      c.showRallyPoint(city);
+      expect(c.rallyShown, city);
+    });
+
+    test('the report survives closing the app during a turn', () async {
+      final s = newSession();
+      await playUntilArmy(s);
+      final built = s.report.whereType<UnitBuilt>().length;
+      expect(built, 1);
+      final again = LocalSession.fromJson(
+        jsonDecode(jsonEncode(s.toJson())) as Map<String, dynamic>,
+      );
+      expect(again.report, isEmpty);
+      await again.unlock();
+      expect(again.report.whereType<UnitBuilt>(), hasLength(built));
+    });
+  });
+
   test('showing a place leaves no other unit active', () async {
     final s = harbourSession();
     final c = GameController(s, advanceDelay: Duration.zero);

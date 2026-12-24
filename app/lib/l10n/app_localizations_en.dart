@@ -409,7 +409,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpText =>
-      'Tap a field next to the unit to move or attack.\n\nTap a field further away to see the route, tap it again to go.\n\nTouch and hold a city or unit to open it.\n\nDrag to move the map, pinch to zoom.\n\n“Fast forward” ends the turn and keeps carrying out standing orders until something happens or a unit needs an order.\n\nArmies capture cities and are used up doing so. Fighters must land in a city or on a carrier in time.\n\nTransports leaving a city take armies without orders along and put them ashore in own cities. Off a coast, “Land troops” sends the armies ashore one by one.';
+      'Tap a field next to the unit to move or attack.\n\nTap a field further away to see the route, tap it again to go.\n\nTouch and hold a city or unit to open it.\n\nDrag to move the map, pinch to zoom.\n\n“Next” leads to units without an order, then to cities that build nothing.\n\n“Fast forward” ends the turn and keeps carrying out standing orders until something happens or a unit needs an order.\n\nArmies capture cities and are used up doing so. Fighters must land in a city or on a carrier in time.\n\nTransports leaving a city take armies without orders along and put them ashore in own cities. Off a coast, “Unload” sends the armies ashore one by one.';
 
   @override
   String seenInTurn(String unit, String name, int n) {
@@ -808,9 +808,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get seatOut => 'Eliminated';
 
   @override
-  String get landTroops => 'Land troops';
-
-  @override
   String get autoCargo => 'Load and unload transports automatically';
 
   @override
@@ -836,4 +833,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String evRepaired(String unit) {
     return '$unit fully repaired';
   }
+
+  @override
+  String get goAboard => 'Aboard';
+
+  @override
+  String get onBoard => 'On board';
+
+  @override
+  String get show => 'Show';
+
+  @override
+  String get rallySet => 'New units will go there now.';
 }

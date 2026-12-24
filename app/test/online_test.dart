@@ -289,6 +289,20 @@ void main() {
     expect(find.textContaining('Ben ist dran'), findsOneWidget);
     expect(find.text('Zug beenden'), findsNothing);
 
+    // While waiting, a city can be looked at but not changed.
+    await tester.tap(find.byTooltip('Städte'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(ListTile).at(1));
+    await tester.pumpAndSettle();
+    expect(find.text('Produktion'), findsOneWidget);
+    expect(find.text('Sammelpunkt setzen'), findsNothing);
+    await tester.tap(find.text('Jäger'));
+    await tester.pumpAndSettle();
+    expect(find.text('Produktion'), findsOneWidget);
+    expect(find.text('Das geht nicht.'), findsNothing);
+    await tester.tapAt(const Offset(5, 5));
+    await tester.pumpAndSettle();
+
     connection
       ..notices = [const Notice(NoticeKind.newTicket, 1)]
       ..report = [const TurnsSkipped(3)]

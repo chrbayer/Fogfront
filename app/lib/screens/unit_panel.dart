@@ -49,7 +49,7 @@ class UnitPanel extends StatelessWidget {
         return WaitingPanel(online);
       }
       final unit = controller.selected;
-      final waiting = controller.waiting.length;
+      final waiting = controller.openIssues;
       return Material(
         color: Theme.of(context).colorScheme.surfaceContainer,
         child: Padding(
@@ -74,7 +74,7 @@ class UnitPanel extends StatelessWidget {
                   Expanded(
                     child: waiting > 0
                         ? OutlinedButton(
-                            onPressed: controller.selectNext,
+                            onPressed: controller.next,
                             child: Text(l.nextUnit(waiting), maxLines: 1),
                           )
                         : Tooltip(
@@ -169,10 +169,22 @@ class _Info extends StatelessWidget {
           ),
         ),
         if (cargo.isNotEmpty)
-          IconButton(
-            onPressed: () => controller.select(cargo.first.id),
+          PopupMenuButton<int>(
+            onSelected: controller.select,
+            tooltip: l.onBoard,
             icon: UnitBadge(cargo.first.type, colorOf(unit.owner), size: 28),
-            tooltip: l.unitName(cargo.first.type),
+            itemBuilder: (_) => [
+              for (final u in cargo)
+                PopupMenuItem(
+                  value: u.id,
+                  child: Text(
+                    [
+                      l.unitName(u.type),
+                      if (u.order != null) l.orderName(u.order!),
+                    ].join(' · '),
+                  ),
+                ),
+            ],
           ),
       ],
     );
@@ -238,9 +250,11 @@ class _Actions extends StatelessWidget {
       if (controller.loadable(unit).isNotEmpty)
         action(Icons.download, l.loadAll, controller.loadAll),
       if (controller.landable(unit).isNotEmpty)
-        action(Icons.upload, l.landTroops, controller.land),
+        action(Icons.upload, l.unloadAll, controller.land),
       if (inCity && cargo.isNotEmpty)
         action(Icons.upload, l.unloadAll, controller.unloadAll),
+      if (controller.shipFor(unit) != null)
+        action(Icons.login, l.goAboard, controller.board),
       if (inCity && unit.host != null)
         action(
           Icons.logout,

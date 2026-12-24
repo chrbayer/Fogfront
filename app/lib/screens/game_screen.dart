@@ -35,7 +35,8 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   late final GameController _controller = GameController(widget.session)
     ..onOpenCity = _openCity
     ..onInspect = _inspect
-    ..onRejected = _rejected;
+    ..onRejected = _rejected
+    ..onRallySet = _rallySet;
   late final MapCamera _camera = MapCamera(widget.session.view.grid);
   late final StreamSubscription<List<GameEvent>> _events;
 
@@ -179,24 +180,23 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     ];
   }
 
+  /// Shown above the map, where it hides no buttons.
+  void _hint(String text) => _addNews([(text: text, pos: null, unit: null)]);
+
   void _rejected(Violation reason) =>
-      showMessage(context, AppLocalizations.of(context).violation(reason));
+      _hint(AppLocalizations.of(context).violation(reason));
+
+  void _rallySet() => _hint(AppLocalizations.of(context).rallySet);
 
   void _inspect(int pos) {
     final l = AppLocalizations.of(context);
     final view = _session.view;
     final names = _session.names;
     if (view.sightings[pos] case final s?) {
-      showMessage(
-        context,
-        l.seenInTurn(l.unitName(s.type), names[s.owner], s.turn),
-      );
+      _hint(l.seenInTurn(l.unitName(s.type), names[s.owner], s.turn));
     } else if (view.knownCities.containsKey(pos)) {
       final owner = view.knownCities[pos];
-      showMessage(
-        context,
-        owner == null ? l.neutralCity : l.cityOf(names[owner]),
-      );
+      _hint(owner == null ? l.neutralCity : l.cityOf(names[owner]));
     }
   }
 
@@ -368,13 +368,15 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       if (w.fighters > 0) l.warnFuel(w.fighters),
     ];
     if (lines.isNotEmpty) {
-      final sure = await confirm(
+      final answer = await ask(
         context,
         title: l.endTurnQuestion,
         text: lines.join('\n'),
+        other: l.show,
         action: l.endTurn,
       );
-      if (!sure) return;
+      if (answer == Answer.other) _controller.showWarning();
+      if (answer != Answer.action) return;
     }
     await _controller.endTurn(untilEvent: untilEvent);
     // The next turn begins when the server says so.
@@ -411,6 +413,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     final unit = _controller.selected;
     final direction = _directions[event.logicalKey];
     if (direction != null && unit != null) {
+      if (_controller.isSwitching) return KeyEventResult.handled;
       final grid = _session.view.grid;
       final x = grid.x(unit.pos) + direction.$1;
       final y = grid.y(unit.pos) + direction.$2;
@@ -423,7 +426,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       case LogicalKeyboardKey.space:
         _controller.skip();
       case LogicalKeyboardKey.keyN:
-        _controller.selectNext();
+        _controller.next();
       case LogicalKeyboardKey.keyS:
         _controller.order(const Sentry());
       case LogicalKeyboardKey.keyE:
@@ -500,30 +503,45 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       onFastForward: () => _endTurn(untilEvent: true),
       wide: wide,
     );
-    return Focus(
-      autofocus: true,
-      onKeyEvent: _key,
-      child: Scaffold(
-        appBar: _appBar(),
-        body: SafeArea(
-          child: wide
-              ? Row(
-                  children: [
-                    Expanded(child: map),
-                    Container(
-                      width: 300,
-                      height: double.infinity,
-                      color: Theme.of(context).colorScheme.surfaceContainer,
-                      child: SingleChildScrollView(child: panel),
-                    ),
-                  ],
-                )
-              : Column(
-                  children: [
-                    Expanded(child: map),
-                    panel,
-                  ],
-                ),
+    return ListenableBuilder(
+      listenable: _controller,
+      // Going back first ends whatever is being chosen on the map.
+      builder: (_, child) {
+        final choosing =
+            _controller.mode != TapMode.normal || _controller.preview != null;
+        return PopScope(
+          canPop: !choosing,
+          onPopInvokedWithResult: (popped, _) {
+            if (!popped) _controller.cancelMode();
+          },
+          child: child!,
+        );
+      },
+      child: Focus(
+        autofocus: true,
+        onKeyEvent: _key,
+        child: Scaffold(
+          appBar: _appBar(),
+          body: SafeArea(
+            child: wide
+                ? Row(
+                    children: [
+                      Expanded(child: map),
+                      Container(
+                        width: 300,
+                        height: double.infinity,
+                        color: Theme.of(context).colorScheme.surfaceContainer,
+                        child: SingleChildScrollView(child: panel),
+                      ),
+                    ],
+                  )
+                : Column(
+                    children: [
+                      Expanded(child: map),
+                      panel,
+                    ],
+                  ),
+          ),
         ),
       ),
     );

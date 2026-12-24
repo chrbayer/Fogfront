@@ -44,6 +44,10 @@ class GameController extends ChangeNotifier {
   /// Pause before the next unit is selected, so the last move can be seen.
   final Duration advanceDelay;
 
+  /// How long the map ignores taps after the next unit was selected by itself.
+  /// They were meant for the unit before.
+  static const _settleTime = Duration(milliseconds: 250);
+
   /// Moves the map to a field; set by the map.
   void Function(int pos)? onFocus;
 
@@ -57,16 +61,30 @@ class GameController extends ChangeNotifier {
   int? _selected;
   final Set<int> _skipped = {};
 
+  /// Idle cities the player has been led to and left as they are.
+  final Set<int> _seenCities = {};
+
   /// Ships whose troops are to go ashore one after another.
   final Set<int> _landing = {};
   RoutePreview? preview;
   TapMode mode = TapMode.normal;
   int? _rallyCity;
+
+  /// The city whose rally point is drawn on the map.
+  int? rallyShown;
+
+  /// Called after a rally point was chosen on the map.
+  VoidCallback? onRallySet;
   Timer? _advance;
+  Timer? _settle;
   bool _wasIdle = true;
 
   PlayerView get view => session.view;
   Unit? get selected => view.units[_selected];
+
+  /// Whether the next unit is just being selected by itself.
+  bool get isSwitching =>
+      (_advance?.isActive ?? false) || (_settle?.isActive ?? false);
 
   void _sessionChanged() {
     final idle = session.locked || !view.isMyTurn;
@@ -77,9 +95,12 @@ class GameController extends ChangeNotifier {
 
   void _reset() {
     _advance?.cancel();
+    _settle?.cancel();
     _selected = null;
     _skipped.clear();
+    _seenCities.clear();
     _landing.clear();
+    rallyShown = null;
     preview = null;
     mode = TapMode.normal;
   }
@@ -125,7 +146,9 @@ class GameController extends ChangeNotifier {
 
   void select(int? unit, {bool focus = false}) {
     _advance?.cancel();
+    _settle?.cancel();
     _selected = unit;
+    rallyShown = null;
     preview = null;
     mode = TapMode.normal;
     final u = selected;
@@ -216,12 +239,57 @@ class GameController extends ChangeNotifier {
     return true;
   }
 
+  Iterable<City> get _idleCities =>
+      view.ownCities.values.where((c) => c.production == null);
+
+  /// Units without an order and idle cities the player has not seen yet.
+  int get openIssues =>
+      waiting.length +
+      (view.isMyTurn
+          ? _idleCities.where((c) => !_seenCities.contains(c.pos)).length
+          : 0);
+
+  /// Leads to the next unit without an order, then to idle cities.
+  void next() {
+    final city = _idleCities
+        .where((c) => !_seenCities.contains(c.pos))
+        .firstOrNull;
+    if (city == null || waiting.any((u) => u.id != _selected)) {
+      selectNext();
+    } else {
+      _openIdle(city);
+    }
+  }
+
+  void _openIdle(City city) {
+    _seenCities.add(city.pos);
+    show(city.pos);
+    onOpenCity?.call(city.pos);
+  }
+
+  /// Leads to the first thing the player is warned about at the end of a turn.
+  void showWarning() {
+    if (waiting.isNotEmpty) {
+      selectNext();
+    } else if (_idleCities.firstOrNull case final city?) {
+      _openIdle(city);
+    } else if (_fallingFighters.firstOrNull case final fighter?) {
+      select(fighter.id, focus: true);
+    }
+  }
+
   void _advanceSoon() {
     _advance?.cancel();
     if (session.locked || !view.isMyTurn) return;
     final u = selected;
     if (u != null && u.movesLeft > 0 && u.order == null) return;
-    _advance = Timer(advanceDelay, selectNext);
+    _advance = Timer(advanceDelay, () {
+      final before = _selected;
+      selectNext();
+      if (_selected != null && _selected != before) {
+        _settle = Timer(_settleTime, () {});
+      }
+    });
   }
 
   // ------------------------------------------------------------------ Orders
@@ -270,13 +338,31 @@ class GameController extends ChangeNotifier {
       if (u.host == host.id) u,
   ];
 
-  /// Units in the same city that [host] could take on board.
+  /// Units without an order in the same city that [host] could take on board.
   List<Unit> loadable(Unit host) => [
     if (view.ownCities.containsKey(host.pos))
       for (final u in view.units.values)
-        if (u.pos == host.pos && u.host == null && view.routes.canHost(host, u))
+        if (u.pos == host.pos &&
+            u.host == null &&
+            u.order == null &&
+            view.routes.canHost(host, u))
           u,
   ];
+
+  /// The ship in the same city that has room for [unit].
+  Unit? shipFor(Unit unit) =>
+      unit.host == null && view.ownCities.containsKey(unit.pos)
+      ? view.units.values
+            .where((h) => h.pos == unit.pos && view.routes.canHost(h, unit))
+            .firstOrNull
+      : null;
+
+  Future<void> board() async {
+    final u = selected;
+    if (u == null) return;
+    final ship = shipFor(u);
+    if (ship != null && await send(Board(u.id, ship.id))) selectNext();
+  }
 
   int _roomOn(Unit host) => math.max(
     0,
@@ -291,7 +377,7 @@ class GameController extends ChangeNotifier {
         view.rules[ship.type].hosts != UnitType.army) {
       return 0;
     }
-    final idle = loadable(ship).where((u) => u.order == null).length;
+    final idle = loadable(ship).where((u) => !u.stays).length;
     return math.min(idle, _roomOn(ship));
   }
 
@@ -312,6 +398,7 @@ class GameController extends ChangeNotifier {
   }
 
   void choosePatrol() {
+    _advance?.cancel();
     mode = TapMode.patrol;
     preview = null;
     notifyListeners();
@@ -321,12 +408,22 @@ class GameController extends ChangeNotifier {
     select(null);
     mode = TapMode.rally;
     _rallyCity = city;
+    rallyShown = city;
+    notifyListeners();
+  }
+
+  void showRallyPoint(int city) {
+    final to = view.ownCities[city]?.rallyPoint;
+    if (to == null) return;
+    show(to);
+    rallyShown = city;
     notifyListeners();
   }
 
   void cancelMode() {
     mode = TapMode.normal;
     preview = null;
+    rallyShown = null;
     notifyListeners();
   }
 
@@ -336,6 +433,7 @@ class GameController extends ChangeNotifier {
     if (session.locked) return;
     // While others move, there is only something to look at.
     if (!view.isMyTurn) return onInspect?.call(pos);
+    if (isSwitching) return;
     final u = selected;
     switch (mode) {
       case TapMode.patrol when u != null:
@@ -343,7 +441,9 @@ class GameController extends ChangeNotifier {
         return;
       case TapMode.rally:
         final city = _rallyCity!;
-        if (pos != city) await send(SetRallyPoint(city, pos));
+        if (pos != city && await send(SetRallyPoint(city, pos))) {
+          onRallySet?.call();
+        }
         return;
       case _:
     }
@@ -354,7 +454,10 @@ class GameController extends ChangeNotifier {
     final boards = view.routes.hostAt(u, pos) != null;
     if (friend != null && !city && !boards) return select(friend.id);
 
-    if (view.grid.distance(u.pos, pos) == 1) return move(pos);
+    // Without moves left, the unit can only plan to go there. Orders never
+    // attack, so for that it has to wait.
+    final near = view.grid.distance(u.pos, pos) == 1;
+    if (near && (u.movesLeft > 0 || _isHostile(pos))) return move(pos);
     if (preview?.target == pos && preview?.path != null) return go();
     final path = view.routes.route(u, pos) ?? _approach(u, pos);
     preview = RoutePreview(pos, path, path == null ? 0 : _turnsFor(u, path));
@@ -369,9 +472,7 @@ class GameController extends ChangeNotifier {
   /// The shortest route to a field next to a foreign city or an enemy.
   /// Orders never attack, so that last step is left to the player.
   List<int>? _approach(Unit u, int pos) {
-    final foreignCity =
-        view.knownCities.containsKey(pos) && !view.ownCities.containsKey(pos);
-    if (!foreignCity && !view.contacts.contains(pos)) return null;
+    if (!_isHostile(pos)) return null;
     List<int>? best;
     for (final n in view.grid.neighbors(pos)) {
       if (view.terrain[n] == null) continue;
@@ -382,6 +483,10 @@ class GameController extends ChangeNotifier {
     }
     return best;
   }
+
+  bool _isHostile(int pos) =>
+      view.contacts.contains(pos) ||
+      (view.knownCities.containsKey(pos) && !view.ownCities.containsKey(pos));
 
   int _turnsFor(Unit u, List<int> path) {
     final speed = view.rules[u.type].speed;
@@ -413,15 +518,12 @@ class GameController extends ChangeNotifier {
 
   TurnWarnings get warnings => (
     units: waiting.length,
-    cities: view.ownCities.values.where((c) => c.production == null).length,
-    fighters: view.units.values
-        .where(
-          (u) =>
-              u.fuel == 1 &&
-              u.host == null &&
-              !view.ownCities.containsKey(u.pos),
-        )
-        .length,
+    cities: _idleCities.length,
+    fighters: _fallingFighters.length,
+  );
+
+  Iterable<Unit> get _fallingFighters => view.units.values.where(
+    (u) => u.fuel == 1 && u.host == null && !view.ownCities.containsKey(u.pos),
   );
 
   /// With [untilEvent], standing orders go on until something happens.
@@ -431,6 +533,7 @@ class GameController extends ChangeNotifier {
   @override
   void dispose() {
     _advance?.cancel();
+    _settle?.cancel();
     session.removeListener(_sessionChanged);
     super.dispose();
   }

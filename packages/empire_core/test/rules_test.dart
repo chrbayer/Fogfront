@@ -185,6 +185,21 @@ void main() {
         expect(g.unit(army).host, ship);
       });
 
+      test('leaves behind who was just put ashore', () {
+        final g = TestGame(strait);
+        final ship = g.add(0, UnitType.transport, 0, 0);
+        final army = g.add(0, UnitType.army, 0, 0, host: ship);
+        g.run(Unload(army));
+        g.state = GameState.fromJson(g.state.toJson());
+        g.run(MoveUnit(ship, g.at(1, 0)));
+        expect(g.unit(army).host, isNull);
+        g.run(MoveUnit(ship, g.at(0, 0)));
+        g.endRound();
+        // Next turn it is an idle army like any other.
+        g.run(MoveUnit(ship, g.at(1, 0)));
+        expect(g.unit(army).host, ship);
+      });
+
       test('stays loaded on patrol', () {
         final g = TestGame(strait);
         final ship = g.add(0, UnitType.transport, 1, 0);

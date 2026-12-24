@@ -228,6 +228,12 @@ class MapPainter extends CustomPainter {
       _route(canvas, rectOf, selected);
       _ring(canvas, rectOf(selected.pos));
     }
+    if (view.ownCities[controller.rallyShown] case City(
+      :final pos,
+      rallyPoint: final to?,
+    )) {
+      _rally(canvas, rectOf(pos).center, rectOf(to));
+    }
     for (final draw in counts) {
       draw();
     }
@@ -331,6 +337,25 @@ class MapPainter extends CustomPainter {
         ..strokeWidth = math.max(2, t * 0.07)
         ..color = path == null ? const Color(0xFFFF5252) : Colors.white,
     );
+  }
+
+  void _rally(Canvas canvas, Offset city, Rect area) {
+    final w = area.width;
+    final foot = area.center + Offset(-w * 0.12, w * 0.3);
+    final top = foot - Offset(0, w * 0.62);
+    final line = Paint()
+      ..color = Colors.white
+      ..strokeWidth = math.max(2, w * 0.07)
+      ..strokeCap = StrokeCap.round;
+    final cloth = Path()
+      ..moveTo(top.dx, top.dy)
+      ..lineTo(top.dx + w * 0.42, top.dy + w * 0.16)
+      ..lineTo(top.dx, top.dy + w * 0.32)
+      ..close();
+    canvas
+      ..drawLine(city, foot, line)
+      ..drawLine(foot, top, line)
+      ..drawPath(cloth, Paint()..color = const Color(0xFFFFC107));
   }
 
   void _badge(Canvas canvas, Offset corner, String text, Color color) {

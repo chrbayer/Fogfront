@@ -710,7 +710,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpText.
   ///
   /// In en, this message translates to:
-  /// **'Tap a field next to the unit to move or attack.\n\nTap a field further away to see the route, tap it again to go.\n\nTouch and hold a city or unit to open it.\n\nDrag to move the map, pinch to zoom.\n\n“Fast forward” ends the turn and keeps carrying out standing orders until something happens or a unit needs an order.\n\nArmies capture cities and are used up doing so. Fighters must land in a city or on a carrier in time.\n\nTransports leaving a city take armies without orders along and put them ashore in own cities. Off a coast, “Land troops” sends the armies ashore one by one.'**
+  /// **'Tap a field next to the unit to move or attack.\n\nTap a field further away to see the route, tap it again to go.\n\nTouch and hold a city or unit to open it.\n\nDrag to move the map, pinch to zoom.\n\n“Next” leads to units without an order, then to cities that build nothing.\n\n“Fast forward” ends the turn and keeps carrying out standing orders until something happens or a unit needs an order.\n\nArmies capture cities and are used up doing so. Fighters must land in a city or on a carrier in time.\n\nTransports leaving a city take armies without orders along and put them ashore in own cities. Off a coast, “Unload” sends the armies ashore one by one.'**
   String get helpText;
 
   /// No description provided for @seenInTurn.
@@ -1337,12 +1337,6 @@ abstract class AppLocalizations {
   /// **'Eliminated'**
   String get seatOut;
 
-  /// No description provided for @landTroops.
-  ///
-  /// In en, this message translates to:
-  /// **'Land troops'**
-  String get landTroops;
-
   /// No description provided for @autoCargo.
   ///
   /// In en, this message translates to:
@@ -1372,6 +1366,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{unit} fully repaired'**
   String evRepaired(String unit);
+
+  /// No description provided for @goAboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Aboard'**
+  String get goAboard;
+
+  /// No description provided for @onBoard.
+  ///
+  /// In en, this message translates to:
+  /// **'On board'**
+  String get onBoard;
+
+  /// No description provided for @show.
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get show;
+
+  /// No description provided for @rallySet.
+  ///
+  /// In en, this message translates to:
+  /// **'New units will go there now.'**
+  String get rallySet;
 }
 
 class _AppLocalizationsDelegate

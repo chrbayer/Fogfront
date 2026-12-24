@@ -2,32 +2,50 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
 
+enum Answer { cancel, other, action }
+
 /// Asks before something that cannot be undone.
 Future<bool> confirm(
   BuildContext context, {
   required String title,
   String? text,
   required String action,
+}) async =>
+    await ask(context, title: title, text: text, action: action) ==
+    Answer.action;
+
+/// Like [confirm], with an [other] way out.
+Future<Answer> ask(
+  BuildContext context, {
+  required String title,
+  String? text,
+  required String action,
+  String? other,
 }) async {
   final l = AppLocalizations.of(context);
-  final answer = await showDialog<bool>(
+  final answer = await showDialog<Answer>(
     context: context,
     builder: (context) => AlertDialog(
       title: Text(title),
       content: text == null ? null : Text(text),
       actions: [
         TextButton(
-          onPressed: () => Navigator.pop(context, false),
+          onPressed: () => Navigator.pop(context, Answer.cancel),
           child: Text(l.cancel),
         ),
+        if (other != null)
+          TextButton(
+            onPressed: () => Navigator.pop(context, Answer.other),
+            child: Text(other),
+          ),
         FilledButton(
-          onPressed: () => Navigator.pop(context, true),
+          onPressed: () => Navigator.pop(context, Answer.action),
           child: Text(action),
         ),
       ],
     ),
   );
-  return answer ?? false;
+  return answer ?? Answer.cancel;
 }
 
 void showMessage(BuildContext context, String text) {
