@@ -19,6 +19,7 @@ void main() {
     Locale locale = const Locale('de'),
     int armies = 0,
     bool harbour = false,
+    bool built = false,
   }) async {
     tester.view
       ..physicalSize = size
@@ -29,6 +30,16 @@ void main() {
     final store = SaveStore(MemoryStorage());
     final session = harbour ? harbourSession() : newSession();
     if (armies > 0) await playUntilArmy(session);
+    // Until one turn before the army that is being built is there.
+    while (built && (session.turn < 6 || session.view.player != 0)) {
+      await session.unlock();
+      for (final c in session.view.ownCities.values) {
+        if (c.production == null) {
+          await session.send(SetProduction(c.pos, UnitType.battleship));
+        }
+      }
+      await session.send(const EndTurn());
+    }
     await store.save(session);
     await tester.pumpWidget(
       EmpireApp(
@@ -158,6 +169,24 @@ void main() {
     expect(find.text('noch 12 Züge'), findsOneWidget);
     expect(find.text('noch 5 Züge'), findsOneWidget);
     expect(find.text('Folgebau'), findsOneWidget);
+  });
+
+  testWidgets('a unit tapped in the report is the active one', (tester) async {
+    await open(tester, harbour: true, built: true);
+    await tester.tap(find.text('Zug beginnen'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Zug beenden'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Zug beenden').last);
+    await tester.pumpAndSettle();
+    // The ship was there first, but the report is about the new army.
+    expect(find.text('Bericht'), findsOneWidget);
+    await tester.tap(find.widgetWithText(ListTile, 'Gebaut: Armee'));
+    await tester.pumpAndSettle();
+    expect(find.text('Bericht'), findsNothing);
+    expect(find.text('Transporter'), findsNothing);
+    expect(find.text('Armee'), findsOneWidget);
+    expect(find.text('Erkunden'), findsOneWidget);
   });
 
   for (final scale in [1.0, 1.6]) {

@@ -133,6 +133,14 @@ class GameController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Shows [pos] on the map, or [unit] wherever it is by now. The unit that was
+  /// active before must not stay so: a tap on the map would send it there.
+  void show(int pos, {int? unit}) {
+    final u = view.isMyTurn ? view.units[unit] : null;
+    select(u?.id);
+    onFocus?.call(u?.pos ?? pos);
+  }
+
   /// Units that still wait for an order this turn.
   List<Unit> get waiting => [
     if (view.isMyTurn)

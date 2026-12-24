@@ -144,6 +144,15 @@ extension GameTexts on AppLocalizations {
   }
 }
 
+/// A line of the report, with the place and the own unit it is about.
+typedef ReportLine = ({String text, int? pos, int? unit});
+
+/// The own unit an event is about, if it may still be there.
+int? unitOf(GameEvent event) => switch (event) {
+  UnitBuilt(:final unit) || OrderHalted(:final unit) => unit,
+  _ => null,
+};
+
 /// Where an event took place, if anywhere.
 int? positionOf(GameEvent event) => switch (event) {
   UnitMoved(:final from, :final to) => to ?? from,

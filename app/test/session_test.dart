@@ -281,6 +281,29 @@ void main() {
     });
   });
 
+  test('showing a place leaves no other unit active', () async {
+    final s = harbourSession();
+    final c = GameController(s, advanceDelay: Duration.zero);
+    addTearDown(c.dispose);
+    int? shown;
+    c.onFocus = (pos) => shown = pos;
+    await c.startTurn();
+    final ship = c.selected!;
+    final army = s.view.units.values.last;
+    c.show(ship.pos, unit: army.id);
+    expect((c.selected!.id, shown), (army.id, army.pos));
+
+    // Only a place: the next tap there must not send anyone.
+    c.show(0);
+    expect((c.selected, shown), (null, 0));
+    await c.tap(0);
+    expect(s.view.units.values.every((u) => u.pos == ship.pos), isTrue);
+
+    // A unit that is gone.
+    c.show(3, unit: 99999);
+    expect((c.selected, shown), (null, 3));
+  });
+
   test(
     'troops on board ask only to attack or after an order to land',
     () async {

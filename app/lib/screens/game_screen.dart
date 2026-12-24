@@ -40,7 +40,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   late final StreamSubscription<List<GameEvent>> _events;
 
   /// The latest events as short lines above the map.
-  List<({String text, int? pos})> _news = const [];
+  List<ReportLine> _news = const [];
   Timer? _newsTimer;
   Timer? _saveTimer;
   Timer? _clock;
@@ -160,7 +160,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
 
   void _showNews(List<GameEvent> events) => _addNews(_describe(events));
 
-  void _addNews(List<({String text, int? pos})> lines) {
+  void _addNews(List<ReportLine> lines) {
     if (lines.isEmpty) return;
     _newsTimer?.cancel();
     _newsTimer = Timer(const Duration(seconds: 5), () {
@@ -169,13 +169,13 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     setState(() => _news = lines.reversed.take(3).toList());
   }
 
-  List<({String text, int? pos})> _describe(List<GameEvent> events) {
+  List<ReportLine> _describe(List<GameEvent> events) {
     final l = AppLocalizations.of(context);
     return [
       for (final e in events)
         if (l.describe(e, _session.view.player, _session.names)
             case final text?)
-          (text: text, pos: positionOf(e)),
+          (text: text, pos: positionOf(e), unit: unitOf(e)),
     ];
   }
 
@@ -216,11 +216,11 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     builder: builder,
   );
 
-  List<({String text, int? pos})> _report() {
+  List<ReportLine> _report() {
     final l = AppLocalizations.of(context);
     return [
       for (final n in _session.notices)
-        (text: l.notice(n, _session.names), pos: null),
+        (text: l.notice(n, _session.names), pos: null, unit: null),
       ..._describe(_session.report),
     ];
   }
@@ -252,7 +252,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                     ? null
                     : () {
                         Navigator.pop(context);
-                        _controller.onFocus?.call(line.pos!);
+                        _controller.show(line.pos!, unit: line.unit);
                       },
               ),
           ],
@@ -298,7 +298,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                     : Text(l.buildStatus(c, c.production!, view.rules)),
                 onTap: () {
                   Navigator.pop(context);
-                  _controller.onFocus?.call(c.pos);
+                  _controller.show(c.pos);
                   _openCity(c.pos);
                 },
               ),
@@ -382,7 +382,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     if (!mounted || _session.locked || _session.isOver) return;
     // Nobody else had anything to do, so the device stays here.
     if (!_session.isSolo && _describe(_session.report).isEmpty) {
-      _addNews([(text: l.yourTurnAgain(_session.turn), pos: null)]);
+      _addNews([(text: l.yourTurnAgain(_session.turn), pos: null, unit: null)]);
     }
     await _startTurn();
   }
@@ -596,7 +596,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
               borderRadius: BorderRadius.circular(8),
               onTap: line.pos == null
                   ? null
-                  : () => _controller.onFocus?.call(line.pos!),
+                  : () => _controller.show(line.pos!, unit: line.unit),
               child: Padding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 12,
