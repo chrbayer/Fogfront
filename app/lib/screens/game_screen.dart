@@ -174,7 +174,12 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     final l = AppLocalizations.of(context);
     return [
       for (final e in events)
-        if (l.describe(e, _session.view.player, _session.names)
+        if (l.describe(
+              e,
+              _session.view.player,
+              _session.names,
+              _session.view.rules,
+            )
             case final text?)
           (text: text, pos: positionOf(e), unit: unitOf(e)),
     ];

@@ -76,8 +76,27 @@ extension GameTexts on AppLocalizations {
       ? leftHours(left.inHours)
       : leftMinutes(left.inMinutes + 1);
 
+  /// [text] with the state of the survivor, unless a single hit destroys it.
+  String _withDamage(String text, Combat event, RuleSet rules) {
+    final type = event.attackerWon ? event.attacker : event.defender;
+    final hp = event.survivorHp, full = rules[type].hp;
+    if (full == 1) return text;
+    final unit = unitName(type);
+    final state = hp == full
+        ? evUnharmed(unit)
+        : event.survivorDamage == 0
+        ? evNotHit(unit, hp, full)
+        : evDamaged(unit, hp, full);
+    return '$text\n$state';
+  }
+
   /// A line for the report, or null if the event is not worth one.
-  String? describe(GameEvent event, int viewer, List<String> names) {
+  String? describe(
+    GameEvent event,
+    int viewer,
+    List<String> names,
+    RuleSet rules,
+  ) {
     switch (event) {
       case UnitMoved() || TurnStarted() || GameWon():
         return null;
@@ -85,15 +104,23 @@ extension GameTexts on AppLocalizations {
         final a = unitName(event.attacker), b = unitName(event.defender);
         if (event.attackerOwner == viewer) {
           final enemy = names[event.defenderOwner];
-          return event.attackerWon
-              ? evAttackWon(a, b, enemy)
-              : evAttackLost(a, b, enemy);
+          return _withDamage(
+            event.attackerWon
+                ? evAttackWon(a, b, enemy)
+                : evAttackLost(a, b, enemy),
+            event,
+            rules,
+          );
         }
         if (event.defenderOwner == viewer) {
           final enemy = names[event.attackerOwner];
-          return event.attackerWon
-              ? evDefenseLost(b, a, enemy)
-              : evDefenseWon(b, a, enemy);
+          return _withDamage(
+            event.attackerWon
+                ? evDefenseLost(b, a, enemy)
+                : evDefenseWon(b, a, enemy),
+            event,
+            rules,
+          );
         }
         return evBattleSeen(
           names[event.attackerOwner],

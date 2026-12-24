@@ -86,6 +86,7 @@ Bauzeiten gelten in Zügen.
 - Der Sieger rückt vor, sofern er das Gelände betreten darf. [H]
 - Mit einem Träger oder Transporter geht auch die Ladung unter. [H]
 - Schäden bleiben bestehen. Reparatur durch Ruhen in einer Stadt, 1 Punkt pro Zug. Wer sich in einem Zug bewegt oder angreift, wird danach nicht repariert. [H] Eine Einheit auf Wache meldet sich, sobald sie voll repariert ist. [A]
+- Beide Seiten erfahren, ob der Überlebende getroffen wurde und wie viele Trefferpunkte er noch hat. [A]
 - Keine Sonderregeln für stark beschädigte Einheiten. [H]
 
 ### Städte

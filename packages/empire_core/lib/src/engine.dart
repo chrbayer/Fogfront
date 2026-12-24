@@ -293,6 +293,7 @@ class _Engine {
     if (!rules.canAttack(att.type, def.type)) _reject(Violation.cannotAttack);
     att.movesLeft--;
     final chance = rules.hitChanceFor(att.type, def.type);
+    final attHp = att.hp, defHp = def.hp;
     while (att.hp > 0 && def.hp > 0) {
       if (s.rng.chance(chance)) {
         def.hp -= rules[att.type].damage;
@@ -310,6 +311,7 @@ class _Engine {
       defender: def.type,
       attackerWon: won,
       survivorHp: won ? att.hp : def.hp,
+      survivorDamage: won ? attHp - att.hp : defHp - def.hp,
     );
     for (var p = 0; p < s.players.length; p++) {
       if (p == att.owner || p == def.owner || s.sees(p, pos)) _tell(p, event);

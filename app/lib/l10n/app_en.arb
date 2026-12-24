@@ -322,6 +322,42 @@
       }
     }
   },
+  "evUnharmed": "{unit} undamaged",
+  "@evUnharmed": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "evNotHit": "{unit} not hit: still {a} of {b} hit points",
+  "@evNotHit": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      },
+      "a": {
+        "type": "int"
+      },
+      "b": {
+        "type": "int"
+      }
+    }
+  },
+  "evDamaged": "{unit} damaged: {a} of {b} hit points left",
+  "@evDamaged": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      },
+      "a": {
+        "type": "int"
+      },
+      "b": {
+        "type": "int"
+      }
+    }
+  },
   "evBattleSeen": "Battle between {a} and {b}",
   "@evBattleSeen": {
     "placeholders": {

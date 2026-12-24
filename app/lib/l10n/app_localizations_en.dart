@@ -437,6 +437,21 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String evUnharmed(String unit) {
+    return '$unit undamaged';
+  }
+
+  @override
+  String evNotHit(String unit, int a, int b) {
+    return '$unit not hit: still $a of $b hit points';
+  }
+
+  @override
+  String evDamaged(String unit, int a, int b) {
+    return '$unit damaged: $a of $b hit points left';
+  }
+
+  @override
   String evBattleSeen(String a, String b) {
     return 'Battle between $a and $b';
   }

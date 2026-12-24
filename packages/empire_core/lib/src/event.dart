@@ -28,6 +28,7 @@ sealed class GameEvent {
         defender: type('defender'),
         attackerWon: j['attackerWon'] as bool,
         survivorHp: number('hp'),
+        survivorDamage: optional('damage'),
       ),
       'city' => CityAttacked(
         number('city'),
@@ -88,6 +89,7 @@ class Combat extends GameEvent {
     required this.defender,
     required this.attackerWon,
     required this.survivorHp,
+    this.survivorDamage,
   });
   final int pos;
   final int attackerOwner;
@@ -96,6 +98,10 @@ class Combat extends GameEvent {
   final UnitType defender;
   final bool attackerWon;
   final int survivorHp;
+
+  /// Hit points the survivor lost in this fight. Null in reports from before
+  /// 0.4.1.
+  final int? survivorDamage;
   @override
   Map<String, dynamic> toJson() => {
     'event': 'combat',
@@ -106,6 +112,7 @@ class Combat extends GameEvent {
     'defender': defender.name,
     'attackerWon': attackerWon,
     'hp': survivorHp,
+    'damage': survivorDamage,
   };
 }
 

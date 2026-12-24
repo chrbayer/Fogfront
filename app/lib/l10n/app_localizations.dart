@@ -743,6 +743,24 @@ abstract class AppLocalizations {
   /// **'Unit lost: {a} against {b} ({name})'**
   String evDefenseLost(String a, String b, String name);
 
+  /// No description provided for @evUnharmed.
+  ///
+  /// In en, this message translates to:
+  /// **'{unit} undamaged'**
+  String evUnharmed(String unit);
+
+  /// No description provided for @evNotHit.
+  ///
+  /// In en, this message translates to:
+  /// **'{unit} not hit: still {a} of {b} hit points'**
+  String evNotHit(String unit, int a, int b);
+
+  /// No description provided for @evDamaged.
+  ///
+  /// In en, this message translates to:
+  /// **'{unit} damaged: {a} of {b} hit points left'**
+  String evDamaged(String unit, int a, int b);
+
   /// No description provided for @evBattleSeen.
   ///
   /// In en, this message translates to:

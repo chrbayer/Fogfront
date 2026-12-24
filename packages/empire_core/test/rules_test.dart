@@ -345,6 +345,25 @@ void main() {
       expect(wins(UnitType.battleship, UnitType.destroyer), greaterThan(99));
     });
 
+    test('both sides learn what the survivor has left', () {
+      final damages = <int>{};
+      for (var seed = 0; seed < 100; seed++) {
+        final g = TestGame(coast, seed: seed);
+        final f = g.add(0, UnitType.fighter, 4, 1);
+        final t = g.add(1, UnitType.transport, 5, 1);
+        g.unit(t).hp = 2;
+        g.run(MoveUnit(f, g.at(5, 1)));
+        for (final p in [0, 1]) {
+          final e = g.events<Combat>(p).single;
+          final survivor = g.unit(e.attackerWon ? f : t);
+          expect(e.survivorHp, survivor.hp);
+          expect(e.survivorDamage, (e.attackerWon ? 1 : 2) - survivor.hp);
+          if (!e.attackerWon) damages.add(e.survivorDamage!);
+        }
+      }
+      expect(damages, {0, 1});
+    });
+
     test('only cruisers and battleships attack land, without moving', () {
       final g = TestGame(flat);
       final army = g.add(1, UnitType.army, 4, 2);
