@@ -29,6 +29,7 @@ class UnitStats {
     this.attacksLand = false,
     this.capturesCities = false,
     this.bombsCities = false,
+    this.scoutsCities = false,
   });
 
   final Domain domain;
@@ -55,6 +56,12 @@ class UnitStats {
   final bool attacksLand;
   final bool capturesCities;
   final bool bombsCities;
+
+  /// Whether it sees what a foreign city next to it builds.
+  final bool scoutsCities;
+
+  /// Fields an aircraft can fly with a full tank.
+  int? get range => fuel == null ? null : fuel! * speed;
 }
 
 /// All adjustable numbers of the game. See docs/regelwerk.md.
@@ -135,6 +142,7 @@ class RuleSet {
         damage: 1,
         fuel: 4,
         bombsCities: true,
+        scoutsCities: true,
       ),
       UnitType.destroyer: UnitStats(
         domain: Domain.sea,

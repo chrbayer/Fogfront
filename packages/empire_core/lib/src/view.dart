@@ -22,6 +22,7 @@ class PlayerView {
     required this.knownCities,
     required this.sightings,
     required this.contacts,
+    required this.scouted,
     required this.autoCargo,
   });
 
@@ -55,6 +56,9 @@ class PlayerView {
 
   /// Fields where an enemy is in sight right now.
   final Set<int> contacts;
+
+  /// What aircraft last saw being built in foreign cities, by position.
+  final Map<int, ScoutReport> scouted;
 
   /// Whether own transports load and unload by themselves in own cities.
   final bool autoCargo;
@@ -110,6 +114,11 @@ class PlayerView {
           s['pos'] as int: Sighting.fromJson(s),
       },
       contacts: {...(j['contacts'] as List).cast<int>()},
+      // Servers from before 0.6.0 do not send it.
+      scouted: {
+        for (final s in (j['scouted'] as List? ?? const []))
+          (s as Map<String, dynamic>)['pos'] as int: ScoutReport.fromJson(s),
+      },
       autoCargo: j['autoCargo'] as bool,
     );
   }
@@ -142,6 +151,9 @@ class PlayerView {
       for (final e in sightings.entries) {'pos': e.key, ...e.value.toJson()},
     ],
     'contacts': [...contacts],
+    'scouted': [
+      for (final e in scouted.entries) {'pos': e.key, ...e.value.toJson()},
+    ],
     'autoCargo': autoCargo,
   };
 
@@ -180,6 +192,7 @@ PlayerView viewFor(GameState state, int player) {
       for (final e in me.sightings.entries) e.key: e.value.withoutUnit,
     },
     contacts: state.contactsOf(player),
+    scouted: {...me.scouted},
     autoCargo: me.autoCargo,
   );
 }

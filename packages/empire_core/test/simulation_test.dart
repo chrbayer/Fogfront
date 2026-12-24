@@ -27,6 +27,9 @@ Command randomCommand(GameState s, Rng rng) {
           : UnitType.values[rng.nextInt(UnitType.values.length)];
       return SetProduction(city.pos, type);
     }
+    if (rng.chance(50)) {
+      return SetAirRoute(city.pos, cities[rng.nextInt(cities.length)].pos);
+    }
     return SetRallyPoint(city.pos, rng.chance(50) ? any : null);
   }
   if (units.isEmpty || rng.chance(15)) {
@@ -34,7 +37,7 @@ Command randomCommand(GameState s, Rng rng) {
   }
   final u = units[rng.nextInt(units.length)];
   final near = s.grid.neighbors(u.pos).toList();
-  return switch (rng.nextInt(12)) {
+  return switch (rng.nextInt(14)) {
     0 => SetOrder(u.id, GoTo(any)),
     1 => SetOrder(u.id, const Explore()),
     2 => SetOrder(u.id, Patrol(any, rng.nextInt(s.grid.size))),
@@ -42,6 +45,8 @@ Command randomCommand(GameState s, Rng rng) {
     4 => Board(u.id, units[rng.nextInt(units.length)].id),
     5 => Unload(u.id),
     6 => const RunOrders(),
+    7 => SetOrder(u.id, const GoHome()),
+    8 => SetOrder(u.id, const Loading()),
     _ => MoveUnit(u.id, near[rng.nextInt(near.length)]),
   };
 }
@@ -182,7 +187,7 @@ void main() {
   test('the same game has the same result on every platform', () {
     final s = playRandomly(const GameConfig(seed: 123456789012), 3000);
     // Update this value only after a deliberate change of rules or maps.
-    expect(checksum(jsonEncode(s.toJson())), 3720670942);
+    expect(checksum(jsonEncode(s.toJson())), 2593481850);
   });
 
   test('two simple players finish a game', () {

@@ -36,7 +36,8 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     ..onOpenCity = _openCity
     ..onInspect = _inspect
     ..onRejected = _rejected
-    ..onRallySet = _rallySet;
+    ..onRallySet = _rallySet
+    ..onAirRouteSet = _airRouteSet;
   late final MapCamera _camera = MapCamera(widget.session.view.grid)
     ..coveredTop = () => _newsKey.currentContext?.size?.height ?? 0;
   final _newsKey = GlobalKey();
@@ -195,6 +196,8 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
 
   void _rallySet() => _hint(AppLocalizations.of(context).rallySet);
 
+  void _airRouteSet() => _hint(AppLocalizations.of(context).airRouteSet);
+
   void _inspect(int pos) {
     final l = AppLocalizations.of(context);
     final view = _session.view;
@@ -202,8 +205,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     if (view.sightings[pos] case final s?) {
       _hint(l.seenInTurn(l.unitName(s.type), names[s.owner], s.turn));
     } else if (view.knownCities.containsKey(pos)) {
-      final owner = view.knownCities[pos];
-      _hint(owner == null ? l.neutralCity : l.cityOf(names[owner]));
+      _hint(l.cityInfo(view, pos, names));
     }
   }
 
@@ -438,6 +440,10 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
         _controller.order(const Sentry());
       case LogicalKeyboardKey.keyE:
         _controller.order(const Explore());
+      case LogicalKeyboardKey.keyH:
+        if (_controller.canGoHome) _controller.order(const GoHome());
+      case LogicalKeyboardKey.keyL:
+        if (_controller.canWaitForCargo) _controller.order(const Loading());
       case LogicalKeyboardKey.escape:
         _controller.cancelMode();
       default:

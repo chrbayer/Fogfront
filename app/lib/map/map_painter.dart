@@ -158,6 +158,22 @@ class MapPainter extends CustomPainter {
       if (own != null && own.production == null) {
         _badge(canvas, rectOf(e.key).topLeft, '!', const Color(0xFFC62828));
       }
+      if (view.scouted[e.key]?.production case final type? when own == null) {
+        final area = rectOf(e.key);
+        counts.add(
+          () => paintUnitBadge(
+            canvas,
+            type,
+            Colors.black87,
+            Rect.fromLTWH(
+              area.left + t * 0.55,
+              area.top + t * 0.55,
+              t * 0.45,
+              t * 0.45,
+            ),
+          ),
+        );
+      }
       final count = garrison[e.key] ?? 0;
       if (own != null && count > 0) {
         counts.add(
@@ -208,7 +224,8 @@ class MapPainter extends CustomPainter {
         final sign = switch (order) {
           Sentry() => 'z',
           Explore() => '?',
-          GoTo() => '»',
+          GoTo() || GoHome() => '»',
+          Loading() => '+',
           Patrol() => '↔',
         };
         _badge(canvas, area.topLeft, sign, Colors.black87);
@@ -233,6 +250,13 @@ class MapPainter extends CustomPainter {
       rallyPoint: final to?,
     )) {
       _rally(canvas, rectOf(pos).center, rectOf(to));
+    }
+    if (controller.airRoutesShown) {
+      for (final c in view.ownCities.values) {
+        if (c.airRoute case final to?) {
+          _airRoute(canvas, rectOf(c.pos).center, rectOf(to).center);
+        }
+      }
     }
     for (final draw in counts) {
       draw();
@@ -356,6 +380,41 @@ class MapPainter extends CustomPainter {
       ..drawLine(city, foot, line)
       ..drawLine(foot, top, line)
       ..drawPath(cloth, Paint()..color = const Color(0xFFFFC107));
+  }
+
+  /// An arrow that ends short of the middle of the destination.
+  void _airRoute(Canvas canvas, Offset from, Offset to) {
+    final t = camera.tile;
+    final way = to - from;
+    final ahead = way / way.distance;
+    final aside = Offset(-ahead.dy, ahead.dx);
+    // Routes there and back lie next to each other.
+    final start = from + aside * t * 0.12;
+    final tip = to + aside * t * 0.12 - ahead * t * 0.2;
+    final back = tip - ahead * t * 0.4;
+    final path = Path()
+      ..moveTo(start.dx, start.dy)
+      ..lineTo(tip.dx, tip.dy)
+      ..moveTo((back + aside * t * 0.22).dx, (back + aside * t * 0.22).dy)
+      ..lineTo(tip.dx, tip.dy)
+      ..lineTo((back - aside * t * 0.22).dx, (back - aside * t * 0.22).dy);
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    canvas
+      ..drawPath(
+        path,
+        paint
+          ..strokeWidth = math.max(4, t * 0.15)
+          ..color = Colors.black54,
+      )
+      ..drawPath(
+        path,
+        paint
+          ..strokeWidth = math.max(2, t * 0.08)
+          ..color = const Color(0xFFFFC107),
+      );
   }
 
   void _badge(Canvas canvas, Offset corner, String text, Color color) {

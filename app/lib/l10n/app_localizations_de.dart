@@ -410,7 +410,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get helpText =>
-      'Tippe auf ein Feld neben der Einheit, um zu ziehen oder anzugreifen.\n\nTippe auf ein entferntes Feld, um den Weg zu sehen, und noch einmal, um loszugehen.\n\nHalte eine Stadt oder Einheit gedrückt, um sie zu öffnen.\n\nVerschiebe die Karte mit einem Finger, zoome mit zweien.\n\n„Nächste“ führt zu Einheiten ohne Befehl und danach zu Städten, die nichts bauen.\n\n„Vorspulen“ beendet den Zug und führt Dauerbefehle weiter aus, bis etwas passiert oder eine Einheit einen Befehl braucht.\n\nArmeen erobern Städte und werden dabei verbraucht. Jäger müssen rechtzeitig in einer Stadt oder auf einem Träger landen.\n\nTransporter nehmen beim Auslaufen Armeen ohne Befehl mit und setzen sie in eigenen Städten ab. Vor einer Küste schickt „Ausladen“ die Armeen nacheinander an Land.';
+      'Tippe auf ein Feld neben der Einheit, um zu ziehen oder anzugreifen.\n\nTippe auf ein entferntes Feld, um den Weg zu sehen, und noch einmal, um loszugehen.\n\nHalte eine Stadt oder Einheit gedrückt, um sie zu öffnen.\n\nVerschiebe die Karte mit einem Finger, zoome mit zweien.\n\n„Nächste“ führt zu Einheiten ohne Befehl und danach zu Städten, die nichts bauen.\n\n„Vorspulen“ beendet den Zug und führt Dauerbefehle weiter aus, bis etwas passiert oder eine Einheit einen Befehl braucht.\n\nArmeen erobern Städte und werden dabei verbraucht. Jäger müssen rechtzeitig in einer Stadt oder auf einem Träger landen.\n\nTransporter nehmen beim Auslaufen Armeen ohne Befehl mit und setzen sie in eigenen Städten ab. Vor einer Küste schickt „Ausladen“ die Armeen nacheinander an Land.\n\n„Heimkehren“ schickt Schiffe und Jäger zur nächsten eigenen Stadt, Jäger auch zu einem Träger. „Auf Ladung warten“ lässt ein Schiff Einheiten ohne Befehl aufnehmen, die neben ihm stehen, bis es voll ist.\n\nEin Jäger neben einer feindlichen Stadt sieht, was sie baut.';
 
   @override
   String seenInTurn(String unit, String name, int n) {
@@ -880,4 +880,50 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get rallySet => 'Neue Einheiten gehen jetzt dorthin.';
+
+  @override
+  String get orderHome => 'Auf Heimweg';
+
+  @override
+  String get orderLoading => 'Wartet auf Ladung';
+
+  @override
+  String get goHome => 'Heimkehren';
+
+  @override
+  String get waitForCargo => 'Auf Ladung warten';
+
+  @override
+  String evLoaded(String unit) {
+    return '$unit ist voll beladen';
+  }
+
+  @override
+  String get airRoute => 'Flugroute';
+
+  @override
+  String get airRouteHint =>
+      'Jäger, die hier gebaut werden oder landen, fliegen von selbst weiter. Wer bleiben soll, bekommt den Befehl „Wache“.';
+
+  @override
+  String get setAirRoute => 'Flugroute setzen';
+
+  @override
+  String get clearAirRoute => 'Flugroute entfernen';
+
+  @override
+  String chooseAirRoute(int n) {
+    return 'Tippe auf eine eigene Stadt, höchstens $n Felder entfernt.';
+  }
+
+  @override
+  String get airRouteSet => 'Jäger fliegen jetzt von selbst dorthin.';
+
+  @override
+  String get errOutOfRange => 'Das ist zu weit für einen Jäger.';
+
+  @override
+  String scouted(String what, int n) {
+    return 'Baut: $what (gesehen in Zug $n)';
+  }
 }

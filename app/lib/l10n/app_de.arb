@@ -102,7 +102,7 @@
   "resign": "Aufgeben",
   "resignQuestion": "Wirklich aufgeben? Deine Einheiten verschwinden, deine Städte werden neutral.",
   "help": "Bedienung",
-  "helpText": "Tippe auf ein Feld neben der Einheit, um zu ziehen oder anzugreifen.\n\nTippe auf ein entferntes Feld, um den Weg zu sehen, und noch einmal, um loszugehen.\n\nHalte eine Stadt oder Einheit gedrückt, um sie zu öffnen.\n\nVerschiebe die Karte mit einem Finger, zoome mit zweien.\n\n„Nächste“ führt zu Einheiten ohne Befehl und danach zu Städten, die nichts bauen.\n\n„Vorspulen“ beendet den Zug und führt Dauerbefehle weiter aus, bis etwas passiert oder eine Einheit einen Befehl braucht.\n\nArmeen erobern Städte und werden dabei verbraucht. Jäger müssen rechtzeitig in einer Stadt oder auf einem Träger landen.\n\nTransporter nehmen beim Auslaufen Armeen ohne Befehl mit und setzen sie in eigenen Städten ab. Vor einer Küste schickt „Ausladen“ die Armeen nacheinander an Land.",
+  "helpText": "Tippe auf ein Feld neben der Einheit, um zu ziehen oder anzugreifen.\n\nTippe auf ein entferntes Feld, um den Weg zu sehen, und noch einmal, um loszugehen.\n\nHalte eine Stadt oder Einheit gedrückt, um sie zu öffnen.\n\nVerschiebe die Karte mit einem Finger, zoome mit zweien.\n\n„Nächste“ führt zu Einheiten ohne Befehl und danach zu Städten, die nichts bauen.\n\n„Vorspulen“ beendet den Zug und führt Dauerbefehle weiter aus, bis etwas passiert oder eine Einheit einen Befehl braucht.\n\nArmeen erobern Städte und werden dabei verbraucht. Jäger müssen rechtzeitig in einer Stadt oder auf einem Träger landen.\n\nTransporter nehmen beim Auslaufen Armeen ohne Befehl mit und setzen sie in eigenen Städten ab. Vor einer Küste schickt „Ausladen“ die Armeen nacheinander an Land.\n\n„Heimkehren“ schickt Schiffe und Jäger zur nächsten eigenen Stadt, Jäger auch zu einem Träger. „Auf Ladung warten“ lässt ein Schiff Einheiten ohne Befehl aufnehmen, die neben ihm stehen, bis es voll ist.\n\nEin Jäger neben einer feindlichen Stadt sieht, was sie baut.",
   "seenInTurn": "{unit} von {name}, gesehen in Zug {n}",
   "evAttackWon": "Angriff gewonnen: {a} gegen {b} ({name})",
   "evAttackLost": "Angriff verloren: {a} gegen {b} ({name})",
@@ -223,5 +223,18 @@
   "goAboard": "An Bord",
   "onBoard": "An Bord",
   "show": "Anzeigen",
-  "rallySet": "Neue Einheiten gehen jetzt dorthin."
+  "rallySet": "Neue Einheiten gehen jetzt dorthin.",
+  "orderHome": "Auf Heimweg",
+  "orderLoading": "Wartet auf Ladung",
+  "goHome": "Heimkehren",
+  "waitForCargo": "Auf Ladung warten",
+  "evLoaded": "{unit} ist voll beladen",
+  "airRoute": "Flugroute",
+  "airRouteHint": "Jäger, die hier gebaut werden oder landen, fliegen von selbst weiter. Wer bleiben soll, bekommt den Befehl „Wache“.",
+  "setAirRoute": "Flugroute setzen",
+  "clearAirRoute": "Flugroute entfernen",
+  "chooseAirRoute": "Tippe auf eine eigene Stadt, höchstens {n} Felder entfernt.",
+  "airRouteSet": "Jäger fliegen jetzt von selbst dorthin.",
+  "errOutOfRange": "Das ist zu weit für einen Jäger.",
+  "scouted": "Baut: {what} (gesehen in Zug {n})"
 }

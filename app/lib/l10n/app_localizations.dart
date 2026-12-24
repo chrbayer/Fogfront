@@ -710,7 +710,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpText.
   ///
   /// In en, this message translates to:
-  /// **'Tap a field next to the unit to move or attack.\n\nTap a field further away to see the route, tap it again to go.\n\nTouch and hold a city or unit to open it.\n\nDrag to move the map, pinch to zoom.\n\n“Next” leads to units without an order, then to cities that build nothing.\n\n“Fast forward” ends the turn and keeps carrying out standing orders until something happens or a unit needs an order.\n\nArmies capture cities and are used up doing so. Fighters must land in a city or on a carrier in time.\n\nTransports leaving a city take armies without orders along and put them ashore in own cities. Off a coast, “Unload” sends the armies ashore one by one.'**
+  /// **'Tap a field next to the unit to move or attack.\n\nTap a field further away to see the route, tap it again to go.\n\nTouch and hold a city or unit to open it.\n\nDrag to move the map, pinch to zoom.\n\n“Next” leads to units without an order, then to cities that build nothing.\n\n“Fast forward” ends the turn and keeps carrying out standing orders until something happens or a unit needs an order.\n\nArmies capture cities and are used up doing so. Fighters must land in a city or on a carrier in time.\n\nTransports leaving a city take armies without orders along and put them ashore in own cities. Off a coast, “Unload” sends the armies ashore one by one.\n\n“Go home” sends ships and fighters to your nearest city, fighters also to a carrier. “Wait for cargo” lets a ship take aboard units without orders next to it until it is full.\n\nA fighter next to an enemy city sees what it builds.'**
   String get helpText;
 
   /// No description provided for @seenInTurn.
@@ -1438,6 +1438,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'New units will go there now.'**
   String get rallySet;
+
+  /// No description provided for @orderHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Heading home'**
+  String get orderHome;
+
+  /// No description provided for @orderLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for cargo'**
+  String get orderLoading;
+
+  /// No description provided for @goHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Go home'**
+  String get goHome;
+
+  /// No description provided for @waitForCargo.
+  ///
+  /// In en, this message translates to:
+  /// **'Wait for cargo'**
+  String get waitForCargo;
+
+  /// No description provided for @evLoaded.
+  ///
+  /// In en, this message translates to:
+  /// **'{unit} is fully loaded'**
+  String evLoaded(String unit);
+
+  /// No description provided for @airRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'Air route'**
+  String get airRoute;
+
+  /// No description provided for @airRouteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Fighters built or landing here fly on by themselves. Give the order “Sentry” to those that should stay.'**
+  String get airRouteHint;
+
+  /// No description provided for @setAirRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'Set air route'**
+  String get setAirRoute;
+
+  /// No description provided for @clearAirRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove air route'**
+  String get clearAirRoute;
+
+  /// No description provided for @chooseAirRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap one of your cities, at most {n} fields away.'**
+  String chooseAirRoute(int n);
+
+  /// No description provided for @airRouteSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Fighters now fly there by themselves.'**
+  String get airRouteSet;
+
+  /// No description provided for @errOutOfRange.
+  ///
+  /// In en, this message translates to:
+  /// **'That is too far for a fighter.'**
+  String get errOutOfRange;
+
+  /// No description provided for @scouted.
+  ///
+  /// In en, this message translates to:
+  /// **'Builds: {what} (seen in turn {n})'**
+  String scouted(String what, int n);
 }
 
 class _AppLocalizationsDelegate

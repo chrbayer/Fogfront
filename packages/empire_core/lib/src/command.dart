@@ -21,6 +21,7 @@ sealed class Command {
       final t => _unitType(t as String),
     }),
     'rally' => SetRallyPoint(j['city'] as int, j['to'] as int?),
+    'airRoute' => SetAirRoute(j['city'] as int, j['to'] as int?),
     'autoCargo' => SetAutoCargo(j['on'] as bool),
     'runOrders' => const RunOrders(),
     'endTurn' => EndTurn(untilEvent: j['untilEvent'] == true),
@@ -102,6 +103,15 @@ class SetRallyPoint extends Command {
   Map<String, dynamic> toJson() => {'cmd': 'rally', 'city': city, 'to': to};
 }
 
+/// Send fighters built in a city or landing there on to the own city [to].
+class SetAirRoute extends Command {
+  const SetAirRoute(this.city, this.to);
+  final int city;
+  final int? to;
+  @override
+  Map<String, dynamic> toJson() => {'cmd': 'airRoute', 'city': city, 'to': to};
+}
+
 /// Whether transports load and unload by themselves in own cities.
 class SetAutoCargo extends Command {
   const SetAutoCargo(this.on);
@@ -152,4 +162,5 @@ enum Violation {
   notInCity,
   notCoastal,
   invalidTarget,
+  outOfRange,
 }

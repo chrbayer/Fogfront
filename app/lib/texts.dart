@@ -19,6 +19,8 @@ extension GameTexts on AppLocalizations {
     Sentry() => orderSentry,
     Explore() => orderExplore,
     GoTo() => orderGoTo,
+    GoHome() => orderHome,
+    Loading() => orderLoading,
     Patrol() => orderPatrol,
   };
 
@@ -28,10 +30,25 @@ extension GameTexts on AppLocalizations {
     if (city.repeats(type)) repeatBuild,
   ].join(' · ');
 
+  /// What is known about the foreign city at [pos].
+  String cityInfo(PlayerView view, int pos, List<String> names) {
+    final owner = view.knownCities[pos];
+    if (owner == null) return neutralCity;
+    return [
+      cityOf(names[owner]),
+      if (view.scouted[pos] case final report?)
+        scouted(switch (report.production) {
+          null => nothing,
+          final type => unitName(type),
+        }, report.turn),
+    ].join('\n');
+  }
+
   String violation(Violation reason) => switch (reason) {
     Violation.noMovesLeft => errNoMoves,
     Violation.impassable => errImpassable,
     Violation.occupied => errOccupied,
+    Violation.outOfRange => errOutOfRange,
     Violation.cannotAttack => errCannotAttack,
     _ => errOther,
   };
@@ -158,6 +175,7 @@ extension GameTexts on AppLocalizations {
           HaltReason.nothingToExplore => evHaltExplored(unit),
           HaltReason.lowFuel => evHaltFuel(unit),
           HaltReason.repaired => evRepaired(unit),
+          HaltReason.loaded => evLoaded(unit),
         };
       case EnemySighted(:final type, :final owner):
         return evSighted(unitName(type), names[owner]);

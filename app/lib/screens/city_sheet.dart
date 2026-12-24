@@ -126,39 +126,84 @@ class CitySheet extends StatelessWidget {
                     },
             ),
             const SizedBox(height: 8),
-            if (view.isMyTurn || c.rallyPoint != null)
-              Text(l.rallyPoint, style: theme.textTheme.titleMedium),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              children: [
-                if (view.isMyTurn)
-                  OutlinedButton.icon(
-                    icon: const Icon(Icons.flag_outlined),
-                    label: Text(l.setRallyPoint),
-                    onPressed: () {
-                      Navigator.pop(context);
-                      controller.chooseRallyPoint(city);
-                    },
-                  ),
-                if (c.rallyPoint != null)
-                  TextButton(
-                    onPressed: () {
-                      Navigator.pop(context);
-                      controller.showRallyPoint(city);
-                    },
-                    child: Text(l.show),
-                  ),
-                if (c.rallyPoint != null && view.isMyTurn)
-                  TextButton(
-                    onPressed: () => controller.send(SetRallyPoint(city, null)),
-                    child: Text(l.clearRallyPoint),
-                  ),
-              ],
+            ..._destination(
+              context,
+              title: l.rallyPoint,
+              icon: Icons.flag_outlined,
+              set: l.setRallyPoint,
+              clear: l.clearRallyPoint,
+              target: c.rallyPoint,
+              onSet: controller.chooseRallyPoint,
+              onShow: controller.showRallyPoint,
+              clearing: SetRallyPoint(city, null),
             ),
+            if (view.ownCities.length > 1) ...[
+              const SizedBox(height: 16),
+              ..._destination(
+                context,
+                title: l.airRoute,
+                hint: l.airRouteHint,
+                icon: Icons.flight_takeoff,
+                set: l.setAirRoute,
+                clear: l.clearAirRoute,
+                target: c.airRoute,
+                onSet: controller.chooseAirRoute,
+                onShow: controller.showAirRoute,
+                clearing: SetAirRoute(city, null),
+              ),
+            ],
           ],
         ),
       );
     },
   );
+
+  /// Where units of this city go by themselves, and how to change it.
+  List<Widget> _destination(
+    BuildContext context, {
+    required String title,
+    String? hint,
+    required IconData icon,
+    required String set,
+    required String clear,
+    required int? target,
+    required void Function(int city) onSet,
+    required void Function(int city) onShow,
+    required Command clearing,
+  }) {
+    final mine = controller.view.isMyTurn;
+    if (!mine && target == null) return const [];
+    return [
+      Text(title, style: Theme.of(context).textTheme.titleMedium),
+      if (hint != null) Text(hint),
+      const SizedBox(height: 8),
+      Wrap(
+        spacing: 8,
+        children: [
+          if (mine)
+            OutlinedButton.icon(
+              icon: Icon(icon),
+              label: Text(set),
+              onPressed: () {
+                Navigator.pop(context);
+                onSet(city);
+              },
+            ),
+          if (target != null)
+            TextButton(
+              onPressed: () {
+                Navigator.pop(context);
+                onShow(city);
+              },
+              child: Text(AppLocalizations.of(context).show),
+            ),
+          if (target != null && mine)
+            TextButton(
+              onPressed: () => controller.send(clearing),
+              child: Text(clear),
+            ),
+        ],
+      ),
+    ];
+  }
 }

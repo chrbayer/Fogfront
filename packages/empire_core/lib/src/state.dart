@@ -90,6 +90,7 @@ class City {
     this.progress = 0,
     this.repeat = false,
     this.rallyPoint,
+    this.airRoute,
     this.former,
   });
 
@@ -103,6 +104,7 @@ class City {
       progress = j['progress'] as int,
       repeat = j['repeat'] as bool,
       rallyPoint = j['rally'] as int?,
+      airRoute = j['airRoute'] as int?,
       former = switch (j['former']) {
         {
           'type': final String type,
@@ -130,6 +132,9 @@ class City {
   bool repeat;
   int? rallyPoint;
 
+  /// The own city where fighters built or landing here fly on to.
+  int? airRoute;
+
   /// Restored if the owner returns to it before the turn ends.
   FormerProduction? former;
 
@@ -154,6 +159,7 @@ class City {
     progress: progress,
     repeat: repeat,
     rallyPoint: rallyPoint,
+    airRoute: airRoute,
     former: former,
   );
 
@@ -164,6 +170,7 @@ class City {
     'progress': progress,
     'repeat': repeat,
     'rally': ?rallyPoint,
+    'airRoute': ?airRoute,
     if (former case final f?)
       'former': {
         'type': f.type.name,
@@ -201,11 +208,33 @@ class Sighting {
   };
 }
 
+/// What a player's aircraft last saw being built in a foreign city.
+class ScoutReport {
+  const ScoutReport(this.production, this.turn);
+
+  ScoutReport.fromJson(Map<String, dynamic> j)
+    : production = switch (j['production']) {
+        null => null,
+        final t => UnitType.values.byName(t as String),
+      },
+      turn = j['turn'] as int;
+
+  /// Null if the city built nothing.
+  final UnitType? production;
+  final int turn;
+
+  Map<String, dynamic> toJson() => {
+    'production': ?production?.name,
+    'turn': turn,
+  };
+}
+
 class PlayerState {
   PlayerState({
     required this.explored,
     Map<int, Sighting>? sightings,
     Map<int, int?>? knownCities,
+    Map<int, ScoutReport>? scouted,
     this.alive = true,
     this.nextUnit = 1,
     this.untilEvent = false,
@@ -213,7 +242,8 @@ class PlayerState {
     this.skipped = 0,
     this.autoCargo = true,
   }) : sightings = sightings ?? {},
-       knownCities = knownCities ?? {};
+       knownCities = knownCities ?? {},
+       scouted = scouted ?? {};
 
   factory PlayerState.fromJson(Map<String, dynamic> j) {
     final explored = j['explored'] as String;
@@ -228,6 +258,10 @@ class PlayerState {
       knownCities: {
         for (final e in j['cities'] as List)
           (e as Map<String, dynamic>)['pos'] as int: e['owner'] as int?,
+      },
+      scouted: {
+        for (final e in j['scouted'] as List? ?? const [])
+          (e as Map<String, dynamic>)['pos'] as int: ScoutReport.fromJson(e),
       },
       alive: j['alive'] as bool,
       nextUnit: j['nextUnit'] as int,
@@ -244,6 +278,10 @@ class PlayerState {
 
   /// Position to last known owner; null means neutral.
   final Map<int, int?> knownCities;
+
+  /// Foreign cities whose production is known, as long as they are not known
+  /// to have changed hands.
+  final Map<int, ScoutReport> scouted;
   bool alive;
   int nextUnit;
 
@@ -263,6 +301,7 @@ class PlayerState {
     explored: Uint8List.fromList(explored),
     sightings: {...sightings},
     knownCities: {...knownCities},
+    scouted: {...scouted},
     alive: alive,
     nextUnit: nextUnit,
     untilEvent: untilEvent,
@@ -281,6 +320,10 @@ class PlayerState {
     'cities': [
       for (final e in knownCities.entries) {'pos': e.key, 'owner': e.value},
     ],
+    if (scouted.isNotEmpty)
+      'scouted': [
+        for (final e in scouted.entries) {'pos': e.key, ...e.value.toJson()},
+      ],
     'alive': alive,
     'nextUnit': nextUnit,
     'untilEvent': untilEvent,

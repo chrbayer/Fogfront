@@ -121,9 +121,13 @@ class _Hint extends StatelessWidget {
     return Row(
       children: [
         Expanded(
-          child: Text(
-            controller.mode == TapMode.patrol ? l.choosePatrol : l.chooseRally,
-          ),
+          child: Text(switch (controller.mode) {
+            TapMode.patrol => l.choosePatrol,
+            TapMode.airRoute => l.chooseAirRoute(
+              controller.view.rules[UnitType.fighter].range!,
+            ),
+            _ => l.chooseRally,
+          }),
         ),
         TextButton(onPressed: controller.cancelMode, child: Text(l.cancel)),
       ],
@@ -276,6 +280,18 @@ class _Actions extends StatelessWidget {
           Icons.logout,
           l.goAshore,
           () => controller.send(Unload(unit.id)),
+        ),
+      if (controller.canWaitForCargo)
+        action(
+          Icons.hourglass_empty,
+          l.waitForCargo,
+          () => controller.order(const Loading()),
+        ),
+      if (controller.canGoHome)
+        action(
+          Icons.home_outlined,
+          l.goHome,
+          () => controller.order(const GoHome()),
         ),
       if (unit.order is! Sentry)
         action(

@@ -25,7 +25,7 @@ class RoutePreview {
 }
 
 /// What the next tap on the map means.
-enum TapMode { normal, patrol, rally }
+enum TapMode { normal, patrol, rally, airRoute }
 
 /// Things worth asking about before a turn ends.
 typedef TurnWarnings = ({int units, int cities, int fighters});
@@ -69,13 +69,21 @@ class GameController extends ChangeNotifier {
   final Set<int> _landing = {};
   RoutePreview? preview;
   TapMode mode = TapMode.normal;
-  int? _rallyCity;
+
+  /// The city for which a rally point or an air route is being chosen.
+  int? _origin;
 
   /// The city whose rally point is drawn on the map.
   int? rallyShown;
 
+  /// Whether all air routes are drawn on the map.
+  bool airRoutesShown = false;
+
   /// Called after a rally point was chosen on the map.
   VoidCallback? onRallySet;
+
+  /// Called after an air route was chosen on the map.
+  VoidCallback? onAirRouteSet;
   Timer? _advance;
   Timer? _settle;
   bool _wasIdle = true;
@@ -102,6 +110,7 @@ class GameController extends ChangeNotifier {
     _seenCities.clear();
     _landing.clear();
     rallyShown = null;
+    airRoutesShown = false;
     preview = null;
     mode = TapMode.normal;
   }
@@ -150,6 +159,7 @@ class GameController extends ChangeNotifier {
     _settle?.cancel();
     _selected = unit;
     rallyShown = null;
+    airRoutesShown = false;
     preview = null;
     mode = TapMode.normal;
     final u = selected;
@@ -183,7 +193,7 @@ class GameController extends ChangeNotifier {
 
   /// Troops stay quiet on board unless they could attack or were told to land.
   bool _worthAsking(Unit u) {
-    if (u.host == null) return true;
+    if (u.host == null) return !_fliesOn(u);
     if (view.rules[u.type].domain != Domain.land) return false;
     if (view.ownCities.containsKey(u.pos)) return false;
     return _landing.contains(u.host) ||
@@ -197,6 +207,12 @@ class GameController extends ChangeNotifier {
                       view.knownCities.containsKey(n)),
             );
   }
+
+  /// Whether the air route of its city takes [u] along at the end of the turn.
+  bool _fliesOn(Unit u) =>
+      view.rules[u.type].domain == Domain.air &&
+      u.movesLeft < view.rules[u.type].speed &&
+      view.ownCities[u.pos]?.airRoute != null;
 
   /// Troops that [ship] could put ashore right here, outside of a city.
   List<Unit> landable(Unit ship) => [
@@ -370,6 +386,21 @@ class GameController extends ChangeNotifier {
     if (ship != null && await send(Board(u.id, ship.id))) selectNext();
   }
 
+  /// Whether the selected unit knows a way to a city or carrier.
+  bool get canGoHome {
+    final u = selected;
+    return u != null && u.order is! GoHome && view.routes.routeHome(u) != null;
+  }
+
+  /// Whether the selected ship has room to wait for units.
+  bool get canWaitForCargo {
+    final u = selected;
+    return u != null &&
+        u.order is! Loading &&
+        view.rules[u.type].hosts != null &&
+        _roomOn(u) > 0;
+  }
+
   int _roomOn(Unit host) => math.max(
     0,
     view.rules.capacity(host.type, host.hp) - cargoOf(host).length,
@@ -413,7 +444,7 @@ class GameController extends ChangeNotifier {
   void chooseRallyPoint(int city) {
     select(null);
     mode = TapMode.rally;
-    _rallyCity = city;
+    _origin = city;
     rallyShown = city;
     notifyListeners();
   }
@@ -426,10 +457,27 @@ class GameController extends ChangeNotifier {
     notifyListeners();
   }
 
+  void chooseAirRoute(int city) {
+    show(city);
+    mode = TapMode.airRoute;
+    _origin = city;
+    airRoutesShown = true;
+    notifyListeners();
+  }
+
+  void showAirRoute(int city) {
+    final to = view.ownCities[city]?.airRoute;
+    if (to == null) return;
+    show(to);
+    airRoutesShown = true;
+    notifyListeners();
+  }
+
   void cancelMode() {
     mode = TapMode.normal;
     preview = null;
     rallyShown = null;
+    airRoutesShown = false;
     notifyListeners();
   }
 
@@ -446,9 +494,19 @@ class GameController extends ChangeNotifier {
         if (pos != u.pos) await order(Patrol(pos, u.pos));
         return;
       case TapMode.rally:
-        final city = _rallyCity!;
+        final city = _origin!;
         if (pos != city && await send(SetRallyPoint(city, pos))) {
           onRallySet?.call();
+        }
+        return;
+      case TapMode.airRoute:
+        final city = _origin!;
+        // Other fields are ignored: the hint says what to tap.
+        if (pos == city || !view.ownCities.containsKey(pos)) return;
+        if (await send(SetAirRoute(city, pos))) {
+          onAirRouteSet?.call();
+        } else {
+          chooseAirRoute(city);
         }
         return;
       case _:

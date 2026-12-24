@@ -251,7 +251,7 @@
   "resign": "Resign",
   "resignQuestion": "Give up? Your units disappear and your cities become neutral.",
   "help": "How to play",
-  "helpText": "Tap a field next to the unit to move or attack.\n\nTap a field further away to see the route, tap it again to go.\n\nTouch and hold a city or unit to open it.\n\nDrag to move the map, pinch to zoom.\n\n“Next” leads to units without an order, then to cities that build nothing.\n\n“Fast forward” ends the turn and keeps carrying out standing orders until something happens or a unit needs an order.\n\nArmies capture cities and are used up doing so. Fighters must land in a city or on a carrier in time.\n\nTransports leaving a city take armies without orders along and put them ashore in own cities. Off a coast, “Unload” sends the armies ashore one by one.",
+  "helpText": "Tap a field next to the unit to move or attack.\n\nTap a field further away to see the route, tap it again to go.\n\nTouch and hold a city or unit to open it.\n\nDrag to move the map, pinch to zoom.\n\n“Next” leads to units without an order, then to cities that build nothing.\n\n“Fast forward” ends the turn and keeps carrying out standing orders until something happens or a unit needs an order.\n\nArmies capture cities and are used up doing so. Fighters must land in a city or on a carrier in time.\n\nTransports leaving a city take armies without orders along and put them ashore in own cities. Off a coast, “Unload” sends the armies ashore one by one.\n\n“Go home” sends ships and fighters to your nearest city, fighters also to a carrier. “Wait for cargo” lets a ship take aboard units without orders next to it until it is full.\n\nA fighter next to an enemy city sees what it builds.",
   "seenInTurn": "{unit} of {name}, seen in turn {n}",
   "@seenInTurn": {
     "placeholders": {
@@ -700,5 +700,21 @@
   "goAboard": "Aboard",
   "onBoard": "On board",
   "show": "Show",
-  "rallySet": "New units will go there now."
+  "rallySet": "New units will go there now.",
+  "orderHome": "Heading home",
+  "orderLoading": "Waiting for cargo",
+  "goHome": "Go home",
+  "waitForCargo": "Wait for cargo",
+  "evLoaded": "{unit} is fully loaded",
+  "@evLoaded": {"placeholders": {"unit": {"type": "String"}}},
+  "airRoute": "Air route",
+  "airRouteHint": "Fighters built or landing here fly on by themselves. Give the order “Sentry” to those that should stay.",
+  "setAirRoute": "Set air route",
+  "clearAirRoute": "Remove air route",
+  "chooseAirRoute": "Tap one of your cities, at most {n} fields away.",
+  "@chooseAirRoute": {"placeholders": {"n": {"type": "int"}}},
+  "airRouteSet": "Fighters now fly there by themselves.",
+  "errOutOfRange": "That is too far for a fighter.",
+  "scouted": "Builds: {what} (seen in turn {n})",
+  "@scouted": {"placeholders": {"what": {"type": "String"}, "n": {"type": "int"}}}
 }

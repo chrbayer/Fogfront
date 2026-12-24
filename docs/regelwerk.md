@@ -2,11 +2,13 @@
 
 Ziel sind die klassischen Regeln. Grundlage ist das *Standard Set* aus dem Handbuch
 der *Empire Deluxe Combined Edition* (Stand 25.01.2025). Laut Handbuch entspricht es
-weitgehend dem Interstel-Empire der 80er Jahre. Das Interstel-Handbuch selbst lag nicht vor.
+weitgehend dem Interstel-Empire der 80er Jahre. Das Interstel-Handbuch selbst lag nicht vor,
+nur die Beschreibung der Befehle aus der Amiga-Version.
 
 Kennzeichnung:
 
 - **[H]** steht so im Handbuch oder im mitgelieferten Standard-Spiel
+- **[Am]** steht so in der Befehlsbeschreibung der Amiga-Version
 - **[A]** eigene Annahme, im Originalspiel zu prüfen oder bewusst festzulegen
 
 ## Ziel und Ablauf
@@ -39,6 +41,7 @@ Kennzeichnung:
 - Sichtweite: alle 1 Feld. [A] **Das Handbuch nennt keine Werte.**
 - Den Typ gesichteter Einheiten sieht man sofort, die Besatzung fremder Städte nie. [A]
 - Wer eine Stadt verliert, erfährt es immer. [A]
+- Ein Jäger direkt neben einer feindlichen Stadt sieht, was sie baut. [Am] Das Wissen bleibt als Stand jenes Zuges erhalten, bis die Stadt den Besitzer wechselt. An Bord eines Trägers klärt er nicht auf. [A]
 - U-Boote werden nur von Städten, Zerstörern, Kreuzern und U-Booten gesehen. [H]
 
 ## Einheiten [H]
@@ -99,10 +102,13 @@ Bauzeiten gelten in Zügen.
 
 ## Befehle
 
-Umgesetzt: Bewegen, Ziel ansteuern, Wache, Patrouille, Erkunden, Laden/Entladen,
-Auflösen, Sammelpunkt für neue Einheiten einer Stadt. Warten und Überspringen sind
+Umgesetzt: Bewegen, Ziel ansteuern, Heimkehren, Wache, Patrouille, Erkunden, Laden/Entladen,
+Auf Ladung warten, Auflösen, Sammelpunkt für neue Einheiten einer Stadt, Flugrouten. Warten und Überspringen sind
 reine Bedienung und gehören in die App.
 
+- Heimkehren: Schiffe und Jäger steuern die nächste eigene Stadt an, Jäger auch einen Träger mit Platz, selbst wenn er weiterfährt. Ist nichts in Reichweite, bleibt der Jäger, wo er ist. [Am]
+- Auf Ladung warten: Ein Transporter oder Träger bleibt stehen und nimmt passende Einheiten auf, die neben ihm stehen, bis er voll ist; dann meldet er sich. [Am] Das gilt nur für Einheiten ohne Befehl, die nicht in diesem Zug ausgeladen wurden, auch für solche auf demselben Feld. Er lädt sofort, zu Beginn und am Ende jedes Zuges. [A]
+- Flugroute: Jäger, die in der Stadt gebaut werden oder dort landen, fliegen von selbst zur Zielstadt. Beide Städte gehören dem Spieler und liegen höchstens 20 Felder auseinander. [Am] Gelandete fliegen im nächsten Zug vollgetankt weiter; wer schon in der Stadt stand oder Wache hat, bleibt. Für neue Jäger geht die Flugroute dem Sammelpunkt vor. Geht eine der Städte verloren, endet die Route. [A]
 - Dauerbefehle greifen nie an und enden, sobald ein neuer Gegner in Sichtweite der Einheit kommt. [A]
 - Jäger brechen einen Dauerbefehl ab, bevor die sichere Rückkehr unmöglich wird. [A]
 - Dauerbefehle laufen zu Beginn des eigenen Zuges und noch einmal beim Beenden. [A]
@@ -131,6 +137,7 @@ Erweiterungen richten sich nach dem Handbuch, Punkt 2 ist die Ausnahme.
 
 Weitere Kandidaten:
 
+- Schiffsliste mit Namen, Ort und Schaden, Geleitschutz, Befehle für Gruppen (Amiga-Version)
 - weitere Siegbedingungen (Hauptstadt, Prozentsatz der Städte)
 - Geländearten mit Kampf- und Bewegungseffekten
 - Stadteffizienz und Produktionsbremse

@@ -112,6 +112,16 @@ class _Engine {
             _checkPos(target);
             _checkPos(back);
             if (target == back) _reject(Violation.invalidTarget);
+          case GoHome():
+            if (rules[u.type].domain == Domain.land ||
+                _plannerFor(u).isHome(u)) {
+              _reject(Violation.invalidTarget);
+            }
+          case Loading():
+            if (rules[u.type].hosts == null ||
+                s.cargoOf(u).length >= s.capacityOf(u)) {
+              _reject(Violation.cannotBoard);
+            }
           case Sentry() || Explore() || null:
         }
         u.order = order;
@@ -161,6 +171,18 @@ class _Engine {
           if (to == city) _reject(Violation.invalidTarget);
         }
         c.rallyPoint = to;
+      case SetAirRoute(:final city, :final to):
+        final c = _ownCity(player, city);
+        if (to != null) {
+          _checkPos(to);
+          if (to == city || s.cities[to]?.owner != player) {
+            _reject(Violation.invalidTarget);
+          }
+          if (s.grid.distance(city, to) > rules[UnitType.fighter].range!) {
+            _reject(Violation.outOfRange);
+          }
+        }
+        c.airRoute = to;
       case SetAutoCargo(:final on):
         s.players[player].autoCargo = on;
       case RunOrders():
@@ -234,7 +256,7 @@ class _Engine {
       rules[u.type].hosts == UnitType.army &&
       u.owner != withoutCargo &&
       s.players[u.owner].autoCargo &&
-      (u.order == null || u.order is GoTo);
+      (u.order == null || u.order is GoTo || u.order is GoHome);
 
   /// Whether the ship is not just passing through.
   bool _staysAt(Unit u, int pos) => switch (u.order) {
@@ -346,7 +368,11 @@ class _Engine {
           ..production = null
           ..progress = 0
           ..repeat = false
-          ..rallyPoint = null;
+          ..rallyPoint = null
+          ..airRoute = null;
+        for (final c in s.cities.values) {
+          if (c.airRoute == city.pos) c.airRoute = null;
+        }
         // The loser may have no unit nearby to see it.
         if (previous != null) {
           s.players[previous].knownCities[city.pos] = att.owner;
@@ -409,7 +435,39 @@ class _Engine {
   void _runOrders(int player) {
     for (final id in [for (final u in s.unitsOf(player)) u.id]) {
       final u = s.units[id];
-      if (u != null) _runOrder(u);
+      if (u != null && u.order is! Loading) _runOrder(u);
+    }
+    // Last, so that they find everyone who has just arrived.
+    _runLoading(player);
+  }
+
+  void _runLoading(int player) {
+    for (final id in [for (final u in s.unitsOf(player)) u.id]) {
+      final u = s.units[id];
+      if (u != null && u.order is Loading) _runOrder(u);
+    }
+  }
+
+  /// Takes aboard idle units in reach. Those next to [ship] need a move.
+  void _load(Unit ship) {
+    for (final u in s.unitsOf(ship.owner).toList()) {
+      // An enemy may have come into sight.
+      if (ship.order is! Loading) return;
+      if (u.order != null ||
+          u.host != null ||
+          u.stays ||
+          s.grid.distance(u.pos, ship.pos) > 1 ||
+          !s.canHost(ship, u)) {
+        continue;
+      }
+      if (u.pos != ship.pos) {
+        if (u.movesLeft < 1) continue;
+        _step(u, ship.pos);
+      }
+      u.host = ship.id;
+    }
+    if (ship.order is Loading && s.cargoOf(ship).length >= s.capacityOf(ship)) {
+      _halt(ship, HaltReason.loaded);
     }
   }
 
@@ -419,14 +477,19 @@ class _Engine {
   }
 
   void _runOrder(Unit u) {
+    if (u.order is Loading) return _load(u);
     while (u.movesLeft > 0) {
       final int next;
       switch (u.order) {
-        case null || Sentry():
+        case null || Sentry() || Loading():
           return;
         case Explore():
           final path = _plannerFor(u).routeToUnexplored(u);
           if (path == null) return _halt(u, HaltReason.nothingToExplore);
+          next = path.first;
+        case GoHome():
+          final path = _plannerFor(u).routeHome(u);
+          if (path == null) return _halt(u, HaltReason.noRoute);
           next = path.first;
         case GoTo(:final target) || Patrol(:final target):
           if (target == u.pos) {
@@ -455,6 +518,7 @@ class _Engine {
           when target == u.pos) {
         _arrived(u);
       }
+      if (u.order is GoHome && _plannerFor(u).isHome(u)) u.order = null;
     }
   }
 
@@ -534,6 +598,7 @@ class _Engine {
           if (!me.knownCities.containsKey(pos)) {
             if (city.owner != p) _tell(p, CityDiscovered(pos, city.owner));
           }
+          if (me.knownCities[pos] != city.owner) me.scouted.remove(pos);
           me.knownCities[pos] = city.owner;
         }
         // Units inside foreign cities stay hidden.
@@ -560,6 +625,19 @@ class _Engine {
             _halt(u, HaltReason.enemySighted);
           }
         }
+      }
+      _scout(p);
+    }
+  }
+
+  /// Notes what foreign cities next to the aircraft of [player] build.
+  void _scout(int player) {
+    for (final u in s.unitsOf(player)) {
+      if (u.host != null || !rules[u.type].scoutsCities) continue;
+      for (final pos in s.grid.neighbors(u.pos)) {
+        final city = s.cities[pos];
+        if (city?.owner == null || city!.owner == player) continue;
+        s.players[player].scouted[pos] = ScoutReport(city.production, s.turn);
       }
     }
   }
@@ -638,6 +716,13 @@ class _Engine {
     }
     if (u.host != null || isBase(u.pos)) {
       u.fuel = rules[u.type].fuel;
+      // Whoever has just landed flies on. Those who stayed want to.
+      final route = u.host == null ? s.cities[u.pos]?.airRoute : null;
+      if (route != null &&
+          u.order == null &&
+          u.movesLeft < rules[u.type].speed) {
+        u.order = GoTo(route);
+      }
       return;
     }
     u.fuel = u.fuel! - 1;
@@ -680,6 +765,8 @@ class _Engine {
       }
     }
     look();
+    // New units may be all a ship is waiting for.
+    _runLoading(player);
   }
 
   void _produce(City c, int player) {
@@ -688,6 +775,10 @@ class _Engine {
     c.progress++;
     if (c.progress < rules.buildTime(type, repeat: c.repeat)) return;
     final stats = rules[type];
+    final to = switch (c.airRoute) {
+      final route? when type == UnitType.fighter => route,
+      _ => c.rallyPoint,
+    };
     // Ids are counted per player, so they reveal nothing about others.
     final id = s.players[player].nextUnit++ * GameState.maxPlayers + player;
     s.units[id] = Unit(
@@ -698,7 +789,7 @@ class _Engine {
       hp: stats.hp,
       movesLeft: stats.speed,
       fuel: stats.fuel,
-      order: c.rallyPoint == null ? null : GoTo(c.rallyPoint!),
+      order: to == null ? null : GoTo(to),
     );
     c
       ..progress = 0
@@ -730,9 +821,11 @@ class _Engine {
         ..production = null
         ..progress = 0
         ..repeat = false
-        ..rallyPoint = null;
+        ..rallyPoint = null
+        ..airRoute = null;
     }
     for (final p in s.players) {
+      p.scouted.removeWhere((pos, _) => p.knownCities[pos] == player);
       p.sightings.removeWhere((_, e) => e.owner == player);
       p.knownCities.updateAll((_, owner) => owner == player ? null : owner);
     }

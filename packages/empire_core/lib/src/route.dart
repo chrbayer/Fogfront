@@ -86,6 +86,32 @@ class RoutePlanner {
     return null;
   }
 
+  /// Whether [unit] is where [routeHome] leads to.
+  bool isHome(Unit unit) =>
+      unit.host != null || knownCities[unit.pos] == player;
+
+  /// The route to the nearest own city or, for aircraft, carrier with room.
+  /// Null if there is none within reach. Avoids own units if possible.
+  List<int>? routeHome(Unit unit) {
+    final stats = rules[unit.type];
+    if (stats.domain == Domain.land || isHome(unit)) return null;
+    for (final avoidOwn in const [true, false]) {
+      final path = findNearest(
+        grid,
+        unit.pos,
+        _passable(unit, avoidOwn: avoidOwn),
+        (pos) => knownCities[pos] == player || hostAt(unit, pos) != null,
+      );
+      if (path == null) continue;
+      final fuel = unit.fuel;
+      final inReach =
+          fuel == null ||
+          path.length <= unit.movesLeft + (fuel - 1) * stats.speed;
+      return inReach ? path : null;
+    }
+    return null;
+  }
+
   /// The route to the nearest field that borders unexplored territory.
   List<int>? routeToUnexplored(Unit unit) {
     final passable = _passable(unit, avoidOwn: true);

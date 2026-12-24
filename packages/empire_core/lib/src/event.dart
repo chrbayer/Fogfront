@@ -184,7 +184,14 @@ class UnitLost extends GameEvent {
   };
 }
 
-enum HaltReason { enemySighted, noRoute, nothingToExplore, lowFuel, repaired }
+enum HaltReason {
+  enemySighted,
+  noRoute,
+  nothingToExplore,
+  lowFuel,
+  repaired,
+  loaded,
+}
 
 /// The standing order of an own unit ended early.
 class OrderHalted extends GameEvent {

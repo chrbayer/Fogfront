@@ -9,6 +9,8 @@ sealed class Order {
   static Order fromJson(Map<String, dynamic> j) => switch (j['order']) {
     'sentry' => const Sentry(),
     'explore' => const Explore(),
+    'home' => const GoHome(),
+    'load' => const Loading(),
     'goTo' => GoTo(j['target'] as int),
     'patrol' => Patrol(j['target'] as int, j['back'] as int),
     final other => throw FormatException('Unknown order "$other"'),
@@ -27,6 +29,21 @@ class Explore extends Order {
   const Explore();
   @override
   Map<String, dynamic> toJson() => {'order': 'explore'};
+}
+
+/// Move to the nearest own city, aircraft also to a carrier with room.
+class GoHome extends Order {
+  const GoHome();
+  @override
+  Map<String, dynamic> toJson() => {'order': 'home'};
+}
+
+/// Stay and take aboard idle units on the same field or next to it until the
+/// ship is full.
+class Loading extends Order {
+  const Loading();
+  @override
+  Map<String, dynamic> toJson() => {'order': 'load'};
 }
 
 class GoTo extends Order {
