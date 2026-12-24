@@ -37,7 +37,9 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     ..onInspect = _inspect
     ..onRejected = _rejected
     ..onRallySet = _rallySet;
-  late final MapCamera _camera = MapCamera(widget.session.view.grid);
+  late final MapCamera _camera = MapCamera(widget.session.view.grid)
+    ..coveredTop = () => _newsKey.currentContext?.size?.height ?? 0;
+  final _newsKey = GlobalKey();
   late final StreamSubscription<List<GameEvent>> _events;
 
   /// The latest events as short lines above the map.
@@ -608,6 +610,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   }
 
   Widget _newsList() => Column(
+    key: _newsKey,
     children: [
       for (final line in _news)
         Padding(

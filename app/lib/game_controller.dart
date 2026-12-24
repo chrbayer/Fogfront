@@ -48,8 +48,9 @@ class GameController extends ChangeNotifier {
   /// They were meant for the unit before.
   static const _settleTime = Duration(milliseconds: 250);
 
-  /// Moves the map to a field; set by the map.
-  void Function(int pos)? onFocus;
+  /// Moves the map to a field unless it is in view; set by the map. With
+  /// [center] it always moves.
+  void Function(int pos, {bool center})? onFocus;
 
   /// Opens details of an own city; set by the screen.
   void Function(int pos)? onOpenCity;
@@ -162,6 +163,11 @@ class GameController extends ChangeNotifier {
     final u = view.isMyTurn ? view.units[unit] : null;
     select(u?.id);
     onFocus?.call(u?.pos ?? pos);
+  }
+
+  /// Puts the active unit in the middle of the map.
+  void showSelected() {
+    if (selected case final u?) onFocus?.call(u.pos, center: true);
   }
 
   /// Units that still wait for an order this turn.

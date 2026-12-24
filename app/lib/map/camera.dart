@@ -14,6 +14,9 @@ class MapCamera extends ChangeNotifier {
   double _tile = 44;
   Size _size = Size.zero;
 
+  /// Height of what lies over the upper edge of the map; set by the screen.
+  double Function()? coveredTop;
+
   Offset get center => _center;
   double get tile => _tile;
 
@@ -65,11 +68,19 @@ class MapCamera extends ChangeNotifier {
     moveTo(_center + before - _toMap(focal));
   }
 
-  /// Whether a field is comfortably visible without moving the map.
-  bool shows(int pos) {
-    final p = centerOf(pos);
-    final s = toScreen(p.dx, p.dy);
+  /// Whether a field is comfortably visible without moving the map, or would
+  /// be with the map at [center].
+  bool shows(int pos, {Offset? center}) {
+    final s =
+        (centerOf(pos) - (center ?? _center)) * _tile +
+        _size.center(Offset.zero);
     final margin = math.min(_tile * 1.5, _size.shortestSide / 4);
-    return (Offset.zero & _size).deflate(margin).contains(s);
+    final top = math.max(margin, (coveredTop?.call() ?? 0) + _tile / 2);
+    return Rect.fromLTRB(
+      margin,
+      top,
+      _size.width - margin,
+      _size.height - margin,
+    ).contains(s);
   }
 }

@@ -152,20 +152,36 @@ class _Info extends StatelessWidget {
     ];
     return Row(
       children: [
-        UnitBadge(unit.type, colorOf(unit.owner), size: 40),
-        const SizedBox(width: 12),
         Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                l.unitName(unit.type),
-                style: Theme.of(context).textTheme.titleMedium,
+          child: Tooltip(
+            message: l.show,
+            child: InkWell(
+              // The keyboard belongs to the map.
+              canRequestFocus: false,
+              borderRadius: BorderRadius.circular(8),
+              onTap: controller.showSelected,
+              child: Row(
+                children: [
+                  UnitBadge(unit.type, colorOf(unit.owner), size: 40),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          l.unitName(unit.type),
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                        Text(details.join(' · ')),
+                        if (controller.boardingOnDeparture(unit) case final n
+                            when n > 0)
+                          Text(l.willBoard(n)),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-              Text(details.join(' · ')),
-              if (controller.boardingOnDeparture(unit) case final n when n > 0)
-                Text(l.willBoard(n)),
-            ],
+            ),
           ),
         ),
         if (cargo.isNotEmpty)

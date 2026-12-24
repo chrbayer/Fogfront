@@ -410,7 +410,7 @@ void main() {
     final c = GameController(s, advanceDelay: Duration.zero);
     addTearDown(c.dispose);
     int? shown;
-    c.onFocus = (pos) => shown = pos;
+    c.onFocus = (pos, {center = false}) => shown = pos;
     await c.startTurn();
     final ship = c.selected!;
     final army = s.view.units.values.last;

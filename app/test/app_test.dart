@@ -274,6 +274,68 @@ void main() {
     expect(find.text('An Land'), findsOneWidget);
   });
 
+  testWidgets('a tap on the active unit below shows it', (tester) async {
+    await open(tester, harbour: true);
+    await tester.tap(find.text('Zug beginnen'));
+    await tester.pumpAndSettle();
+    final map = tester.widget<MapView>(find.byType(MapView));
+    final ship = map.controller.view.units.values.first;
+    map.controller.select(ship.id);
+    map.camera.moveTo(Offset.zero);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Transporter'));
+    await tester.pumpAndSettle();
+    expect(map.camera.center, map.camera.centerOf(ship.pos));
+    expect(map.controller.selected!.id, ship.id);
+  });
+
+  testWidgets('the map finds a unit while it is still moving', (tester) async {
+    await open(tester, harbour: true);
+    await tester.tap(find.text('Zug beginnen'));
+    await tester.pumpAndSettle();
+    final map = tester.widget<MapView>(find.byType(MapView));
+    map.camera.moveTo(const Offset(15, 12));
+    map.controller.onFocus!(0);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 60));
+    final c = map.camera.center;
+    final pos = map.camera.grid.at(c.dx.floor(), c.dy.floor());
+    expect(map.camera.shows(pos), isTrue);
+    expect(map.camera.shows(pos, center: const Offset(0.5, 0.5)), isFalse);
+    map.controller.onFocus!(pos);
+    await tester.pumpAndSettle();
+    expect(map.camera.shows(pos), isTrue);
+  });
+
+  testWidgets('the panel and messages never hide the next unit', (
+    tester,
+  ) async {
+    await open(tester, harbour: true);
+    await tester.tap(find.text('Zug beginnen'));
+    await tester.pumpAndSettle();
+    final map = tester.widget<MapView>(find.byType(MapView));
+    final camera = map.camera;
+    final ship = map.controller.view.units.values.first;
+    camera.zoom(32 / camera.tile, Offset.zero);
+    for (final step in [0.1, -0.1]) {
+      map.controller.select(null);
+      await tester.pumpAndSettle();
+      // Just inside of the upper or lower edge.
+      final middle = camera.centerOf(ship.pos);
+      var shift = 0.0;
+      while (camera.shows(ship.pos, center: middle + Offset(0, shift + step))) {
+        shift += step;
+      }
+      camera.moveTo(middle + Offset(0, shift));
+      expect(camera.center, middle + Offset(0, shift));
+      if (step > 0) map.controller.onRejected!(Violation.impassable);
+      map.controller.select(ship.id, focus: true);
+      await tester.pumpAndSettle();
+      expect(camera.shows(ship.pos), isTrue);
+      await tester.pump(const Duration(seconds: 6));
+    }
+  });
+
   testWidgets('resigning shows the winner', (tester) async {
     await open(tester, locale: const Locale('en'));
     await tester.tap(find.text('Start turn'));

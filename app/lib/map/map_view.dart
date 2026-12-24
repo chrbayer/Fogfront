@@ -34,6 +34,7 @@ class _MapViewState extends State<MapView> with TickerProviderStateMixin {
   final Set<int> _flashes = {};
   late final StreamSubscription<List<GameEvent>> _events;
   double _lastScale = 1;
+  int _focusRequest = 0;
 
   MapCamera get _camera => widget.camera;
 
@@ -65,8 +66,21 @@ class _MapViewState extends State<MapView> with TickerProviderStateMixin {
     _flash.forward(from: 0);
   }
 
-  void _focus(int pos) {
-    if (_camera.shows(pos)) return;
+  /// Waits for the next frame: the panel below may be about to grow and hide
+  /// what can still be seen now.
+  void _focus(int pos, {bool center = false}) {
+    final request = ++_focusRequest;
+    WidgetsBinding.instance
+      ..addPostFrameCallback((_) {
+        if (mounted && request == _focusRequest) _moveTo(pos, center);
+      })
+      ..scheduleFrame();
+  }
+
+  void _moveTo(int pos, bool center) {
+    // On the way somewhere else, only the place it leads to counts.
+    final end = _travel.isAnimating ? _to : _camera.center;
+    if (!center && _camera.shows(pos, center: end)) return;
     _from = _camera.center;
     _to = _camera.centerOf(pos);
     _travel.forward(from: 0);
