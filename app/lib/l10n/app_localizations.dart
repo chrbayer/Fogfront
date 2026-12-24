@@ -1516,6 +1516,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Builds: {what} (seen in turn {n})'**
   String scouted(String what, int n);
+
+  /// No description provided for @efficiency.
+  ///
+  /// In en, this message translates to:
+  /// **'Efficiency'**
+  String get efficiency;
+
+  /// No description provided for @efficiencyEven.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone equally strong'**
+  String get efficiencyEven;
+
+  /// No description provided for @efficiencyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'50% is normal. At 100% production a player builds twice as fast, at 25% half as fast. In combat the ratio counts: whoever has twice as much as the opponent hits twice as often.'**
+  String get efficiencyHint;
+
+  /// No description provided for @combat.
+  ///
+  /// In en, this message translates to:
+  /// **'Combat'**
+  String get combat;
+
+  /// No description provided for @efficiencyOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Production {production}%, combat {combat}%'**
+  String efficiencyOf(int production, int combat);
 }
 
 class _AppLocalizationsDelegate

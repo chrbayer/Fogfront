@@ -2,7 +2,7 @@ name: empire_app
 description: Empire, a turn-based strategy game.
 publish_to: 'none'
 resolution: workspace
-version: 0.6.0+17
+version: 0.7.0+18
 
 environment:
   sdk: ^3.14.2

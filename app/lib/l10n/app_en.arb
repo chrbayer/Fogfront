@@ -716,5 +716,11 @@
   "airRouteSet": "Fighters now fly there by themselves.",
   "errOutOfRange": "That is too far for a fighter.",
   "scouted": "Builds: {what} (seen in turn {n})",
-  "@scouted": {"placeholders": {"what": {"type": "String"}, "n": {"type": "int"}}}
+  "@scouted": {"placeholders": {"what": {"type": "String"}, "n": {"type": "int"}}},
+  "efficiency": "Efficiency",
+  "efficiencyEven": "Everyone equally strong",
+  "efficiencyHint": "50% is normal. At 100% production a player builds twice as fast, at 25% half as fast. In combat the ratio counts: whoever has twice as much as the opponent hits twice as often.",
+  "combat": "Combat",
+  "efficiencyOf": "Production {production}%, combat {combat}%",
+  "@efficiencyOf": {"placeholders": {"production": {"type": "int"}, "combat": {"type": "int"}}}
 }

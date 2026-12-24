@@ -1,8 +1,10 @@
+import 'package:empire_core/empire_core.dart';
 import 'package:empire_protocol/client.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
 import '../screens/dialogs.dart';
+import '../screens/efficiency_form.dart';
 import '../screens/map_form.dart';
 import '../texts.dart';
 import '../theme.dart';
@@ -26,6 +28,10 @@ class _CreateScreenState extends State<CreateScreen> {
   final _name = TextEditingController();
   final _password = TextEditingController();
   final List<SeatKind> _others = List.filled(3, SeatKind.open);
+  final List<Efficiency> _efficiencies = List.filled(
+    GameState.maxPlayers,
+    const Efficiency(),
+  );
   int _players = 2;
   int? _limit = 24 * 3600;
   MapOptions _map = const MapOptions();
@@ -78,6 +84,7 @@ class _CreateScreenState extends State<CreateScreen> {
           landPercent: _map.land,
           skipIdle: _map.skipIdle,
           limitSeconds: _limit,
+          efficiencies: _efficiencies.take(_players).toList(),
           password: _password.text,
         ),
       );
@@ -158,6 +165,17 @@ class _CreateScreenState extends State<CreateScreen> {
               onChanged: (kind) => setState(() => _others[i] = kind!),
             ),
           ),
+        EfficiencyForm(
+          names: [
+            _name.text.trim().isEmpty ? l.seatYou : _name.text.trim(),
+            for (var i = 1; i < _players; i++)
+              _others[i - 1] == SeatKind.open
+                  ? l.playerN(i + 1)
+                  : l.computerN(i + 1),
+          ],
+          values: _efficiencies,
+          onChanged: (i, value) => setState(() => _efficiencies[i] = value),
+        ),
         FormHeading(l.timeForTurn),
         DropdownButtonFormField<int?>(
           key: const ValueKey('limit'),

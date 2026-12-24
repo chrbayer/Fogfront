@@ -88,7 +88,13 @@ class CitySheet extends StatelessWidget {
             Text(l.production, style: theme.textTheme.titleMedium),
             if (c.progress > 0 && view.isMyTurn) Text(l.progressWarning),
             for (final type in UnitType.values)
-              if (coastal || view.rules[type].domain != Domain.sea)
+              if (c.turnsLeft(
+                    view.rules,
+                    type,
+                    efficiency: view.efficiency.production,
+                  )
+                  case final left
+                  when coastal || view.rules[type].domain != Domain.sea)
                 ListTile(
                   contentPadding: const EdgeInsets.symmetric(horizontal: 8),
                   leading: UnitBadge(type, color),
@@ -99,8 +105,8 @@ class CitySheet extends StatelessWidget {
                   selected: c.production == type,
                   trailing: Text(
                     c.production == type || c.former?.type == type
-                        ? l.turnsLeft(c.turnsLeft(view.rules, type))
-                        : l.turns(c.turnsLeft(view.rules, type)),
+                        ? l.turnsLeft(left)
+                        : l.turns(left),
                     style: theme.textTheme.bodyMedium,
                   ),
                   onTap: !view.isMyTurn

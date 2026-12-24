@@ -924,4 +924,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String scouted(String what, int n) {
     return 'Builds: $what (seen in turn $n)';
   }
+
+  @override
+  String get efficiency => 'Efficiency';
+
+  @override
+  String get efficiencyEven => 'Everyone equally strong';
+
+  @override
+  String get efficiencyHint =>
+      '50% is normal. At 100% production a player builds twice as fast, at 25% half as fast. In combat the ratio counts: whoever has twice as much as the opponent hits twice as often.';
+
+  @override
+  String get combat => 'Combat';
+
+  @override
+  String efficiencyOf(int production, int combat) {
+    return 'Production $production%, combat $combat%';
+  }
 }

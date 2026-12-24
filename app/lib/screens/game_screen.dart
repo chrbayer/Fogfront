@@ -304,7 +304,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                 ),
                 subtitle: c.production == null
                     ? null
-                    : Text(l.buildStatus(c, c.production!, view.rules)),
+                    : Text(l.buildStatus(c, c.production!, view)),
                 onTap: () {
                   Navigator.pop(context);
                   _controller.show(c.pos);

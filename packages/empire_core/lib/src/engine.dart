@@ -311,10 +311,17 @@ class _Engine {
     }
   }
 
+  int _combat(Unit u) => s.players[u.owner].efficiency.combat;
+
   void _attackUnit(Unit att, Unit def) {
     if (!rules.canAttack(att.type, def.type)) _reject(Violation.cannotAttack);
     att.movesLeft--;
-    final chance = rules.hitChanceFor(att.type, def.type);
+    final chance = rules.hitChanceFor(
+      att.type,
+      def.type,
+      attack: _combat(att),
+      defense: _combat(def),
+    );
     final attHp = att.hp, defHp = def.hp;
     while (att.hp > 0 && def.hp > 0) {
       if (s.rng.chance(chance)) {
@@ -358,7 +365,7 @@ class _Engine {
     att.movesLeft--;
     var result = CityAttackResult.repelled;
     if (stats.capturesCities) {
-      if (s.rng.chance(rules.captureChance)) {
+      if (s.rng.chance(rules.captureChanceFor(_combat(att)))) {
         result = CityAttackResult.captured;
         for (final u in s.unitsAt(city.pos).toList()) {
           _lose(u, LossReason.lostInCity);
@@ -380,7 +387,7 @@ class _Engine {
       }
       // Win or lose, the attacking army is used up.
       _destroy(att);
-    } else if (s.rng.chance(rules.bombChance)) {
+    } else if (s.rng.chance(rules.bombChanceFor(_combat(att)))) {
       final targets = s.unitsAt(city.pos).toList();
       if (targets.isNotEmpty && s.rng.chance(rules.bombHitsUnitChance)) {
         result = CityAttackResult.unitDestroyed;
@@ -773,7 +780,12 @@ class _Engine {
     final type = c.production;
     if (type == null) return;
     c.progress++;
-    if (c.progress < rules.buildTime(type, repeat: c.repeat)) return;
+    final time = rules.buildTime(
+      type,
+      repeat: c.repeat,
+      production: s.players[player].efficiency.production,
+    );
+    if (c.progress < time) return;
     final stats = rules[type];
     final to = switch (c.airRoute) {
       final route? when type == UnitType.fighter => route,

@@ -15,6 +15,7 @@ class PlayerView {
     required this.currentPlayer,
     required this.winner,
     required this.alive,
+    required this.efficiencies,
     required this.terrain,
     required this.visible,
     required this.units,
@@ -35,6 +36,11 @@ class PlayerView {
 
   /// For each player whether they are still in the game.
   final List<bool> alive;
+
+  /// How well each player builds and fights. No secret.
+  final List<Efficiency> efficiencies;
+
+  Efficiency get efficiency => efficiencies[player];
 
   /// Null for unexplored fields.
   final List<Terrain?> terrain;
@@ -89,6 +95,14 @@ class PlayerView {
       currentPlayer: j['current'] as int,
       winner: j['winner'] as int?,
       alive: (j['alive'] as List).cast<bool>(),
+      efficiencies: switch (j['efficiencies']) {
+        // Servers from before 0.7.0 do not send it.
+        null => List.filled((j['alive'] as List).length, const Efficiency()),
+        final list => [
+          for (final e in list as List)
+            Efficiency.fromJson(e as Map<String, dynamic>),
+        ],
+      },
       terrain: [
         for (final c in fields)
           switch (c - 0x30) {
@@ -134,6 +148,7 @@ class PlayerView {
     'current': currentPlayer,
     'winner': winner,
     'alive': alive,
+    'efficiencies': [for (final e in efficiencies) e.toJson()],
     'fields': [
       for (var i = 0; i < terrain.length; i++)
         switch (terrain[i]) {
@@ -174,6 +189,7 @@ PlayerView viewFor(GameState state, int player) {
     currentPlayer: state.currentPlayer,
     winner: state.winner,
     alive: [for (final p in state.players) p.alive],
+    efficiencies: [for (final p in state.players) p.efficiency],
     terrain: [
       for (var i = 0; i < state.grid.size; i++)
         me.explored[i] == 1 ? state.terrain[i] : null,

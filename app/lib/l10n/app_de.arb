@@ -236,5 +236,10 @@
   "chooseAirRoute": "Tippe auf eine eigene Stadt, höchstens {n} Felder entfernt.",
   "airRouteSet": "Jäger fliegen jetzt von selbst dorthin.",
   "errOutOfRange": "Das ist zu weit für einen Jäger.",
-  "scouted": "Baut: {what} (gesehen in Zug {n})"
+  "scouted": "Baut: {what} (gesehen in Zug {n})",
+  "efficiency": "Effizienz",
+  "efficiencyEven": "Alle gleich stark",
+  "efficiencyHint": "50 % ist normal. Bei 100 % Produktion baut ein Spieler doppelt so schnell, bei 25 % halb so schnell. Beim Kampf zählt das Verhältnis: Wer doppelt so viel hat wie der Gegner, trifft doppelt so oft.",
+  "combat": "Kampf",
+  "efficiencyOf": "Produktion {production} %, Kampf {combat} %"
 }

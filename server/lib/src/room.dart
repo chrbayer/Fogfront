@@ -176,6 +176,7 @@ class Room {
               height: request.height,
               landPercent: request.landPercent,
               skipIdle: request.skipIdle,
+              efficiencies: request.efficiencies,
             ),
           );
         } on ArgumentError {

@@ -99,6 +99,7 @@ void main() {
     List<SeatKind> others = const [SeatKind.open],
     int? limit,
     String password = '',
+    List<Efficiency> efficiencies = const [],
   }) => GameRequest(
     name: 'Anna',
     others: others,
@@ -108,6 +109,7 @@ void main() {
     skipIdle: false,
     limitSeconds: limit,
     password: password,
+    efficiencies: efficiencies,
   );
 
   Matcher refuses(ServerError error) =>
@@ -125,6 +127,32 @@ void main() {
     await ben.until(() => ben.state != null);
     return (anna, ben);
   }
+
+  test('efficiencies go from the creator to every player', () async {
+    final (_, api) = await start();
+    const uneven = [Efficiency(combat: 80), Efficiency(production: 100)];
+    final anna = Player(
+      api.server,
+      await api.create(request(efficiencies: uneven)),
+    );
+    await anna.until(() => anna.info != null);
+    final ben = Player(api.server, await api.join(anna.info!.code!, 'Ben'));
+    await ben.until(() => ben.state != null);
+    final known = ben.state!.view.efficiencies;
+    expect(
+      [for (final e in known) (e.production, e.combat)],
+      [(50, 80), (100, 50)],
+    );
+    for (final bad in [
+      const [Efficiency(combat: 101)],
+      List.filled(3, const Efficiency()),
+    ]) {
+      await expectLater(
+        api.create(request(efficiencies: bad)),
+        refuses(ServerError.badRequest),
+      );
+    }
+  });
 
   test('a game starts as soon as everyone has joined', () async {
     final (_, api) = await start();

@@ -22,7 +22,10 @@ void main() {
     expect(p(UnitType.army, UnitType.transport), 0.125);
     expect(p(UnitType.submarine, UnitType.battleship), closeTo(0.0625, 1e-9));
     expect(p(UnitType.battleship, UnitType.army), closeTo(1 - 1 / 4096, 1e-9));
-    expect(winChance(r, UnitType.army, 1, UnitType.transport, 1), 0.5);
+    expect(
+      winChance(r, UnitType.army, 1, UnitType.transport, defenderHp: 1),
+      0.5,
+    );
     expect(p(UnitType.destroyer, UnitType.fighter), closeTo(0.699, 0.001));
   });
 
@@ -100,6 +103,31 @@ void main() {
       if (s.winner == 1 - strong) easy++;
     }
     expect(normal, greaterThan(easy * 2));
+  });
+
+  test('a handicap decides between equal computers', () {
+    var strong = 0, weak = 0;
+    for (var seed = 0; seed < 8; seed++) {
+      final better = seed % 2;
+      const more = Efficiency(production: 75, combat: 60);
+      var s = newGame(
+        GameConfig(
+          seed: seed,
+          width: 30,
+          height: 24,
+          landPercent: 50,
+          efficiencies: [
+            for (var i = 0; i < 2; i++) i == better ? more : const Efficiency(),
+          ],
+        ),
+      );
+      while (s.winner == null && s.turn < 400) {
+        s = playComputerTurn(s, ComputerLevel.normal);
+      }
+      if (s.winner == better) strong++;
+      if (s.winner == 1 - better) weak++;
+    }
+    expect(strong, greaterThan(weak * 2));
   });
 
   test('a turn can be repeated and survives saving in between', () {

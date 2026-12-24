@@ -94,5 +94,7 @@ class PlayersSheet extends StatelessWidget {
       seat.connected ? l.seatConnected : l.seatOffline,
       if (seat.missed > 0) l.seatMissed(seat.missed),
     ],
+    if (session.view.efficiencies[index] case final e when !e.isNormal)
+      l.efficiencyOf(e.production, e.combat),
   ].join(' · ');
 }

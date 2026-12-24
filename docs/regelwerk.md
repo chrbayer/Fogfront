@@ -2,13 +2,14 @@
 
 Ziel sind die klassischen Regeln. Grundlage ist das *Standard Set* aus dem Handbuch
 der *Empire Deluxe Combined Edition* (Stand 25.01.2025). Laut Handbuch entspricht es
-weitgehend dem Interstel-Empire der 80er Jahre. Das Interstel-Handbuch selbst lag nicht vor,
-nur die Beschreibung der Befehle aus der Amiga-Version.
+weitgehend dem Interstel-Empire der 80er Jahre. Das Interstel-Handbuch (Version 2.05 für DOS)
+lag erst nach Version 0.6.0 vor; was davon abweicht, steht unten.
 
 Kennzeichnung:
 
 - **[H]** steht so im Handbuch oder im mitgelieferten Standard-Spiel
 - **[Am]** steht so in der Befehlsbeschreibung der Amiga-Version
+- **[O]** steht so im Originalhandbuch von Interstel
 - **[A]** eigene Annahme, im Originalspiel zu prüfen oder bewusst festzulegen
 
 ## Ziel und Ablauf
@@ -100,6 +101,15 @@ Bauzeiten gelten in Zügen.
 - Jäger können Städte bombardieren: Bei Erfolg wird eine Einheit darin zerstört oder die Produktion zurückgesetzt. [H] Erfolgschance 50 %; sind Einheiten in der Stadt, trifft es zu 50 % eine davon. [A] Neutrale Städte sind kein Ziel. [A]
 - Schiffe können Städte nicht angreifen. [A]
 
+## Effizienz
+
+Handicap je Spieler für Produktion und Kampf, vor dem Spiel einstellbar. Vorgabe ist 50 %, dann gelten alle Zahlen dieses Regelwerks unverändert. [O]
+
+- Einstellbar von 25 bis 100 % in Schritten von 5, im Original von 0 bis 100 %. [A] Alle Mitspieler kennen die Werte. [A]
+- Produktion: Die Bauzeit ändert sich umgekehrt zum Wert, 100 % halbiert sie, 25 % verdoppelt sie. [O] Gerundet wird auf ganze Züge. [A]
+- Kampf: Es zählt das Verhältnis. Wer 75 % gegen 50 % hat, trifft anderthalbmal so oft wie der Gegner, also zu 60 %. [O] Andere Grundchancen, etwa Schiff gegen Jäger, verschieben sich im selben Verhältnis. [A] Der Schaden je Treffer bleibt gleich. [O]
+- Städte: Die Chance hängt von der Kampfeffizienz des Angreifers ab. [O] Gerechnet wird gegen 50 %, egal wem die Stadt gehört: bei 100 % sind es 67 %, bei 25 % sind es 33 %. Das gilt auch für Luftangriffe. [A]
+
 ## Befehle
 
 Umgesetzt: Bewegen, Ziel ansteuern, Heimkehren, Wache, Patrouille, Erkunden, Laden/Entladen,
@@ -116,12 +126,17 @@ reine Bedienung und gehören in die App.
 
 ## Offene Punkte
 
-Im Originalspiel mit dem Standard Set nachzuprüfen:
+Das Originalhandbuch bestätigt: Sichtweite 1, die Bauzeiten für Folgebauten, dass Einheiten in Städten nicht bei der Verteidigung helfen und mit der Stadt untergehen, automatisches Laden beim Auslaufen und Ausladen beim Einlaufen. Die genaue Chance gegen eine Stadt nennt es nicht.
 
-1. Sichtweiten aller Einheiten und der Städte
-2. Stärke einer Stadt gegen Armeen, neutral und besetzt
-3. Ergebnis eines Jägerangriffs auf eine Stadt
-4. Bauzeiten bei Folgeproduktion
+Es weicht in diesen Punkten von uns ab. Noch nicht entschieden:
+
+1. **Angriffs- und Verteidigungsfaktoren** auf die Kampfeffizienz: Transporter ½ und ½, Träger ½ im Angriff, U-Boot ½ in der Verteidigung, Armee ½ gegen Küstenbeschuss, sonst 1.
+2. **Halb zerstörte Schiffe** (Schaden ab 50 %) fahren nur 1 Feld.
+3. **Kreuzer** brauchen beim ersten Bau 35 statt 36 Züge.
+4. **Einheiten mit Befehl** halten auch neben einer fremden Stadt an.
+5. **Jäger** können Städten nichts anhaben. Luftangriffe auf Städte und die schlechtere Chance von Schiffen gegen Jäger (33 %) stammen aus der Deluxe-Ausgabe.
+6. **Armeen** können U-Boote nicht angreifen.
+7. **Aufgabe:** Der letzte Computergegner bietet die Kapitulation an, wenn er nicht mehr gewinnen kann.
 
 ## Spätere Erweiterungen
 

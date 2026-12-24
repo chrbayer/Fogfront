@@ -13,6 +13,27 @@ enum UnitType {
   battleship,
 }
 
+/// How well a player builds and fights, in percent. Original handicap: 50 is
+/// normal, 100 builds in half the time.
+class Efficiency {
+  const Efficiency({this.production = normal, this.combat = normal});
+
+  Efficiency.fromJson(Map<String, dynamic> j)
+    : production = j['production'] as int,
+      combat = j['combat'] as int;
+
+  static const min = 25, normal = 50, max = 100;
+
+  final int production;
+  final int combat;
+
+  bool get isNormal => production == normal && combat == normal;
+  bool get isValid =>
+      production >= min && production <= max && combat >= min && combat <= max;
+
+  Map<String, dynamic> toJson() => {'production': production, 'combat': combat};
+}
+
 class UnitStats {
   const UnitStats({
     required this.domain,
@@ -97,9 +118,25 @@ class RuleSet {
   UnitStats operator [](UnitType type) => units[type]!;
 
   /// Build time in turns; [repeat] if the city just built the same type.
-  int buildTime(UnitType type, {required bool repeat}) {
-    final time = this[type].buildTime;
-    return repeat ? time * 5 ~/ 6 : time;
+  /// Twice the [production] efficiency halves it, rounded to whole turns.
+  int buildTime(
+    UnitType type, {
+    required bool repeat,
+    int production = Efficiency.normal,
+  }) {
+    final first = this[type].buildTime;
+    final time = repeat ? first * 5 ~/ 6 : first;
+    return _divide(time * Efficiency.normal, production);
+  }
+
+  /// Rounds to the nearest whole number.
+  static int _divide(int a, int b) => (2 * a + b) ~/ (2 * b);
+
+  /// [chance] applies between equals. Someone twice as good as the opponent
+  /// hits twice as often in proportion.
+  static int _weigh(int chance, int mine, int theirs) {
+    final hits = chance * mine;
+    return _divide(100 * hits, hits + (100 - chance) * theirs);
   }
 
   /// How many units a ship with [hp] hit points left can carry. Damage reduces
@@ -114,10 +151,26 @@ class RuleSet {
       this[defender].domain != Domain.land ||
       this[attacker].attacksLand;
 
-  int hitChanceFor(UnitType attacker, UnitType defender) =>
-      this[attacker].domain == Domain.sea && this[defender].domain == Domain.air
-      ? shipVersusAirHitChance
-      : hitChance;
+  /// Chance that the attacker and not the defender scores the next hit.
+  /// [attack] and [defense] are the combat efficiencies of the two players.
+  int hitChanceFor(
+    UnitType attacker,
+    UnitType defender, {
+    int attack = Efficiency.normal,
+    int defense = Efficiency.normal,
+  }) => _weigh(
+    this[attacker].domain == Domain.sea && this[defender].domain == Domain.air
+        ? shipVersusAirHitChance
+        : hitChance,
+    attack,
+    defense,
+  );
+
+  // Only the efficiency of the attacker counts against a city.
+  int captureChanceFor(int combat) =>
+      _weigh(captureChance, combat, Efficiency.normal);
+  int bombChanceFor(int combat) =>
+      _weigh(bombChance, combat, Efficiency.normal);
 
   static RuleSet byId(String id) => id == standard.id
       ? standard

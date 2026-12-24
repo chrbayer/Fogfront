@@ -25,8 +25,10 @@ extension GameTexts on AppLocalizations {
   };
 
   /// How long [city] still needs for [type].
-  String buildStatus(City city, UnitType type, RuleSet rules) => [
-    turnsLeft(city.turnsLeft(rules, type)),
+  String buildStatus(City city, UnitType type, PlayerView view) => [
+    turnsLeft(
+      city.turnsLeft(view.rules, type, efficiency: view.efficiency.production),
+    ),
     if (city.repeats(type)) repeatBuild,
   ].join(' · ');
 

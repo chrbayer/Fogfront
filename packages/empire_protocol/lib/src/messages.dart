@@ -186,6 +186,7 @@ class GameRequest {
     required this.landPercent,
     required this.skipIdle,
     required this.limitSeconds,
+    this.efficiencies = const [],
     this.password = '',
   });
 
@@ -201,6 +202,10 @@ class GameRequest {
       landPercent: j['land'] as int,
       skipIdle: j['skipIdle'] as bool,
       limitSeconds: j['limit'] as int?,
+      efficiencies: [
+        for (final e in j['efficiencies'] as List? ?? const [])
+          Efficiency.fromJson(e as Map<String, dynamic>),
+      ],
       password: j['password'] as String? ?? '',
     );
     final others = request.others;
@@ -214,6 +219,8 @@ class GameRequest {
         request.height > 60 ||
         request.landPercent < 20 ||
         request.landPercent > 50 ||
+        request.efficiencies.length > others.length + 1 ||
+        request.efficiencies.any((e) => !e.isValid) ||
         limit != null && (limit < 10 || limit > 30 * 24 * 3600)) {
       throw const FormatException('Invalid game');
     }
@@ -228,6 +235,9 @@ class GameRequest {
   final bool skipIdle;
   final int? limitSeconds;
 
+  /// By seat; those without an entry are normal.
+  final List<Efficiency> efficiencies;
+
   /// Some servers let only those create games who know a password.
   final String password;
 
@@ -239,6 +249,7 @@ class GameRequest {
     'land': landPercent,
     'skipIdle': skipIdle,
     'limit': limitSeconds,
+    'efficiencies': [for (final e in efficiencies) e.toJson()],
     'password': password,
   };
 }

@@ -467,9 +467,16 @@ class ComputerPlayer {
   int _value(UnitType t) => t == UnitType.transport ? 45 : _rules[t].buildTime;
 
   /// What an attack brings on average; negative if it costs more.
-  double _gain(Unit u, UnitType enemy) {
-    final p = winChance(_rules, u.type, u.hp, enemy);
-    return p * _value(enemy) - (1 - p) * _value(u.type) * 0.8;
+  double _gain(Unit u, Sighting enemy) {
+    final p = winChance(
+      _rules,
+      u.type,
+      u.hp,
+      enemy.type,
+      attack: _v.efficiency.combat,
+      defense: _v.efficiencies[enemy.owner].combat,
+    );
+    return p * _value(enemy.type) - (1 - p) * _value(u.type) * 0.8;
   }
 
   Command? _warship(Unit u) {
@@ -488,7 +495,7 @@ class ComputerPlayer {
         if (reach[n] >= 0 && (steps < 0 || reach[n] < steps)) steps = reach[n];
       }
       if (steps < 0 || steps > 10) continue;
-      final worth = _gain(u, type) / (steps + 2);
+      final worth = _gain(u, _v.sightings[pos]!) / (steps + 2);
       if (worth > bestWorth) {
         bestWorth = worth;
         prey = pos;
@@ -585,7 +592,8 @@ class ComputerPlayer {
       final danger =
           type == UnitType.army &&
           _v.ownCities.keys.any((c) => _grid.distance(c, pos) <= 3);
-      final worth = (_gain(u, type) + (danger ? 12 : 0)) / (d + 2);
+      final worth =
+          (_gain(u, _v.sightings[pos]!) + (danger ? 12 : 0)) / (d + 2);
       if (worth > bestWorth) {
         bestWorth = worth;
         prey = pos;

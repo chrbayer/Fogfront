@@ -9,6 +9,7 @@ import '../l10n/app_localizations.dart';
 import '../session/game_session.dart';
 import '../theme.dart';
 import 'dialogs.dart';
+import 'efficiency_form.dart';
 import 'map_form.dart';
 
 /// Returns null if no map fits the configuration.
@@ -37,6 +38,10 @@ class _NewGameScreenState extends State<NewGameScreen> {
     null,
     for (var i = 1; i < GameState.maxPlayers; i++) ComputerLevel.normal,
   ];
+  final List<Efficiency> _efficiencies = List.filled(
+    GameState.maxPlayers,
+    const Efficiency(),
+  );
   int _players = 2;
   MapOptions _map = const MapOptions();
   bool _busy = false;
@@ -61,6 +66,7 @@ class _NewGameScreenState extends State<NewGameScreen> {
         height: _map.size.height,
         landPercent: _map.land,
         skipIdle: _map.skipIdle,
+        efficiencies: _efficiencies.take(_players).toList(),
       ),
     );
     if (!mounted) return;
@@ -72,16 +78,16 @@ class _NewGameScreenState extends State<NewGameScreen> {
       context,
       LocalSession.start(
         id: '${DateTime.now().microsecondsSinceEpoch}',
-        names: [
-          for (var i = 0; i < _players; i++)
-            _names[i].text.trim().isEmpty
-                ? _defaultName(l, i)
-                : _names[i].text.trim(),
-        ],
+        names: [for (var i = 0; i < _players; i++) _name(l, i)],
         computers: _computers.take(_players).toList(),
         state: state,
       ),
     );
+  }
+
+  String _name(AppLocalizations l, int player) {
+    final name = _names[player].text.trim();
+    return name.isEmpty ? _defaultName(l, player) : name;
   }
 
   String _defaultName(AppLocalizations l, int player) =>
@@ -95,6 +101,8 @@ class _NewGameScreenState extends State<NewGameScreen> {
         flex: 3,
         child: TextField(
           controller: _names[i],
+          // The efficiencies further down show the name.
+          onChanged: (_) => setState(() {}),
           maxLength: 20,
           textCapitalization: TextCapitalization.words,
           decoration: InputDecoration(
@@ -168,6 +176,12 @@ class _NewGameScreenState extends State<NewGameScreen> {
                       ),
                     ),
                   ),
+                EfficiencyForm(
+                  names: [for (var i = 0; i < _players; i++) _name(l, i)],
+                  values: _efficiencies,
+                  onChanged: (i, value) =>
+                      setState(() => _efficiencies[i] = value),
+                ),
                 MapForm(
                   options: _map,
                   onChanged: (map) => setState(() => _map = map),

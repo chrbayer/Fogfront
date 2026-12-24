@@ -143,13 +143,23 @@ class City {
       type == production ? repeat : type == former?.type && former!.repeat;
 
   /// Turns until a unit of [type] is finished if the city builds it from now on.
-  int turnsLeft(RuleSet rules, UnitType type) {
+  /// [efficiency] is that of its owner in production.
+  int turnsLeft(
+    RuleSet rules,
+    UnitType type, {
+    int efficiency = Efficiency.normal,
+  }) {
     final done = type == production
         ? progress
         : type == former?.type
         ? former!.progress
         : 0;
-    return rules.buildTime(type, repeat: repeats(type)) - done;
+    return rules.buildTime(
+          type,
+          repeat: repeats(type),
+          production: efficiency,
+        ) -
+        done;
   }
 
   City clone() => City(
@@ -241,6 +251,7 @@ class PlayerState {
     this.news = false,
     this.skipped = 0,
     this.autoCargo = true,
+    this.efficiency = const Efficiency(),
   }) : sightings = sightings ?? {},
        knownCities = knownCities ?? {},
        scouted = scouted ?? {};
@@ -269,6 +280,10 @@ class PlayerState {
       news: j['news'] as bool? ?? false,
       skipped: j['skipped'] as int? ?? 0,
       autoCargo: j['autoCargo'] as bool? ?? true,
+      efficiency: switch (j['efficiency']) {
+        null => const Efficiency(),
+        final e => Efficiency.fromJson(e as Map<String, dynamic>),
+      },
     );
   }
 
@@ -297,6 +312,8 @@ class PlayerState {
   /// Whether transports load and unload by themselves in own cities.
   bool autoCargo;
 
+  final Efficiency efficiency;
+
   PlayerState clone() => PlayerState(
     explored: Uint8List.fromList(explored),
     sightings: {...sightings},
@@ -308,6 +325,7 @@ class PlayerState {
     news: news,
     skipped: skipped,
     autoCargo: autoCargo,
+    efficiency: efficiency,
   );
 
   // Lists instead of objects with positions as keys: JavaScript would sort
@@ -330,6 +348,7 @@ class PlayerState {
     'news': news,
     'skipped': skipped,
     if (!autoCargo) 'autoCargo': false,
+    if (!efficiency.isNormal) 'efficiency': efficiency.toJson(),
   };
 }
 

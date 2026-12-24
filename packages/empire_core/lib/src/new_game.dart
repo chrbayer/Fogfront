@@ -17,6 +17,7 @@ class GameConfig {
     this.cities,
     this.rules = RuleSet.standard,
     this.skipIdle = true,
+    this.efficiencies = const [],
   });
 
   /// Same configuration, same map and same dice.
@@ -32,6 +33,9 @@ class GameConfig {
 
   /// Whether turns are skipped while a player has no units to command.
   final bool skipIdle;
+
+  /// By player; those without an entry are normal.
+  final List<Efficiency> efficiencies;
 }
 
 /// Creates a random map and places every player in a coastal city.
@@ -48,6 +52,10 @@ GameState newGame(GameConfig config) {
   }
   if (config.landPercent < 10 || config.landPercent > 60) {
     throw ArgumentError.value(config.landPercent, 'landPercent', '10 to 60');
+  }
+  if (config.efficiencies.length > config.players ||
+      config.efficiencies.any((e) => !e.isValid)) {
+    throw ArgumentError('Invalid efficiencies');
   }
   if (cityCount < config.players) {
     throw ArgumentError.value(cityCount, 'cities', 'fewer than players');
@@ -71,7 +79,11 @@ GameState newGame(GameConfig config) {
       units: {},
       players: [
         for (var i = 0; i < config.players; i++)
-          PlayerState(explored: Uint8List(grid.size)),
+          PlayerState(
+            explored: Uint8List(grid.size),
+            efficiency:
+                config.efficiencies.elementAtOrNull(i) ?? const Efficiency(),
+          ),
       ],
       rng: rng,
       skipIdle: config.skipIdle,
