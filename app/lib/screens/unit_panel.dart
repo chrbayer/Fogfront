@@ -147,7 +147,7 @@ class _Info extends StatelessWidget {
     final stats = view.rules[unit.type];
     final cargo = controller.cargoOf(unit);
     final details = [
-      l.movesOf(unit.movesLeft, stats.speed),
+      l.movesOf(unit.movesLeft, view.rules.speed(unit.type, unit.hp)),
       if (stats.hp > 1) l.hpOf(unit.hp, stats.hp),
       if (unit.fuel != null) l.fuelOf(unit.fuel!),
       if (stats.hosts != null)

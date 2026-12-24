@@ -410,7 +410,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get helpText =>
-      'Tippe auf ein Feld neben der Einheit, um zu ziehen oder anzugreifen.\n\nTippe auf ein entferntes Feld, um den Weg zu sehen, und noch einmal, um loszugehen.\n\nHalte eine Stadt oder Einheit gedrückt, um sie zu öffnen.\n\nVerschiebe die Karte mit einem Finger, zoome mit zweien.\n\n„Nächste“ führt zu Einheiten ohne Befehl und danach zu Städten, die nichts bauen.\n\n„Vorspulen“ beendet den Zug und führt Dauerbefehle weiter aus, bis etwas passiert oder eine Einheit einen Befehl braucht.\n\nArmeen erobern Städte und werden dabei verbraucht. Jäger müssen rechtzeitig in einer Stadt oder auf einem Träger landen.\n\nTransporter nehmen beim Auslaufen Armeen ohne Befehl mit und setzen sie in eigenen Städten ab. Vor einer Küste schickt „Ausladen“ die Armeen nacheinander an Land.\n\n„Heimkehren“ schickt Schiffe und Jäger zur nächsten eigenen Stadt, Jäger auch zu einem Träger. „Auf Ladung warten“ lässt ein Schiff Einheiten ohne Befehl aufnehmen, die neben ihm stehen, bis es voll ist.\n\nEin Jäger neben einer feindlichen Stadt sieht, was sie baut.';
+      'Tippe auf ein Feld neben der Einheit, um zu ziehen oder anzugreifen.\n\nTippe auf ein entferntes Feld, um den Weg zu sehen, und noch einmal, um loszugehen.\n\nHalte eine Stadt oder Einheit gedrückt, um sie zu öffnen.\n\nVerschiebe die Karte mit einem Finger, zoome mit zweien.\n\n„Nächste“ führt zu Einheiten ohne Befehl und danach zu Städten, die nichts bauen.\n\n„Vorspulen“ beendet den Zug und führt Dauerbefehle weiter aus, bis etwas passiert oder eine Einheit einen Befehl braucht.\n\nArmeen erobern Städte und werden dabei verbraucht. Jäger müssen rechtzeitig in einer Stadt oder auf einem Träger landen.\n\nTransporter nehmen beim Auslaufen Armeen ohne Befehl mit und setzen sie in eigenen Städten ab. Vor einer Küste schickt „Ausladen“ die Armeen nacheinander an Land.\n\n„Heimkehren“ schickt Schiffe und Jäger zur nächsten eigenen Stadt, Jäger auch zu einem Träger. „Auf Ladung warten“ lässt ein Schiff Einheiten ohne Befehl aufnehmen, die neben ihm stehen, bis es voll ist.\n\nEin Jäger neben einer feindlichen Stadt sieht, was sie baut.\n\nHalb zerstörte Schiffe fahren nur noch 1 Feld pro Zug, bis sie in einer Stadt repariert sind. Transporter sind im Kampf schwach, Träger im Angriff und U-Boote in der Verteidigung.\n\nJäger können Städte bombardieren, aber nicht erobern.';
 
   @override
   String seenInTurn(String unit, String name, int n) {
@@ -943,5 +943,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String efficiencyOf(int production, int combat) {
     return 'Produktion $production %, Kampf $combat %';
+  }
+
+  @override
+  String evHaltCity(String unit) {
+    return '$unit hält an: Stadt entdeckt';
   }
 }

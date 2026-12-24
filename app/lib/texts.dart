@@ -178,6 +178,7 @@ extension GameTexts on AppLocalizations {
           HaltReason.lowFuel => evHaltFuel(unit),
           HaltReason.repaired => evRepaired(unit),
           HaltReason.loaded => evLoaded(unit),
+          HaltReason.cityDiscovered => evHaltCity(unit),
         };
       case EnemySighted(:final type, :final owner):
         return evSighted(unitName(type), names[owner]);

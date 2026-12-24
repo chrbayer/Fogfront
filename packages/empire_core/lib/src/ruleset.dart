@@ -42,6 +42,9 @@ class UnitStats {
     required this.hp,
     required this.damage,
     this.sight = 1,
+    this.attack = 100,
+    this.defense = 100,
+    this.shelledDefense,
     this.fuel,
     this.hosts,
     this.capacity = 0,
@@ -61,6 +64,13 @@ class UnitStats {
   final int hp;
   final int damage;
   final int sight;
+
+  /// Share of the owner's combat efficiency this unit fights with, in percent.
+  final int attack;
+  final int defense;
+
+  /// Like [defense] while a ship bombards it, if that is different.
+  final int? shelledDefense;
 
   /// Turns a unit can stay in the air, or null if it needs no fuel.
   final int? fuel;
@@ -125,7 +135,8 @@ class RuleSet {
     int production = Efficiency.normal,
   }) {
     final first = this[type].buildTime;
-    final time = repeat ? first * 5 ~/ 6 : first;
+    // A sixth less, rounded up: 30 instead of 35 turns for a cruiser.
+    final time = repeat ? (first * 5 + 5) ~/ 6 : first;
     return _divide(time * Efficiency.normal, production);
   }
 
@@ -146,10 +157,19 @@ class RuleSet {
     return stats.capacity * hp ~/ stats.hp;
   }
 
+  /// Moves per turn. Ships that are half destroyed only make one.
+  int speed(UnitType type, int hp) {
+    final stats = this[type];
+    return stats.domain == Domain.sea && hp * 2 <= stats.hp ? 1 : stats.speed;
+  }
+
   bool canAttack(UnitType attacker, UnitType defender) =>
-      this[attacker].domain != Domain.sea ||
-      this[defender].domain != Domain.land ||
-      this[attacker].attacksLand;
+      switch (this[attacker].domain) {
+        Domain.sea =>
+          this[defender].domain != Domain.land || this[attacker].attacksLand,
+        Domain.land => !this[defender].stealth,
+        Domain.air => true,
+      };
 
   /// Chance that the attacker and not the defender scores the next hit.
   /// [attack] and [defense] are the combat efficiencies of the two players.
@@ -162,9 +182,15 @@ class RuleSet {
     this[attacker].domain == Domain.sea && this[defender].domain == Domain.air
         ? shipVersusAirHitChance
         : hitChance,
-    attack,
-    defense,
+    attack * this[attacker].attack,
+    defense * _defense(attacker, defender),
   );
+
+  int _defense(UnitType attacker, UnitType defender) {
+    final stats = this[defender];
+    final shelled = this[attacker].domain == Domain.sea;
+    return shelled ? stats.shelledDefense ?? stats.defense : stats.defense;
+  }
 
   // Only the efficiency of the attacker counts against a city.
   int captureChanceFor(int combat) =>
@@ -172,12 +198,13 @@ class RuleSet {
   int bombChanceFor(int combat) =>
       _weigh(bombChance, combat, Efficiency.normal);
 
-  static RuleSet byId(String id) => id == standard.id
+  /// Games with the rules from before 0.8.0 go on with the current ones.
+  static RuleSet byId(String id) => id == standard.id || id == 'standard-1'
       ? standard
       : throw FormatException('Unknown rule set "$id"');
 
   static const standard = RuleSet(
-    id: 'standard-1',
+    id: 'standard-2',
     units: {
       UnitType.army: UnitStats(
         domain: Domain.land,
@@ -186,6 +213,7 @@ class RuleSet {
         hp: 1,
         damage: 1,
         capturesCities: true,
+        shelledDefense: 50,
       ),
       UnitType.fighter: UnitStats(
         domain: Domain.air,
@@ -211,6 +239,7 @@ class RuleSet {
         speed: 2,
         hp: 2,
         damage: 3,
+        defense: 50,
         stealth: true,
         detectsStealth: true,
       ),
@@ -220,12 +249,14 @@ class RuleSet {
         speed: 2,
         hp: 3,
         damage: 1,
+        attack: 50,
+        defense: 50,
         hosts: UnitType.army,
         capacity: 6,
       ),
       UnitType.cruiser: UnitStats(
         domain: Domain.sea,
-        buildTime: 36,
+        buildTime: 35,
         speed: 2,
         hp: 8,
         damage: 2,
@@ -238,6 +269,7 @@ class RuleSet {
         speed: 2,
         hp: 8,
         damage: 1,
+        attack: 50,
         hosts: UnitType.fighter,
         capacity: 8,
       ),

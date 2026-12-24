@@ -553,7 +553,7 @@ class GameController extends ChangeNotifier {
       (view.knownCities.containsKey(pos) && !view.ownCities.containsKey(pos));
 
   int _turnsFor(Unit u, List<int> path) {
-    final speed = view.rules[u.type].speed;
+    final speed = view.rules.speed(u.type, u.hp);
     final rest = path.length - u.movesLeft;
     return rest <= 0 ? 0 : (rest + speed - 1) ~/ speed;
   }

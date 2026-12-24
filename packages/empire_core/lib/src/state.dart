@@ -154,12 +154,13 @@ class City {
         : type == former?.type
         ? former!.progress
         : 0;
-    return rules.buildTime(
-          type,
-          repeat: repeats(type),
-          production: efficiency,
-        ) -
-        done;
+    final time = rules.buildTime(
+      type,
+      repeat: repeats(type),
+      production: efficiency,
+    );
+    // Shorter times than when the city began may already have passed.
+    return time > done ? time - done : 1;
   }
 
   City clone() => City(
@@ -376,7 +377,7 @@ class GameState {
       throw FormatException('Unsupported save format ${j['format']}');
     }
     final grid = Grid(j['width'] as int, j['height'] as int);
-    return GameState(
+    final state = GameState(
       rules: RuleSet.byId(j['rules'] as String),
       grid: grid,
       terrain: [
@@ -401,6 +402,14 @@ class GameState {
       winner: j['winner'] as int?,
       skipIdle: j['skipIdle'] as bool? ?? true,
     );
+    if (j['rules'] != state.rules.id) {
+      // Damage did not slow ships down before.
+      for (final u in state.units.values) {
+        final lost = state.statsOf(u).speed - state.speedOf(u);
+        u.movesLeft = u.movesLeft > lost ? u.movesLeft - lost : 0;
+      }
+    }
+    return state;
   }
 
   static const formatVersion = 1;
@@ -461,6 +470,8 @@ class GameState {
 
   Iterable<Unit> cargoOf(Unit host) =>
       units.values.where((u) => u.host == host.id);
+
+  int speedOf(Unit unit) => rules.speed(unit.type, unit.hp);
 
   int capacityOf(Unit host) => rules.capacity(host.type, host.hp);
 

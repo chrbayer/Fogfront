@@ -1,4 +1,4 @@
-# Regelwerk (Version 1)
+# Regelwerk (Version 2, seit 0.8.0)
 
 Ziel sind die klassischen Regeln. Grundlage ist das *Standard Set* aus dem Handbuch
 der *Empire Deluxe Combined Edition* (Stand 25.01.2025). Laut Handbuch entspricht es
@@ -54,11 +54,15 @@ Kennzeichnung:
 | Zerstörer | 24 | 3 | 3 | 1 | sieht U-Boote |
 | U-Boot | 24 | 2 | 2 | 3 | getarnt |
 | Transporter | 30 | 2 | 3 | 1 | trägt 6 Armeen, beschädigt weniger |
-| Kreuzer | 36 | 2 | 8 | 2 | greift Landeinheiten an der Küste an, sieht U-Boote |
+| Kreuzer | 35 | 2 | 8 | 2 | greift Landeinheiten an der Küste an, sieht U-Boote |
 | Träger | 48 | 2 | 8 | 1 | trägt 8 Jäger, beschädigt weniger |
 | Schlachtschiff | 60 | 2 | 12 | 3 | greift Landeinheiten an der Küste an |
 
 Bauzeiten gelten in Zügen.
+
+- Kampfstärke: Transporter kämpfen immer mit halber Kampfeffizienz, Träger im Angriff, U-Boote in der Verteidigung und Armeen, die von Schiffen beschossen werden. [O]
+- Schiffe, die mindestens die Hälfte ihrer Trefferpunkte verloren haben, fahren nur 1 Feld pro Zug. [O] Das gilt sofort, auch für den Rest des Zuges. [A]
+- Armeen können U-Boote nicht angreifen. [O]
 
 - Schäden verringern den Platz auf Transportern und Trägern im gleichen Verhältnis: 6, 4 oder 2 Armeen bei 3, 2 oder 1 Trefferpunkten, beim Träger 1 Jäger je Trefferpunkt. Wer nicht mehr hineinpasst, geht verloren [H], in einer Stadt dagegen an Land. [A]
 - Einsteigen auf See kostet einen Bewegungspunkt, Laden und Entladen in einer Stadt nichts. [A]
@@ -71,7 +75,7 @@ Bauzeiten gelten in Zügen.
 
 - Jede eigene Stadt baut genau einen Einheitentyp. [H]
 - Schiffe können nur Küstenstädte bauen. [A]
-- Folgebauten desselben Typs dauern rund ein Sechstel kürzer. [H] Also 5, 10, 20, 20, 25, 30, 40 und 50 Züge in der Reihenfolge der Tabelle. [A]
+- Folgebauten desselben Typs dauern rund ein Sechstel kürzer. [H] Also 5, 10, 20, 20, 25, 30, 40 und 50 Züge in der Reihenfolge der Tabelle. [O]
 - Ein Wechsel des Typs verwirft den Fortschritt. Wer noch im selben Zug zurückwechselt, behält Fortschritt und Folgebau. [A]
 - Neue und eroberte Städte bauen nichts, bis der Besitzer etwas wählt. [A]
 - Nicht aktiv: Stadteffizienz, Spezialisierung, Produktionsbremse, Nachschub. [H]
@@ -86,12 +90,11 @@ Bauzeiten gelten in Zügen.
 
 - Angriff durch Bewegung auf das Feld des Gegners. Es gibt immer genau einen Überlebenden. [H]
 - Jede Runde trifft entweder der Angreifer oder der Verteidiger. Wer trifft, zieht dem anderen seinen Schaden ab. [H]
-- Trefferchance des Angreifers: 50 %. Greift ein Schiff einen Jäger an: 33 %. [H]
+- Trefferchance des Angreifers: 50 %, verschoben durch Kampfstärke und Effizienz im Verhältnis beider Seiten. Mit halber Kampfstärke auf einer Seite stehen die Chancen 33 zu 67 %. [O] Greift ein Schiff einen Jäger an: 33 %. [H]
 - Der Sieger rückt vor, sofern er das Gelände betreten darf. [H]
 - Mit einem Träger oder Transporter geht auch die Ladung unter. [H]
 - Schäden bleiben bestehen. Reparatur durch Ruhen in einer Stadt, 1 Punkt pro Zug. Wer sich in einem Zug bewegt oder angreift, wird danach nicht repariert. [H] Eine Einheit auf Wache meldet sich, sobald sie voll repariert ist. [A]
 - Beide Seiten erfahren, ob der Überlebende getroffen wurde und wie viele Trefferpunkte er noch hat. [A]
-- Keine Sonderregeln für stark beschädigte Einheiten. [H]
 
 ### Städte
 
@@ -119,7 +122,7 @@ reine Bedienung und gehören in die App.
 - Heimkehren: Schiffe und Jäger steuern die nächste eigene Stadt an, Jäger auch einen Träger mit Platz, selbst wenn er weiterfährt. Ist nichts in Reichweite, bleibt der Jäger, wo er ist. [Am]
 - Auf Ladung warten: Ein Transporter oder Träger bleibt stehen und nimmt passende Einheiten auf, die neben ihm stehen, bis er voll ist; dann meldet er sich. [Am] Das gilt nur für Einheiten ohne Befehl, die nicht in diesem Zug ausgeladen wurden, auch für solche auf demselben Feld. Er lädt sofort, zu Beginn und am Ende jedes Zuges. [A]
 - Flugroute: Jäger, die in der Stadt gebaut werden oder dort landen, fliegen von selbst zur Zielstadt. Beide Städte gehören dem Spieler und liegen höchstens 20 Felder auseinander. [Am] Gelandete fliegen im nächsten Zug vollgetankt weiter; wer schon in der Stadt stand oder Wache hat, bleibt. Für neue Jäger geht die Flugroute dem Sammelpunkt vor. Geht eine der Städte verloren, endet die Route. [A]
-- Dauerbefehle greifen nie an und enden, sobald ein neuer Gegner in Sichtweite der Einheit kommt. [A]
+- Dauerbefehle greifen nie an und enden, sobald ein neuer Gegner oder eine bisher unbekannte Stadt in Sichtweite der Einheit kommt. Im Original halten sie neben jeder fremden Stadt. [A]
 - Jäger brechen einen Dauerbefehl ab, bevor die sichere Rückkehr unmöglich wird. [A]
 - Dauerbefehle laufen zu Beginn des eigenen Zuges und noch einmal beim Beenden. [A]
 - Vorspulen: Der Spieler kann beim Beenden wählen, dass auch seine nächsten Züge nur mit Dauerbefehlen ablaufen. Er ist wieder dran, sobald ihm etwas gemeldet wird, eine Einheit ohne Befehl dasteht, eine Stadt nichts baut oder ein Jäger abzustürzen droht, spätestens nach 20 Zügen. Neue Einheiten mit Sammelpunkt halten das Vorspulen nicht an. [A]
@@ -128,15 +131,13 @@ reine Bedienung und gehören in die App.
 
 Das Originalhandbuch bestätigt: Sichtweite 1, die Bauzeiten für Folgebauten, dass Einheiten in Städten nicht bei der Verteidigung helfen und mit der Stadt untergehen, automatisches Laden beim Auslaufen und Ausladen beim Einlaufen. Die genaue Chance gegen eine Stadt nennt es nicht.
 
-Es weicht in diesen Punkten von uns ab. Noch nicht entschieden:
+Bewusst anders als dort bleiben:
 
-1. **Angriffs- und Verteidigungsfaktoren** auf die Kampfeffizienz: Transporter ½ und ½, Träger ½ im Angriff, U-Boot ½ in der Verteidigung, Armee ½ gegen Küstenbeschuss, sonst 1.
-2. **Halb zerstörte Schiffe** (Schaden ab 50 %) fahren nur 1 Feld.
-3. **Kreuzer** brauchen beim ersten Bau 35 statt 36 Züge.
-4. **Einheiten mit Befehl** halten auch neben einer fremden Stadt an.
-5. **Jäger** können Städten nichts anhaben. Luftangriffe auf Städte und die schlechtere Chance von Schiffen gegen Jäger (33 %) stammen aus der Deluxe-Ausgabe.
-6. **Armeen** können U-Boote nicht angreifen.
-7. **Aufgabe:** Der letzte Computergegner bietet die Kapitulation an, wenn er nicht mehr gewinnen kann.
+1. **Luftangriffe:** Jäger können Städten im Original nichts anhaben. Die Regel stammt aus der Deluxe-Ausgabe.
+2. **Schiffe gegen Jäger:** 33 % statt gleicher Chancen, ebenfalls aus der Deluxe-Ausgabe.
+3. **Kapitulation:** Im Original bietet der letzte Computergegner die Aufgabe an, wenn er nicht mehr gewinnen kann. Noch offen.
+
+Partien, die mit Version 1 begonnen wurden, laufen seit 0.8.0 nach Version 2 weiter.
 
 ## Spätere Erweiterungen
 

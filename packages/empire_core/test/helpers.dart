@@ -42,7 +42,7 @@ class TestGame {
       type: type,
       pos: at(x, y),
       hp: hp ?? stats.hp,
-      movesLeft: stats.speed,
+      movesLeft: state.rules.speed(type, hp ?? stats.hp),
       fuel: stats.fuel,
       host: host,
     );

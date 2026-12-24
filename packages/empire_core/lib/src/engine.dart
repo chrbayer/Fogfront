@@ -314,7 +314,16 @@ class _Engine {
   int _combat(Unit u) => s.players[u.owner].efficiency.combat;
 
   void _attackUnit(Unit att, Unit def) {
-    if (!rules.canAttack(att.type, def.type)) _reject(Violation.cannotAttack);
+    if (!rules.canAttack(att.type, def.type)) {
+      // Must not give away a submarine the player does not see.
+      final stealth = rules[def.type].stealth;
+      _reject(
+        s.sees(att.owner, def.pos, stealth: stealth)
+            ? Violation.cannotAttack
+            : Violation.impassable,
+      );
+    }
+    final attSpeed = s.speedOf(att), defSpeed = s.speedOf(def);
     att.movesLeft--;
     final chance = rules.hitChanceFor(
       att.type,
@@ -331,6 +340,12 @@ class _Engine {
       }
     }
     final won = att.hp > 0;
+    // Damage may slow the survivor down at once.
+    if (won) {
+      _slowDown(att, attSpeed);
+    } else {
+      _slowDown(def, defSpeed);
+    }
     final pos = def.pos;
     final event = Combat(
       pos: pos,
@@ -354,6 +369,12 @@ class _Engine {
       _relocate(att, pos, null);
     }
     look();
+  }
+
+  /// Takes away the moves [u] lost since its speed was [before].
+  void _slowDown(Unit u, int before) {
+    final left = u.movesLeft - (before - s.speedOf(u));
+    u.movesLeft = left > 0 ? left : 0;
   }
 
   void _attackCity(Unit att, City city) {
@@ -603,7 +624,10 @@ class _Engine {
         final city = s.cities[pos];
         if (city != null) {
           if (!me.knownCities.containsKey(pos)) {
-            if (city.owner != p) _tell(p, CityDiscovered(pos, city.owner));
+            if (city.owner != p) {
+              _tell(p, CityDiscovered(pos, city.owner));
+              _haltNear(p, pos, HaltReason.cityDiscovered);
+            }
           }
           if (me.knownCities[pos] != city.owner) me.scouted.remove(pos);
           me.knownCities[pos] = city.owner;
@@ -625,15 +649,20 @@ class _Engine {
           continue;
         }
         _tell(p, EnemySighted(enemy.owner, enemy.type, pos));
-        for (final u in s.unitsOf(p).toList()) {
-          if (u.order != null &&
-              u.host == null &&
-              s.grid.distance(u.pos, pos) <= rules[u.type].sight) {
-            _halt(u, HaltReason.enemySighted);
-          }
-        }
+        _haltNear(p, pos, HaltReason.enemySighted);
       }
       _scout(p);
+    }
+  }
+
+  /// Units of [player] that see [pos] themselves wait for new orders.
+  void _haltNear(int player, int pos, HaltReason reason) {
+    for (final u in s.unitsOf(player).toList()) {
+      if (u.order != null &&
+          u.host == null &&
+          s.grid.distance(u.pos, pos) <= rules[u.type].sight) {
+        _halt(u, reason);
+      }
     }
   }
 
@@ -753,7 +782,7 @@ class _Engine {
   void _beginTurn(int player) {
     for (final u in s.unitsOf(player)) {
       final stats = rules[u.type];
-      final rested = u.movesLeft == stats.speed;
+      final rested = u.movesLeft >= s.speedOf(u);
       if (rested && u.hp < stats.hp && s.cities.containsKey(u.pos)) {
         final hp = u.hp + rules.repairPerTurn;
         u.hp = hp > stats.hp ? stats.hp : hp;
@@ -762,7 +791,7 @@ class _Engine {
         }
       }
       u
-        ..movesLeft = stats.speed
+        ..movesLeft = s.speedOf(u)
         ..stays = false;
     }
     // In the first round there was no time to build anything yet.

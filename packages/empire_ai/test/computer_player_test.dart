@@ -19,12 +19,12 @@ void main() {
     const r = RuleSet.standard;
     double p(UnitType a, UnitType d) => winChance(r, a, r[a].hp, d);
     expect(p(UnitType.army, UnitType.army), 0.5);
-    expect(p(UnitType.army, UnitType.transport), 0.125);
+    expect(p(UnitType.army, UnitType.transport), closeTo(0.3, 0.001));
     expect(p(UnitType.submarine, UnitType.battleship), closeTo(0.0625, 1e-9));
-    expect(p(UnitType.battleship, UnitType.army), closeTo(1 - 1 / 4096, 1e-9));
+    expect(p(UnitType.battleship, UnitType.army), closeTo(1, 1e-5));
     expect(
       winChance(r, UnitType.army, 1, UnitType.transport, defenderHp: 1),
-      0.5,
+      0.67,
     );
     expect(p(UnitType.destroyer, UnitType.fighter), closeTo(0.699, 0.001));
   });
@@ -144,7 +144,7 @@ void main() {
     expect(
       jsonEncode(a.toJson()).codeUnits
           .fold<int>(7, (h, c) => (h * 31 + c) % 1000003),
-      88516,
+      679565,
     );
   });
 

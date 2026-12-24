@@ -191,6 +191,7 @@ enum HaltReason {
   lowFuel,
   repaired,
   loaded,
+  cityDiscovered,
 }
 
 /// The standing order of an own unit ended early.

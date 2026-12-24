@@ -613,10 +613,16 @@ void main() {
       final g = TestGame(flat);
       final army = g.add(0, UnitType.army, 0, 0);
       g.run(SetOrder(army, const Explore()));
-      for (var i = 0; i < 40 && g.unit(army).order != null; i++) {
+      var cities = 0;
+      for (var i = 0; i < 40; i++) {
         g.endRound();
+        if (g.unit(army).order != null) continue;
+        if (!viewFor(g.state, 0).terrain.contains(null)) break;
+        // A new city deserves a decision.
+        cities++;
+        g.run(SetOrder(army, const Explore()));
       }
-      expect(g.unit(army).order, isNull);
+      expect(cities, 1);
       expect(viewFor(g.state, 0).terrain, isNot(contains(null)));
     });
   });

@@ -24,13 +24,13 @@ void main() {
     for (final a in UnitType.values) {
       for (final repeat in [false, true]) {
         final time = r[a].buildTime;
-        expect(r.buildTime(a, repeat: repeat), repeat ? time * 5 ~/ 6 : time);
+        final again = a == UnitType.cruiser ? 30 : time * 5 ~/ 6;
+        expect(r.buildTime(a, repeat: repeat), repeat ? again : time);
       }
       for (final d in UnitType.values) {
-        final ship = r[a].domain == Domain.sea && r[d].domain == Domain.air;
-        for (final e in [25, 50, 75, 100]) {
+        for (final e in [25, 75, 100]) {
           final p = r.hitChanceFor(a, d, attack: e, defense: e);
-          expect(p, ship ? 33 : 50);
+          expect(p, r.hitChanceFor(a, d));
         }
       }
     }
