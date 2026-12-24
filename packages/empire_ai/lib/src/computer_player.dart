@@ -1,0 +1,687 @@
+import 'package:empire_core/empire_core.dart';
+
+import 'odds.dart';
+import 'world.dart';
+
+enum ComputerLevel {
+  /// Hesitates often and never builds warships.
+  easy,
+  normal,
+}
+
+/// Decides for one player, one command at a time.
+///
+/// Remembers nothing from one turn to the next, so a computer player can take
+/// over any game at any time and saved games need no extra data.
+class ComputerPlayer {
+  ComputerPlayer(this.level);
+
+  final ComputerLevel level;
+
+  /// More commands than any unit needs; guards against endless loops.
+  static const _maxPerUnit = 12;
+
+  List<List<int>>? _near;
+  int _turn = -1;
+  final _done = <int>{};
+  final _count = <int, int>{};
+  final _citiesDone = <int>{};
+
+  /// Unit id to the place it is heading for, so others choose another one.
+  final _claims = <int, int>{};
+
+  /// Armies without work on their landmass, waiting for a ship.
+  final _idle = <int>{};
+
+  /// Ships that have reached the shore they want to land on.
+  final _landing = <int>{};
+
+  late World _w;
+  PlayerView get _v => _w.view;
+  RuleSet get _rules => _v.rules;
+  Grid get _grid => _v.grid;
+
+  /// The next command. Call it again with a fresh view after carrying it out.
+  Command next(PlayerView view) {
+    final world = World(view, _near ??= neighborTable(view.grid));
+    _w = world;
+    if (view.turn != _turn) _startTurn();
+    if (_hopeless()) return const Resign();
+
+    for (final city in view.ownCities.values) {
+      if (!_citiesDone.add(city.pos)) continue;
+      // Switching later would waste what has been built so far.
+      if (city.production != null && city.progress > 0) continue;
+      final type = _chooseProduction(city);
+      if (type != city.production) return SetProduction(city.pos, type);
+    }
+    for (final (group, decide)
+        in <(bool Function(Unit), Command? Function(Unit))>[
+          ((u) => u.type == UnitType.army && u.host == null, _army),
+          ((u) => u.type == UnitType.transport, _transport),
+          ((u) => u.type == UnitType.army && u.host != null, _cargo),
+          ((u) => _isWarship(u.type), _warship),
+          ((u) => u.type == UnitType.fighter, _fighter),
+        ]) {
+      for (final u in view.units.values) {
+        if (!group(u) || _done.contains(u.id)) continue;
+        final count = _count.update(u.id, (n) => n + 1, ifAbsent: () => 1);
+        final command = u.movesLeft > 0 && count <= _maxPerUnit
+            ? decide(u)
+            : null;
+        if (command != null) return command;
+        _done.add(u.id);
+        // An order from before a human handed over would still be carried out.
+        if (u.order != null) return SetOrder(u.id, null);
+      }
+    }
+    return const EndTurn();
+  }
+
+  /// Tells that [command] was not possible, so it is not tried again.
+  void rejected(Command command) {
+    final unit = switch (command) {
+      MoveUnit(:final unit) => unit,
+      SetOrder(:final unit) => unit,
+      Board(:final unit) => unit,
+      _ => null,
+    };
+    if (unit != null) _done.add(unit);
+  }
+
+  void _startTurn() {
+    _turn = _v.turn;
+    _done.clear();
+    _count.clear();
+    _citiesDone.clear();
+    _claims.clear();
+    _landing.clear();
+    _idle.clear();
+    if (level == ComputerLevel.easy) {
+      for (final u in _v.units.values) {
+        // Never hesitate in the air: that would be a crash.
+        if (u.type != UnitType.fighter && (_turn * 31 + u.id * 17) % 5 < 2) {
+          _done.add(u.id);
+        }
+      }
+    }
+    for (final land in _w.lands) {
+      // Those closest to a target stay, the others may go elsewhere.
+      int steps(Unit u) {
+        final d = _w.toForeignCity[u.pos];
+        return d < 0 ? _grid.size : d;
+      }
+
+      final armies = [
+        for (final u in land.armies)
+          if (!_w.isAttacker(u)) (steps(u), u.id),
+      ]..sort((a, b) => a.$1 != b.$1 ? a.$1 - b.$1 : a.$2 - b.$2);
+      final busy = land.need - land.attackers;
+      _idle.addAll(armies.skip(busy < 0 ? 0 : busy).map((a) => a.$2));
+    }
+  }
+
+  static int _min(int a, int b) => a < b ? a : b;
+
+  /// Without a city or any way to get one there is no point in hiding.
+  bool _hopeless() =>
+      _v.ownCities.isEmpty &&
+      _v.units.values.every((u) => u.host == null) &&
+      !_v.units.values.any((u) => u.type == UnitType.transport) &&
+      _w.lands.every((l) => l.armies.isEmpty || l.foreignCities == 0);
+
+  bool _isWarship(UnitType t) =>
+      _rules[t].domain == Domain.sea && _rules[t].hosts != UnitType.army;
+
+  int _claimed(int unit, bool Function(int) where) =>
+      _claims.entries.where((e) => e.key != unit && where(e.value)).length;
+
+  // -------------------------------------------------------------- Production
+
+  /// Null if there is already more than enough of everything.
+  UnitType? _chooseProduction(City city) {
+    final cities = _v.ownCities.length;
+    int count(bool Function(UnitType) wanted, [Landmass? on]) =>
+        _v.units.values
+            .where(
+              (u) =>
+                  wanted(u.type) &&
+                  (on == null || (u.host == null && _w.landAt(u.pos) == on)),
+            )
+            .length +
+        _v.ownCities.values
+            .where(
+              (c) =>
+                  c.pos != city.pos &&
+                  c.production != null &&
+                  wanted(c.production!) &&
+                  (on == null || _w.landAt(c.pos) == on),
+            )
+            .length;
+
+    final land = _w.landAt(city.pos)!;
+    final coastal = _v.isCoastal(city.pos);
+    final transports = count((t) => t == UnitType.transport);
+    final armies = count((t) => t == UnitType.army, land);
+
+    if (coastal && cities >= 4 && transports == 0) return UnitType.transport;
+    if (armies < land.need) return UnitType.army;
+    final fighters = count((t) => t == UnitType.fighter);
+    if (cities >= 2 &&
+        fighters < _min(3, 1 + cities ~/ 5) &&
+        _v.terrain.contains(null)) {
+      return UnitType.fighter;
+    }
+    if (coastal) {
+      final wanted = _min(1 + _idle.length ~/ 6, 1 + cities ~/ 2);
+      if (transports < wanted) return UnitType.transport;
+      final warships = count(_isWarship);
+      final plenty = _idle.length > 6 + cities;
+      if (level != ComputerLevel.easy &&
+          warships < cities ~/ (plenty ? 2 : 3)) {
+        const fleet = [
+          UnitType.destroyer,
+          UnitType.cruiser,
+          UnitType.submarine,
+          UnitType.battleship,
+        ];
+        return fleet[warships % fleet.length];
+      }
+    }
+    final allArmies = count((t) => t == UnitType.army);
+    return allArmies < 10 + 4 * cities ? UnitType.army : null;
+  }
+
+  // ------------------------------------------------------------------ Armies
+
+  Command? _army(Unit u) {
+    final strike = _strike(u);
+    if (strike != null) return strike;
+    if (_idle.contains(u.id)) return _embark(u);
+
+    final reach = _w.distances([u.pos], (pos) => _w.passable(Domain.land, pos));
+    int stepsTo(int target) {
+      var best = -1;
+      for (final n in _w.near[target]) {
+        final d = reach[n];
+        if (d >= 0 && (best < 0 || d < best)) best = d;
+      }
+      return best < 0 ? -1 : best + 1;
+    }
+
+    int? target;
+    var best = 60;
+    void consider(int pos, int steps, int extra) {
+      if (steps < 0) return;
+      final cost = steps + extra + 4 * _claimed(u.id, (p) => p == pos);
+      if (cost < best) {
+        best = cost;
+        target = pos;
+      }
+    }
+
+    for (final e in _v.knownCities.entries) {
+      if (e.value != _v.player) {
+        consider(e.key, stepsTo(e.key), e.value == null ? 0 : -2);
+      }
+    }
+    for (final pos in _v.contacts) {
+      if (!_w.isLand(pos)) continue;
+      final danger = _v.ownCities.keys.any((c) => _grid.distance(c, pos) <= 4);
+      if (danger || _grid.distance(u.pos, pos) <= 3) {
+        consider(pos, stepsTo(pos), danger ? -4 : 0);
+      }
+    }
+    // Explorers keep away from each other.
+    for (var pos = 0; pos < reach.length; pos++) {
+      if (reach[pos] <= 0 || reach[pos] + 3 >= best) continue;
+      if (_w.occupied.contains(pos) || !_w.bordersUnknown(pos)) continue;
+      final others = _claimed(u.id, (p) => _grid.distance(p, pos) <= 4);
+      consider(pos, reach[pos], 3 + 6 * others);
+    }
+    final goal = target;
+    if (goal == null) return null;
+    _claims[u.id] = goal;
+    return _move(u, _w.stepTo(u, (pos) => pos == goal));
+  }
+
+  /// Attacks something worthwhile next to an army.
+  Command? _strike(Unit u) {
+    int? enemy;
+    for (final n in _w.near[u.pos]) {
+      if (_w.isForeignCity(n)) return MoveUnit(u.id, n);
+      if (!_v.contacts.contains(n)) continue;
+      final type = _v.sightings[n]!.type;
+      if (type == UnitType.transport) {
+        // Unlikely to succeed, but up to six armies may be on board.
+        enemy = n;
+      } else if (type == UnitType.army || type == UnitType.fighter) {
+        enemy ??= n;
+      }
+    }
+    return enemy == null ? null : MoveUnit(u.id, enemy);
+  }
+
+  /// Boards a ship nearby or waits for one at the coast.
+  Command? _embark(Unit u) {
+    for (final ship in _v.units.values) {
+      if (ship.type != UnitType.transport || !_v.routes.canHost(ship, u)) {
+        continue;
+      }
+      if (ship.pos == u.pos) return Board(u.id, ship.id);
+      if (_grid.distance(ship.pos, u.pos) == 1 &&
+          !_v.ownCities.containsKey(ship.pos)) {
+        return MoveUnit(u.id, ship.pos);
+      }
+    }
+    final ports = _w.landAt(u.pos)!.ports;
+    if (ports.contains(u.pos)) return null;
+    bool shore(int pos) =>
+        _w.isLand(pos) &&
+        !_v.knownCities.containsKey(pos) &&
+        _w.near[pos].any((n) => _v.terrain[n] == Terrain.sea);
+    if (ports.isEmpty) {
+      if (shore(u.pos)) return null;
+      return _move(
+        u,
+        _w.stepTo(u, (pos) => shore(pos) && !_w.occupied.contains(pos)),
+      );
+    }
+    return _move(u, _w.stepTo(u, ports.contains));
+  }
+
+  Command? _cargo(Unit u) {
+    if (_v.ownCities.containsKey(u.pos)) return null;
+    final strike = _strike(u);
+    if (strike != null) return strike;
+    if (!_landing.contains(u.host)) return null;
+    int? best;
+    var bestCost = 1 << 20;
+    for (final n in _w.near[u.pos]) {
+      if (!_w.passable(Domain.land, n) || _w.occupied.contains(n)) continue;
+      if (!_w.landAt(n)!.wantsArmies) continue;
+      final d = _w.toForeignCity[n];
+      final cost = d < 0 ? 1000 : d;
+      if (cost < bestCost) {
+        best = n;
+        bestCost = cost;
+      }
+    }
+    return _move(u, best);
+  }
+
+  Command? _move(Unit u, int? to) => to == null ? null : MoveUnit(u.id, to);
+
+  // -------------------------------------------------------------- Transports
+
+  Command? _transport(Unit ship) {
+    final cargo = _v.routes.cargoCount(ship);
+    final room = _rules.capacity(ship.type, ship.hp) - cargo;
+    final reach = _w.distances([ship.pos], (p) => _w.passable(Domain.sea, p));
+    if (cargo > 0 && !_waitForMore(ship, cargo, room)) {
+      final landing = _landingPlace(ship, reach);
+      if (landing != null) {
+        _claims[ship.id] = landing.land;
+        if (landing.from == ship.pos) {
+          _landing.add(ship.id);
+          return null;
+        }
+        return _move(ship, _w.stepTo(ship, (p) => p == landing.from));
+      }
+      return _exploreSea(ship, reach);
+    }
+    if (cargo > 0) return null;
+    final pickup = _pickup(ship, reach);
+    if (pickup != null) {
+      _claims[ship.id] = pickup;
+      if (pickup == ship.pos) return null;
+      return _move(ship, _w.stepTo(ship, (p) => p == pickup));
+    }
+    return _exploreSea(ship, reach);
+  }
+
+  /// Whether more armies will soon board here.
+  bool _waitForMore(Unit ship, int cargo, int room) {
+    if (room <= 0) return false;
+    final inPort = _v.ownCities.containsKey(ship.pos);
+    bool isComing(Unit u, int within) =>
+        _idle.contains(u.id) &&
+        u.host == null &&
+        _grid.distance(u.pos, ship.pos) <= within;
+    if (_v.units.values.any((u) => isComing(u, 1))) return true;
+    if (!inPort || cargo >= 4) return false;
+    if (_v.units.values.any((u) => isComing(u, 6))) return true;
+    // A single army takes a city only every other time.
+    return cargo == 1 &&
+        _v.ownCities.values.any(
+          (c) =>
+              c.production == UnitType.army &&
+              _grid.distance(c.pos, ship.pos) <= 6,
+        );
+  }
+
+  /// The best field at sea to land from and the land next to it.
+  ({int from, int land})? _landingPlace(Unit ship, List<int> reach) {
+    ({int from, int land})? best;
+    var bestCost = 1 << 20;
+    final claimedLands = <int, int>{};
+    for (final e in _claims.entries) {
+      if (e.key == ship.id || _v.units[e.key]?.type != UnitType.transport) {
+        continue;
+      }
+      claimedLands.update(_w.landOf[e.value], (n) => n + 1, ifAbsent: () => 1);
+    }
+    for (var pos = 0; pos < reach.length; pos++) {
+      final sailing = reach[pos];
+      if (sailing < 0 || _v.terrain[pos] != Terrain.sea) continue;
+      if (sailing ~/ 2 >= bestCost) continue;
+      if (sailing > 0 && _w.occupied.contains(pos)) continue;
+      for (final n in _w.near[pos]) {
+        final land = _w.landAt(n);
+        if (land == null || !land.wantsArmies) continue;
+        final int march;
+        if (_w.isForeignCity(n)) {
+          march = 0;
+        } else if (_w.passable(Domain.land, n) && !_w.occupied.contains(n)) {
+          final d = _w.toForeignCity[n];
+          march = d < 0 ? 12 : d;
+        } else {
+          continue;
+        }
+        final others = claimedLands[_w.landOf[n]] ?? 0;
+        final cost = sailing ~/ 2 + march + 10 * others;
+        if (cost < bestCost) {
+          bestCost = cost;
+          best = (from: pos, land: n);
+        }
+      }
+    }
+    return best;
+  }
+
+  /// Where the most idle armies wait without going too far.
+  int? _pickup(Unit ship, List<int> reach) {
+    final waiting = <int, int>{};
+    for (final id in _idle) {
+      final u = _v.units[id];
+      if (u == null || u.host != null) continue;
+      final ports = _w.landAt(u.pos)!.ports;
+      if (ports.isNotEmpty) {
+        final port = ports.reduce(
+          (a, b) =>
+              _grid.distance(a, u.pos) <= _grid.distance(b, u.pos) ? a : b,
+        );
+        waiting.update(port, (n) => n + 1, ifAbsent: () => 1);
+      } else {
+        for (final n in _w.near[u.pos]) {
+          if (_v.terrain[n] == Terrain.sea &&
+              (n == ship.pos || !_w.occupied.contains(n))) {
+            waiting.update(n, (c) => c + 1, ifAbsent: () => 1);
+          }
+        }
+      }
+    }
+    int? best;
+    var bestCost = 1 << 20;
+    for (final MapEntry(key: pos, value: armies) in waiting.entries) {
+      if (reach[pos] < 0) continue;
+      final others = _claimed(ship.id, (p) => _grid.distance(p, pos) <= 1);
+      final cost = reach[pos] ~/ 2 - 3 * _min(armies, 6) + 12 * others;
+      if (cost < bestCost) {
+        bestCost = cost;
+        best = pos;
+      }
+    }
+    if (best != null) return best;
+    // Nobody waits yet: be ready where armies are built.
+    if (_v.ownCities.containsKey(ship.pos)) return null;
+    if (_v.terrain.contains(null)) return null;
+    for (final c in _v.ownCities.keys) {
+      if (reach[c] >= 0 && (best == null || reach[c] < reach[best])) best = c;
+    }
+    return best;
+  }
+
+  /// Sails to the nearest place with something to discover.
+  Command? _exploreSea(Unit ship, List<int> reach) {
+    int? target;
+    var best = 1 << 20;
+    for (var pos = 0; pos < reach.length; pos++) {
+      if (reach[pos] <= 0 || reach[pos] >= best) continue;
+      if (_w.occupied.contains(pos) || !_w.bordersUnknown(pos)) continue;
+      final cost =
+          reach[pos] +
+          15 * _claimed(ship.id, (p) => _grid.distance(p, pos) <= 5);
+      if (cost < best) {
+        best = cost;
+        target = pos;
+      }
+    }
+    if (target == null) return null;
+    _claims[ship.id] = target;
+    return _move(ship, _w.stepTo(ship, (p) => p == target));
+  }
+
+  // ---------------------------------------------------------------- Warships
+
+  int _value(UnitType t) => t == UnitType.transport ? 45 : _rules[t].buildTime;
+
+  /// What an attack brings on average; negative if it costs more.
+  double _gain(Unit u, UnitType enemy) {
+    final p = winChance(_rules, u.type, u.hp, enemy);
+    return p * _value(enemy) - (1 - p) * _value(u.type) * 0.8;
+  }
+
+  Command? _warship(Unit u) {
+    final stats = _rules[u.type];
+    final reach = _w.distances([u.pos], (p) => _w.passable(Domain.sea, p));
+    final inPort = _v.ownCities.containsKey(u.pos);
+
+    int? prey;
+    var bestWorth = 0.0;
+    for (final pos in _v.contacts) {
+      final type = _v.sightings[pos]!.type;
+      if (_v.knownCities.containsKey(pos)) continue;
+      if (!_rules.canAttack(u.type, type)) continue;
+      var steps = -1;
+      for (final n in _w.near[pos]) {
+        if (reach[n] >= 0 && (steps < 0 || reach[n] < steps)) steps = reach[n];
+      }
+      if (steps < 0 || steps > 10) continue;
+      final worth = _gain(u, type) / (steps + 2);
+      if (worth > bestWorth) {
+        bestWorth = worth;
+        prey = pos;
+      }
+    }
+    if (prey != null) {
+      _claims[u.id] = prey;
+      return _move(u, _w.stepTo(u, (p) => p == prey));
+    }
+    if (u.hp < stats.hp && (inPort || u.hp * 2 <= stats.hp)) {
+      if (inPort) return null;
+      return _move(u, _w.stepTo(u, _v.ownCities.containsKey));
+    }
+    final explore = _exploreSea(u, reach);
+    if (explore != null) return explore;
+    // Lie in wait off an enemy port.
+    int? post;
+    var best = 1 << 20;
+    for (final e in _v.knownCities.entries) {
+      if (e.value == null || e.value == _v.player) continue;
+      for (final n in _w.near[e.key]) {
+        if (_v.terrain[n] != Terrain.sea || reach[n] < 0) continue;
+        if (n != u.pos && _w.occupied.contains(n)) continue;
+        final cost =
+            reach[n] + 20 * _claimed(u.id, (p) => _grid.distance(p, n) <= 2);
+        if (cost < best) {
+          best = cost;
+          post = n;
+        }
+      }
+    }
+    if (post == null) return null;
+    _claims[u.id] = post;
+    return post == u.pos ? null : _move(u, _w.stepTo(u, (p) => p == post));
+  }
+
+  // ---------------------------------------------------------------- Fighters
+
+  Command? _fighter(Unit u) {
+    final stats = _rules[u.type];
+    final atBase = _v.ownCities.containsKey(u.pos);
+    if (atBase && u.fuel! < stats.fuel!) return null; // Refuels overnight.
+    final range = u.movesLeft + (u.fuel! - 1) * stats.speed;
+    int home(int pos) => _v.ownCities.keys.fold(
+      1 << 20,
+      (best, c) => _min(best, _grid.distance(pos, c)),
+    );
+    bool free(int pos) =>
+        !_v.contacts.contains(pos) &&
+        !_w.isForeignCity(pos) &&
+        (u.movesLeft > 1 || !_w.occupied.contains(pos));
+    int? towards(int target) {
+      int? best;
+      for (final n in _w.near[u.pos]) {
+        if (n != target && !free(n)) continue;
+        if (best == null ||
+            _grid.distance(n, target) < _grid.distance(best, target)) {
+          best = n;
+        }
+      }
+      return best;
+    }
+
+    // Attack what endangers a city or is worth the risk.
+    int? prey;
+    var bestWorth = 0.0;
+    for (final pos in _v.contacts) {
+      if (_v.knownCities.containsKey(pos)) continue;
+      final d = _grid.distance(u.pos, pos);
+      if (d > range) continue;
+      final type = _v.sightings[pos]!.type;
+      final danger =
+          type == UnitType.army &&
+          _v.ownCities.keys.any((c) => _grid.distance(c, pos) <= 3);
+      final worth = (_gain(u, type) + (danger ? 12 : 0)) / (d + 2);
+      if (worth > bestWorth) {
+        bestWorth = worth;
+        prey = pos;
+      }
+    }
+    if (prey != null) return _move(u, towards(prey));
+
+    // Fly where the most can be seen while the way back is safe.
+    int? next;
+    var mostSeen = 0;
+    for (final n in _w.near[u.pos]) {
+      if (!free(n) || home(n) > range - 2) continue;
+      final seen = _w.near[n].where(_w.isUnknown).length;
+      if (seen > mostSeen) {
+        mostSeen = seen;
+        next = n;
+      }
+    }
+    if (next != null) return MoveUnit(u.id, next);
+    int? target;
+    var best = 1 << 20;
+    for (var pos = 0; pos < _grid.size; pos++) {
+      if (_w.isUnknown(pos) || !_w.bordersUnknown(pos)) continue;
+      final d = _grid.distance(u.pos, pos);
+      if (d == 0 || d >= best || d + home(pos) > range - 2) continue;
+      final cost = d + 10 * _claimed(u.id, (p) => _grid.distance(p, pos) <= 5);
+      if (cost < best) {
+        best = cost;
+        target = pos;
+      }
+    }
+    if (target != null) {
+      _claims[u.id] = target;
+      return _move(u, towards(target));
+    }
+
+    // Raid an enemy city, even without a way back.
+    int? raid;
+    for (final e in _v.knownCities.entries) {
+      if (e.value == null || e.value == _v.player) continue;
+      final d = _grid.distance(u.pos, e.key);
+      if (d <= range && (raid == null || d < _grid.distance(u.pos, raid))) {
+        raid = e.key;
+      }
+    }
+    if (raid != null) return _move(u, towards(raid));
+
+    // Move on to the base closest to something interesting.
+    int interest(int base) {
+      var near = 1 << 20;
+      for (var pos = 0; pos < _grid.size; pos++) {
+        final enemy = _w.isForeignCity(pos) && _v.knownCities[pos] != null;
+        if (enemy || _w.isUnknown(pos)) {
+          near = _min(near, _grid.distance(base, pos));
+        }
+      }
+      return near;
+    }
+
+    int? base;
+    var bestBase = 1 << 20;
+    for (final c in _v.ownCities.keys) {
+      if (_grid.distance(u.pos, c) > range) continue;
+      final cost = interest(c);
+      if (cost < bestBase) {
+        bestBase = cost;
+        base = c;
+      }
+    }
+    if (base == null || base == u.pos) return null;
+    return _move(u, towards(base));
+  }
+}
+
+/// Plays one whole turn of the current player. [onApplied] receives every
+/// step, for example to collect events. Returns the state afterwards.
+GameState playComputerTurn(
+  GameState state,
+  ComputerLevel level, {
+  void Function(Applied step)? onApplied,
+}) {
+  final turn = ComputerTurn(state, level, onApplied: onApplied);
+  while (!turn.isOver) {
+    turn.step();
+  }
+  return turn.state;
+}
+
+/// A turn in single steps, for platforms that must stay responsive.
+class ComputerTurn {
+  ComputerTurn(this.state, ComputerLevel level, {this.onApplied})
+    : player = state.currentPlayer,
+      _turn = state.turn,
+      _computer = ComputerPlayer(level);
+
+  GameState state;
+  final int player;
+  final int _turn;
+  final ComputerPlayer _computer;
+  final void Function(Applied step)? onApplied;
+  int _steps = 0;
+
+  bool get isOver =>
+      state.winner != null ||
+      state.currentPlayer != player ||
+      state.turn != _turn;
+
+  void step() {
+    // Far more than any turn needs: the game must go on in any case.
+    final command = _steps++ < 5000
+        ? _computer.next(viewFor(state, player))
+        : const EndTurn();
+    switch (applyCommand(state, player, command)) {
+      case final Applied result:
+        state = result.state;
+        onApplied?.call(result);
+      case Rejected():
+        _computer.rejected(command);
+    }
+  }
+}

@@ -50,6 +50,12 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     _session.addListener(_changed);
     _events = _session.events.listen(_showNews);
     unawaited(_save());
+    WidgetsBinding.instance.addPostFrameCallback((_) => _open());
+  }
+
+  Future<void> _open() async {
+    await _session.resume();
+    if (mounted && _session.isSolo && _session.locked) await _startTurn();
   }
 
   @override
@@ -313,7 +319,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     await _controller.endTurn(untilEvent: untilEvent);
     if (!mounted || _session.locked || _session.isOver) return;
     // Nobody else had anything to do, so the device stays here.
-    if (_describe(_session.report).isEmpty) {
+    if (!_session.isSolo && _describe(_session.report).isEmpty) {
       _addNews([(text: l.yourTurnAgain(_session.turn), pos: null)]);
     }
     await _startTurn();
@@ -374,6 +380,9 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     // While the device is passed on, nothing of the game exists on screen.
     if (_session.locked) {
+      if (_session.busy) return const _ThinkingScreen();
+      // A single player needs no handover; the turn starts in a moment.
+      if (_session.isSolo) return const Scaffold();
       return _HandoverScreen(
         name: _session.names[_session.view.player],
         color: colorOf(_session.view.player),
@@ -381,11 +390,11 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
         onStart: _startTurn,
       );
     }
-    final winner = _session.view.winner;
-    if (winner != null && !_resultClosed) {
+    if (_session.isOver && !_resultClosed) {
+      final winner = _session.humanWon! ? _session.view.winner : null;
       return _ResultScreen(
-        name: _session.names[winner],
-        color: colorOf(winner),
+        name: winner == null ? null : _session.names[winner],
+        color: colorOf(winner ?? _session.view.player),
         turn: _session.view.turn,
         onShowMap: () => setState(() => _resultClosed = true),
       );
@@ -397,6 +406,13 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
           child: MapView(controller: _controller, camera: _camera),
         ),
         Positioned(left: 8, right: 8, top: 8, child: _newsList()),
+        if (_session.busy)
+          const Positioned(
+            left: 0,
+            right: 0,
+            top: 0,
+            child: LinearProgressIndicator(),
+          ),
       ],
     );
     final panel = UnitPanel(
@@ -506,6 +522,20 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   );
 }
 
+/// Hides the map between two humans while the computers move.
+class _ThinkingScreen extends StatelessWidget {
+  const _ThinkingScreen();
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    body: _Centered([
+      const CircularProgressIndicator(),
+      const SizedBox(height: 24),
+      Text(AppLocalizations.of(context).computerThinking),
+    ]),
+  );
+}
+
 class _HandoverScreen extends StatelessWidget {
   const _HandoverScreen({
     required this.name,
@@ -555,7 +585,8 @@ class _ResultScreen extends StatelessWidget {
     required this.onShowMap,
   });
 
-  final String name;
+  /// Null if no human won.
+  final String? name;
   final Color color;
   final int turn;
   final VoidCallback onShowMap;
@@ -566,15 +597,22 @@ class _ResultScreen extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     return Scaffold(
       body: _Centered([
-        Icon(Icons.emoji_events, size: 72, color: color),
+        Icon(
+          name == null ? Icons.flag : Icons.emoji_events,
+          size: 72,
+          color: color,
+        ),
         const SizedBox(height: 24),
         Text(
-          l.gameWon(name),
+          name == null ? l.defeat : l.gameWon(name!),
           style: text.displaySmall,
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 8),
-        Text(l.gameWonDetail(turn), textAlign: TextAlign.center),
+        Text(
+          name == null ? l.defeatDetail(turn) : l.gameWonDetail(turn),
+          textAlign: TextAlign.center,
+        ),
         const SizedBox(height: 40),
         FilledButton(
           onPressed: () => Navigator.maybePop(context),

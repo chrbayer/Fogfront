@@ -1,5 +1,6 @@
 import 'package:empire_app/session/game_session.dart';
 import 'package:empire_app/session/save_store.dart';
+import 'package:empire_ai/empire_ai.dart';
 import 'package:empire_core/empire_core.dart';
 
 class MemoryStorage implements TextStorage {
@@ -15,8 +16,13 @@ class MemoryStorage implements TextStorage {
   Future<void> remove(String key) async => values.remove(key);
 }
 
-LocalSession newSession({int players = 2, int seed = 0}) => LocalSession.start(
+LocalSession newSession({
+  int players = 2,
+  int seed = 0,
+  List<ComputerLevel?>? computers,
+}) => LocalSession.start(
   id: 'test',
+  computers: computers,
   names: ['Anna', 'Ben', 'Cleo', 'Dora'].take(players).toList(),
   state: newGame(
     GameConfig(

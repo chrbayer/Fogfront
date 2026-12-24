@@ -1,7 +1,10 @@
 import 'dart:async';
 
+import 'package:empire_ai/empire_ai.dart';
 import 'package:empire_core/empire_core.dart';
 import 'package:flutter/foundation.dart';
+
+import 'computers.dart';
 
 /// A running game as the interface sees it, no matter where it is played.
 ///
@@ -16,6 +19,9 @@ abstract class GameSession extends ChangeNotifier {
   /// shown then.
   bool get locked;
 
+  /// True while computer players are thinking. No commands are possible then.
+  bool get busy;
+
   /// What happened to the player since their last turn and during this one.
   List<GameEvent> get report;
 
@@ -29,19 +35,28 @@ abstract class GameSession extends ChangeNotifier {
   Future<void> unlock();
 }
 
-/// A game on this device, passed from player to player.
+/// A game on this device: humans take turns with it, computers play in between.
 class LocalSession extends GameSession {
   LocalSession.start({
     required this.id,
     required this.names,
-    required GameState state,
-  }) : _state = state,
-       _pending = [for (final _ in names) []],
-       _viewer = state.currentPlayer;
+    required this._state,
+    List<ComputerLevel?>? computers,
+  }) : computers = computers ?? List.filled(names.length, null),
+       _pending = [for (final _ in names) []] {
+    _viewer = _nextHuman();
+  }
 
   LocalSession.fromJson(Map<String, dynamic> j)
     : id = j['id'] as String,
       names = (j['names'] as List).cast<String>(),
+      computers = [
+        // Missing in games from before there were computer players.
+        for (final level
+            in j['computers'] as List? ??
+                List.filled((j['names'] as List).length, null))
+          level == null ? null : ComputerLevel.values.byName(level as String),
+      ],
       _state = GameState.fromJson(j['state'] as Map<String, dynamic>),
       _pending = [
         for (final list in j['pending'] as List)
@@ -50,13 +65,16 @@ class LocalSession extends GameSession {
               GameEvent.fromJson(e as Map<String, dynamic>),
           ],
       ] {
-    _viewer = _state.currentPlayer;
-    _locked = _state.winner == null;
+    _viewer = _nextHuman();
+    _locked = !isOver;
   }
 
   final String id;
   @override
   final List<String> names;
+
+  /// Null for every human.
+  final List<ComputerLevel?> computers;
 
   GameState _state;
 
@@ -64,16 +82,29 @@ class LocalSession extends GameSession {
   final List<List<GameEvent>> _pending;
   late int _viewer;
   bool _locked = true;
+  bool _busy = false;
+  bool _disposed = false;
   List<GameEvent> _report = const [];
   PlayerView? _view;
   final _events = StreamController<List<GameEvent>>.broadcast(sync: true);
 
   int get turn => _state.turn;
-  bool get isOver => _state.winner != null;
+
+  /// Whether somebody won or no human is left.
+  bool get isOver => _state.winner != null || !hasHumans(_state, computers);
+
+  /// With a single human the device never changes hands.
+  bool get isSolo => computers.where((c) => c == null).length == 1;
+
+  /// Whether the winner is a human. Null while the game goes on.
+  bool? get humanWon => isOver
+      ? _state.winner != null && computers[_state.winner!] == null
+      : null;
 
   Map<String, dynamic> toJson() => {
     'id': id,
     'names': names,
+    'computers': [for (final c in computers) c?.name],
     'state': _state.toJson(),
     'pending': [
       for (final list in _pending) [for (final e in list) e.toJson()],
@@ -87,14 +118,28 @@ class LocalSession extends GameSession {
   bool get locked => _locked;
 
   @override
+  bool get busy => _busy;
+
+  @override
   List<GameEvent> get report => _report;
 
   @override
   Stream<List<GameEvent>> get events => _events.stream;
 
+  /// The human whose turn it is or will be next; the winner if there is one.
+  int _nextHuman() {
+    final winner = _state.winner;
+    if (winner != null && computers[winner] == null) return winner;
+    for (var i = 0; i < names.length; i++) {
+      final p = (_state.currentPlayer + i) % names.length;
+      if (computers[p] == null && _state.players[p].alive) return p;
+    }
+    return computers.indexOf(null);
+  }
+
   @override
   Future<Violation?> send(Command command) async {
-    if (_locked) return Violation.notYourTurn;
+    if (_locked || _busy) return Violation.notYourTurn;
     switch (applyCommand(_state, _viewer, command)) {
       case Rejected(:final reason):
         return reason;
@@ -102,33 +147,72 @@ class LocalSession extends GameSession {
         final before = _state.turn;
         _state = result.state;
         _view = null;
-        final passedOn = _state.currentPlayer != _viewer;
         // The others may have had nothing to do.
-        final nextTurn = passedOn || _state.turn != before;
+        final nextTurn =
+            _state.currentPlayer != _viewer || _state.turn != before;
         for (var p = 0; p < names.length; p++) {
-          if (p != _viewer || nextTurn) _pending[p].addAll(result.eventsFor(p));
+          if (p != _viewer || nextTurn) _remember(p, result.eventsFor(p));
         }
-        final own = result.eventsFor(_viewer);
-        if (isOver) {
-          _viewer = _state.winner!;
-        } else if (passedOn) {
-          _viewer = _state.currentPlayer;
-          _locked = true;
-          _report = const [];
-        } else if (nextTurn) {
-          _beginTurn();
+        if (nextTurn || isOver) {
+          await _passOn();
         } else {
+          final own = result.eventsFor(_viewer);
           _report = [..._report, ...own];
+          notifyListeners();
+          _events.add(own);
         }
-        notifyListeners();
-        if (!nextTurn) _events.add(own);
         return null;
     }
   }
 
+  void _remember(int player, List<GameEvent> events) {
+    if (computers[player] == null) _pending[player].addAll(events);
+  }
+
+  /// Lets the computers play and hands over to the next human.
+  Future<void> _passOn({bool resuming = false}) async {
+    final previous = _viewer;
+    if (isComputerUp(_state, computers)) {
+      _busy = true;
+      // Whoever is next must not see the map of the previous player.
+      if (!isSolo) _locked = true;
+      notifyListeners();
+      final result = await runComputers((state: _state, levels: computers));
+      if (_disposed) return;
+      _busy = false;
+      _state = result.state;
+      _view = null;
+      for (var p = 0; p < names.length; p++) {
+        _remember(p, result.events[p]);
+      }
+    }
+    if (isOver) {
+      _locked = false;
+      // Nobody left to win: show the last player their own map.
+      if (humanWon!) _viewer = _state.winner!;
+      _report = List.of(_pending[_viewer]);
+    } else {
+      _viewer = _state.currentPlayer;
+      _locked = resuming || _viewer != previous;
+      if (_locked) {
+        _report = const [];
+      } else {
+        _beginTurn();
+      }
+    }
+    _view = null;
+    if (!_disposed) notifyListeners();
+  }
+
+  /// Continues a game in which a computer has to move first.
+  Future<void> resume() async {
+    if (_busy || !isComputerUp(_state, computers)) return;
+    await _passOn(resuming: true);
+  }
+
   @override
   Future<void> unlock() async {
-    if (!_locked) return;
+    if (!_locked || _busy) return;
     _locked = false;
     _beginTurn();
     notifyListeners();
@@ -141,7 +225,7 @@ class LocalSession extends GameSession {
       _state = result.state;
       _view = null;
       for (var p = 0; p < names.length; p++) {
-        _pending[p].addAll(result.eventsFor(p));
+        _remember(p, result.eventsFor(p));
       }
     }
     _report = List.of(_pending[_viewer]);
@@ -150,6 +234,7 @@ class LocalSession extends GameSession {
 
   @override
   void dispose() {
+    _disposed = true;
     _events.close();
     super.dispose();
   }

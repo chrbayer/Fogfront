@@ -1,0 +1,184 @@
+import 'package:empire_core/empire_core.dart';
+
+/// Neighbours of every field. Built once per game, because path searches ask
+/// for them all the time.
+List<List<int>> neighborTable(Grid grid) => [
+  for (var pos = 0; pos < grid.size; pos++)
+    grid.neighbors(pos).toList(growable: false),
+];
+
+/// A connected piece of known land.
+class Landmass {
+  /// Known cities that belong to someone else or nobody.
+  int foreignCities = 0;
+
+  /// Whether an army could still discover something here.
+  bool unexplored = false;
+
+  /// Enemy land units in sight.
+  int enemies = 0;
+
+  /// Own armies on the ground.
+  final armies = <Unit>[];
+  final ports = <int>[];
+
+  /// Own armies that can soon reach a foreign city.
+  int attackers = 0;
+
+  /// How many armies to send against one city.
+  int perCity = 3;
+
+  /// Armies that have something to do here.
+  int get need => foreignCities * perCity + (unexplored ? 2 : 0) + enemies;
+  bool get wantsArmies =>
+      foreignCities * perCity + enemies > attackers ||
+      (unexplored && armies.length < 2);
+}
+
+/// What a computer player concludes from its view.
+class World {
+  World(this.view, this.near) {
+    _findLand();
+  }
+
+  final PlayerView view;
+  final List<List<int>> near;
+
+  /// Index into [lands] for known land, otherwise -1.
+  late final List<int> landOf;
+  final lands = <Landmass>[];
+
+  /// Fields taken by own units, outside of cities.
+  late final Set<int> occupied = {
+    for (final u in view.units.values)
+      if (u.host == null && !view.knownCities.containsKey(u.pos)) u.pos,
+  };
+
+  /// Steps an army needs to the nearest foreign city, or -1.
+  late final List<int> toForeignCity = distances([
+    for (final c in view.knownCities.keys)
+      if (isForeignCity(c)) c,
+  ], (pos) => isLand(pos) && !isForeignCity(pos));
+
+  Grid get grid => view.grid;
+
+  bool isLand(int pos) => view.terrain[pos] == Terrain.land;
+  bool isUnknown(int pos) => view.terrain[pos] == null;
+  bool isForeignCity(int pos) =>
+      view.knownCities.containsKey(pos) && !view.ownCities.containsKey(pos);
+  bool bordersUnknown(int pos) => near[pos].any(isUnknown);
+
+  bool isAttacker(Unit army) {
+    final steps = toForeignCity[army.pos];
+    return steps >= 0 && steps <= 12;
+  }
+
+  Landmass? landAt(int pos) => landOf[pos] < 0 ? null : lands[landOf[pos]];
+
+  void _findLand() {
+    landOf = List.filled(grid.size, -1);
+    for (var start = 0; start < grid.size; start++) {
+      if (landOf[start] >= 0 || !isLand(start)) continue;
+      final land = Landmass(), id = lands.length;
+      lands.add(land);
+      landOf[start] = id;
+      final queue = [start];
+      for (var head = 0; head < queue.length; head++) {
+        final pos = queue[head];
+        if (isForeignCity(pos)) {
+          land.foreignCities++;
+        } else if (!land.unexplored && bordersUnknown(pos)) {
+          land.unexplored = true;
+        }
+        if (view.ownCities.containsKey(pos) && view.isCoastal(pos)) {
+          land.ports.add(pos);
+        }
+        if (view.contacts.contains(pos) &&
+            view.rules[view.sightings[pos]!.type].domain == Domain.land) {
+          land.enemies++;
+        }
+        for (final n in near[pos]) {
+          if (landOf[n] < 0 && isLand(n)) {
+            landOf[n] = id;
+            queue.add(n);
+          }
+        }
+      }
+    }
+    final total = view.units.values.where((u) => u.type == UnitType.army);
+    // Whoever has plenty attacks with more.
+    final perCity = 3 + total.length ~/ 25;
+    for (final land in lands) {
+      land.perCity = perCity;
+    }
+    for (final u in total) {
+      if (u.host != null) continue;
+      final land = landAt(u.pos)!;
+      land.armies.add(u);
+      if (isAttacker(u)) land.attackers++;
+    }
+  }
+
+  /// Whether a unit of [domain] may stand on [pos], own units aside.
+  bool passable(Domain domain, int pos) {
+    final terrain = view.terrain[pos];
+    if (terrain == null || view.contacts.contains(pos)) return false;
+    if (view.knownCities.containsKey(pos)) {
+      return view.ownCities.containsKey(pos);
+    }
+    return switch (domain) {
+      Domain.air => true,
+      Domain.land => terrain == Terrain.land,
+      Domain.sea => terrain == Terrain.sea,
+    };
+  }
+
+  /// Steps from the nearest of [from] to every field, or -1.
+  List<int> distances(Iterable<int> from, bool Function(int) passable) {
+    final result = List.filled(grid.size, -1);
+    final queue = <int>[];
+    for (final pos in from) {
+      result[pos] = 0;
+      queue.add(pos);
+    }
+    for (var head = 0; head < queue.length; head++) {
+      final pos = queue[head];
+      for (final n in near[pos]) {
+        if (result[n] >= 0 || !passable(n)) continue;
+        result[n] = result[pos] + 1;
+        queue.add(n);
+      }
+    }
+    return result;
+  }
+
+  /// The first step of [unit] towards the nearest [goal], or null. A goal may
+  /// be a field the unit can only attack. Walks around own units if possible.
+  int? stepTo(Unit unit, bool Function(int) goal) {
+    final domain = view.rules[unit.type].domain;
+    for (final around in const [true, false]) {
+      final first = List.filled(grid.size, -1);
+      first[unit.pos] = unit.pos;
+      final queue = [unit.pos];
+      for (var head = 0; head < queue.length; head++) {
+        final pos = queue[head];
+        for (final n in near[pos]) {
+          if (first[n] >= 0) continue;
+          final isGoal = goal(n);
+          if (!isGoal &&
+              (!passable(domain, n) || (around && occupied.contains(n)))) {
+            continue;
+          }
+          first[n] = pos == unit.pos ? n : first[pos];
+          if (isGoal) {
+            final step = first[n];
+            // Behind an own unit: wait until it has moved on.
+            return occupied.contains(step) ? null : step;
+          }
+          queue.add(n);
+        }
+      }
+    }
+    return null;
+  }
+}

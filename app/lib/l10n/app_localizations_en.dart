@@ -19,8 +19,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get savedGames => 'Saved games';
 
   @override
-  String get noSavedGames =>
-      'No games yet. Start one and pass the device around.';
+  String get noSavedGames => 'No games yet.';
 
   @override
   String turnN(int n) {
@@ -360,6 +359,34 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get skipIdleHint =>
       'While a player has no units and all their cities are building';
+
+  @override
+  String get human => 'Human';
+
+  @override
+  String get computerEasy => 'Easy';
+
+  @override
+  String get computerNormal => 'Normal';
+
+  @override
+  String computerN(int n) {
+    return 'Computer $n';
+  }
+
+  @override
+  String get needsHuman => 'At least one human has to play.';
+
+  @override
+  String get computerThinking => 'The computer is playing …';
+
+  @override
+  String get defeat => 'Defeat';
+
+  @override
+  String defeatDetail(int n) {
+    return 'No human player is left in turn $n.';
+  }
 
   @override
   String get report => 'Report';

@@ -1,6 +1,8 @@
+import 'package:empire_ai/empire_ai.dart';
 import 'package:empire_app/main.dart';
 import 'package:empire_app/map/map_view.dart';
 import 'package:empire_app/screens/game_screen.dart';
+import 'package:empire_app/session/computers.dart';
 import 'package:empire_app/session/save_store.dart';
 import 'package:empire_core/empire_core.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -145,6 +147,41 @@ void main() {
     expect(find.byType(MapView), findsOneWidget);
   });
 
+  testWidgets('a single player never hands over the device', (tester) async {
+    runComputers = playComputersInSteps;
+    tester.view
+      ..physicalSize = const Size(320, 568)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final store = SaveStore(MemoryStorage());
+    await store.save(newSession(computers: [null, ComputerLevel.normal]));
+    await tester.pumpWidget(
+      EmpireApp(store: store, locale: const Locale('de')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Anna, Ben'));
+    await tester.pumpAndSettle();
+    expect(find.text('Zug beginnen'), findsNothing);
+    await tester.tap(find.byType(MapView));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Armee'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Zug beenden'));
+    await tester.pumpAndSettle();
+    expect(find.text('Anna · Zug 7'), findsOneWidget);
+    expect(find.text('Gebaut: Armee'), findsOneWidget);
+    await tester.tapAt(const Offset(160, 20));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(PopupMenuButton<VoidCallback>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Aufgeben'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Aufgeben'));
+    await tester.pumpAndSettle();
+    expect(find.text('Niederlage'), findsOneWidget);
+  });
+
   // Overflowing layouts make these tests fail.
   for (final (name, size, scale) in [
     ('small phone', const Size(320, 568), 1.0),
@@ -187,6 +224,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(TextField), findsNWidgets(3));
     await tester.enterText(find.byType(TextField).first, 'Kim');
+    // The second player becomes a human, the third stays a computer.
+    await tester.tap(find.byKey(const ValueKey('kind1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Mensch').last);
+    await tester.pumpAndSettle();
     await tester.runAsync(() async {
       await tester.tap(find.text('Spiel starten'));
       await Future<void>.delayed(const Duration(seconds: 2));

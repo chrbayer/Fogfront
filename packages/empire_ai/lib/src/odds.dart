@@ -1,0 +1,26 @@
+import 'package:empire_core/empire_core.dart';
+
+/// Chance from 0 to 1 that [attacker] with [hp] beats a [defender], which is
+/// assumed to be undamaged unless [defenderHp] says otherwise.
+double winChance(
+  RuleSet rules,
+  UnitType attacker,
+  int hp,
+  UnitType defender, [
+  int? defenderHp,
+]) {
+  int hits(int points, int damage) => (points + damage - 1) ~/ damage;
+  final toWin = hits(defenderHp ?? rules[defender].hp, rules[attacker].damage);
+  final toLose = hits(hp, rules[defender].damage);
+  final p = rules.hitChanceFor(attacker, defender) / 100;
+  // row[l]: chance to win with l hits left to lose and w left to win.
+  var row = [0.0, for (var l = 1; l <= toLose; l++) 1.0];
+  for (var w = 1; w <= toWin; w++) {
+    final next = List.filled(toLose + 1, 0.0);
+    for (var l = 1; l <= toLose; l++) {
+      next[l] = p * row[l] + (1 - p) * next[l - 1];
+    }
+    row = next;
+  }
+  return row[toLose];
+}

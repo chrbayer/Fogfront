@@ -33,6 +33,15 @@ class UnitPanel extends StatelessWidget {
     builder: (context, _) {
       if (controller.session.locked) return const SizedBox();
       final l = AppLocalizations.of(context);
+      if (controller.session.busy) {
+        return Material(
+          color: Theme.of(context).colorScheme.surfaceContainer,
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Text(l.computerThinking, textAlign: TextAlign.center),
+          ),
+        );
+      }
       final unit = controller.selected;
       final waiting = controller.waiting.length;
       return Material(

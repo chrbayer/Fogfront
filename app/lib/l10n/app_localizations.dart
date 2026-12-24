@@ -116,7 +116,7 @@ abstract class AppLocalizations {
   /// No description provided for @noSavedGames.
   ///
   /// In en, this message translates to:
-  /// **'No games yet. Start one and pass the device around.'**
+  /// **'No games yet.'**
   String get noSavedGames;
 
   /// No description provided for @turnN.
@@ -622,6 +622,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'While a player has no units and all their cities are building'**
   String get skipIdleHint;
+
+  /// No description provided for @human.
+  ///
+  /// In en, this message translates to:
+  /// **'Human'**
+  String get human;
+
+  /// No description provided for @computerEasy.
+  ///
+  /// In en, this message translates to:
+  /// **'Easy'**
+  String get computerEasy;
+
+  /// No description provided for @computerNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal'**
+  String get computerNormal;
+
+  /// No description provided for @computerN.
+  ///
+  /// In en, this message translates to:
+  /// **'Computer {n}'**
+  String computerN(int n);
+
+  /// No description provided for @needsHuman.
+  ///
+  /// In en, this message translates to:
+  /// **'At least one human has to play.'**
+  String get needsHuman;
+
+  /// No description provided for @computerThinking.
+  ///
+  /// In en, this message translates to:
+  /// **'The computer is playing …'**
+  String get computerThinking;
+
+  /// No description provided for @defeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Defeat'**
+  String get defeat;
+
+  /// No description provided for @defeatDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'No human player is left in turn {n}.'**
+  String defeatDetail(int n);
 
   /// No description provided for @report.
   ///

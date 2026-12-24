@@ -1,6 +1,8 @@
 import 'dart:convert';
 
+import 'package:empire_ai/empire_ai.dart';
 import 'package:empire_app/game_controller.dart';
+import 'package:empire_app/session/game_session.dart';
 import 'package:empire_app/session/save_store.dart';
 import 'package:empire_core/empire_core.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -87,6 +89,84 @@ void main() {
       }
     }
     expect(discovered, greaterThan(10));
+  });
+
+  group('computer players', () {
+    Future<void> build(LocalSession s) async {
+      for (final c in s.view.ownCities.values) {
+        if (c.production == null) {
+          await s.send(SetProduction(c.pos, UnitType.army));
+        }
+      }
+    }
+
+    test('move in the background while nothing else is possible', () async {
+      final s = newSession(computers: [null, ComputerLevel.normal]);
+      expect(s.isSolo, isTrue);
+      await s.unlock();
+      await build(s);
+      final done = s.send(const EndTurn());
+      expect((s.busy, s.locked), (true, false));
+      expect(await s.send(const EndTurn()), Violation.notYourTurn);
+      await done;
+      expect((s.busy, s.locked, s.view.player), (false, false, 0));
+      expect(s.view.isMyTurn, isTrue);
+      expect(s.turn, 7);
+    });
+
+    test('hide the map between two humans', () async {
+      final s = newSession(
+        players: 3,
+        computers: [null, ComputerLevel.easy, null],
+      );
+      await s.unlock();
+      await build(s);
+      final done = s.send(const EndTurn());
+      expect((s.busy, s.locked), (true, true));
+      await done;
+      expect((s.busy, s.locked, s.view.player), (false, true, 2));
+    });
+
+    test('continue after the app was closed during their turn', () async {
+      final s = newSession(
+        players: 3,
+        computers: [ComputerLevel.normal, null, ComputerLevel.easy],
+      );
+      final json = jsonEncode(s.toJson());
+      final loaded = LocalSession.fromJson(
+        jsonDecode(json) as Map<String, dynamic>,
+      );
+      expect(loaded.computers, s.computers);
+      await loaded.resume();
+      expect(
+        (loaded.view.player, loaded.locked, loaded.busy),
+        (1, true, false),
+      );
+      await loaded.unlock();
+      expect(loaded.view.isMyTurn, isTrue);
+      // Nobody but humans can read a report.
+      expect((loaded.toJson()['pending'] as List).first, isEmpty);
+    });
+
+    test('win or go on alone when the last human gives up', () async {
+      final s = newSession(
+        players: 3,
+        computers: [null, ComputerLevel.normal, ComputerLevel.normal],
+      );
+      await s.unlock();
+      await s.send(const Resign());
+      expect((s.isOver, s.humanWon, s.busy), (true, false, false));
+      expect(s.view.player, 0);
+    });
+
+    test('games from before still load', () {
+      final json = newSession().toJson()..remove('computers');
+      final s = LocalSession.fromJson(
+        jsonDecode(jsonEncode(json)) as Map<String, dynamic>,
+      );
+      expect(s.computers, [null, null]);
+      expect(s.isSolo, isFalse);
+    });
   });
 
   test('saved games are listed, damaged ones cannot be loaded', () async {

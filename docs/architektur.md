@@ -42,6 +42,19 @@ viewFor(Zustand, Spieler) -> Spielersicht
 - Ereignisse entstehen getrennt je Spieler und enthalten nur, was dieser wissen darf. Einheitennummern werden je Spieler gezählt, damit sie nichts verraten.
 - App und KI arbeiten nur mit der Spielersicht, nie mit dem vollen Zustand.
 
+## Computergegner
+
+`ComputerPlayer.next(Spielersicht) -> Befehl`, wiederholt bis `EndTurn`.
+
+- Die KI kennt nur die Spielersicht, schummelt also nicht, und hält sich an dieselben Regeln.
+- Sie merkt sich zwischen zwei Zügen nichts. Spielstände brauchen keine Zusatzdaten, und der Server kann sie jederzeit einen Spieler übernehmen lassen.
+- Sie spielt deterministisch: gleiche Lage, gleicher Zug.
+- Aufgaben entstehen je Landmasse: Wo fremde Städte sind, werden Armeen gebraucht; überzählige sammeln sich an der Küste und werden verschifft.
+- Stufe *Leicht*: Einheiten außer Jägern setzen in rund 40 % der Züge aus, keine Kriegsschiffe.
+- Hat sie keine Stadt mehr und keine Aussicht auf eine, gibt sie auf.
+- Träger baut sie nicht, Transporter fahren ohne Geleitschutz.
+- `packages/empire_ai/tool/arena.dart` lässt Stufen gegeneinander antreten.
+
 ## Spielmodi
 
 Alle Modi nutzen dieselbe Schnittstelle `GameSession`: Sicht abonnieren, Befehl senden.
@@ -75,7 +88,7 @@ Lokale Modi laufen vollständig offline.
 
 ## App
 
-- `GameSession` ist die Schnittstelle zum Spiel, `LocalSession` die Umsetzung für Hotseat. `GameController` enthält Auswahl und Tipp-Logik, die Bildschirme zeigen nur an.
+- `GameSession` ist die Schnittstelle zum Spiel, `LocalSession` die Umsetzung für alle Spiele auf einem Gerät. `GameController` enthält Auswahl und Tipp-Logik, die Bildschirme zeigen nur an.
 - Hat sonst niemand etwas zu tun, bleibt derselbe Spieler ohne Übergabe dran. Das Überspringen selbst entscheidet der Regelkern (`_playedAlone`).
 - Während der Übergabe ist die Sitzung gesperrt, und die Karte wird gar nicht erst aufgebaut.
 - Gespeichert wird automatisch: nach jedem Zug, kurz nach jedem Befehl und wenn die App in den Hintergrund geht. Ablage über `shared_preferences`.
@@ -85,7 +98,8 @@ Lokale Modi laufen vollständig offline.
 - Karte als eigene, gekachelte Zeichenfläche mit Zoom und Verschieben; nur der sichtbare Ausschnitt wird gezeichnet.
 - Hoch- und Querformat, Touch zuerst. Maus und Tastatur auf Desktop und Web.
 - Oberfläche von Anfang an übersetzbar, zuerst Deutsch und Englisch.
-- Die KI rechnet nativ in einem Isolate. Im Web gibt es keine Isolates, dort rechnet sie in kleinen Schritten.
+- Die KI rechnet nativ in einem Isolate. Im Web gibt es keine Isolates, dort rechnet sie in kleinen Schritten (`app/lib/session/computers.dart`).
+- Spielt nur ein Mensch mit, entfällt der Sperrbildschirm.
 
 ## F-Droid
 
@@ -113,7 +127,7 @@ Lokale Modi laufen vollständig offline.
 
 1. **Regelkern** *(fertig)*: Karte, Einheiten, Bewegung, Kampf, Produktion, Sicht; KI-freie Partie per Test spielbar
 2. **App mit Hotseat** *(fertig)*: auf Android spielbar, mit Speichern und Laden
-3. **Einzelspieler:** erste KI
+3. **Einzelspieler** *(fertig)*: Computergegner in zwei Stufen, auch gemischt mit mehreren Menschen
 4. **Online:** Konten, Einladungen, Live-Partien
 5. **Asynchron:** Fristen und Benachrichtigungen
 6. **Feinschliff:** Web, Linux, Windows, Vorbereitung für F-Droid

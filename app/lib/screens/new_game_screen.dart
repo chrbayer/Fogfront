@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:empire_ai/empire_ai.dart';
 import 'package:empire_core/empire_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
@@ -38,6 +39,12 @@ class NewGameScreen extends StatefulWidget {
 class _NewGameScreenState extends State<NewGameScreen> {
   final _names = [
     for (var i = 0; i < GameState.maxPlayers; i++) TextEditingController(),
+  ];
+
+  /// Null for a human.
+  final List<ComputerLevel?> _computers = [
+    null,
+    for (var i = 1; i < GameState.maxPlayers; i++) ComputerLevel.normal,
   ];
   int _players = 2;
   _MapSize _size = _MapSize.medium;
@@ -79,17 +86,65 @@ class _NewGameScreenState extends State<NewGameScreen> {
         names: [
           for (var i = 0; i < _players; i++)
             _names[i].text.trim().isEmpty
-                ? l.playerN(i + 1)
+                ? _defaultName(l, i)
                 : _names[i].text.trim(),
         ],
+        computers: _computers.take(_players).toList(),
         state: state,
       ),
     );
   }
 
+  String _defaultName(AppLocalizations l, int player) =>
+      _computers[player] == null
+      ? l.playerN(player + 1)
+      : l.computerN(player + 1);
+
+  Widget _player(AppLocalizations l, int i) => Row(
+    children: [
+      Expanded(
+        flex: 3,
+        child: TextField(
+          controller: _names[i],
+          maxLength: 20,
+          textCapitalization: TextCapitalization.words,
+          decoration: InputDecoration(
+            counterText: '',
+            border: const OutlineInputBorder(),
+            hintText: _defaultName(l, i),
+            prefixIcon: Icon(Icons.flag, color: playerColors[i]),
+          ),
+        ),
+      ),
+      const SizedBox(width: 8),
+      Expanded(
+        flex: 2,
+        child: DropdownButtonFormField<ComputerLevel?>(
+          key: ValueKey('kind$i'),
+          initialValue: _computers[i],
+          isExpanded: true,
+          decoration: const InputDecoration(border: OutlineInputBorder()),
+          items: [
+            for (final (level, text) in [
+              (null, l.human),
+              (ComputerLevel.easy, l.computerEasy),
+              (ComputerLevel.normal, l.computerNormal),
+            ])
+              DropdownMenuItem(
+                value: level,
+                child: Text(text, overflow: TextOverflow.ellipsis),
+              ),
+          ],
+          onChanged: (level) => setState(() => _computers[i] = level),
+        ),
+      ),
+    ],
+  );
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    final hasHuman = _computers.take(_players).contains(null);
     Widget heading(String text) => Padding(
       padding: const EdgeInsets.only(top: 24, bottom: 8),
       child: Text(text, style: Theme.of(context).textTheme.titleMedium),
@@ -116,15 +171,15 @@ class _NewGameScreenState extends State<NewGameScreen> {
                 for (var i = 0; i < _players; i++)
                   Padding(
                     padding: const EdgeInsets.only(top: 12),
-                    child: TextField(
-                      controller: _names[i],
-                      maxLength: 20,
-                      textCapitalization: TextCapitalization.words,
-                      decoration: InputDecoration(
-                        counterText: '',
-                        border: const OutlineInputBorder(),
-                        hintText: l.playerN(i + 1),
-                        prefixIcon: Icon(Icons.flag, color: playerColors[i]),
+                    child: _player(l, i),
+                  ),
+                if (!hasHuman)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 12),
+                    child: Text(
+                      l.needsHuman,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
                       ),
                     ),
                   ),
@@ -167,7 +222,7 @@ class _NewGameScreenState extends State<NewGameScreen> {
                 ),
                 const SizedBox(height: 16),
                 FilledButton(
-                  onPressed: _busy ? null : _start,
+                  onPressed: _busy || !hasHuman ? null : _start,
                   style: FilledButton.styleFrom(
                     minimumSize: const Size.fromHeight(56),
                   ),
