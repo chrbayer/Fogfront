@@ -1,0 +1,23 @@
+name: empire_server
+description: Online games without accounts.
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  crypto: ^3.0.8
+  empire_ai:
+    path: ../packages/empire_ai
+  empire_core:
+    path: ../packages/empire_core
+  empire_protocol:
+    path: ../packages/empire_protocol
+  shelf: ^1.4.3
+  shelf_static: ^1.2.1
+  sqlite3: ^3.9.4
+
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.25.0

@@ -1,0 +1,188 @@
+import 'dart:convert';
+
+import 'package:crypto/crypto.dart';
+import 'package:empire_core/empire_core.dart';
+import 'package:empire_protocol/empire_protocol.dart';
+import 'package:sqlite3/sqlite3.dart';
+
+import 'seat.dart';
+
+/// One game as it is stored.
+class GameRecord {
+  GameRecord({
+    required this.id,
+    required this.status,
+    required this.code,
+    required this.request,
+    required this.seats,
+    this.state,
+    this.deadline,
+  });
+
+  final int id;
+  GameStatus status;
+
+  /// Null once nobody can join any more.
+  String? code;
+
+  /// Without the password.
+  final GameRequest request;
+  final List<Seat> seats;
+  GameState? state;
+  DateTime? deadline;
+}
+
+/// All games in one SQLite file.
+class Store {
+  Store(String path) : _db = sqlite3.open(path) {
+    _db.execute('PRAGMA journal_mode = WAL');
+    _db.execute('PRAGMA foreign_keys = ON');
+    final version = _db.userVersion;
+    if (version > 1) {
+      throw StateError('$path was written by a newer version of the server');
+    }
+    if (version == 0) {
+      _db.execute('''
+        CREATE TABLE games (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          status TEXT NOT NULL,
+          code TEXT UNIQUE,
+          request TEXT NOT NULL,
+          seats TEXT NOT NULL,
+          state TEXT,
+          deadline INTEGER,
+          updated INTEGER NOT NULL
+        );
+        CREATE INDEX games_deadline ON games (deadline);
+        CREATE TABLE tickets (
+          hash TEXT PRIMARY KEY,
+          game INTEGER NOT NULL REFERENCES games (id) ON DELETE CASCADE,
+          seat INTEGER NOT NULL,
+          UNIQUE (game, seat)
+        ) WITHOUT ROWID;
+        PRAGMA user_version = 1;
+      ''');
+    }
+  }
+
+  final Database _db;
+
+  void close() => _db.close();
+
+  int create(GameRequest request, String code, List<Seat> seats) {
+    _db.execute(
+      'INSERT INTO games (status, code, request, seats, updated) '
+      'VALUES (?, ?, ?, ?, ?)',
+      [
+        GameStatus.lobby.name,
+        code,
+        jsonEncode({...request.toJson(), 'password': ''}),
+        _seats(seats),
+        _now,
+      ],
+    );
+    return _db.lastInsertRowId;
+  }
+
+  GameRecord? load(int id) {
+    final rows = _db.select('SELECT * FROM games WHERE id = ?', [id]);
+    if (rows.isEmpty) return null;
+    final row = rows.first;
+    Map<String, dynamic> map(Object? text) =>
+        jsonDecode(text as String) as Map<String, dynamic>;
+    return GameRecord(
+      id: id,
+      status: GameStatus.values.byName(row['status'] as String),
+      code: row['code'] as String?,
+      request: GameRequest.fromJson(map(row['request'])),
+      seats: [
+        for (final s in jsonDecode(row['seats'] as String) as List)
+          Seat.fromJson(s as Map<String, dynamic>),
+      ],
+      state: row['state'] == null
+          ? null
+          : GameState.fromJson(map(row['state'])),
+      deadline: switch (row['deadline']) {
+        null => null,
+        final ms => DateTime.fromMillisecondsSinceEpoch(ms as int),
+      },
+    );
+  }
+
+  void save(GameRecord game) => _db.execute(
+    'UPDATE games SET status = ?, code = ?, seats = ?, state = ?, '
+    'deadline = ?, updated = ? WHERE id = ?',
+    [
+      game.status.name,
+      game.code,
+      _seats(game.seats),
+      game.state == null ? null : jsonEncode(game.state!.toJson()),
+      game.deadline?.millisecondsSinceEpoch,
+      _now,
+      game.id,
+    ],
+  );
+
+  void delete(int id) => _db.execute('DELETE FROM games WHERE id = ?', [id]);
+
+  int? gameByCode(String code) =>
+      _firstInt('SELECT id FROM games WHERE code = ?', [code]);
+
+  /// Waiting and running games.
+  int get openGames =>
+      _firstInt("SELECT count(*) FROM games WHERE status != 'finished'")!;
+
+  List<int> get running =>
+      _ints("SELECT id FROM games WHERE status = 'running'");
+
+  List<int> get overdue =>
+      _ints('SELECT id FROM games WHERE deadline <= ?', [_now]);
+
+  /// Games nobody has touched for a long time.
+  List<int> get abandoned {
+    int before(int days) => _now - Duration(days: days).inMilliseconds;
+    return _ints(
+      "SELECT id FROM games WHERE status = 'lobby' AND updated < ? "
+      "OR status = 'finished' AND updated < ? "
+      "OR status = 'running' AND updated < ?",
+      [before(7), before(30), before(90)],
+    );
+  }
+
+  // Only hashes are stored: whoever reads the file cannot play for others.
+  // Tickets are long random texts, so a fast hash is enough.
+  static String _hash(String ticket) =>
+      sha256.convert(utf8.encode(ticket)).toString();
+
+  /// Replaces the ticket the seat had before.
+  void setTicket(int game, int seat, String ticket) => _db.execute(
+    'INSERT OR REPLACE INTO tickets (hash, game, seat) VALUES (?, ?, ?)',
+    [_hash(ticket), game, seat],
+  );
+
+  void removeTicket(int game, int seat) => _db.execute(
+    'DELETE FROM tickets WHERE game = ? AND seat = ?',
+    [game, seat],
+  );
+
+  ({int game, int seat})? findTicket(String ticket) {
+    final rows = _db.select('SELECT game, seat FROM tickets WHERE hash = ?', [
+      _hash(ticket),
+    ]);
+    return rows.isEmpty
+        ? null
+        : (game: rows.first['game'] as int, seat: rows.first['seat'] as int);
+  }
+
+  static String _seats(List<Seat> seats) =>
+      jsonEncode([for (final s in seats) s.toJson()]);
+
+  static int get _now => DateTime.now().millisecondsSinceEpoch;
+
+  int? _firstInt(String sql, [List<Object?> args = const []]) =>
+      _ints(sql, args).firstOrNull;
+
+  List<int> _ints(String sql, [List<Object?> args = const []]) => [
+    for (final row in _db.select(sql, args)) row.values.first as int,
+  ];
+}

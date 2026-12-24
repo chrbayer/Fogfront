@@ -1,0 +1,495 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:empire_core/empire_core.dart';
+import 'package:empire_protocol/client.dart';
+import 'package:empire_server/empire_server.dart';
+import 'package:sqlite3/sqlite3.dart';
+import 'package:test/test.dart';
+
+/// A player with a connection, as the app would have.
+class Player {
+  Player(Uri server, this.ticket)
+    : connection = GameConnection(
+        server,
+        ticket,
+        retryAfter: const Duration(milliseconds: 20),
+      ) {
+    connection.messages.listen((m) {
+      switch (m) {
+        case InfoMessage():
+          info = m.info;
+        case StateMessage():
+          info = m.info;
+          state = m;
+        case _:
+      }
+      _changed.add(null);
+    });
+    connection.changes.listen((_) => _changed.add(null));
+    addTearDown(connection.close);
+  }
+
+  final String ticket;
+  final GameConnection connection;
+  final _changed = StreamController<void>.broadcast();
+  GameInfo? info;
+  StateMessage? state;
+
+  PlayerView get view => state!.view;
+
+  Future<void> until(bool Function() condition) async {
+    final limit = DateTime.now().add(const Duration(seconds: 10));
+    while (!condition()) {
+      final left = limit.difference(DateTime.now());
+      await _changed.stream.first.timeout(left);
+    }
+  }
+
+  Future<void> untilMyTurn() =>
+      until(() => state != null && (view.isMyTurn || view.winner != null));
+
+  /// Gives every idle city and unit something to do and ends the turn.
+  Future<void> playTurn() async {
+    await untilMyTurn();
+    for (final c in view.ownCities.values.toList()) {
+      if (c.production == null) {
+        await connection.send(SetProduction(c.pos, UnitType.army));
+      }
+    }
+    for (final u in view.units.values.toList()) {
+      if (u.order == null) {
+        await connection.send(SetOrder(u.id, const Explore()));
+      }
+    }
+    expect(await connection.send(const EndTurn()), isNull);
+  }
+}
+
+void main() {
+  late Directory folder;
+
+  setUp(() => folder = Directory.systemTemp.createTempSync('empire'));
+  tearDown(() => folder.deleteSync(recursive: true));
+
+  Future<(EmpireServer, ServerApi)> start({
+    String password = '',
+    int maxGames = 200,
+    String? web,
+    int port = 0,
+    Duration grace = const Duration(hours: 1),
+  }) async {
+    final server = await EmpireServer.start(
+      ServerConfig(
+        port: port,
+        database: '${folder.path}/empire.db',
+        password: password,
+        maxGames: maxGames,
+        web: web,
+        graceAfterStart: grace,
+      ),
+    );
+    addTearDown(server.stop);
+    final api = ServerApi(Uri.parse('http://127.0.0.1:${server.port}/'));
+    addTearDown(api.close);
+    return (server, api);
+  }
+
+  GameRequest request({
+    List<SeatKind> others = const [SeatKind.open],
+    int? limit,
+    String password = '',
+  }) => GameRequest(
+    name: 'Anna',
+    others: others,
+    width: 30,
+    height: 24,
+    landPercent: 50,
+    skipIdle: false,
+    limitSeconds: limit,
+    password: password,
+  );
+
+  Matcher refuses(ServerError error) =>
+      throwsA(isA<ServerException>().having((e) => e.error, 'error', error));
+
+  Future<GameInfo?> info(ServerApi api, String ticket) async =>
+      (await api.status([ticket])).single;
+
+  /// A running game of two humans.
+  Future<(Player, Player)> pair(ServerApi api, {int? limit}) async {
+    final anna = Player(api.server, await api.create(request(limit: limit)));
+    await anna.until(() => anna.info != null);
+    final ben = Player(api.server, await api.join(anna.info!.code!, 'Ben'));
+    await anna.untilMyTurn();
+    await ben.until(() => ben.state != null);
+    return (anna, ben);
+  }
+
+  test('a game starts as soon as everyone has joined', () async {
+    final (_, api) = await start();
+    final ticket = await api.create(
+      request(others: [SeatKind.open, SeatKind.easy, SeatKind.open]),
+    );
+    final lobby = (await info(api, ticket))!;
+    expect(lobby.status, GameStatus.lobby);
+    expect(lobby.code, matches(RegExp(r'^[A-Z2-9]{6}$')));
+
+    final ben = await api.join(lobby.code!.toLowerCase(), ' Ben ');
+    expect((await info(api, ben))!.names, ['Anna', 'Ben', 'Computer 3', '']);
+    final cleo = await api.join(lobby.code!, 'Cleo');
+    final running = (await info(api, cleo))!;
+    expect(running.status, GameStatus.running);
+    expect(running.code, isNull);
+    expect(running.seat, 3);
+    expect({ticket, ben, cleo}, hasLength(3));
+    await expectLater(
+      api.join(lobby.code!, 'Dora'),
+      refuses(ServerError.unknownCode),
+    );
+  });
+
+  test('computers take open seats if the creator starts early', () async {
+    final (_, api) = await start();
+    final ticket = await api.create(
+      request(others: [SeatKind.open, SeatKind.open]),
+    );
+    final code = (await info(api, ticket))!.code!;
+    final ben = await api.join(code, 'Ben');
+    await expectLater(api.start(ben), refuses(ServerError.notAllowed));
+    await api.start(ticket);
+    final running = (await info(api, ticket))!;
+    expect(running.seats.last.kind, SeatKind.normal);
+    expect(running.names, ['Anna', 'Ben', 'Computer 3']);
+    await expectLater(api.start(ticket), refuses(ServerError.tooLate));
+    await expectLater(api.leave(ben), refuses(ServerError.tooLate));
+  });
+
+  test('players may leave before the start', () async {
+    final (_, api) = await start();
+    final ticket = await api.create(
+      request(others: [SeatKind.open, SeatKind.open]),
+    );
+    final code = (await info(api, ticket))!.code!;
+    final ben = await api.join(code, 'Ben');
+    await api.leave(ben);
+    expect(await info(api, ben), isNull);
+    expect((await info(api, ticket))!.seats[1].kind, SeatKind.open);
+    await api.leave(ticket);
+    expect(await info(api, ticket), isNull);
+    await expectLater(api.join(code, 'Ben'), refuses(ServerError.unknownCode));
+  });
+
+  test('two players take turns and see only their own side', () async {
+    final (_, api) = await start();
+    final (anna, ben) = await pair(api);
+    expect(ben.view.isMyTurn, isFalse);
+    expect(await ben.connection.send(const EndTurn()), Violation.notYourTurn);
+    final theirs = ben.view.ownCities.keys.single;
+    expect(anna.view.ownCities.keys, isNot(contains(theirs)));
+    expect(anna.view.terrain, contains(null));
+    expect(
+      await anna.connection.send(SetProduction(theirs, UnitType.army)),
+      Violation.unknownCity,
+    );
+    for (var i = 0; i < 12; i++) {
+      await anna.playTurn();
+      await ben.playTurn();
+    }
+    await anna.untilMyTurn();
+    expect(anna.view.turn, 13);
+    expect(anna.view.units, isNotEmpty);
+    expect(ben.view.units.values.every((u) => u.owner == 1), isTrue);
+  });
+
+  test('a report covers everything since the end of the last turn', () async {
+    final (_, api) = await start();
+    final (anna, ben) = await pair(api);
+    while (anna.state!.report.whereType<UnitBuilt>().isEmpty) {
+      await anna.playTurn();
+      await ben.playTurn();
+      await anna.untilMyTurn();
+      expect(anna.view.turn, lessThan(12));
+    }
+    // It is still there on another device, and gone after the turn.
+    final other = Player(api.server, anna.ticket);
+    await other.until(() => other.state != null);
+    expect(other.state!.report.whereType<UnitBuilt>(), hasLength(1));
+    await anna.until(() => anna.connection.error != null);
+    expect(anna.connection.error, ServerError.replaced);
+    await other.playTurn();
+    await other.until(() => !other.view.isMyTurn);
+    expect(other.state!.report.whereType<UnitBuilt>(), isEmpty);
+  });
+
+  test('computers move by themselves', () async {
+    final (_, api) = await start();
+    final ticket = await api.create(
+      request(others: [SeatKind.easy, SeatKind.normal]),
+    );
+    await api.start(ticket);
+    final anna = Player(api.server, ticket);
+    for (var i = 1; i <= 20; i++) {
+      await anna.until(() => anna.state != null && anna.view.turn == i);
+      await anna.playTurn();
+    }
+  });
+
+  test('resigning ends the game for both', () async {
+    final (_, api) = await start();
+    final (anna, ben) = await pair(api);
+    // Allowed outside the own turn as well.
+    expect(await ben.connection.send(const Resign()), isNull);
+    await anna.until(() => anna.info!.status == GameStatus.finished);
+    expect(anna.view.winner, 0);
+    await ben.until(() => ben.info!.status == GameStatus.finished);
+    expect(ben.view.alive, [true, false]);
+  });
+
+  test('a game survives a restart with every single command', () async {
+    final (server, api) = await start();
+    final (anna, ben) = await pair(api);
+    final city = anna.view.ownCities.keys.single;
+    await anna.connection.send(SetProduction(city, UnitType.fighter));
+    final port = server.port;
+    await server.stop();
+    await anna.until(() => !anna.connection.online);
+    // Given while the server is away, carried out later.
+    final pending = anna.connection.send(const EndTurn());
+    await start(port: port);
+    expect(await pending, isNull);
+    await ben.untilMyTurn();
+    await anna.until(() => anna.connection.online && !anna.view.isMyTurn);
+    expect(anna.view.ownCities[city]!.production, UnitType.fighter);
+  });
+
+  test('a repeated command is carried out only once', () async {
+    final (_, api) = await start();
+    final (anna, ben) = await pair(api);
+    await anna.connection.close();
+    final socket = await WebSocket.connect(
+      '${api.server.resolve('api/play')}'.replaceFirst('http', 'ws'),
+    );
+    addTearDown(socket.close);
+    socket
+      ..add(
+        '{"t":"hello","version":$protocolVersion,"ticket":"${anna.ticket}"}',
+      )
+      ..add('{"t":"command","id":"x","command":{"cmd":"endTurn"}}')
+      ..add('{"t":"command","id":"x","command":{"cmd":"endTurn"}}');
+    final results = await socket
+        .where((m) => (m as String).contains('"t":"result"'))
+        .take(2)
+        .toList();
+    expect(results.toSet(), {'{"t":"result","id":"x","violation":null}'});
+    await ben.untilMyTurn();
+    expect(ben.view.turn, 1);
+  });
+
+  group('time', () {
+    Future<void> expire(EmpireServer server) async {
+      // The limit is at least ten seconds; tests move the clock instead.
+      final db = sqlite3.open('${folder.path}/empire.db');
+      db.execute('UPDATE games SET deadline = 1 WHERE deadline IS NOT NULL');
+      db.close();
+    }
+
+    test('passes only in games with a limit', () async {
+      final (_, api) = await start();
+      final (anna, _) = await pair(api);
+      expect(anna.info!.remainingSeconds, isNull);
+      final (cleo, _) = await pair(api, limit: 3600);
+      expect(cleo.info!.remainingSeconds, inInclusiveRange(3590, 3600));
+    });
+
+    test('runs out, and the computer takes over until the return', () async {
+      var (server, api) = await start(grace: Duration.zero);
+      final port = server.port;
+      final (anna, ben) = await pair(api, limit: 3600);
+      await ben.connection.close();
+      for (var missed = 1; missed <= 3; missed++) {
+        await anna.playTurn();
+        await anna.until(() => anna.info!.currentPlayer == 1);
+        await server.stop();
+        await expire(server);
+        (server, _) = await start(port: port, grace: Duration.zero);
+        await anna.untilMyTurn();
+        await anna.until(() => anna.view.turn == missed + 1);
+        expect(anna.info!.seats[1].missed, missed);
+        expect(anna.info!.seats[1].away, missed == 3);
+        expect(
+          anna.state!.notices.map((n) => n.kind),
+          contains(NoticeKind.missedTurn),
+        );
+      }
+      // Turns no longer wait for Ben.
+      await anna.playTurn();
+      await anna.until(() => anna.view.turn == 5 && anna.view.isMyTurn);
+
+      final again = Player(api.server, ben.ticket);
+      await again.until(() => again.state != null);
+      expect(again.info!.seats[1].away, isTrue);
+      again.connection.back();
+      await again.until(() => !again.info!.seats[1].away);
+      await anna.playTurn();
+      await again.untilMyTurn();
+      expect(again.view.turn, 5);
+    });
+
+    test('a game without anybody present waits', () async {
+      var (server, api) = await start(grace: Duration.zero);
+      final port = server.port;
+      final ticket = await api.create(
+        request(others: [SeatKind.normal], limit: 3600),
+      );
+      await api.start(ticket);
+      for (var i = 0; i < 3; i++) {
+        await server.stop();
+        await expire(server);
+        (server, api) = await start(port: port, grace: Duration.zero);
+        while ((await info(api, ticket))!.seats[0].missed == i) {
+          await Future<void>.delayed(const Duration(milliseconds: 100));
+        }
+      }
+      final waiting = (await info(api, ticket))!;
+      expect(waiting.seats[0].away, isTrue);
+      expect(waiting.remainingSeconds, isNull);
+      expect(waiting.status, GameStatus.running);
+      final anna = Player(api.server, ticket);
+      await anna.until(() => anna.state != null);
+      anna.connection.back();
+      await anna.untilMyTurn();
+      await anna.until(() => anna.info!.remainingSeconds != null);
+    });
+
+    test('is granted after the server was down', () async {
+      var (server, api) = await start();
+      final port = server.port;
+      final (anna, _) = await pair(api, limit: 24 * 3600);
+      await server.stop();
+      await expire(server);
+      (server, api) = await start(port: port);
+      final now = (await info(api, anna.ticket))!;
+      expect(now.seats[0].missed, 0);
+      expect(now.remainingSeconds, greaterThan(3500));
+    });
+  });
+
+  test('a lost ticket is replaced for all to see', () async {
+    final (_, api) = await start();
+    final (anna, ben) = await pair(api);
+    await expectLater(
+      api.replaceTicket(ben.ticket, 0),
+      refuses(ServerError.notAllowed),
+    );
+    await expectLater(
+      api.replaceTicket(anna.ticket, 0),
+      refuses(ServerError.badRequest),
+    );
+    final fresh = await api.replaceTicket(anna.ticket, 1);
+    await ben.until(() => ben.connection.error != null);
+    expect(ben.connection.error, ServerError.unknownTicket);
+    final again = Player(api.server, fresh);
+    await again.until(() => again.state != null);
+    expect(again.view.player, 1);
+    for (final p in [anna, again]) {
+      await p.until(() => p.state!.notices.isNotEmpty);
+      expect(p.state!.notices.single.kind, NoticeKind.newTicket);
+      expect(p.state!.notices.single.seat, 1);
+    }
+  });
+
+  test('tickets are not readable in the database', () async {
+    final (server, api) = await start();
+    final ticket = await api.create(request());
+    await server.stop();
+    final bytes = [
+      for (final f in folder.listSync().whereType<File>())
+        String.fromCharCodes(f.readAsBytesSync()),
+    ].join();
+    expect(bytes, contains('Anna'));
+    expect(bytes, isNot(contains(ticket)));
+  });
+
+  group('protection', () {
+    test('a password for creating, but not for joining', () async {
+      final (_, api) = await start(password: 'secret');
+      expect(await api.needsPassword(), isTrue);
+      await expectLater(
+        api.create(request()),
+        refuses(ServerError.wrongPassword),
+      );
+      final ticket = await api.create(request(password: 'secret'));
+      await api.join((await info(api, ticket))!.code!, 'Ben');
+    });
+
+    test('guessing codes is stopped', () async {
+      final (_, api) = await start();
+      for (var i = 0; i < 10; i++) {
+        await expectLater(
+          api.join('AAAAAA', 'Eve'),
+          refuses(ServerError.unknownCode),
+        );
+      }
+      await expectLater(
+        api.join('AAAAAA', 'Eve'),
+        refuses(ServerError.tooManyAttempts),
+      );
+    });
+
+    test('the number of games is limited', () async {
+      final (_, api) = await start(maxGames: 1);
+      await api.create(request());
+      await expectLater(api.create(request()), refuses(ServerError.serverFull));
+    });
+
+    test('nonsense is refused', () async {
+      final (_, api) = await start();
+      for (final bad in [
+        request(others: []),
+        request(others: List.filled(4, SeatKind.open)),
+        request(limit: 1),
+      ]) {
+        await expectLater(api.create(bad), refuses(ServerError.badRequest));
+      }
+      final client = HttpClient();
+      addTearDown(() => client.close(force: true));
+      for (final body in ['', 'x', '[]', '{}', '{"version":0}', 'x' * 99999]) {
+        final request = await client.postUrl(api.server.resolve('api/create'));
+        request.write(body);
+        final response = await request.close();
+        expect(
+          response.statusCode,
+          400,
+          reason: body.substring(0, body.length.clamp(0, 9)),
+        );
+        await response.drain<void>();
+      }
+      final player = Player(api.server, 'x' * 32);
+      await player.until(() => player.connection.error != null);
+      expect(player.connection.error, ServerError.unknownTicket);
+    });
+  });
+
+  test('the web app is delivered, but nothing outside of it', () async {
+    final web = Directory('${folder.path}/web')..createSync();
+    File('${web.path}/index.html').writeAsStringSync('<p>Empire</p>');
+    final (_, api) = await start(web: web.path);
+    final client = HttpClient();
+    addTearDown(() => client.close(force: true));
+    Future<int> status(String path) async {
+      final request = await client.getUrl(
+        Uri.parse('http://127.0.0.1:${api.server.port}$path'),
+      );
+      final response = await request.close();
+      await response.drain<void>();
+      return response.statusCode;
+    }
+
+    expect(await status('/'), 200);
+    expect(await status('/api/health'), 200);
+    expect(await status('/../empire.db'), isNot(200));
+    expect(await status('/%2e%2e/empire.db'), isNot(200));
+    expect(await status('/..%2fempire.db'), isNot(200));
+  });
+}

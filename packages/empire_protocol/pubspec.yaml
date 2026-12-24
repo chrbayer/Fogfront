@@ -1,0 +1,17 @@
+name: empire_protocol
+description: Messages between app and server, and the client side of them.
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  empire_core:
+    path: ../empire_core
+  http: ^1.7.0
+  web_socket_channel: ^3.0.3
+
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.25.0

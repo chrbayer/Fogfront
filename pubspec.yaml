@@ -8,3 +8,5 @@ workspace:
   - app
   - packages/empire_ai
   - packages/empire_core
+  - packages/empire_protocol
+  - server

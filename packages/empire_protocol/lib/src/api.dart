@@ -1,0 +1,87 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
+
+import 'messages.dart';
+
+/// The server refused a request.
+class ServerException implements Exception {
+  const ServerException(this.error);
+  final ServerError error;
+  @override
+  String toString() => 'ServerException: ${error.name}';
+}
+
+/// The server cannot be reached, or something else answers at its address.
+class Unreachable implements Exception {
+  const Unreachable();
+}
+
+/// Requests outside of a running game.
+class ServerApi {
+  ServerApi(this.server, {http.Client? client})
+    : _client = client ?? http.Client();
+
+  /// Ends in a slash, see `serverAddress`.
+  final Uri server;
+  final http.Client _client;
+
+  static const _timeout = Duration(seconds: 20);
+
+  /// Whether creating a game takes a password.
+  Future<bool> needsPassword() async =>
+      (await _post('info', {}))['password'] as bool;
+
+  /// Returns the ticket of the creator.
+  Future<String> create(GameRequest request) async =>
+      (await _post('create', request.toJson()))['ticket'] as String;
+
+  /// Returns the ticket of the new player.
+  Future<String> join(String code, String name) async =>
+      (await _post('join', {'code': code, 'name': name}))['ticket'] as String;
+
+  /// Null for tickets the server does not know (any more).
+  Future<List<GameInfo?>> status(List<String> tickets) async => [
+    for (final info
+        in (await _post('status', {'tickets': tickets}))['games'] as List)
+      info == null ? null : GameInfo.fromJson(info as Map<String, dynamic>),
+  ];
+
+  /// Computers take the open seats.
+  Future<void> start(String ticket) => _post('start', {'ticket': ticket});
+
+  /// Leaves a game that has not started. Its creator ends it for all.
+  Future<void> leave(String ticket) => _post('leave', {'ticket': ticket});
+
+  /// Invalidates the ticket of [seat] and returns a new one.
+  Future<String> replaceTicket(String ticket, int seat) async =>
+      (await _post('replace', {'ticket': ticket, 'seat': seat}))['ticket']
+          as String;
+
+  void close() => _client.close();
+
+  Future<Map<String, dynamic>> _post(
+    String action,
+    Map<String, dynamic> body,
+  ) async {
+    final Object? answer;
+    try {
+      final response = await _client
+          .post(
+            server.resolve('api/$action'),
+            headers: {'content-type': 'application/json'},
+            body: jsonEncode({...body, 'version': protocolVersion}),
+          )
+          .timeout(_timeout);
+      answer = jsonDecode(utf8.decode(response.bodyBytes));
+    } on Object {
+      throw const Unreachable();
+    }
+    if (answer is! Map<String, dynamic>) throw const Unreachable();
+    if (answer['error'] case final error?) {
+      throw ServerException(errorByName(error));
+    }
+    return answer;
+  }
+}

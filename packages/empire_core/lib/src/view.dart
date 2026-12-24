@@ -65,6 +65,80 @@ class PlayerView {
     units: units.values.toList(),
   );
 
+  factory PlayerView.fromJson(Map<String, dynamic> j) {
+    List<Map<String, dynamic>> list(String key) =>
+        (j[key] as List).cast<Map<String, dynamic>>();
+    final fields = (j['fields'] as String).codeUnits;
+    final grid = Grid(j['width'] as int, j['height'] as int);
+    if (fields.length != grid.size) {
+      throw const FormatException('Map and size do not match');
+    }
+    return PlayerView._(
+      player: j['player'] as int,
+      rules: RuleSet.byId(j['rules'] as String),
+      grid: grid,
+      turn: j['turn'] as int,
+      currentPlayer: j['current'] as int,
+      winner: j['winner'] as int?,
+      alive: (j['alive'] as List).cast<bool>(),
+      terrain: [
+        for (final c in fields)
+          switch (c - 0x30) {
+            0 => null,
+            1 || 3 => Terrain.sea,
+            2 || 4 => Terrain.land,
+            _ => throw const FormatException('Unknown field'),
+          },
+      ],
+      visible: {
+        for (var i = 0; i < fields.length; i++)
+          if (fields[i] - 0x30 > 2) i,
+      },
+      units: {for (final u in list('units')) u['id'] as int: Unit.fromJson(u)},
+      ownCities: {
+        for (final c in list('ownCities')) c['pos'] as int: City.fromJson(c),
+      },
+      knownCities: {
+        for (final c in list('cities')) c['pos'] as int: c['owner'] as int?,
+      },
+      sightings: {
+        for (final s in list('sightings'))
+          s['pos'] as int: Sighting.fromJson(s),
+      },
+      contacts: {...(j['contacts'] as List).cast<int>()},
+    );
+  }
+
+  /// For sending the view to its player. Fields are digits: 0 unexplored,
+  /// 1 sea, 2 land, and 2 more if the field is in sight.
+  Map<String, dynamic> toJson() => {
+    'player': player,
+    'rules': rules.id,
+    'width': grid.width,
+    'height': grid.height,
+    'turn': turn,
+    'current': currentPlayer,
+    'winner': winner,
+    'alive': alive,
+    'fields': [
+      for (var i = 0; i < terrain.length; i++)
+        switch (terrain[i]) {
+          null => 0,
+          Terrain.sea => visible.contains(i) ? 3 : 1,
+          Terrain.land => visible.contains(i) ? 4 : 2,
+        },
+    ].join(),
+    'units': [for (final u in units.values) u.toJson()],
+    'ownCities': [for (final c in ownCities.values) c.toJson()],
+    'cities': [
+      for (final e in knownCities.entries) {'pos': e.key, 'owner': e.value},
+    ],
+    'sightings': [
+      for (final e in sightings.entries) {'pos': e.key, ...e.value.toJson()},
+    ],
+    'contacts': [...contacts],
+  };
+
   bool isCoastal(int pos) =>
       grid.neighbors(pos).any((n) => terrain[n] == Terrain.sea);
 

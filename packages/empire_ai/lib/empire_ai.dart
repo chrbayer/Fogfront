@@ -2,4 +2,5 @@
 library;
 
 export 'src/computer_player.dart';
+export 'src/match.dart';
 export 'src/odds.dart';

@@ -1,0 +1,77 @@
+/// Settings from the environment, so they fit into any container setup.
+class ServerConfig {
+  const ServerConfig({
+    this.port = 8080,
+    this.database = 'empire.db',
+    this.web,
+    this.password = '',
+    this.maxGames = 200,
+    this.behindProxy = false,
+    this.certificate,
+    this.key,
+    this.graceAfterStart = const Duration(hours: 1),
+  });
+
+  /// Throws a [FormatException] for values that make no sense.
+  factory ServerConfig.fromEnvironment(Map<String, String> env) {
+    String? text(String name) => switch (env['EMPIRE_$name']) {
+      null || '' => null,
+      final value => value,
+    };
+    int number(String name, int fallback) {
+      final value = text(name);
+      if (value == null) return fallback;
+      return switch (int.tryParse(value)) {
+        final n? when n >= 0 => n,
+        _ => throw FormatException('EMPIRE_$name must be a number: $value'),
+      };
+    }
+
+    final certificate = text('TLS_CERT'), key = text('TLS_KEY');
+    if ((certificate == null) != (key == null)) {
+      throw const FormatException(
+        'EMPIRE_TLS_CERT and EMPIRE_TLS_KEY belong together',
+      );
+    }
+    return ServerConfig(
+      port: number('PORT', 8080),
+      database: '${text('DATA') ?? '.'}/empire.db',
+      web: text('WEB'),
+      password: text('PASSWORD') ?? '',
+      maxGames: number('MAX_GAMES', 200),
+      behindProxy: switch (text('BEHIND_PROXY')) {
+        null || 'false' || '0' => false,
+        'true' || '1' => true,
+        final other => throw FormatException(
+          'EMPIRE_BEHIND_PROXY must be true or false: $other',
+        ),
+      },
+      certificate: certificate,
+      key: key,
+    );
+  }
+
+  final int port;
+
+  /// File name, or `:memory:` for tests.
+  final String database;
+
+  /// Folder with the web app, if it is to be delivered as well.
+  final String? web;
+
+  /// Needed to create games. Empty if everyone may.
+  final String password;
+
+  /// Waiting and running games together.
+  final int maxGames;
+
+  /// Whether to believe the client address a proxy reports. Without a proxy
+  /// anybody could make one up.
+  final bool behindProxy;
+  final String? certificate;
+  final String? key;
+
+  /// Nobody loses a turn because the server was down: this much time is left
+  /// at least, unless the limit of the game is shorter.
+  final Duration graceAfterStart;
+}
