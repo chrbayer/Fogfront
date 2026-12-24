@@ -69,14 +69,14 @@ class CitySheet extends StatelessWidget {
                   contentPadding: const EdgeInsets.symmetric(horizontal: 8),
                   leading: UnitBadge(type, color),
                   title: Text(l.unitName(type)),
+                  // Explains the shorter time, which would otherwise look like
+                  // a turn already spent.
+                  subtitle: c.repeats(type) ? Text(l.repeatBuild) : null,
                   selected: c.production == type,
                   trailing: Text(
-                    c.production == type
-                        ? l.turnsLeft(
-                            view.rules.buildTime(type, repeat: c.repeat) -
-                                c.progress,
-                          )
-                        : l.turns(view.rules.buildTime(type, repeat: false)),
+                    c.production == type || c.former?.type == type
+                        ? l.turnsLeft(c.turnsLeft(view.rules, type))
+                        : l.turns(c.turnsLeft(view.rules, type)),
                     style: theme.textTheme.bodyMedium,
                   ),
                   onTap: () {

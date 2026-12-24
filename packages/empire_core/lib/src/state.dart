@@ -71,6 +71,9 @@ class Unit {
   };
 }
 
+/// What a city built before its owner chose something else this turn.
+typedef FormerProduction = ({UnitType type, int progress, bool repeat});
+
 /// A city. Its position is also its identity.
 class City {
   City({
@@ -80,6 +83,7 @@ class City {
     this.progress = 0,
     this.repeat = false,
     this.rallyPoint,
+    this.former,
   });
 
   City.fromJson(Map<String, dynamic> j)
@@ -91,7 +95,20 @@ class City {
       },
       progress = j['progress'] as int,
       repeat = j['repeat'] as bool,
-      rallyPoint = j['rally'] as int?;
+      rallyPoint = j['rally'] as int?,
+      former = switch (j['former']) {
+        {
+          'type': final String type,
+          'progress': final int progress,
+          'repeat': final bool repeat,
+        } =>
+          (
+            type: UnitType.values.byName(type),
+            progress: progress,
+            repeat: repeat,
+          ),
+        _ => null,
+      };
 
   final int pos;
 
@@ -106,6 +123,23 @@ class City {
   bool repeat;
   int? rallyPoint;
 
+  /// Restored if the owner returns to it before the turn ends.
+  FormerProduction? former;
+
+  /// Whether [type] would follow a unit of the same type.
+  bool repeats(UnitType type) =>
+      type == production ? repeat : type == former?.type && former!.repeat;
+
+  /// Turns until a unit of [type] is finished if the city builds it from now on.
+  int turnsLeft(RuleSet rules, UnitType type) {
+    final done = type == production
+        ? progress
+        : type == former?.type
+        ? former!.progress
+        : 0;
+    return rules.buildTime(type, repeat: repeats(type)) - done;
+  }
+
   City clone() => City(
     pos: pos,
     owner: owner,
@@ -113,6 +147,7 @@ class City {
     progress: progress,
     repeat: repeat,
     rallyPoint: rallyPoint,
+    former: former,
   );
 
   Map<String, dynamic> toJson() => {
@@ -122,6 +157,12 @@ class City {
     'progress': progress,
     'repeat': repeat,
     'rally': ?rallyPoint,
+    if (former case final f?)
+      'former': {
+        'type': f.type.name,
+        'progress': f.progress,
+        'repeat': f.repeat,
+      },
   };
 }
 

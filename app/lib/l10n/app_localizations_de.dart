@@ -176,7 +176,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get progressWarning =>
-      'Ein Wechsel verwirft den bisherigen Fortschritt.';
+      'Ein Wechsel verwirft den bisherigen Fortschritt. Bis zum Ende des Zuges kannst du ihn zurücknehmen.';
 
   @override
   String get rallyPoint => 'Sammelpunkt';
@@ -813,4 +813,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get autoCargo => 'Transporter automatisch be- und entladen';
+
+  @override
+  String get repeatBuild => 'Folgebau';
 }

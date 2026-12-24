@@ -370,6 +370,35 @@ void main() {
       expect(g.state.cities[0]!.progress, 0);
     });
 
+    test('a change can be taken back until the turn ends', () {
+      final g = TestGame(coast);
+      City city() => g.state.cities[0]!;
+      g.run(const SetProduction(0, UnitType.army));
+      while (g.state.unitsOf(0).isEmpty) {
+        g.endRound();
+      }
+      expect((city().progress, city().repeat), (0, true));
+      g.endRound();
+      g.endRound();
+      expect(city().turnsLeft(g.state.rules, UnitType.army), 3);
+
+      g.run(const SetProduction(0, UnitType.destroyer));
+      g.run(const SetProduction(0, null));
+      g.run(const SetProduction(0, UnitType.fighter));
+      expect((city().progress, city().repeat), (0, false));
+      expect(city().turnsLeft(g.state.rules, UnitType.army), 3);
+      expect(city().turnsLeft(g.state.rules, UnitType.fighter), 12);
+      g.state = GameState.fromJson(g.state.toJson());
+      g.run(const SetProduction(0, UnitType.army));
+      expect((city().progress, city().repeat), (2, true));
+
+      g.run(const SetProduction(0, UnitType.fighter));
+      g.endRound();
+      expect(city().former, isNull);
+      g.run(const SetProduction(0, UnitType.army));
+      expect((city().progress, city().repeat), (0, false));
+    });
+
     test('inland cities build no ships', () {
       final g = TestGame('0##\n###\n..1');
       g.reject(

@@ -141,10 +141,14 @@ class _Engine {
           _reject(Violation.notCoastal);
         }
         if (c.production != type) {
+          if (c.production case final old? when c.progress > 0 || c.repeat) {
+            c.former = (type: old, progress: c.progress, repeat: c.repeat);
+          }
+          final back = type != null && type == c.former?.type ? c.former : null;
           c
             ..production = type
-            ..progress = 0
-            ..repeat = false;
+            ..progress = back?.progress ?? 0
+            ..repeat = back?.repeat ?? false;
         }
       case SetRallyPoint(:final city, :final to):
         final c = _ownCity(player, city);
@@ -522,6 +526,9 @@ class _Engine {
   // ------------------------------------------------------------------- Turns
 
   void _finishTurn(int player) {
+    for (final c in s.cities.values) {
+      if (c.owner == player) c.former = null;
+    }
     _runOrders(player);
     for (final u in s.unitsOf(player).toList()) {
       if (u.fuel != null) _landOrBurnFuel(u);

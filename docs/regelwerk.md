@@ -68,7 +68,7 @@ Bauzeiten gelten in Zügen.
 - Jede eigene Stadt baut genau einen Einheitentyp. [H]
 - Schiffe können nur Küstenstädte bauen. [A]
 - Folgebauten desselben Typs dauern rund ein Sechstel kürzer. [H] Also 5, 10, 20, 20, 25, 30, 40 und 50 Züge in der Reihenfolge der Tabelle. [A]
-- Ein Wechsel des Typs verwirft den Fortschritt. [A]
+- Ein Wechsel des Typs verwirft den Fortschritt. Wer noch im selben Zug zurückwechselt, behält Fortschritt und Folgebau. [A]
 - Neue und eroberte Städte bauen nichts, bis der Besitzer etwas wählt. [A]
 - Nicht aktiv: Stadteffizienz, Spezialisierung, Produktionsbremse, Nachschub. [H]
 

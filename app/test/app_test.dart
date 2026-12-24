@@ -130,6 +130,35 @@ void main() {
     await tester.pumpAndSettle(const Duration(seconds: 6));
   });
 
+  testWidgets('a repeat build is marked and a change can be taken back', (
+    tester,
+  ) async {
+    await open(tester, armies: 1);
+    await tester.tap(find.text('Zug beginnen'));
+    await tester.pumpAndSettle();
+    if (find.text('Bericht').evaluate().isNotEmpty) {
+      await tester.tapAt(const Offset(200, 100));
+      await tester.pumpAndSettle();
+    }
+    Future<void> openCity() async {
+      await tester.tap(find.byIcon(Icons.location_city));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(ListTile).at(1));
+      await tester.pumpAndSettle();
+      expect(find.text('Produktion'), findsOneWidget);
+    }
+
+    await openCity();
+    expect(find.text('noch 5 Züge'), findsOneWidget);
+    expect(find.text('Folgebau'), findsOneWidget);
+    await tester.tap(find.text('Jäger'));
+    await tester.pumpAndSettle();
+    await openCity();
+    expect(find.text('noch 12 Züge'), findsOneWidget);
+    expect(find.text('noch 5 Züge'), findsOneWidget);
+    expect(find.text('Folgebau'), findsOneWidget);
+  });
+
   testWidgets('idle cities cause a question before the turn ends', (
     tester,
   ) async {

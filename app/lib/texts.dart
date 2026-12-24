@@ -22,6 +22,12 @@ extension GameTexts on AppLocalizations {
     Patrol() => orderPatrol,
   };
 
+  /// How long [city] still needs for [type].
+  String buildStatus(City city, UnitType type, RuleSet rules) => [
+    turnsLeft(city.turnsLeft(rules, type)),
+    if (city.repeats(type)) repeatBuild,
+  ].join(' · ');
+
   String violation(Violation reason) => switch (reason) {
     Violation.noMovesLeft => errNoMoves,
     Violation.impassable => errImpassable,

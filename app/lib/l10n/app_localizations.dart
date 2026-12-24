@@ -374,7 +374,7 @@ abstract class AppLocalizations {
   /// No description provided for @progressWarning.
   ///
   /// In en, this message translates to:
-  /// **'Changing the unit discards the progress so far.'**
+  /// **'Changing discards the progress so far. You can change back until the turn ends.'**
   String get progressWarning;
 
   /// No description provided for @rallyPoint.
@@ -1348,6 +1348,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Load and unload transports automatically'**
   String get autoCargo;
+
+  /// No description provided for @repeatBuild.
+  ///
+  /// In en, this message translates to:
+  /// **'repeat build'**
+  String get repeatBuild;
 }
 
 class _AppLocalizationsDelegate

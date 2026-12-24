@@ -95,7 +95,7 @@
       }
     }
   },
-  "progressWarning": "Changing the unit discards the progress so far.",
+  "progressWarning": "Changing discards the progress so far. You can change back until the turn ends.",
   "rallyPoint": "Rally point",
   "setRallyPoint": "Set rally point",
   "clearRallyPoint": "Remove rally point",
@@ -624,5 +624,6 @@
   "srvOther": "The server could not do this.",
   "seatOut": "Eliminated",
   "landTroops": "Land troops",
-  "autoCargo": "Load and unload transports automatically"
+  "autoCargo": "Load and unload transports automatically",
+  "repeatBuild": "repeat build"
 }

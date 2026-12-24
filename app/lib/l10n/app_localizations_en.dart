@@ -175,7 +175,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get progressWarning =>
-      'Changing the unit discards the progress so far.';
+      'Changing discards the progress so far. You can change back until the turn ends.';
 
   @override
   String get rallyPoint => 'Rally point';
@@ -812,4 +812,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get autoCargo => 'Load and unload transports automatically';
+
+  @override
+  String get repeatBuild => 'repeat build';
 }
