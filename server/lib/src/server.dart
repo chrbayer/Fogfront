@@ -11,6 +11,7 @@ import 'package:shelf_static/shelf_static.dart';
 
 import 'config.dart';
 import 'limiter.dart';
+import 'push.dart';
 import 'room.dart';
 import 'seat.dart';
 import 'store.dart';
@@ -64,6 +65,7 @@ class EmpireServer {
   final _failures = Limiter(10, const Duration(minutes: 10));
   final _created = Limiter(20, const Duration(hours: 1));
   final _random = Random.secure();
+  late final _pusher = Pusher(allowLocal: _config.localPush);
   final List<Timer> _timers = [];
 
   int get port => _http.port;
@@ -81,6 +83,7 @@ class EmpireServer {
       t.cancel();
     }
     await _http.close();
+    _pusher.close();
     await Future.wait([for (final c in _connections.toList()) c.close()]);
     // Lets running commands finish before the file is closed.
     final patience = Stopwatch()..start();
@@ -102,7 +105,11 @@ class EmpireServer {
     if (room == null) {
       final game = _store.load(id);
       if (game == null) return null;
-      room = _rooms[id] = Room(_store, game);
+      room = _rooms[id] = Room(
+        _store,
+        game,
+        onTurn: (seat) => unawaited(_guard('Push', () => _wake(id, seat))),
+      );
     }
     try {
       return await action(room);
@@ -122,6 +129,20 @@ class EmpireServer {
   void _cleanUp() {
     for (final id in _store.abandoned) {
       unawaited(_guard('Game $id', () => _withRoom(id, (r) => r.delete())));
+    }
+  }
+
+  /// Tells the app of a player that their turn has begun.
+  Future<void> _wake(int game, int seat) async {
+    final address = _store.pushAddress(game, seat);
+    if (address == null) return;
+    try {
+      if (!await _pusher.wake(address)) _store.removePush(address);
+    } on IOException catch (e) {
+      // The app also asks from time to time.
+      stderr.writeln('Push: $e');
+    } on TimeoutException {
+      stderr.writeln('Push: no answer');
     }
   }
 
@@ -200,6 +221,7 @@ class EmpireServer {
         'create' => _create(client, body),
         'join' => await _join(client, body),
         'status' => await _status(client, body),
+        'notify' => _notify(body),
         'start' => await _change(
           client,
           body,
@@ -298,6 +320,19 @@ class EmpireServer {
         for (final ticket in tickets) (await _infoFor(ticket))?.toJson(),
       ],
     };
+  }
+
+  /// Where to wake the app when a turn begins; null to stop that.
+  Map<String, dynamic> _notify(Map<String, dynamic> body) {
+    final tickets = (body['tickets'] as List).cast<String>();
+    final address = body['address'] as String?;
+    if (tickets.length > 100 || address != null && !_pusher.accepts(address)) {
+      throw const _Refused(ServerError.badRequest);
+    }
+    for (final ticket in tickets) {
+      _store.setPush(ticket, address);
+    }
+    return {'ok': true};
   }
 
   Future<GameInfo?> _infoFor(String ticket) async {

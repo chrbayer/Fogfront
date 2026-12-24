@@ -9,6 +9,7 @@ class ServerConfig {
     this.behindProxy = false,
     this.certificate,
     this.key,
+    this.localPush = false,
     this.graceAfterStart = const Duration(hours: 1),
   });
 
@@ -27,6 +28,14 @@ class ServerConfig {
       };
     }
 
+    bool flag(String name) => switch (text(name)) {
+      null || 'false' || '0' => false,
+      'true' || '1' => true,
+      final other => throw FormatException(
+        'EMPIRE_$name must be true or false: $other',
+      ),
+    };
+
     final certificate = text('TLS_CERT'), key = text('TLS_KEY');
     if ((certificate == null) != (key == null)) {
       throw const FormatException(
@@ -39,13 +48,8 @@ class ServerConfig {
       web: text('WEB'),
       password: text('PASSWORD') ?? '',
       maxGames: number('MAX_GAMES', 200),
-      behindProxy: switch (text('BEHIND_PROXY')) {
-        null || 'false' || '0' => false,
-        'true' || '1' => true,
-        final other => throw FormatException(
-          'EMPIRE_BEHIND_PROXY must be true or false: $other',
-        ),
-      },
+      behindProxy: flag('BEHIND_PROXY'),
+      localPush: flag('LOCAL_PUSH'),
       certificate: certificate,
       key: key,
     );
@@ -70,6 +74,9 @@ class ServerConfig {
   final bool behindProxy;
   final String? certificate;
   final String? key;
+
+  /// Whether notifications may go through a service in the own network.
+  final bool localPush;
 
   /// Nobody loses a turn because the server was down: this much time is left
   /// at least, unless the limit of the game is shorter.

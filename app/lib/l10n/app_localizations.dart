@@ -1193,6 +1193,36 @@ abstract class AppLocalizations {
   /// **'Remove'**
   String get remove;
 
+  /// No description provided for @alerts.
+  ///
+  /// In en, this message translates to:
+  /// **'Notify me when it is my turn'**
+  String get alerts;
+
+  /// No description provided for @alertsOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get alertsOff;
+
+  /// No description provided for @alertsBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked for this app in the Android settings'**
+  String get alertsBlocked;
+
+  /// No description provided for @alertsPolling.
+  ///
+  /// In en, this message translates to:
+  /// **'Checks about every 15 minutes, less often while the phone is idle. An app like ntfy makes it immediate.'**
+  String get alertsPolling;
+
+  /// No description provided for @alertsPush.
+  ///
+  /// In en, this message translates to:
+  /// **'Immediately through {app}'**
+  String alertsPush(String app);
+
   /// No description provided for @refresh.
   ///
   /// In en, this message translates to:

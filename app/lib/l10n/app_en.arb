@@ -590,6 +590,18 @@
   "removeGame": "Remove from list",
   "removeGameQuestion": "Without the saved ticket you cannot return to this game.",
   "remove": "Remove",
+  "alerts": "Notify me when it is my turn",
+  "alertsOff": "Off",
+  "alertsBlocked": "Blocked for this app in the Android settings",
+  "alertsPolling": "Checks about every 15 minutes, less often while the phone is idle. An app like ntfy makes it immediate.",
+  "alertsPush": "Immediately through {app}",
+  "@alertsPush": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
   "refresh": "Refresh",
   "computerForYou": "The computer is playing for you.",
   "takeOver": "Play yourself",

@@ -36,7 +36,12 @@ class _OnlineGameScreenState extends State<OnlineGameScreen> {
   void initState() {
     super.initState();
     _names = widget.ticket.names.join('\n');
-    _lifecycle = AppLifecycleListener(onResume: () => _session.check());
+    _lifecycle = AppLifecycleListener(
+      onResume: () {
+        _session.check();
+        _tellSeen();
+      },
+    );
     // Created here, not when first shown.
     _session;
   }
@@ -48,7 +53,18 @@ class _OnlineGameScreenState extends State<OnlineGameScreen> {
     super.dispose();
   }
 
+  /// While the app is in the background, nobody sees anything.
+  void _tellSeen() {
+    final state = WidgetsBinding.instance.lifecycleState;
+    if (_session.hasInfo &&
+        _session.info.isMyTurn &&
+        (state == null || state == AppLifecycleState.resumed)) {
+      widget.store.alerts?.seen(_session.ticket, _session.info.turn);
+    }
+  }
+
   void _changed() {
+    _tellSeen();
     if (_session.hasInfo) {
       final names = [
         for (final s in _session.info.seats)

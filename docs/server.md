@@ -55,7 +55,12 @@ Die Web-Version erwartet, im Wurzelverzeichnis ihrer Adresse zu liegen.
 | `EMPIRE_MAX_GAMES` | 200 | Höchstzahl wartender und laufender Partien |
 | `EMPIRE_BEHIND_PROXY` | false | `true` nur hinter einem eigenen Webserver: Er meldet dann die Adressen der Spieler, die für die Sperre nach Fehlversuchen gebraucht werden. |
 | `EMPIRE_TLS_CERT`, `EMPIRE_TLS_KEY` | leer | Eigenes Zertifikat statt eines Webservers davor. Nach einer Erneuerung neu starten. |
+| `EMPIRE_LOCAL_PUSH` | false | `true` erlaubt Benachrichtigungen über einen Push-Dienst (z. B. ntfy) im eigenen Netz, auch unverschlüsselt. Sonst sind nur öffentliche Adressen mit https erlaubt. |
 | `EMPIRE_PORT` | 8080 | Port im Container |
+
+## Benachrichtigungen
+
+Die Android-App meldet sich, wenn man am Zug ist. Ohne weiteres Zutun fragt sie etwa alle 15 Minuten nach. Sofort geht es, wenn auf dem Handy eine UnifiedPush-App wie [ntfy](https://f-droid.org/packages/io.heckel.ntfy/) installiert ist; danach einmal Empire öffnen. Der Server braucht dafür nur ausgehende Verbindungen ins Internet.
 
 ## Daten
 

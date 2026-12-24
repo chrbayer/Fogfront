@@ -19,11 +19,15 @@ abstract class Client {
 
 /// One game in memory. Everything that changes it runs one after another.
 class Room {
-  Room(this._store, this._game)
+  Room(this._store, this._game, {this.onTurn})
     : _clients = List.filled(_game.seats.length, null);
 
   /// Missed turns in a row after which the computer takes over.
   static const maxMissed = 3;
+
+  /// Called when the turn of a human has begun, unless it was their own
+  /// command that led to it.
+  final void Function(int seat)? onTurn;
 
   final Store _store;
   final GameRecord _game;
@@ -251,7 +255,7 @@ class Room {
               for (var p = 0; p < _seats.length; p++) result.eventsFor(p),
             ]);
             answer(null);
-            await _advance(changed: false);
+            await _advance(changed: false, by: seat);
         }
       });
 
@@ -324,7 +328,8 @@ class Room {
   /// Lets computers move and opens the turn of the next human. Without any
   /// human present the game waits, as nobody would watch it.
   /// With [changed], players are told in any case.
-  Future<void> _advance({bool changed = true}) async {
+  Future<void> _advance({bool changed = true, int? by}) async {
+    int? begun;
     final events = [for (final _ in _seats) <GameEvent>[]];
     while (true) {
       final state = _state!;
@@ -359,6 +364,7 @@ class Room {
       if (seat.begun != state.turn) {
         changed = true;
         seat.begun = state.turn;
+        begun = player;
         _game.deadline = null;
         // Standing orders come first, so the report covers them as well.
         if (applyCommand(state, player, const RunOrders())
@@ -381,6 +387,9 @@ class Room {
     if (!changed) return;
     _store.save(_game);
     _sendStates(events);
+    if (_game.status == GameStatus.running && begun != null && begun != by) {
+      onTurn?.call(begun);
+    }
   }
 
   // Static, so that nothing but the task is sent to the other isolate.

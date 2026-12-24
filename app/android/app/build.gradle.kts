@@ -44,6 +44,11 @@ kotlin {
     }
 }
 
+dependencies {
+    // Notifications through an app of the player's choice.
+    implementation("org.unifiedpush.android:connector:3.3.6")
+}
+
 flutter {
     source = "../.."
 }

@@ -10,6 +10,7 @@ import 'create_screen.dart';
 import 'join_screen.dart';
 import 'online_game_screen.dart';
 import 'online_store.dart';
+import 'turn_alerts.dart';
 
 /// The part of the start page about online games.
 class OnlineGames extends StatefulWidget {
@@ -33,7 +34,11 @@ class _OnlineGamesState extends State<OnlineGames> {
   void initState() {
     super.initState();
     _lifecycle = AppLifecycleListener(
-      onResume: _refresh,
+      onResume: () {
+        _refresh();
+        // The settings of Android may have changed.
+        widget.store.alerts?.refresh();
+      },
       onHide: () => _timer?.cancel(),
     );
     widget.store.addListener(_refresh);
@@ -172,6 +177,8 @@ class _OnlineGamesState extends State<OnlineGames> {
             ],
           ),
         ],
+        if (widget.store.alerts case final alerts? when _tickets.isNotEmpty)
+          _AlertSwitch(alerts),
         for (final t in _tickets)
           Card(
             color: (_infos[t.ticket]?.isMyTurn ?? false)
@@ -196,6 +203,33 @@ class _OnlineGamesState extends State<OnlineGames> {
             ),
           ),
       ],
+    );
+  }
+}
+
+class _AlertSwitch extends StatelessWidget {
+  const _AlertSwitch(this.alerts);
+  final TurnAlerts alerts;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return ListenableBuilder(
+      listenable: alerts,
+      builder: (_, _) => SwitchListTile(
+        title: Text(l.alerts),
+        subtitle: Text(
+          alerts.enabled && !alerts.permitted
+              ? l.alertsBlocked
+              : !alerts.enabled
+              ? l.alertsOff
+              : alerts.service == null
+              ? l.alertsPolling
+              : l.alertsPush(alerts.service!),
+        ),
+        value: alerts.active,
+        onChanged: (on) => on ? alerts.enable() : alerts.disable(),
+      ),
     );
   }
 }

@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'l10n/app_localizations.dart';
 import 'online/link_screen.dart';
 import 'online/online_store.dart';
+import 'online/turn_alerts.dart';
 import 'screens/home_screen.dart';
 import 'session/save_store.dart';
 import 'theme.dart';
@@ -12,7 +15,17 @@ void main() {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   final storage = PreferencesStorage();
-  runApp(EmpireApp(store: SaveStore(storage), online: OnlineStore(storage)));
+  final alerts = TurnAlerts.forThisDevice();
+  final online = OnlineStore(storage, alerts: alerts);
+  final navigator = GlobalKey<NavigatorState>();
+  runApp(
+    EmpireApp(store: SaveStore(storage), online: online, navigator: navigator),
+  );
+  if (alerts == null) return;
+  WidgetsBinding.instance.addPostFrameCallback((_) async {
+    final route = linkRoute(await alerts.earlyLink(), online);
+    if (route != null) unawaited(navigator.currentState?.push(route));
+  });
 }
 
 class EmpireApp extends StatelessWidget {
@@ -21,6 +34,7 @@ class EmpireApp extends StatelessWidget {
     required this.store,
     required this.online,
     this.locale,
+    this.navigator,
   });
 
   final SaveStore store;
@@ -28,9 +42,11 @@ class EmpireApp extends StatelessWidget {
 
   /// Fixed language for tests; otherwise the device decides.
   final Locale? locale;
+  final GlobalKey<NavigatorState>? navigator;
 
   @override
   Widget build(BuildContext context) => MaterialApp(
+    navigatorKey: navigator,
     onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
     debugShowCheckedModeBanner: false,
     theme: appTheme(Brightness.light),

@@ -38,7 +38,7 @@ class Store {
     _db.execute('PRAGMA journal_mode = WAL');
     _db.execute('PRAGMA foreign_keys = ON');
     final version = _db.userVersion;
-    if (version > 1) {
+    if (version > 2) {
       throw StateError('$path was written by a newer version of the server');
     }
     if (version == 0) {
@@ -61,6 +61,12 @@ class Store {
           UNIQUE (game, seat)
         ) WITHOUT ROWID;
         PRAGMA user_version = 1;
+      ''');
+    }
+    if (version < 2) {
+      _db.execute('''
+        ALTER TABLE tickets ADD COLUMN push TEXT;
+        PRAGMA user_version = 2;
       ''');
     }
   }
@@ -173,6 +179,23 @@ class Store {
         ? null
         : (game: rows.first['game'] as int, seat: rows.first['seat'] as int);
   }
+
+  /// Where to wake the app that has [ticket], or null for nowhere.
+  void setPush(String ticket, String? address) => _db.execute(
+    'UPDATE tickets SET push = ? WHERE hash = ?',
+    [address, _hash(ticket)],
+  );
+
+  String? pushAddress(int game, int seat) =>
+      _db.select('SELECT push FROM tickets WHERE game = ? AND seat = ?', [
+            game,
+            seat,
+          ]).firstOrNull?['push']
+          as String?;
+
+  /// Forgets an address that is no longer valid.
+  void removePush(String address) =>
+      _db.execute('UPDATE tickets SET push = NULL WHERE push = ?', [address]);
 
   static String _seats(List<Seat> seats) =>
       jsonEncode([for (final s in seats) s.toJson()]);

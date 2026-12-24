@@ -722,6 +722,25 @@ class AppLocalizationsDe extends AppLocalizations {
   String get remove => 'Entfernen';
 
   @override
+  String get alerts => 'Benachrichtigen, wenn ich dran bin';
+
+  @override
+  String get alertsOff => 'Aus';
+
+  @override
+  String get alertsBlocked =>
+      'In den Android-Einstellungen für diese App gesperrt';
+
+  @override
+  String get alertsPolling =>
+      'Prüft etwa alle 15 Minuten, bei ruhendem Handy seltener. Sofort geht es mit einer App wie ntfy.';
+
+  @override
+  String alertsPush(String app) {
+    return 'Sofort über $app';
+  }
+
+  @override
   String get refresh => 'Aktualisieren';
 
   @override

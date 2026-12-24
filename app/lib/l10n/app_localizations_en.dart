@@ -721,6 +721,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get remove => 'Remove';
 
   @override
+  String get alerts => 'Notify me when it is my turn';
+
+  @override
+  String get alertsOff => 'Off';
+
+  @override
+  String get alertsBlocked => 'Blocked for this app in the Android settings';
+
+  @override
+  String get alertsPolling =>
+      'Checks about every 15 minutes, less often while the phone is idle. An app like ntfy makes it immediate.';
+
+  @override
+  String alertsPush(String app) {
+    return 'Immediately through $app';
+  }
+
+  @override
   String get refresh => 'Refresh';
 
   @override

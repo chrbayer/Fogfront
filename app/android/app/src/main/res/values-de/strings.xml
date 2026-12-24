@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alert_channel">Du bist am Zug</string>
+    <string name="alert_title">Du bist am Zug</string>
+    <string name="alert_text">%1$s · Zug %2$d</string>
+</resources>

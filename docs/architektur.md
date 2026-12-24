@@ -118,10 +118,19 @@ Reines Dart (`server/`), ein Prozess, eine SQLite-Datei. Betrieb: [server.md](se
 ## F-Droid
 
 - App und alle Abhängigkeiten müssen freie Software sein. Lizenz vor der Veröffentlichung wählen.
-- **Kein Firebase.** Zugbenachrichtigungen über UnifiedPush, ersatzweise regelmäßige Abfrage.
+- **Kein Firebase.** Benachrichtigungen siehe unten.
 - Keine Werbung, kein Tracking.
 - Grafik, Ton und Schriften selbst erstellt oder frei lizenziert. Material aus Empire Deluxe scheidet aus, es darf nur nichtkommerziell genutzt werden.
 - Vor der Veröffentlichung braucht das Spiel einen eigenen Namen: *Empire Deluxe* ist laut Lizenztext eine eingetragene Marke.
+
+## Benachrichtigungen
+
+Nur auf Android, und dort ganz in Kotlin (`Alerts.kt`), damit im Hintergrund keine Flutter-Umgebung starten muss. Dart übergibt nur die Liste der Tickets und die Wünsche des Spielers (`turn_alerts.dart`).
+
+- **Regelmäßig:** Android ruft etwa alle 15 Minuten den Status aller Partien ab, bei ruhendem Handy seltener.
+- **Sofort:** Ist eine UnifiedPush-App wie ntfy installiert, bekommt der Server deren Adresse (`/api/notify`) und schickt bei Zugbeginn ein Wecksignal. Es ist immer gleich und enthält nichts; die App fragt danach selbst beim Server nach. Der Push-Dienst erfährt so nichts über die Partie.
+- Der Server verbindet sich nur mit öffentlichen Adressen, weil Spieler die Adresse frei wählen (`push.dart`). Für einen Dienst im eigenen Netz gibt es `EMPIRE_LOCAL_PUSH`.
+- Je Zug gibt es höchstens einen Hinweis, und keinen, solange die App offen ist oder der Zug schon gesehen wurde.
 
 ## Bekannte Grenzen
 
@@ -143,5 +152,5 @@ Reines Dart (`server/`), ein Prozess, eine SQLite-Datei. Betrieb: [server.md](se
 2. **App mit Hotseat** *(fertig)*: auf Android spielbar, mit Speichern und Laden
 3. **Einzelspieler** *(fertig)*: Computergegner in zwei Stufen, auch gemischt mit mehreren Menschen
 4. **Online** *(fertig)*: Server im Container, Tickets, Einladungen, Fristen
-5. **Benachrichtigungen:** Hinweis, wenn man am Zug ist und die App nicht offen hat
+5. **Benachrichtigungen** *(fertig, nur Android)*: Hinweis, wenn man am Zug ist und die App nicht offen hat
 6. **Feinschliff:** Web, Linux, Windows, Vorbereitung für F-Droid

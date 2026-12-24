@@ -1,9 +1,11 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:empire_protocol/client.dart';
 import 'package:flutter/foundation.dart';
 
 import '../session/save_store.dart';
+import 'turn_alerts.dart';
 
 /// How servers are reached. Tests replace these.
 ServerApi Function(Uri server) openApi = ServerApi.new;
@@ -38,7 +40,12 @@ class OnlineTicket {
 
 /// Keeps the tickets of this device and what was last typed into the forms.
 class OnlineStore extends ChangeNotifier {
-  OnlineStore(this._storage);
+  OnlineStore(this._storage, {this.alerts}) {
+    if (alerts != null) unawaited(tickets().then(alerts!.setGames));
+  }
+
+  /// Null on devices without notifications.
+  final TurnAlerts? alerts;
 
   static const _key = 'online.tickets';
 
@@ -83,6 +90,7 @@ class OnlineStore extends ChangeNotifier {
         jsonEncode([for (final t in list) t.toJson()]),
       );
       notifyListeners();
+      unawaited(alerts?.setGames(list));
     });
     _last = done.catchError((_) {});
     return done;
