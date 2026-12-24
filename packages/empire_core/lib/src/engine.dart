@@ -25,7 +25,14 @@ class Rejected extends CommandResult {
 }
 
 /// Carries out [command] for [player]. Never changes [state] itself.
-CommandResult applyCommand(GameState state, int player, Command command) {
+///
+/// Computer players switch [autoCargo] off, as they load ships on their own.
+CommandResult applyCommand(
+  GameState state,
+  int player,
+  Command command, {
+  bool autoCargo = true,
+}) {
   if (state.winner != null) return const Rejected(Violation.gameOver);
   if (player < 0 ||
       player >= state.players.length ||
@@ -33,7 +40,10 @@ CommandResult applyCommand(GameState state, int player, Command command) {
       (state.currentPlayer != player && command is! Resign)) {
     return const Rejected(Violation.notYourTurn);
   }
-  final engine = _Engine(state.clone());
+  final engine = _Engine(
+    state.clone(),
+    withoutCargo: autoCargo ? null : player,
+  );
   try {
     engine.execute(player, command);
   } on _Reject catch (r) {
@@ -51,10 +61,14 @@ class _Reject implements Exception {
 }
 
 class _Engine {
-  _Engine(this.s) : events = [for (final _ in s.players) <GameEvent>[]];
+  _Engine(this.s, {this.withoutCargo})
+    : events = [for (final _ in s.players) <GameEvent>[]];
 
   final GameState s;
   final List<List<GameEvent>> events;
+
+  /// The player whose transports never load or unload by themselves.
+  final int? withoutCargo;
 
   RuleSet get rules => s.rules;
 
@@ -139,6 +153,8 @@ class _Engine {
           if (to == city) _reject(Violation.invalidTarget);
         }
         c.rallyPoint = to;
+      case SetAutoCargo(:final on):
+        s.players[player].autoCargo = on;
       case RunOrders():
         _runOrders(player);
       case EndTurn(:final untilEvent):
@@ -190,9 +206,39 @@ class _Engine {
         if (!overflight) _reject(Violation.occupied);
       }
     }
+    if (s.cities.containsKey(u.pos) && _loadsAlone(u)) _loadAll(u);
     u.movesLeft--;
     _relocate(u, to, host);
+    if (city != null && _loadsAlone(u) && _staysAt(u, to)) {
+      // Ashore they ask for new orders, whatever they had on board.
+      for (final c in s.cargoOf(u).toList()) {
+        c
+          ..host = null
+          ..order = null;
+      }
+    }
     look();
+  }
+
+  /// Whether troops go aboard and ashore without being told. On patrol the
+  /// same ones would travel back and forth forever.
+  bool _loadsAlone(Unit u) =>
+      rules[u.type].hosts == UnitType.army &&
+      u.owner != withoutCargo &&
+      s.players[u.owner].autoCargo &&
+      (u.order == null || u.order is GoTo);
+
+  /// Whether the ship is not just passing through.
+  bool _staysAt(Unit u, int pos) => switch (u.order) {
+    GoTo(:final target) => target == pos,
+    _ => true,
+  };
+
+  /// Takes everyone aboard who has nothing else to do.
+  void _loadAll(Unit ship) {
+    for (final u in s.unitsAt(ship.pos).toList()) {
+      if (u.order == null && s.canHost(ship, u)) u.host = ship.id;
+    }
   }
 
   Unit? _hostAt(Unit u, int pos) => s.cities.containsKey(pos)

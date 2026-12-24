@@ -21,6 +21,7 @@ sealed class Command {
       final t => _unitType(t as String),
     }),
     'rally' => SetRallyPoint(j['city'] as int, j['to'] as int?),
+    'autoCargo' => SetAutoCargo(j['on'] as bool),
     'runOrders' => const RunOrders(),
     'endTurn' => EndTurn(untilEvent: j['untilEvent'] == true),
     'resign' => const Resign(),
@@ -99,6 +100,14 @@ class SetRallyPoint extends Command {
   final int? to;
   @override
   Map<String, dynamic> toJson() => {'cmd': 'rally', 'city': city, 'to': to};
+}
+
+/// Whether transports load and unload by themselves in own cities.
+class SetAutoCargo extends Command {
+  const SetAutoCargo(this.on);
+  final bool on;
+  @override
+  Map<String, dynamic> toJson() => {'cmd': 'autoCargo', 'on': on};
 }
 
 /// Carry out all standing orders now. [EndTurn] does this as well.

@@ -235,6 +235,8 @@ class _Actions extends StatelessWidget {
         action(Icons.redo, l.skip, controller.skip),
       if (controller.loadable(unit).isNotEmpty)
         action(Icons.download, l.loadAll, controller.loadAll),
+      if (controller.landable(unit).isNotEmpty)
+        action(Icons.upload, l.landTroops, controller.land),
       if (inCity && cargo.isNotEmpty)
         action(Icons.upload, l.unloadAll, controller.unloadAll),
       if (inCity && unit.host != null)

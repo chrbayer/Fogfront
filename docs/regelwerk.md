@@ -58,6 +58,8 @@ Bauzeiten gelten in Zügen.
 
 - Beschädigte Träger tragen so viele Jäger, wie sie Trefferpunkte haben. [A] Bereits geladene Jäger bleiben an Bord. [A]
 - Einsteigen auf See kostet einen Bewegungspunkt, Laden und Entladen in einer Stadt nichts. [A]
+- Automatisches Be- und Entladen in eigenen Städten, je Spieler abschaltbar [H als Option], Vorgabe ein [A]: Läuft ein Transporter ein, gehen alle Armeen an Land und verlieren ihren Befehl. Läuft er aus, nimmt er Armeen ohne Befehl mit, bis er voll ist; Armeen mit Befehl (auch Wache) bleiben. Fährt er mit „Ziel ansteuern“ nur durch, behält er seine Ladung. Auf Patrouille gilt das alles nicht. [A]
+- Armeen an Bord fragen nur neben einer fremden Stadt oder einem Gegner an Land nach Befehlen, sonst erst nach „Ausladen“. Das ist reine Bedienung und liegt in der App. [H]
 - Truppen an Bord dürfen direkt vom Schiff aus angreifen. [A]
 - Jäger tanken in eigenen Städten und auf Trägern. [H]
 

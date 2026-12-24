@@ -55,6 +55,9 @@ class GameController extends ChangeNotifier {
 
   int? _selected;
   final Set<int> _skipped = {};
+
+  /// Ships whose troops are to go ashore one after another.
+  final Set<int> _landing = {};
   RoutePreview? preview;
   TapMode mode = TapMode.normal;
   int? _rallyCity;
@@ -75,6 +78,7 @@ class GameController extends ChangeNotifier {
     _advance?.cancel();
     _selected = null;
     _skipped.clear();
+    _landing.clear();
     preview = null;
     mode = TapMode.normal;
   }
@@ -139,12 +143,45 @@ class GameController extends ChangeNotifier {
           u,
   ];
 
-  /// Cargo is only of interest where armies could go ashore.
+  /// Troops stay quiet on board unless they could attack or were told to land.
   bool _worthAsking(Unit u) {
     if (u.host == null) return true;
     if (view.rules[u.type].domain != Domain.land) return false;
-    return !view.ownCities.containsKey(u.pos) &&
-        view.grid.neighbors(u.pos).any((n) => view.terrain[n] == Terrain.land);
+    if (view.ownCities.containsKey(u.pos)) return false;
+    return _landing.contains(u.host) ||
+        view.grid
+            .neighbors(u.pos)
+            .any(
+              (n) =>
+                  view.terrain[n] == Terrain.land &&
+                  !view.ownCities.containsKey(n) &&
+                  (view.contacts.contains(n) ||
+                      view.knownCities.containsKey(n)),
+            );
+  }
+
+  /// Troops that [ship] could put ashore right here, outside of a city.
+  List<Unit> landable(Unit ship) => [
+    if (!view.ownCities.containsKey(ship.pos) &&
+        view.grid
+            .neighbors(ship.pos)
+            .any((n) => view.terrain[n] == Terrain.land))
+      for (final u in cargoOf(ship))
+        if (view.rules[u.type].domain == Domain.land && u.movesLeft > 0) u,
+  ];
+
+  /// Lets the troops of the selected ship ask for orders one by one.
+  Future<void> land() async {
+    final ship = selected;
+    if (ship == null) return;
+    final troops = landable(ship);
+    if (troops.isEmpty) return;
+    for (final u in troops) {
+      _skipped.remove(u.id);
+      if (u.order != null) await send(SetOrder(u.id, null));
+    }
+    _landing.add(ship.id);
+    select(troops.first.id, focus: true);
   }
 
   /// Selects the nearest waiting unit other than the current one.
@@ -157,6 +194,11 @@ class GameController extends ChangeNotifier {
     final from = selected?.pos ?? units.first.pos;
     final others = units.where((u) => u.id != _selected).toList()
       ..sort((a, b) {
+        // First finish the landing that is under way.
+        final landing =
+            (_landing.contains(a.host) ? 0 : 1) -
+            (_landing.contains(b.host) ? 0 : 1);
+        if (landing != 0) return landing;
         final d =
             view.grid.distance(from, a.pos) - view.grid.distance(from, b.pos);
         return d != 0 ? d : a.id - b.id;

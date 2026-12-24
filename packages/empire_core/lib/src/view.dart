@@ -22,6 +22,7 @@ class PlayerView {
     required this.knownCities,
     required this.sightings,
     required this.contacts,
+    required this.autoCargo,
   });
 
   final int player;
@@ -54,6 +55,9 @@ class PlayerView {
 
   /// Fields where an enemy is in sight right now.
   final Set<int> contacts;
+
+  /// Whether own transports load and unload by themselves in own cities.
+  final bool autoCargo;
 
   late final RoutePlanner routes = RoutePlanner(
     rules: rules,
@@ -106,6 +110,7 @@ class PlayerView {
           s['pos'] as int: Sighting.fromJson(s),
       },
       contacts: {...(j['contacts'] as List).cast<int>()},
+      autoCargo: j['autoCargo'] as bool,
     );
   }
 
@@ -137,6 +142,7 @@ class PlayerView {
       for (final e in sightings.entries) {'pos': e.key, ...e.value.toJson()},
     ],
     'contacts': [...contacts],
+    'autoCargo': autoCargo,
   };
 
   bool isCoastal(int pos) =>
@@ -172,5 +178,6 @@ PlayerView viewFor(GameState state, int player) {
     knownCities: {...me.knownCities},
     sightings: {...me.sightings},
     contacts: state.contactsOf(player),
+    autoCargo: me.autoCargo,
   );
 }

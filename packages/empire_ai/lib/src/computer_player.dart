@@ -676,7 +676,7 @@ class ComputerTurn {
     final command = _steps++ < 5000
         ? _computer.next(viewFor(state, player))
         : const EndTurn();
-    switch (applyCommand(state, player, command)) {
+    switch (applyCommand(state, player, command, autoCargo: false)) {
       case final Applied result:
         state = result.state;
         onApplied?.call(result);

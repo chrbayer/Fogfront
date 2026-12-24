@@ -579,6 +579,12 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
               PopupMenuItem(value: _openPlayers, child: Text(l.players)),
             PopupMenuItem(value: _help, child: Text(l.help)),
             if (view.isMyTurn)
+              CheckedPopupMenuItem(
+                value: () => _controller.send(SetAutoCargo(!view.autoCargo)),
+                checked: view.autoCargo,
+                child: Text(l.autoCargo),
+              ),
+            if (view.isMyTurn)
               PopupMenuItem(value: _resign, child: Text(l.resign)),
           ],
         ),

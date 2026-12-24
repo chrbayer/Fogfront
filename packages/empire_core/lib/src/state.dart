@@ -155,6 +155,7 @@ class PlayerState {
     this.untilEvent = false,
     this.news = false,
     this.skipped = 0,
+    this.autoCargo = true,
   }) : sightings = sightings ?? {},
        knownCities = knownCities ?? {};
 
@@ -177,6 +178,7 @@ class PlayerState {
       untilEvent: j['untilEvent'] as bool? ?? false,
       news: j['news'] as bool? ?? false,
       skipped: j['skipped'] as int? ?? 0,
+      autoCargo: j['autoCargo'] as bool? ?? true,
     );
   }
 
@@ -198,6 +200,9 @@ class PlayerState {
   /// Turns in a row that were played without the player.
   int skipped;
 
+  /// Whether transports load and unload by themselves in own cities.
+  bool autoCargo;
+
   PlayerState clone() => PlayerState(
     explored: Uint8List.fromList(explored),
     sightings: {...sightings},
@@ -207,6 +212,7 @@ class PlayerState {
     untilEvent: untilEvent,
     news: news,
     skipped: skipped,
+    autoCargo: autoCargo,
   );
 
   // Lists instead of objects with positions as keys: JavaScript would sort
@@ -224,6 +230,7 @@ class PlayerState {
     'untilEvent': untilEvent,
     'news': news,
     'skipped': skipped,
+    if (!autoCargo) 'autoCargo': false,
   };
 }
 

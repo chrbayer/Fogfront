@@ -122,6 +122,78 @@ void main() {
       g.run(Board(armies.last, ship));
     });
 
+    group('without being told', () {
+      const strait = '''
+        0...0
+        #...#
+        1....
+      ''';
+
+      test('takes idle armies along and puts them ashore', () {
+        final g = TestGame(strait);
+        final ship = g.add(0, UnitType.transport, 0, 0);
+        final armies = [
+          for (var i = 0; i < 8; i++) g.add(0, UnitType.army, 0, 0),
+        ];
+        g.run(SetOrder(armies[0], const Sentry()));
+        g.run(MoveUnit(ship, g.at(1, 0)));
+        expect(g.unit(armies[0]).host, isNull);
+        expect(g.state.cargoOf(g.unit(ship)), hasLength(6));
+        expect(g.unit(armies[7]).pos, g.at(0, 0));
+        // Woken up in the city, even if they slept on board.
+        g.run(SetOrder(armies[1], const Sentry()));
+        g.run(SetOrder(ship, GoTo(g.at(4, 0))));
+        g.endRound();
+        g.endRound();
+        expect(g.unit(ship).pos, g.at(4, 0));
+        expect(g.state.cargoOf(g.unit(ship)), isEmpty);
+        expect(g.unit(armies[1]).pos, g.at(4, 0));
+        expect(g.unit(armies[1]).order, isNull);
+      });
+
+      test('keeps its cargo while passing through', () {
+        final g = TestGame('''
+          ##0##
+          ..0..
+          ##1##
+        ''');
+        final ship = g.add(0, UnitType.transport, 1, 1);
+        final army = g.add(0, UnitType.army, 1, 1, host: ship);
+        g.run(SetOrder(ship, GoTo(g.at(4, 1))));
+        expect(g.unit(ship).pos, g.at(3, 1));
+        expect(g.unit(army).host, ship);
+      });
+
+      test('can be switched off, by players and for computers', () {
+        final g = TestGame(strait);
+        final ship = g.add(0, UnitType.transport, 0, 0);
+        final army = g.add(0, UnitType.army, 0, 0);
+        final byComputer = applyCommand(
+          g.state,
+          0,
+          MoveUnit(ship, g.at(1, 0)),
+          autoCargo: false,
+        ) as Applied;
+        expect(byComputer.state.units[army]!.host, isNull);
+        g.run(const SetAutoCargo(false));
+        g.state = GameState.fromJson(g.state.toJson());
+        expect(viewFor(g.state, 0).autoCargo, isFalse);
+        expect(viewFor(g.state, 1).autoCargo, isTrue);
+        g.run(Board(army, ship));
+        g.run(MoveUnit(ship, g.at(1, 0)));
+        g.run(MoveUnit(ship, g.at(0, 0)));
+        expect(g.unit(army).host, ship);
+      });
+
+      test('stays loaded on patrol', () {
+        final g = TestGame(strait);
+        final ship = g.add(0, UnitType.transport, 1, 0);
+        final army = g.add(0, UnitType.army, 1, 0, host: ship);
+        g.run(SetOrder(ship, Patrol(g.at(0, 0), g.at(2, 0))));
+        expect(g.unit(army).host, ship);
+      });
+    });
+
     test('damage reduces the capacity of a carrier', () {
       final g = TestGame(coast);
       final ship = g.add(0, UnitType.carrier, 1, 0, hp: 3);

@@ -6,6 +6,8 @@ import 'package:empire_app/session/game_session.dart';
 import 'package:empire_app/session/save_store.dart';
 import 'package:empire_app/texts.dart';
 import 'package:empire_core/empire_core.dart';
+// ignore: implementation_imports
+import 'package:empire_core/src/engine.dart' show updateKnowledge;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'helpers.dart';
@@ -278,6 +280,76 @@ void main() {
       expect(c.waiting, isNotNull);
     });
   });
+
+  test(
+    'troops on board ask only to attack or after an order to land',
+    () async {
+      // The start city of the first player, a ship next to it and two armies.
+      final state = newSession().toJson()['state'] as Map<String, dynamic>;
+      final game = GameState.fromJson(state);
+      final grid = game.grid;
+      final coast = [
+        for (var p = 0; p < grid.size; p++)
+          if (game.terrain[p] == Terrain.sea &&
+              grid.neighbors(p).any((n) => game.terrain[n] == Terrain.land) &&
+              grid.neighbors(p).every((n) => !game.cities.containsKey(n)))
+            p,
+      ].first;
+      game.players[0].nextUnit = 10;
+      Unit unit(int id, UnitType type, {int? host}) => Unit(
+        id: id * GameState.maxPlayers,
+        owner: 0,
+        type: type,
+        pos: coast,
+        hp: game.rules[type].hp,
+        movesLeft: game.rules[type].speed,
+        host: host,
+      );
+      final ship = unit(1, UnitType.transport);
+      for (final u in [
+        ship,
+        unit(2, UnitType.army, host: ship.id),
+        unit(3, UnitType.army, host: ship.id)..order = const Sentry(),
+      ]) {
+        game.units[u.id] = u;
+      }
+      updateKnowledge(game);
+      final s = LocalSession.start(
+        id: 'test',
+        names: ['Anna', 'Ben'],
+        state: game,
+      );
+      final c = GameController(s, advanceDelay: Duration.zero);
+      addTearDown(c.dispose);
+      await c.startTurn();
+      expect(c.waiting.map((u) => u.id), [ship.id]);
+      expect(c.selected!.id, ship.id);
+      await c.land();
+      expect(c.waiting, hasLength(3));
+      expect(c.selected!.type, UnitType.army);
+      c.skip();
+      expect(c.selected!.type, UnitType.army);
+      c.skip();
+      expect(c.selected!.id, ship.id);
+
+      // A foreign city next to the ship is worth asking at once.
+      final shore = grid
+          .neighbors(coast)
+          .firstWhere((n) => game.terrain[n] == Terrain.land);
+      game.cities[shore] = City(pos: shore, owner: 1);
+      updateKnowledge(game);
+      final near = GameController(
+        LocalSession.start(id: 'test', names: ['Anna', 'Ben'], state: game),
+        advanceDelay: Duration.zero,
+      );
+      addTearDown(near.dispose);
+      await near.startTurn();
+      expect(near.waiting.map((u) => u.type), [
+        UnitType.transport,
+        UnitType.army,
+      ]);
+    },
+  );
 
   group('a turn starts at', () {
     late LocalSession s;
