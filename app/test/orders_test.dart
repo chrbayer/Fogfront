@@ -81,6 +81,54 @@ void main() {
     expect(s.view.units[fighter]!.order, isA<GoHome>());
   });
 
+  test('an active unit shows where its order leads', () async {
+    final (s, add) = _session();
+    final army = add(UnitType.army, 8 * 20 + 1).id;
+    final c = GameController(s, advanceDelay: const Duration(hours: 1));
+    addTearDown(c.dispose);
+    await c.startTurn();
+    final [fighter, ship, ...] = s.view.units.keys.toList();
+    c.select(army);
+    expect(c.planned, isNull);
+
+    const far = 14 * 20 + 1;
+    await c.order(const GoTo(far));
+    final u = s.view.units[army]!;
+    expect(u.order, isA<GoTo>());
+    expect(u.movesLeft, 0);
+    expect(c.planned!.target, far);
+    expect(c.planned!.path, s.view.routes.route(u, far));
+    expect(c.planned!.turns, c.planned!.path!.length);
+    final before = c.planned!.path!.length;
+
+    // Still there when the unit is chosen again in the next turn, and shorter.
+    c.select(null);
+    expect(c.planned, isNull);
+    for (var i = 0; i < 2; i++) {
+      await s.send(const EndTurn());
+      await s.unlock();
+    }
+    c.select(army);
+    expect(c.planned!.path!.length, lessThan(before));
+    await c.order(null);
+    expect(c.planned, isNull);
+
+    c.select(ship);
+    final start = s.view.units[ship]!.pos;
+    const south = 13 * 20 + 6;
+    await c.order(Patrol(south, start));
+    expect(c.planned!.target, south);
+    expect((c.planned!.back!.last, c.planned!.turns), (start, null));
+
+    c.select(fighter);
+    await c.order(const GoHome());
+    if (s.view.units[fighter]!.order != null) {
+      expect(s.view.ownCities, contains(c.planned!.target));
+    }
+    await c.order(const Sentry());
+    expect(c.planned, isNull);
+  });
+
   test('an air route is chosen on the map', () async {
     final (s, _) = _session();
     final c = GameController(s, advanceDelay: Duration.zero);

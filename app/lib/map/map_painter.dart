@@ -359,25 +359,65 @@ class MapPainter extends CustomPainter {
       );
   }
 
+  /// The way being previewed or, without one, the way of the current order.
   void _route(Canvas canvas, Rect Function(int) rectOf, Unit unit) {
-    final preview = controller.preview;
-    if (preview == null) return;
-    final t = camera.tile;
-    final path = preview.path;
-    if (path != null) {
-      final dot = Paint()..color = Colors.white;
-      for (final pos in path) {
-        canvas.drawCircle(rectOf(pos).center, math.max(2, t * 0.09), dot);
+    if (controller.preview case final preview?) {
+      _dots(canvas, rectOf, preview.path ?? const [], Colors.white);
+      _goal(canvas, rectOf(preview.target), preview.path != null);
+    } else if (controller.planned case final planned?) {
+      if (planned.back case final back? when back.isNotEmpty) {
+        _dots(canvas, rectOf, back, _orderColor.withValues(alpha: 0.6));
+        _goal(canvas, rectOf(back.last), true, _orderColor);
       }
+      _dots(canvas, rectOf, planned.path ?? const [], _orderColor);
+      _goal(canvas, rectOf(planned.target), planned.path != null, _orderColor);
     }
-    canvas.drawCircle(
-      rectOf(preview.target).center,
-      t * 0.36,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = math.max(2, t * 0.07)
-        ..color = path == null ? const Color(0xFFFF5252) : Colors.white,
-    );
+  }
+
+  static const _orderColor = Color(0xFFFFC107);
+
+  void _dots(
+    Canvas canvas,
+    Rect Function(int) rectOf,
+    List<int> path,
+    Color color,
+  ) {
+    final radius = math.max(2.0, camera.tile * 0.1);
+    final edge = Paint()..color = Colors.black.withValues(alpha: color.a * 0.6);
+    final dot = Paint()..color = color;
+    for (final pos in path) {
+      final center = rectOf(pos).center;
+      canvas
+        ..drawCircle(center, radius + math.max(1, radius * 0.4), edge)
+        ..drawCircle(center, radius, dot);
+    }
+  }
+
+  /// A ring around a destination, red if there is no way.
+  void _goal(
+    Canvas canvas,
+    Rect area,
+    bool reachable, [
+    Color color = Colors.white,
+  ]) {
+    final t = camera.tile;
+    final width = math.max(2.0, t * 0.07);
+    final paint = Paint()..style = PaintingStyle.stroke;
+    canvas
+      ..drawCircle(
+        area.center,
+        t * 0.36,
+        paint
+          ..strokeWidth = width * 2
+          ..color = Colors.black54,
+      )
+      ..drawCircle(
+        area.center,
+        t * 0.36,
+        paint
+          ..strokeWidth = width
+          ..color = reachable ? color : const Color(0xFFFF5252),
+      );
   }
 
   void _rally(Canvas canvas, Offset city, Rect area) {

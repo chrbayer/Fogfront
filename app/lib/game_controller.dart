@@ -24,6 +24,22 @@ class RoutePreview {
   final int turns;
 }
 
+/// Where the active unit is heading because of its order.
+class PlannedRoute {
+  const PlannedRoute(this.target, this.path, {this.turns, this.back});
+
+  final int target;
+
+  /// Null if there is no route at the moment.
+  final List<int>? path;
+
+  /// Additional turns after the current one, null if it goes on and on.
+  final int? turns;
+
+  /// The way from [target] to the other end of a patrol, if any.
+  final List<int>? back;
+}
+
 /// What the next tap on the map means.
 enum TapMode { normal, patrol, rally, airRoute }
 
@@ -93,6 +109,51 @@ class GameController extends ChangeNotifier {
 
   PlayerView get view => session.view;
   Unit? get selected => view.units[_selected];
+
+  (PlayerView, int, PlannedRoute?)? _planned;
+
+  /// The way the order of the active unit leads, as far as it is known now.
+  PlannedRoute? get planned {
+    final u = selected;
+    if (u == null) return null;
+    // Asked for with every frame, while views never change.
+    if (_planned case (final v, final id, final route)
+        when identical(v, view) && id == u.id) {
+      return route;
+    }
+    final route = _plan(u);
+    _planned = (view, u.id, route);
+    return route;
+  }
+
+  PlannedRoute? _plan(Unit u) {
+    final routes = view.routes;
+    PlannedRoute along(int target, List<int>? path) => PlannedRoute(
+      target,
+      path,
+      turns: path == null ? null : _turnsFor(u, path),
+    );
+    switch (u.order) {
+      case GoTo(:final target):
+        return along(target, routes.route(u, target));
+      case GoHome():
+        final path = routes.routeHome(u);
+        return path == null ? null : along(path.last, path);
+      case Explore():
+        final path = routes.routeToUnexplored(u);
+        return path == null || path.isEmpty
+            ? null
+            : PlannedRoute(path.last, path);
+      case Patrol(:final target, :final back):
+        return PlannedRoute(
+          target,
+          routes.route(u, target),
+          back: routes.route(u.clone()..pos = target, back),
+        );
+      case Sentry() || Loading() || null:
+        return null;
+    }
+  }
 
   /// Whether the next unit is just being selected by itself.
   bool get isSwitching =>

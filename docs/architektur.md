@@ -108,6 +108,7 @@ Reines Dart (`server/`), ein Prozess, eine SQLite-Datei. Betrieb: [server.md](se
 - Gespeichert wird automatisch: nach jedem Zug, kurz nach jedem Befehl und wenn die App in den Hintergrund geht. Ablage über `shared_preferences`.
 - Symbole der Einheiten sind im Code gezeichnet (`app/lib/map/glyphs.dart`).
 - Tippen neben die Einheit zieht oder greift an. Entfernte Ziele zeigen erst den Weg und werden mit einem zweiten Tipp bestätigt. Vor fremden Städten und Gegnern hält die Einheit an.
+- Hat die gewählte Einheit einen Befehl mit einem Weg, zeigt die Karte Weg und Ziel in Gelb, bei einer Patrouille beide Enden; das Feld unten nennt die Ankunft.
 
 - Karte als eigene, gekachelte Zeichenfläche mit Zoom und Verschieben; nur der sichtbare Ausschnitt wird gezeichnet.
 - Hoch- und Querformat, Touch zuerst. Maus und Tastatur auf Desktop und Web.
