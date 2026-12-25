@@ -153,11 +153,7 @@ class _Info extends StatelessWidget {
       if (stats.hosts != null)
         l.cargoOf(cargo.length, view.rules.capacity(unit.type, unit.hp)),
       if (unit.order != null) l.orderName(unit.order!),
-      if (controller.planned case final planned?)
-        if (planned.path == null)
-          l.noRoute
-        else if (planned.turns case final turns?)
-          turns == 0 ? l.arrivesNow : l.routeTurns(turns),
+      if (controller.planned case final plan?) ?l.arrival(plan),
     ];
     return Row(
       children: [

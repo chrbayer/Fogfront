@@ -121,12 +121,13 @@ class GameController extends ChangeNotifier {
         when identical(v, view) && id == u.id) {
       return route;
     }
-    final route = _plan(u);
+    final route = planOf(u);
     _planned = (view, u.id, route);
     return route;
   }
 
-  PlannedRoute? _plan(Unit u) {
+  /// Where the order of [u] leads, null if it stays where it is.
+  PlannedRoute? planOf(Unit u) {
     final routes = view.routes;
     PlannedRoute along(int target, List<int>? path) => PlannedRoute(
       target,

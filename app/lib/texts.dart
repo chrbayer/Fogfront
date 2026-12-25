@@ -1,6 +1,7 @@
 import 'package:empire_core/empire_core.dart';
 import 'package:empire_protocol/empire_protocol.dart';
 
+import 'game_controller.dart';
 import 'l10n/app_localizations.dart';
 
 extension GameTexts on AppLocalizations {
@@ -23,6 +24,15 @@ extension GameTexts on AppLocalizations {
     Loading() => orderLoading,
     Patrol() => orderPatrol,
   };
+
+  /// When a unit reaches its destination, or null if it has no final one.
+  String? arrival(PlannedRoute plan) => plan.path == null
+      ? noRoute
+      : switch (plan.turns) {
+          null => null,
+          0 => arrivesNow,
+          final n => routeTurns(n),
+        };
 
   /// How long [city] still needs for [type].
   String buildStatus(City city, UnitType type, PlayerView view) => [

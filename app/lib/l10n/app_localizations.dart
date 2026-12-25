@@ -710,7 +710,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpText.
   ///
   /// In en, this message translates to:
-  /// **'Tap a field next to the unit to move or attack.\n\nTap a field further away to see the route, tap it again to go.\n\nTouch and hold a city or unit to open it.\n\nDrag to move the map, pinch to zoom.\n\n“Next” leads in turn to all units without an order, then to cities that build nothing.\n\n“Fast forward” ends the turn and keeps carrying out standing orders until something happens or a unit needs an order.\n\nArmies capture cities and are used up doing so. Fighters must land in a city or on a carrier in time.\n\nTransports leaving a city take armies without orders along and put them ashore in own cities. Off a coast, “Unload” sends the armies ashore one by one.\n\n“Go home” sends ships and fighters to your nearest city, fighters also to a carrier. “Wait for cargo” lets a ship take aboard units without orders next to it until it is full.\n\nA fighter next to an enemy city sees what it builds.\n\nShips that are half destroyed only move 1 field per turn until repaired in a city. Transports are weak in combat, carriers when attacking and submarines when defending.\n\nFighters can bomb cities but not capture them.'**
+  /// **'Tap a field next to the unit to move or attack.\n\nTap a field further away to see the route, tap it again to go.\n\nTouch and hold a city or unit to open it.\n\nDrag to move the map, pinch to zoom.\n\n“Next” leads in turn to all units without an order, then to cities that build nothing.\n\nThe medal at the top opens the list of all units. Tap one to select it, even while it carries out an order.\n\n“Fast forward” ends the turn and keeps carrying out standing orders until something happens or a unit needs an order.\n\nArmies capture cities and are used up doing so. Fighters must land in a city or on a carrier in time.\n\nTransports leaving a city take armies without orders along and put them ashore in own cities. Off a coast, “Unload” sends the armies ashore one by one.\n\n“Go home” sends ships and fighters to your nearest city, fighters also to a carrier. “Wait for cargo” lets a ship take aboard units without orders next to it until it is full.\n\nA fighter next to an enemy city sees what it builds.\n\nShips that are half destroyed only move 1 field per turn until repaired in a city. Transports are weak in combat, carriers when attacking and submarines when defending.\n\nFighters can bomb cities but not capture them.'**
   String get helpText;
 
   /// No description provided for @seenInTurn.
@@ -1558,6 +1558,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{unit} stops: city discovered'**
   String evHaltCity(String unit);
+
+  /// No description provided for @units.
+  ///
+  /// In en, this message translates to:
+  /// **'Units'**
+  String get units;
+
+  /// No description provided for @unitsIdle.
+  ///
+  /// In en, this message translates to:
+  /// **'Without orders'**
+  String get unitsIdle;
+
+  /// No description provided for @unitsResting.
+  ///
+  /// In en, this message translates to:
+  /// **'Holding position'**
+  String get unitsResting;
+
+  /// No description provided for @unitsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no units yet.'**
+  String get unitsNone;
+
+  /// No description provided for @inCity.
+  ///
+  /// In en, this message translates to:
+  /// **'In a city'**
+  String get inCity;
 }
 
 class _AppLocalizationsDelegate

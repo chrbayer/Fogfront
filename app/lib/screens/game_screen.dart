@@ -19,6 +19,7 @@ import '../theme.dart';
 import 'city_sheet.dart';
 import 'dialogs.dart';
 import 'scenery.dart';
+import 'unit_list.dart';
 import 'unit_panel.dart';
 
 class GameScreen extends StatefulWidget {
@@ -284,6 +285,8 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       ),
     );
   }
+
+  void _openUnits() => _sheet((_) => UnitList(_controller));
 
   void _openCities() {
     final l = AppLocalizations.of(context);
@@ -616,12 +619,21 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
         ],
       ),
       actions: [
+        // Close together, so the title keeps its room on small phones.
         IconButton(
+          icon: const Icon(Icons.military_tech),
+          tooltip: l.units,
+          visualDensity: VisualDensity.compact,
+          onPressed: _openUnits,
+        ),
+        IconButton(
+          visualDensity: VisualDensity.compact,
           icon: const Icon(Icons.location_city),
           tooltip: l.cities,
           onPressed: _openCities,
         ),
         IconButton(
+          visualDensity: VisualDensity.compact,
           icon: const Icon(Icons.article_outlined),
           tooltip: l.report,
           onPressed: _openReport,

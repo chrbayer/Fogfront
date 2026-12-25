@@ -4,6 +4,7 @@ import 'package:empire_app/main.dart';
 import 'package:empire_app/map/map_view.dart';
 import 'package:empire_app/online/online_store.dart';
 import 'package:empire_app/screens/city_sheet.dart';
+import 'package:empire_app/screens/unit_list.dart';
 import 'package:empire_app/session/game_session.dart';
 import 'package:empire_app/session/save_store.dart';
 import 'package:empire_app/texts.dart';
@@ -220,6 +221,66 @@ void main() {
       findsOneWidget,
     );
     await tester.pumpAndSettle(const Duration(seconds: 1));
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 10));
+  });
+
+  testWidgets('the list shows all units and leads to them', (tester) async {
+    // Narrow, with large text: nothing may overflow.
+    tester.view
+      ..physicalSize = const Size(360, 700)
+      ..devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+    final (s, add) = _session();
+    final near = add(UnitType.army, 8 * 20 + 1).id;
+    final far = add(UnitType.army, 8 * 20 + 2).id;
+    final guard = add(UnitType.army, 9 * 20 + 1).id;
+    final store = SaveStore(MemoryStorage());
+    await store.save(s);
+    await tester.pumpWidget(
+      EmpireApp(
+        store: store,
+        online: OnlineStore(MemoryStorage()),
+        locale: const Locale('de'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('Anna'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Zug beginnen'));
+    await tester.pumpAndSettle();
+    final c = tester.widget<MapView>(find.byType(MapView)).controller;
+    await c.send(SetOrder(far, const GoTo(15 * 20 + 1)));
+    await c.send(SetOrder(near, const GoTo(11 * 20 + 1)));
+    await c.send(SetOrder(guard, const Sentry()));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Einheiten'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ohne Befehl (3)'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.text('Armee 4'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ohne Befehl (1)'), findsOneWidget);
+    expect(find.text('Unterwegs (2)'), findsOneWidget);
+    final arrivals = tester
+        .widgetList<Text>(find.textContaining('Ankunft in'))
+        .map((t) => t.data!)
+        .toList();
+    expect(arrivals.first, contains('Ankunft in 2 Zügen'));
+    expect(arrivals, hasLength(2));
+
+    final last = find.textContaining('Ankunft in').last;
+    await tester.ensureVisible(last);
+    await tester.pumpAndSettle();
+    await tester.tap(last);
+    await tester.pumpAndSettle();
+    expect(find.byType(UnitList), findsNothing);
+    expect(c.selected!.id, far);
+    expect(c.planned!.target, 15 * 20 + 1);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 10));
   });
