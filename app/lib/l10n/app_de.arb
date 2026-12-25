@@ -91,6 +91,7 @@
   "human": "Mensch",
   "computerEasy": "Leicht",
   "computerNormal": "Normal",
+  "computerHard": "Schwer",
   "computerN": "Computer {n}",
   "needsHuman": "Mindestens ein Mensch muss mitspielen.",
   "computerThinking": "Der Computer ist am Zug …",

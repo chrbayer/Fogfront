@@ -126,6 +126,7 @@ class _NewGameScreenState extends State<NewGameScreen> {
               (null, l.human),
               (ComputerLevel.easy, l.computerEasy),
               (ComputerLevel.normal, l.computerNormal),
+              (ComputerLevel.hard, l.computerHard),
             ])
               DropdownMenuItem(
                 value: level,

@@ -156,6 +156,7 @@ class _CreateScreenState extends State<CreateScreen> {
                     SeatKind.normal,
                     '${l.computerN(i + 2)} · ${l.computerNormal}',
                   ),
+                  (SeatKind.hard, '${l.computerN(i + 2)} · ${l.computerHard}'),
                 ])
                   DropdownMenuItem(
                     value: kind,

@@ -1,5 +1,7 @@
 import 'package:empire_core/empire_core.dart';
 
+import 'strategy.dart';
+
 /// Neighbours of every field. Built once per game, because path searches ask
 /// for them all the time.
 List<List<int>> neighborTable(Grid grid) => [
@@ -28,8 +30,12 @@ class Landmass {
   /// How many armies to send against one city.
   int perCity = 3;
 
+  /// Armies wanted while something is left to discover here.
+  int explorers = 2;
+
   /// Armies that have something to do here.
-  int get need => foreignCities * perCity + (unexplored ? 2 : 0) + enemies;
+  int get need =>
+      foreignCities * perCity + (unexplored ? explorers : 0) + enemies;
   bool get wantsArmies =>
       foreignCities * perCity + enemies > attackers ||
       (unexplored && armies.length < 2);
@@ -37,11 +43,12 @@ class Landmass {
 
 /// What a computer player concludes from its view.
 class World {
-  World(this.view, this.near) {
+  World(this.view, this.near, this._strategy) {
     _findLand();
   }
 
   final PlayerView view;
+  final Strategy _strategy;
   final List<List<int>> near;
 
   /// Index into [lands] for known land, otherwise -1.
@@ -70,7 +77,7 @@ class World {
 
   bool isAttacker(Unit army) {
     final steps = toForeignCity[army.pos];
-    return steps >= 0 && steps <= 12;
+    return steps >= 0 && steps <= _strategy.attackRange;
   }
 
   Landmass? landAt(int pos) => landOf[pos] < 0 ? null : lands[landOf[pos]];
@@ -109,7 +116,11 @@ class World {
     // Whoever has plenty attacks with more.
     final perCity = 3 + total.length ~/ 25;
     for (final land in lands) {
-      land.perCity = perCity;
+      land
+        ..perCity = perCity
+        ..explorers = land.armies.isEmpty && land.ports.isEmpty
+            ? 2
+            : _strategy.explorers;
     }
     for (final u in total) {
       if (u.host != null) continue;

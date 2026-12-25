@@ -1,11 +1,15 @@
 import 'package:empire_core/empire_core.dart';
 
+import 'strategy.dart';
 import 'world.dart';
 
 enum ComputerLevel {
   /// Hesitates often and never builds warships.
   easy,
   normal,
+
+  /// Explores its own land first and uses more of what the game offers.
+  hard,
 }
 
 /// Decides for one player, one command at a time.
@@ -13,9 +17,16 @@ enum ComputerLevel {
 /// Remembers nothing from one turn to the next, so a computer player can take
 /// over any game at any time and saved games need no extra data.
 class ComputerPlayer {
-  ComputerPlayer(this.level);
+  ComputerPlayer(ComputerLevel level, {Strategy? strategy})
+    : _s =
+          strategy ??
+          switch (level) {
+            ComputerLevel.easy => Strategy.easy,
+            ComputerLevel.normal => Strategy.normal,
+            ComputerLevel.hard => Strategy.hard,
+          };
 
-  final ComputerLevel level;
+  final Strategy _s;
 
   /// More commands than any unit needs; guards against endless loops.
   static const _maxPerUnit = 12;
@@ -42,7 +53,7 @@ class ComputerPlayer {
 
   /// The next command. Call it again with a fresh view after carrying it out.
   Command next(PlayerView view) {
-    final world = World(view, _near ??= neighborTable(view.grid));
+    final world = World(view, _near ??= neighborTable(view.grid), _s);
     _w = world;
     if (view.turn != _turn) _startTurn();
     if (_hopeless()) return const Resign();
@@ -71,7 +82,7 @@ class ComputerPlayer {
         if (command != null) return command;
         _done.add(u.id);
         // An order from before a human handed over would still be carried out.
-        if (u.order != null) return SetOrder(u.id, null);
+        if (u.order != null && !_isEscorting(u)) return SetOrder(u.id, null);
       }
     }
     return const EndTurn();
@@ -96,7 +107,7 @@ class ComputerPlayer {
     _claims.clear();
     _landing.clear();
     _idle.clear();
-    if (level == ComputerLevel.easy) {
+    if (_s.hesitates) {
       for (final u in _v.units.values) {
         // Never hesitate in the air: that would be a crash.
         if (u.type != UnitType.fighter && (_turn * 31 + u.id * 17) % 5 < 2) {
@@ -163,7 +174,10 @@ class ComputerPlayer {
     final transports = count((t) => t == UnitType.transport);
     final armies = count((t) => t == UnitType.army, land);
 
-    if (coastal && cities >= 4 && transports == 0) return UnitType.transport;
+    if (_s.emergencies && _isThreatened(city.pos)) return UnitType.army;
+    if (coastal && cities >= 4 && transports == 0) {
+      return UnitType.transport;
+    }
     if (armies < land.need) return UnitType.army;
     final fighters = count((t) => t == UnitType.fighter);
     if (cities >= 2 &&
@@ -176,15 +190,8 @@ class ComputerPlayer {
       if (transports < wanted) return UnitType.transport;
       final warships = count(_isWarship);
       final plenty = _idle.length > 6 + cities;
-      if (level != ComputerLevel.easy &&
-          warships < cities ~/ (plenty ? 2 : 3)) {
-        const fleet = [
-          UnitType.destroyer,
-          UnitType.cruiser,
-          UnitType.submarine,
-          UnitType.battleship,
-        ];
-        return fleet[warships % fleet.length];
+      if (_s.warships && warships < cities ~/ (plenty ? 2 : 3)) {
+        return _s.fleet[warships % _s.fleet.length];
       }
     }
     final allArmies = count((t) => t == UnitType.army);
@@ -236,7 +243,10 @@ class ComputerPlayer {
       if (reach[pos] <= 0 || reach[pos] + 3 >= best) continue;
       if (_w.occupied.contains(pos) || !_w.bordersUnknown(pos)) continue;
       final others = _claimed(u.id, (p) => _grid.distance(p, pos) <= 4);
-      consider(pos, reach[pos], 3 + 6 * others);
+      final dull = _s.landGain == 0
+          ? 0
+          : (49 - _unknownNear(pos)) * _s.landGain ~/ 10;
+      consider(pos, reach[pos], 3 + 6 * others + dull);
     }
     final goal = target;
     if (goal == null) return null;
@@ -348,7 +358,7 @@ class ComputerPlayer {
         u.host == null &&
         _grid.distance(u.pos, ship.pos) <= within;
     if (_v.units.values.any((u) => isComing(u, 1))) return true;
-    if (!inPort || cargo >= 4) return false;
+    if (!inPort || cargo >= _s.fullLoad) return false;
     if (_v.units.values.any((u) => isComing(u, 6))) return true;
     // A single army takes a city only every other time.
     return cargo == 1 &&
@@ -388,7 +398,11 @@ class ComputerPlayer {
           continue;
         }
         final others = claimedLands[_w.landOf[n]] ?? 0;
-        final cost = sailing ~/ 2 + march + 10 * others;
+        final cost =
+            sailing ~/ 2 +
+            march +
+            10 * others +
+            (_s.dangerCost == 0 ? 0 : _danger(pos));
         if (cost < bestCost) {
           bestCost = cost;
           best = (from: pos, land: n);
@@ -450,6 +464,7 @@ class ComputerPlayer {
       if (_w.occupied.contains(pos) || !_w.bordersUnknown(pos)) continue;
       final cost =
           reach[pos] +
+          (_s.seaGain == 0 ? 0 : (49 - _unknownNear(pos)) * _s.seaGain ~/ 10) +
           15 * _claimed(ship.id, (p) => _grid.distance(p, pos) <= 5);
       if (cost < best) {
         best = cost;
@@ -461,7 +476,56 @@ class ComputerPlayer {
     return _move(ship, _w.stepTo(ship, (p) => p == target));
   }
 
+  /// What enemy warships near [pos] cost a transport there.
+  int _danger(int pos) =>
+      _s.dangerCost *
+      _v.contacts
+          .where(
+            (c) =>
+                _isWarship(_v.sightings[c]!.type) &&
+                _grid.distance(c, pos) <= 3,
+          )
+          .length;
+
+  bool _isThreatened(int city) => _v.contacts.any(
+    (pos) => _w.isLand(pos) && _grid.distance(city, pos) <= 4,
+  );
+
   // ---------------------------------------------------------------- Warships
+
+  bool _guards(Unit u, int transport) => switch (u.order) {
+    Escort(:final ship) => ship == transport,
+    _ => false,
+  };
+
+  /// Whether [u] follows a transport with troops on board.
+  bool _isEscorting(Unit u) => switch (u.order) {
+    Escort(:final ship) =>
+      _s.escorts > 0 && _v.units.values.any((o) => o.host == ship),
+    _ => false,
+  };
+
+  /// Follows a loaded transport nearby that nobody protects yet.
+  Command? _escort(Unit u, List<int> reach) {
+    if (u.hp * 2 <= _rules[u.type].hp) return null;
+    int? ship;
+    var best = _s.escorts + 1;
+    for (final t in _v.units.values) {
+      if (t.type != UnitType.transport ||
+          _v.ownCities.containsKey(t.pos) ||
+          _v.routes.cargoCount(t) < 3 ||
+          _v.units.values.any((o) => _guards(o, t.id))) {
+        continue;
+      }
+      for (final n in _w.near[t.pos]) {
+        if (reach[n] >= 0 && reach[n] < best) {
+          best = reach[n];
+          ship = t.id;
+        }
+      }
+    }
+    return ship == null ? null : SetOrder(u.id, Escort(ship));
+  }
 
   int _value(UnitType t) => t == UnitType.transport ? 45 : _rules[t].buildTime;
 
@@ -493,7 +557,7 @@ class ComputerPlayer {
       for (final n in _w.near[pos]) {
         if (reach[n] >= 0 && (steps < 0 || reach[n] < steps)) steps = reach[n];
       }
-      if (steps < 0 || steps > 10) continue;
+      if (steps < 0 || steps > (_isEscorting(u) ? 2 : 10)) continue;
       final worth = _gain(u, _v.sightings[pos]!) / (steps + 2);
       if (worth > bestWorth) {
         bestWorth = worth;
@@ -507,6 +571,11 @@ class ComputerPlayer {
     if (u.hp < stats.hp && (inPort || u.hp * 2 <= stats.hp)) {
       if (inPort) return null;
       return _move(u, _w.stepTo(u, _v.ownCities.containsKey));
+    }
+    if (_s.escorts > 0) {
+      if (_isEscorting(u)) return null;
+      final escort = _escort(u, reach);
+      if (escort != null) return escort;
     }
     final explore = _exploreSea(u, reach);
     if (explore != null) return explore;
@@ -591,8 +660,8 @@ class ComputerPlayer {
       final danger =
           type == UnitType.army &&
           _v.ownCities.keys.any((c) => _grid.distance(c, pos) <= 3);
-      final worth =
-          (_gain(u, _v.sightings[pos]!) + (danger ? 12 : 0)) / (d + 2);
+      final gain = _gain(u, _v.sightings[pos]!) + (danger ? 12 : 0);
+      final worth = gain / (d + 2);
       if (worth > bestWorth) {
         bestWorth = worth;
         prey = pos;
@@ -632,15 +701,49 @@ class ComputerPlayer {
 
     int? raid;
     var shortest = never;
+    var bestRaid = 0.0;
     for (final e in _v.knownCities.entries) {
       if (e.value == null || e.value == _v.player) continue;
       final d = attack(e.key, raid: true);
-      if (d != null && d < shortest) {
+      if (d == null) continue;
+      if (_s.smartRaids) {
+        final report = _v.scouted[e.key];
+        if (report != null && _v.turn - report.turn <= 12) {
+          // On average half of it is done; every other attack fails.
+          final built = report.production;
+          final time = built == null ? 0 : _rules[built].buildTime;
+          final worth = (time / 2 - stats.buildTime) / (d + 2);
+          if (worth > bestRaid) {
+            bestRaid = worth;
+            raid = e.key;
+          }
+          continue;
+        }
+        // Have a look at it first, unless something better is known.
+        if (bestRaid > 0 || d <= 1) continue;
+      }
+      if (d < shortest) {
         shortest = d;
         raid = e.key;
       }
     }
     if (raid != null) return _move(u, towards(raid));
+    if (_s.coastGuard) {
+      // Another stretch of water every few turns.
+      final waters = [
+        for (var pos = 0; pos < _grid.size; pos++)
+          if (reach[pos] > 0 &&
+              _v.terrain[pos] == Terrain.sea &&
+              !_w.occupied.contains(pos) &&
+              home(pos) <= 6 &&
+              reach[pos] + home(pos) <= range - reserve)
+            pos,
+      ];
+      if (waters.isNotEmpty) {
+        final leg = _v.turn ~/ 2 * 31 + u.id * 17;
+        return _move(u, towards(waters[leg * 7919 % waters.length]));
+      }
+    }
 
     // Move on to the base closest to something interesting.
     int interest(int base) {
@@ -668,6 +771,19 @@ class ComputerPlayer {
     if (base == null || base == u.pos) return null;
     return _move(u, towards(base));
   }
+
+  /// Unknown fields up to three steps away.
+  int _unknownNear(int pos) {
+    var n = 0;
+    final x = _grid.x(pos), y = _grid.y(pos);
+    for (var py = y - 3; py <= y + 3; py++) {
+      if (py < 0 || py >= _grid.height) continue;
+      for (var px = x - 3; px <= x + 3; px++) {
+        if (px >= 0 && px < _grid.width && _w.isUnknown(_grid.at(px, py))) n++;
+      }
+    }
+    return n;
+  }
 }
 
 /// Plays one whole turn of the current player. [onApplied] receives every
@@ -686,10 +802,14 @@ GameState playComputerTurn(
 
 /// A turn in single steps, for platforms that must stay responsive.
 class ComputerTurn {
-  ComputerTurn(this.state, ComputerLevel level, {this.onApplied})
-    : player = state.currentPlayer,
-      _turn = state.turn,
-      _computer = ComputerPlayer(level);
+  ComputerTurn(
+    this.state,
+    ComputerLevel level, {
+    this.onApplied,
+    Strategy? strategy,
+  }) : player = state.currentPlayer,
+       _turn = state.turn,
+       _computer = ComputerPlayer(level, strategy: strategy);
 
   GameState state;
   final int player;

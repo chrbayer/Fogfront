@@ -51,8 +51,12 @@ viewFor(Zustand, Spieler) -> Spielersicht
 - Sie spielt deterministisch: gleiche Lage, gleicher Zug.
 - Aufgaben entstehen je Landmasse: Wo fremde Städte sind, werden Armeen gebraucht; überzählige sammeln sich an der Küste und werden verschifft.
 - Stufe *Leicht*: Einheiten außer Jägern setzen in rund 40 % der Züge aus, keine Kriegsschiffe.
+- Stufe *Schwer* (seit 0.13.0) erkundet erst die eigene Insel mit bis zu vier Armeen, bevor sie Schiffe baut, und sucht Orte, an denen es viel zu entdecken gibt. Sie baut Kreuzer statt einer gemischten Flotte, begleitet beladene Transporter mit Geleitschutz, meidet feindliche Kriegsschiffe, überwacht mit Jägern die eigene Küste, klärt feindliche Städte auf und bombardiert die mit teurer Produktion. Bedrohte Städte bauen Armeen.
+- *Schwer* gewinnt rund 60 % der Partien gegen *Normal*: 61 % auf 30 x 24 (1067 Partien), 59 % auf 44 x 32 (407), 65 % auf 60 x 40 (191), je Karte mit vertauschten Seiten.
+- Die Unterschiede der Stufen stehen in `strategy.dart`. Zum Vergleich, was entscheidet: Eine Seite, die die Karte von Anfang an kennt, gewinnt 83 %, eine mit 20 % mehr Produktion 80 %.
+- Ohne messbaren Nutzen und deshalb nicht enthalten: mehr Kriegsschiffe, Hafenblockaden, geplante Rundflüge, frühe Zerstörer zum Erkunden, Warten vor statt in den Städten, festes Verhältnis von Armeen zu Transportern.
 - Hat sie keine Stadt mehr und keine Aussicht auf eine, gibt sie auf.
-- Träger baut sie nicht, Transporter fahren ohne Geleitschutz.
+- Träger, Flugrouten und Patrouillen benutzt keine Stufe.
 - `packages/empire_ai/tool/arena.dart` lässt Stufen gegeneinander antreten.
 
 ## Spielmodi

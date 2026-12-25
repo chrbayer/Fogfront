@@ -641,6 +641,12 @@ abstract class AppLocalizations {
   /// **'Normal'**
   String get computerNormal;
 
+  /// No description provided for @computerHard.
+  ///
+  /// In en, this message translates to:
+  /// **'Hard'**
+  String get computerHard;
+
   /// No description provided for @computerN.
   ///
   /// In en, this message translates to:

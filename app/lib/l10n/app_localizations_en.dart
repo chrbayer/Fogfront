@@ -370,6 +370,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get computerNormal => 'Normal';
 
   @override
+  String get computerHard => 'Hard';
+
+  @override
   String computerN(int n) {
     return 'Computer $n';
   }

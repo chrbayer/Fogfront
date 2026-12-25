@@ -88,6 +88,8 @@ class PlayersSheet extends StatelessWidget {
       l.computerEasy
     else if (seat.kind == SeatKind.normal)
       l.computerNormal
+    else if (seat.kind == SeatKind.hard)
+      l.computerHard
     else if (seat.away)
       l.seatAway
     else ...[

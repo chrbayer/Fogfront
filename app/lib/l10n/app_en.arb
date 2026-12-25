@@ -226,6 +226,7 @@
   "human": "Human",
   "computerEasy": "Easy",
   "computerNormal": "Normal",
+  "computerHard": "Hard",
   "computerN": "Computer {n}",
   "@computerN": {
     "placeholders": {

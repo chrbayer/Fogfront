@@ -1,0 +1,82 @@
+import 'package:empire_core/empire_core.dart';
+
+/// What distinguishes one computer level from another.
+///
+/// The numbers of [hard] were found by letting thousands of games run against
+/// [normal]. Many other ideas made no difference there, see
+/// `docs/architektur.md`.
+class Strategy {
+  const Strategy({
+    this.hesitates = false,
+    this.warships = true,
+    this.fleet = const [
+      UnitType.destroyer,
+      UnitType.cruiser,
+      UnitType.submarine,
+      UnitType.battleship,
+    ],
+    this.explorers = 2,
+    this.landGain = 0,
+    this.seaGain = 0,
+    this.attackRange = 12,
+    this.fullLoad = 4,
+    this.escorts = 0,
+    this.dangerCost = 0,
+    this.smartRaids = false,
+    this.coastGuard = false,
+    this.emergencies = false,
+  });
+
+  /// Lets units idle now and then.
+  final bool hesitates;
+  final bool warships;
+
+  /// Warships in the order in which they are built.
+  final List<UnitType> fleet;
+
+  /// Armies for a landmass that is not yet explored.
+  final int explorers;
+
+  /// How much armies and ships prefer places with much to discover, in tenths
+  /// of a step for each unknown field.
+  final int landGain;
+  final int seaGain;
+
+  /// Steps to a city within which an army counts as attacking it.
+  final int attackRange;
+
+  /// Armies on board with which a transport no longer waits.
+  final int fullLoad;
+
+  /// Steps a warship goes to escort a loaded transport, 0 for no escorts.
+  final int escorts;
+
+  /// Steps a transport sails further to keep away from an enemy warship.
+  final int dangerCost;
+
+  /// Scouts enemy cities and bombs those that build something expensive,
+  /// instead of just the nearest.
+  final bool smartRaids;
+
+  /// Aircraft without other work look for enemies off the own coast.
+  final bool coastGuard;
+
+  /// Cities build armies when enemies are close.
+  final bool emergencies;
+
+  static const easy = Strategy(hesitates: true, warships: false);
+  static const normal = Strategy();
+  static const hard = Strategy(
+    fleet: [UnitType.cruiser],
+    explorers: 4,
+    landGain: 4,
+    seaGain: 2,
+    attackRange: 9,
+    fullLoad: 3,
+    escorts: 6,
+    dangerCost: 6,
+    smartRaids: true,
+    coastGuard: true,
+    emergencies: true,
+  );
+}

@@ -35,6 +35,7 @@ class Seat {
   ComputerLevel? get computer => switch (kind) {
     SeatKind.easy => ComputerLevel.easy,
     SeatKind.normal => ComputerLevel.normal,
+    SeatKind.hard => ComputerLevel.hard,
     SeatKind.open || SeatKind.human => away ? ComputerLevel.normal : null,
   };
 

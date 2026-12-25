@@ -59,7 +59,7 @@ void main() {
         };
         final turn = ComputerTurn(
           s,
-          ComputerLevel.values[seed % 2],
+          ComputerLevel.values[seed % 3],
           onApplied: (step) {
             applied++;
             crashed += step
@@ -103,6 +103,30 @@ void main() {
       if (s.winner == 1 - strong) easy++;
     }
     expect(normal, greaterThan(easy * 2));
+  });
+
+  test('hard beats normal more often than not, with escorts', () {
+    var hard = 0, normal = 0, escorts = 0;
+    for (var seed = 0; seed < 40; seed++) {
+      // Each map twice with changed sides.
+      var s = small(100 + seed ~/ 2);
+      final strong = seed % 2;
+      while (s.winner == null && s.turn < 400) {
+        s = playComputerTurn(
+          s,
+          s.currentPlayer == strong ? ComputerLevel.hard : ComputerLevel.normal,
+        );
+        for (final u in s.units.values) {
+          if (u.order is! Escort) continue;
+          expect(u.owner, strong);
+          escorts++;
+        }
+      }
+      if (s.winner == strong) hard++;
+      if (s.winner == 1 - strong) normal++;
+    }
+    expect(hard, greaterThan(normal));
+    expect(escorts, greaterThan(0));
   });
 
   test('a handicap decides between equal computers', () {

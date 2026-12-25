@@ -2,7 +2,7 @@ import 'package:empire_core/empire_core.dart';
 
 /// Increased whenever app and server of different versions would no longer
 /// understand each other. This includes changes to the rules.
-const protocolVersion = 6;
+const protocolVersion = 7;
 
 /// Characters of game codes, without those that look alike.
 const codeAlphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -44,9 +44,10 @@ enum SeatKind {
   open,
   human,
   easy,
-  normal;
+  normal,
+  hard;
 
-  bool get isComputer => this == easy || this == normal;
+  bool get isComputer => this == easy || this == normal || this == hard;
 }
 
 /// What everyone in a game may know about one player.
