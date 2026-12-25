@@ -100,6 +100,30 @@ void main() {
     expect(r.canAttack(UnitType.fighter, UnitType.submarine), isTrue);
   });
 
+  test('of all ships, only cruisers and battleships bombard armies', () {
+    const bombarding = {UnitType.cruiser, UnitType.battleship};
+    for (final type in UnitType.values) {
+      if (r[type].domain != Domain.sea) continue;
+      // From a city as well as from the open sea.
+      for (final x in [0, 1]) {
+        final g = TestGame('0.1\n###');
+        final ship = g.add(0, type, x, 0);
+        final army = g.add(1, UnitType.army, 0, 1);
+        final shot = MoveUnit(ship, g.at(0, 1));
+        if (!bombarding.contains(type)) {
+          g.reject(shot, Violation.cannotAttack);
+          continue;
+        }
+        g.run(shot);
+        expect(g.exists(army), isFalse);
+        expect(g.unit(ship).pos, x, reason: 'does not go ashore');
+        expect(g.unit(ship).movesLeft, r[type].speed - 1);
+      }
+    }
+    expect(r.canAttack(UnitType.fighter, UnitType.army), isTrue);
+    expect(r.canAttack(UnitType.army, UnitType.army), isTrue);
+  });
+
   test('orders wait next to a new city, but only once', () {
     final g = TestGame('0###*#####1\n###########');
     final army = g.add(0, UnitType.army, 1, 0);

@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../map/glyphs.dart';
 import '../theme.dart';
+import '../version.dart';
 
 /// A fleet at dusk, as the background of titles.
 class Scenery extends StatelessWidget {
@@ -185,6 +186,15 @@ class TitleBanner extends StatelessWidget {
                 ),
               ),
               if (action != null) Positioned(top: 4, right: 4, child: action!),
+              Positioned(
+                right: 12,
+                bottom: 6,
+                child: Text(
+                  appVersion,
+                  style: Theme.of(context).textTheme.labelSmall
+                      ?.copyWith(color: paper.withValues(alpha: 0.8)),
+                ),
+              ),
             ],
           ),
         ),
