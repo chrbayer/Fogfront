@@ -1,6 +1,11 @@
 # Built by server/build_docker.sh, which puts everything needed into the context.
 FROM debian:bookworm-slim
 
+# Push services such as ntfy are only reached over https.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends ca-certificates \
+ && rm -rf /var/lib/apt/lists/*
+
 # Never root. The folder for /data on the host has to belong to 10001:10001.
 RUN useradd --system --uid 10001 --home-dir /data --shell /usr/sbin/nologin empire \
  && install -d -o 10001 -g 10001 /data
