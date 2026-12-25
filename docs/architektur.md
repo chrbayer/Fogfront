@@ -121,7 +121,7 @@ Reines Dart (`server/`), ein Prozess, eine SQLite-Datei. Betrieb: [server.md](se
 - **Kein Firebase.** Benachrichtigungen siehe unten.
 - Keine Werbung, kein Tracking.
 - Grafik, Ton und Schriften selbst erstellt oder frei lizenziert. Material aus Empire Deluxe scheidet aus, es darf nur nichtkommerziell genutzt werden.
-- Vor der Veröffentlichung braucht das Spiel einen eigenen Namen: *Empire Deluxe* ist laut Lizenztext eine eingetragene Marke.
+- Name: **Fogfront**, denn *Empire Deluxe* ist laut Lizenztext eine eingetragene Marke. Android-Kennung `io.github.chrbayer.fogfront`. Pakete, Server und Docker-Image heißen intern weiter `empire`.
 
 ## Benachrichtigungen
 

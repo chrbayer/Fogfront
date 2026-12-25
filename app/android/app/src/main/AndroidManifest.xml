@@ -8,7 +8,7 @@
     <!-- Checks only while there is a connection. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
     <application
-        android:label="Empire"
+        android:label="Fogfront"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:usesCleartextTraffic="true">
@@ -39,7 +39,7 @@
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
-                <data android:scheme="empire" android:host="open"/>
+                <data android:scheme="fogfront" android:host="open"/>
             </intent-filter>
         </activity>
         <service

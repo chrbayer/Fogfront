@@ -1,4 +1,4 @@
-package io.github.chrbayer.empire_app
+package io.github.chrbayer.fogfront
 
 import android.Manifest
 import android.app.NotificationManager
@@ -31,7 +31,7 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        val channel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "empire/alerts")
+        val channel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "fogfront/alerts")
         channel.setMethodCallHandler(::handle)
         Alerts.onChange = { channel.invokeMethod("changed", state()) }
     }

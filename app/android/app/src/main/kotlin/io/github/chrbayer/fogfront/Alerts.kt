@@ -1,4 +1,4 @@
-package io.github.chrbayer.empire_app
+package io.github.chrbayer.fogfront
 
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -27,7 +27,7 @@ import java.util.concurrent.Executors
  * Everything happens here and not in Dart, so no engine has to start for it.
  */
 object Alerts {
-    private const val TAG = "EmpireAlerts"
+    private const val TAG = "FogfrontAlerts"
     private const val CHANNEL = "turns"
     private const val JOB_REGULAR = 1
     private const val JOB_RETRY = 2
@@ -115,7 +115,7 @@ object Alerts {
     fun check(context: Context, retry: Boolean = false, done: () -> Unit = {}) {
         val app = context.applicationContext
         val lock = app.getSystemService(PowerManager::class.java)
-            .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "empire:alerts")
+            .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "fogfront:alerts")
         lock.acquire(60 * 1000L)
         worker.execute {
             try {
@@ -223,7 +223,7 @@ object Alerts {
             android.app.Notification.Builder(context)
         }
         // The app understands this address as "open that game".
-        val game = Uri.Builder().scheme("empire").authority("open")
+        val game = Uri.Builder().scheme("fogfront").authority("open")
             .appendPath("ticket").appendPath(ticket)
             .appendQueryParameter("server", server).build()
         val intent = Intent(Intent.ACTION_VIEW, game, context, MainActivity::class.java)

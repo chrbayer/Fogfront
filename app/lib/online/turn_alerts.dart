@@ -23,7 +23,7 @@ class TurnAlerts extends ChangeNotifier {
       ? TurnAlerts()
       : null;
 
-  static const _channel = MethodChannel('empire/alerts');
+  static const _channel = MethodChannel('fogfront/alerts');
 
   /// Whether the player wants them.
   bool enabled = false;

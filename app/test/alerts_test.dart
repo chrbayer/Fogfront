@@ -10,7 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import 'helpers.dart';
 
 void main() {
-  const channel = MethodChannel('empire/alerts');
+  const channel = MethodChannel('fogfront/alerts');
   final server = Uri.parse('http://127.0.0.1:1/');
   final ticket = OnlineTicket(server, 'a' * 32, names: const ['Anna', 'Ben']);
   final calls = <MethodCall>[];
@@ -107,7 +107,7 @@ void main() {
     );
     await tester.pump();
     await tester.binding.handlePushRoute(
-      'empire://open/ticket/${ticket.ticket}?server=http%3A%2F%2F127.0.0.1%3A1%2F',
+      'fogfront://open/ticket/${ticket.ticket}?server=http%3A%2F%2F127.0.0.1%3A1%2F',
     );
     for (var i = 0; i < 10; i++) {
       await tester.pump(const Duration(milliseconds: 100));

@@ -422,7 +422,7 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    await follow('empire://open/join/ABC234?server=http%3A%2F%2Fdesk%2F');
+    await follow('fogfront://open/join/ABC234?server=http%3A%2F%2Fdesk%2F');
     expect(find.text('ABC234'), findsOneWidget);
     expect(find.text('http://desk/'), findsOneWidget);
     await follow('/ticket/${'t' * 32}?server=http%3A%2F%2Fdesk%2F');

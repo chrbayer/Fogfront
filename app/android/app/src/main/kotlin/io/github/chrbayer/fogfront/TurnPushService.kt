@@ -1,4 +1,4 @@
-package io.github.chrbayer.empire_app
+package io.github.chrbayer.fogfront
 
 import org.unifiedpush.android.connector.FailedReason
 import org.unifiedpush.android.connector.PushService

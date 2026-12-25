@@ -1,8 +1,8 @@
-# Empire
+# Fogfront
 
 Rundenbasiertes Strategiespiel nach dem Vorbild von *Empire: Wargame of the Century*.
 
-**Status:** Hotseat für 2 bis 4 Spieler an einem Gerät ist spielbar. Computergegner und Online-Modi fehlen noch.
+**Status:** Einzelspieler, Hotseat für 2 bis 4 Spieler und Online-Partien sind spielbar. Intern heißt das Projekt weiter `empire` (Pakete, Server, Docker-Image).
 
 - [Regelwerk](docs/regelwerk.md)
 - [Architektur](docs/architektur.md)

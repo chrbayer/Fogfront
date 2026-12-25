@@ -20,7 +20,7 @@ class GameLink {
 
   /// For handing over from the browser to the installed app.
   Uri get appUri => Uri(
-    scheme: 'empire',
+    scheme: 'fogfront',
     host: 'open',
     path: code != null ? '/join/$code' : '/ticket/$ticket',
     queryParameters: {if (server != null) 'server': '$server'},

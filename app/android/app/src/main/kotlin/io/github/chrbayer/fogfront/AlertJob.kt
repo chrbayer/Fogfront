@@ -1,4 +1,4 @@
-package io.github.chrbayer.empire_app
+package io.github.chrbayer.fogfront
 
 import android.app.job.JobParameters
 import android.app.job.JobService

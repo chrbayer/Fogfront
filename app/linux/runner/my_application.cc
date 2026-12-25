@@ -33,7 +33,7 @@ static void my_application_activate(GApplication* application) {
   // gtk_header_bar_set_show_close_button(header_bar, TRUE);
   // gtk_window_set_titlebar(window, GTK_WIDGET(header_bar));
 
-  gtk_window_set_title(window, "Empire");
+  gtk_window_set_title(window, "Fogfront");
 
   // The icon lies next to the program; without it the window has none.
   g_autofree gchar* program = g_file_read_link("/proc/self/exe", nullptr);

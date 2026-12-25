@@ -10,7 +10,7 @@ class AppLocalizationsDe extends AppLocalizations {
   AppLocalizationsDe([String locale = 'de']) : super(locale);
 
   @override
-  String get appTitle => 'Empire';
+  String get appTitle => 'Fogfront';
 
   @override
   String get newGame => 'Neues Spiel';
