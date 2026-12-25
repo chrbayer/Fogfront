@@ -8,13 +8,22 @@ import 'link_screen.dart';
 import 'online_game_screen.dart';
 import 'online_store.dart';
 import 'request.dart';
+import 'scanner.dart';
 
 /// Joins a game by code or link. Also accepts links to a seat.
 class JoinScreen extends StatefulWidget {
-  const JoinScreen({super.key, required this.store, this.link});
+  const JoinScreen({
+    super.key,
+    required this.store,
+    this.link,
+    this.atOnce = false,
+  });
 
   final OnlineStore store;
   final GameLink? link;
+
+  /// Joins without another tap if the player has given a name before.
+  final bool atOnce;
 
   @override
   State<JoinScreen> createState() => _JoinScreenState();
@@ -40,6 +49,22 @@ class _JoinScreenState extends State<JoinScreen> {
     if (!mounted) return;
     if (_server.text.isEmpty) _server.text = server;
     if (_name.text.isEmpty) _name.text = name;
+    if (widget.atOnce && _name.text.isNotEmpty) await _join();
+  }
+
+  Future<void> _scan() async {
+    final link = await scanLink(context);
+    if (link == null || !mounted) return;
+    if (link.ticket != null) {
+      await Navigator.pushReplacement(
+        context,
+        linkRoute('$link', widget.store)!,
+      );
+      return;
+    }
+    if (link.server case final server?) _server.text = '$server';
+    _code.text = link.code!;
+    if (_name.text.trim().isNotEmpty) await _join();
   }
 
   @override
@@ -95,6 +120,7 @@ class _JoinScreenState extends State<JoinScreen> {
       onSubmit: _join,
       children: [
         if (widget.link case final link?) OpenInApp(link),
+        if (canScan) ScanButton(onPressed: _busy ? null : _scan),
         ServerField(_server),
         Padding(
           padding: const EdgeInsets.only(top: 12),

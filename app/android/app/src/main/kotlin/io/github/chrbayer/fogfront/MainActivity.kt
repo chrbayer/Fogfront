@@ -14,6 +14,7 @@ import org.unifiedpush.android.connector.UnifiedPush
 
 class MainActivity : FlutterActivity() {
     private var asking: MethodChannel.Result? = null
+    private val scanner = Scanner(this)
 
     /** A link that arrived while the app was starting and may have been missed. */
     private var link: String? = null
@@ -33,6 +34,10 @@ class MainActivity : FlutterActivity() {
         super.configureFlutterEngine(flutterEngine)
         val channel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "fogfront/alerts")
         channel.setMethodCallHandler(::handle)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "fogfront/scanner")
+            .setMethodCallHandler { call, result ->
+                if (call.method == "scan") scanner.scan(call.arguments as String, result) else result.notImplemented()
+            }
         Alerts.onChange = { channel.invokeMethod("changed", state()) }
     }
 
@@ -81,6 +86,13 @@ class MainActivity : FlutterActivity() {
         }
     }
 
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(code: Int, resultCode: Int, data: Intent?) {
+        @Suppress("DEPRECATION")
+        super.onActivityResult(code, resultCode, data)
+        if (code == Scanner.CODE) scanner.onResult(resultCode, data)
+    }
+
     private val permitted
         get() = Build.VERSION.SDK_INT < 24 ||
             getSystemService(NotificationManager::class.java).areNotificationsEnabled()
@@ -108,6 +120,7 @@ class MainActivity : FlutterActivity() {
 
     override fun onRequestPermissionsResult(code: Int, permissions: Array<out String>, results: IntArray) {
         super.onRequestPermissionsResult(code, permissions, results)
+        if (code == Scanner.CODE) return scanner.onPermission(results)
         val result = asking ?: return
         asking = null
         enabled(result, results.firstOrNull() == PackageManager.PERMISSION_GRANTED)

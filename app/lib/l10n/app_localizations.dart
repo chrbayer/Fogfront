@@ -995,6 +995,30 @@ abstract class AppLocalizations {
   /// **'Join'**
   String get join;
 
+  /// No description provided for @scan.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan QR code'**
+  String get scan;
+
+  /// No description provided for @scanPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan the QR code of the game'**
+  String get scanPrompt;
+
+  /// No description provided for @scanDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Without the camera, use the code or link. You can allow it in the Android settings.'**
+  String get scanDenied;
+
+  /// No description provided for @scanInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This QR code does not belong to a game.'**
+  String get scanInvalid;
+
   /// No description provided for @openInApp.
   ///
   /// In en, this message translates to:

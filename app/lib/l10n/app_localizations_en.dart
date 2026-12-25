@@ -599,6 +599,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get join => 'Join';
 
   @override
+  String get scan => 'Scan QR code';
+
+  @override
+  String get scanPrompt => 'Scan the QR code of the game';
+
+  @override
+  String get scanDenied =>
+      'Without the camera, use the code or link. You can allow it in the Android settings.';
+
+  @override
+  String get scanInvalid => 'This QR code does not belong to a game.';
+
+  @override
   String get openInApp => 'Open in the app';
 
   @override

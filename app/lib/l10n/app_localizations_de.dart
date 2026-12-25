@@ -600,6 +600,19 @@ class AppLocalizationsDe extends AppLocalizations {
   String get join => 'Beitreten';
 
   @override
+  String get scan => 'QR-Code scannen';
+
+  @override
+  String get scanPrompt => 'QR-Code der Partie scannen';
+
+  @override
+  String get scanDenied =>
+      'Ohne Kamera geht es mit Code oder Link. Erlauben kannst du sie in den Android-Einstellungen.';
+
+  @override
+  String get scanInvalid => 'Dieser QR-Code gehört zu keiner Partie.';
+
+  @override
   String get openInApp => 'In der App öffnen';
 
   @override

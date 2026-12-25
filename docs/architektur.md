@@ -131,6 +131,10 @@ Reines Dart (`server/`), ein Prozess, eine SQLite-Datei. Betrieb: [server.md](se
 - Grafik, Ton und Schriften selbst erstellt oder frei lizenziert. Material aus Empire Deluxe scheidet aus, es darf nur nichtkommerziell genutzt werden.
 - Name: **Fogfront**, denn *Empire Deluxe* ist laut Lizenztext eine eingetragene Marke. Android-Kennung `io.github.chrbayer.fogfront`. Pakete, Server und Docker-Image heißen intern weiter `empire`.
 
+## Beitreten mit der Kamera
+
+Nur in der Android-App (`scanner.dart`, `Scanner.kt`): Sie liest den QR-Code aus der Lobby mit ZXing auf dem Gerät selbst, ohne Google-Dienste. Ist der Name schon bekannt, tritt man sofort bei. Ein Code für einen vergebenen Platz (Ticket) fragt vorher nach. Ohne die App öffnet derselbe Code mit jeder Kamera die Web-Version.
+
 ## Benachrichtigungen
 
 Nur auf Android, und dort ganz in Kotlin (`Alerts.kt`), damit im Hintergrund keine Flutter-Umgebung starten muss. Dart übergibt nur die Liste der Tickets und die Wünsche des Spielers (`turn_alerts.dart`).

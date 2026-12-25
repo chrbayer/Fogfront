@@ -42,6 +42,11 @@
                 <data android:scheme="fogfront" android:host="open"/>
             </intent-filter>
         </activity>
+        <!-- Scans invitations. The library adds the permission for the camera. -->
+        <activity
+            android:name=".ScannerActivity"
+            android:exported="false"
+            android:theme="@style/zxing_CaptureTheme"/>
         <service
             android:name=".AlertJob"
             android:exported="false"

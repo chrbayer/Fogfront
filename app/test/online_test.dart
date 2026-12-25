@@ -278,6 +278,93 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  group('the scanner', () {
+    const channel = MethodChannel('fogfront/scanner');
+    // Stands for the Android part.
+    void scans(WidgetTester tester, Future<String?> Function() scan) => tester
+        .binding
+        .defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (_) => scan());
+
+    online('joins at once if the name is known', (tester) async {
+      await store.remember(Uri.parse('http://other/'), 'Ben');
+      await open(tester);
+      scans(tester, () async => 'http://desk:8090/#/join/ABC234');
+      await tester.tap(find.byIcon(Icons.qr_code_scanner));
+      await wait(tester);
+      final body = requests.singleWhere((r) => r.$1 == 'join').$2;
+      expect(body, containsPair('code', 'ABC234'));
+      expect(body, containsPair('name', 'Ben'));
+      expect(connection.server, Uri.parse('http://desk:8090/'));
+      expect(await store.tickets(), hasLength(1));
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    online('asks for the name the first time', (tester) async {
+      await open(tester);
+      scans(tester, () async => 'http://desk:8090/#/join/ABC234');
+      await tester.tap(find.byIcon(Icons.qr_code_scanner));
+      await tester.pumpAndSettle();
+      expect(requests, isEmpty);
+      expect(find.text('http://desk:8090/'), findsOneWidget);
+      expect(find.text('ABC234'), findsOneWidget);
+      // Scanning in the form uses the name that was typed there.
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Dein Name'),
+        'Cleo',
+      );
+      scans(tester, () async => 'http://desk:8091/#/join/DEF567');
+      await tester.tap(find.byIcon(Icons.qr_code_scanner));
+      await wait(tester);
+      final body = requests.singleWhere((r) => r.$1 == 'join').$2;
+      expect(body, containsPair('code', 'DEF567'));
+      expect(body, containsPair('name', 'Cleo'));
+      expect(connection.server, Uri.parse('http://desk:8091/'));
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    online('asks before a seat moves to this device', (tester) async {
+      await open(tester);
+      scans(tester, () async => 'http://desk/#/ticket/${'t' * 32}');
+      for (final fromForm in [false, true]) {
+        if (fromForm) {
+          await tester.tap(find.text('Online-Partie beitreten'));
+          await tester.pumpAndSettle();
+        }
+        await tester.tap(find.byIcon(Icons.qr_code_scanner));
+        await tester.pumpAndSettle();
+        expect(find.text('Hier weiterspielen'), findsOneWidget);
+        expect(await store.tickets(), isEmpty);
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+      }
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    online('explains why nothing happens', (tester) async {
+      await open(tester);
+      scans(tester, () async => 'https://example.org/');
+      await tester.tap(find.byIcon(Icons.qr_code_scanner));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Dieser QR-Code gehört zu keiner Partie.'),
+        findsOneWidget,
+      );
+      scans(tester, () async => throw PlatformException(code: 'camera'));
+      await tester.tap(find.byIcon(Icons.qr_code_scanner));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Ohne Kamera'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 10));
+      await tester.pumpAndSettle();
+      // Going back needs no explanation.
+      scans(tester, () async => null);
+      await tester.tap(find.byIcon(Icons.qr_code_scanner));
+      await tester.pumpAndSettle();
+      expect(find.byType(SnackBar), findsNothing);
+      expect(find.text('Online-Partie beitreten'), findsOneWidget);
+    });
+  });
+
   online('turns begin and end by themselves', (tester) async {
     await play(tester);
     await tester.tap(find.byType(MapView));

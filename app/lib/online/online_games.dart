@@ -8,8 +8,10 @@ import '../screens/dialogs.dart';
 import '../texts.dart';
 import 'create_screen.dart';
 import 'join_screen.dart';
+import 'link_screen.dart';
 import 'online_game_screen.dart';
 import 'online_store.dart';
+import 'scanner.dart';
 import 'turn_alerts.dart';
 
 /// The part of the start page about online games.
@@ -99,6 +101,16 @@ class _OnlineGamesState extends State<OnlineGames> {
     if (mounted) await _refresh();
   }
 
+  Future<void> _scan() async {
+    final link = await scanLink(context);
+    if (link == null || !mounted) return;
+    await _show(
+      link.ticket != null && link.server != null
+          ? TicketScreen(link: link, store: widget.store)
+          : JoinScreen(link: link, store: widget.store, atOnce: true),
+    );
+  }
+
   Future<void> _remove(OnlineTicket ticket) async {
     final l = AppLocalizations.of(context);
     final gone =
@@ -156,11 +168,29 @@ class _OnlineGamesState extends State<OnlineGames> {
           style: style,
         ),
         const SizedBox(height: 12),
-        OutlinedButton.icon(
-          onPressed: () => _show(JoinScreen(store: widget.store)),
-          icon: const Icon(Icons.login),
-          label: Text(l.joinOnline),
-          style: style,
+        Row(
+          children: [
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: () => _show(JoinScreen(store: widget.store)),
+                icon: const Icon(Icons.login),
+                label: Text(l.joinOnline),
+                style: style,
+              ),
+            ),
+            if (canScan) ...[
+              const SizedBox(width: 8),
+              IconButton.outlined(
+                onPressed: _scan,
+                icon: const Icon(Icons.qr_code_scanner),
+                tooltip: l.scan,
+                constraints: const BoxConstraints.tightFor(
+                  width: 48,
+                  height: 48,
+                ),
+              ),
+            ],
+          ],
         ),
         if (_tickets.isNotEmpty) ...[
           const SizedBox(height: 32),
