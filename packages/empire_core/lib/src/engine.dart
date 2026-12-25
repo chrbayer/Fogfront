@@ -52,6 +52,13 @@ CommandResult applyCommand(
   return Applied(engine.s, engine.events);
 }
 
+/// Lets [player] offer to give up. Only possible once and to a single
+/// opponent; otherwise nothing changes.
+Applied offerSurrender(GameState state, int player) {
+  final engine = _Engine(state.clone())..offerSurrender(player);
+  return Applied(engine.s, engine.events);
+}
+
 /// Brings the knowledge of all players up to date after creating a state.
 void updateKnowledge(GameState state) => _Engine(state).look();
 
@@ -102,6 +109,7 @@ class _Engine {
         if (s.grid.distance(u.pos, to) != 1) _reject(Violation.notAdjacent);
         u.order = null;
         _step(u, to);
+        _runEscorts(player);
       case SetOrder(:final unit, :final order):
         final u = _ownUnit(player, unit);
         switch (order) {
@@ -122,10 +130,13 @@ class _Engine {
                 s.cargoOf(u).length >= s.capacityOf(u)) {
               _reject(Violation.cannotBoard);
             }
+          case Escort(:final ship):
+            _checkEscort(u, _ownUnit(player, ship));
           case Sentry() || Explore() || null:
         }
         u.order = order;
         _runOrder(u);
+        _runEscorts(player);
       case Board(:final unit, :final host):
         final u = _ownUnit(player, unit);
         final h = _ownUnit(player, host);
@@ -147,6 +158,7 @@ class _Engine {
       case Disband(:final unit):
         _lose(_ownUnit(player, unit), LossReason.disbanded);
         look();
+        _runEscorts(player);
       case SetProduction(:final city, :final type):
         final c = _ownCity(player, city);
         if (type != null &&
@@ -194,11 +206,53 @@ class _Engine {
         _finishTurn(player);
         // Losing the last units already passes the turn on.
         if (s.winner == null && s.currentPlayer == player) _nextPlayer();
+      case AnswerSurrender(:final accept):
+        final offers = [
+          for (final (i, p) in s.players.indexed)
+            if (i != player && p.alive && p.surrender == Surrender.offered) i,
+        ];
+        if (offers.isEmpty) _reject(Violation.invalidTarget);
+        for (final p in offers) {
+          s.players[p].surrender = Surrender.refused;
+          if (accept) _eliminate(p);
+        }
       case Resign():
         _eliminate(player);
     }
     _checkSurvival();
   }
+
+  void offerSurrender(int player) {
+    final me = s.players[player];
+    final others = [
+      for (final (i, p) in s.players.indexed)
+        if (i != player && p.alive) i,
+    ];
+    if (s.winner != null ||
+        !me.alive ||
+        me.surrender != Surrender.none ||
+        others.length != 1) {
+      return;
+    }
+    me.surrender = Surrender.offered;
+    _tell(others.single, SurrenderOffered(player));
+  }
+
+  /// Ships must not follow each other in a circle: none would ever move.
+  void _checkEscort(Unit u, Unit ship) {
+    if (rules[u.type].domain != Domain.sea ||
+        rules[ship.type].domain != Domain.sea) {
+      _reject(Violation.invalidTarget);
+    }
+    for (Unit? next = ship; next != null; next = _escortedBy(next)) {
+      if (next.id == u.id) _reject(Violation.invalidTarget);
+    }
+  }
+
+  Unit? _escortedBy(Unit u) => switch (u.order) {
+    Escort(:final ship) => s.units[ship],
+    _ => null,
+  };
 
   Unit _ownUnit(int player, int id) {
     final u = s.units[id];
@@ -463,10 +517,30 @@ class _Engine {
   void _runOrders(int player) {
     for (final id in [for (final u in s.unitsOf(player)) u.id]) {
       final u = s.units[id];
-      if (u != null && u.order is! Loading) _runOrder(u);
+      if (u != null && u.order is! Loading && u.order is! Escort) _runOrder(u);
     }
+    _runEscorts(player);
     // Last, so that they find everyone who has just arrived.
     _runLoading(player);
+  }
+
+  /// Escorts follow once the others have moved, the front ones first.
+  void _runEscorts(int player) {
+    int depth(Unit u) {
+      var n = 0;
+      for (Unit? next = u; next?.order is Escort; next = _escortedBy(next!)) {
+        n++;
+      }
+      return n;
+    }
+
+    final escorts = [
+      for (final u in s.unitsOf(player))
+        if (u.order is Escort) (depth(u), u.id),
+    ]..sort((a, b) => a.$1 != b.$1 ? a.$1 - b.$1 : a.$2 - b.$2);
+    for (final (_, id) in escorts) {
+      if (s.units[id] case final u? when u.order is Escort) _runOrder(u);
+    }
   }
 
   void _runLoading(int player) {
@@ -506,6 +580,9 @@ class _Engine {
 
   void _runOrder(Unit u) {
     if (u.order is Loading) return _load(u);
+    if (u.order is Escort && _escortedBy(u) == null) {
+      return _halt(u, HaltReason.escortedLost);
+    }
     while (u.movesLeft > 0) {
       final int next;
       switch (u.order) {
@@ -514,6 +591,11 @@ class _Engine {
         case Explore():
           final path = _plannerFor(u).routeToUnexplored(u);
           if (path == null) return _halt(u, HaltReason.nothingToExplore);
+          next = path.first;
+        case Escort():
+          final path = _plannerFor(u).routeToShip(u, _escortedBy(u)!);
+          if (path == null) return _halt(u, HaltReason.noRoute);
+          if (path.isEmpty) return;
           next = path.first;
         case GoHome():
           final path = _plannerFor(u).routeHome(u);

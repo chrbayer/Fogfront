@@ -18,6 +18,7 @@ Kennzeichnung:
 - Sieg durch Vernichtung: Es gewinnt, wer als Letzter noch Städte erobern kann. [H]
 - Ausgeschieden ist, wer weder eine Stadt noch eine Armee besitzt. Seine übrigen Einheiten verschwinden. [A]
 - Aufgeben ist jederzeit möglich. Die Städte werden neutral. [A]
+- Der letzte Computergegner bietet einmal die Kapitulation an, wenn er nicht mehr gewinnen kann. Der Spieler darf ablehnen. [O] Das gilt, wenn der Mensch mehr als die Hälfte aller Städte, fünfmal so viele Städte und viermal so starke Truppen hat. In 128 Probepartien zwischen Computern hätte danach keiner mehr gewonnen. [A]
 - Die Spieler ziehen nacheinander. Kämpfe werden sofort beim Ziehen ausgewertet. [H]
 - Zugbeginn: Produktion fortschreiben, Reparaturen, Bewegungspunkte auffüllen. [A]
 - Zugende: Treibstoff der Jäger prüfen. [A]
@@ -116,11 +117,12 @@ Handicap je Spieler für Produktion und Kampf, vor dem Spiel einstellbar. Vorgab
 ## Befehle
 
 Umgesetzt: Bewegen, Ziel ansteuern, Heimkehren, Wache, Patrouille, Erkunden, Laden/Entladen,
-Auf Ladung warten, Auflösen, Sammelpunkt für neue Einheiten einer Stadt, Flugrouten. Warten und Überspringen sind
+Auf Ladung warten, Geleitschutz, Auflösen, Sammelpunkt für neue Einheiten einer Stadt, Flugrouten. Warten und Überspringen sind
 reine Bedienung und gehören in die App.
 
 - Heimkehren: Schiffe und Jäger steuern die nächste eigene Stadt an, Jäger auch einen Träger mit Platz, selbst wenn er weiterfährt. Ist nichts in Reichweite, bleibt der Jäger, wo er ist. [Am]
 - Auf Ladung warten: Ein Transporter oder Träger bleibt stehen und nimmt passende Einheiten auf, die neben ihm stehen, bis er voll ist; dann meldet er sich. [Am] Das gilt nur für Einheiten ohne Befehl, die nicht in diesem Zug ausgeladen wurden, auch für solche auf demselben Feld. Er lädt sofort, zu Beginn und am Ende jedes Zuges. [A]
+- Geleitschutz: Ein Schiff folgt einem anderen eigenen Schiff, bis es einen neuen Befehl bekommt. [O] Es bleibt direkt daneben, im Original bis zu zwei Felder dahinter, und folgt sofort nach jedem Schritt, soweit seine Bewegung reicht. Ketten sind möglich, Kreise nicht. Geht das begleitete Schiff verloren, endet der Befehl. Ein Transporter im Geleit lädt nicht von selbst. [A]
 - Flugroute: Jäger, die in der Stadt gebaut werden oder dort landen, fliegen von selbst zur Zielstadt. Beide Städte gehören dem Spieler und liegen höchstens 20 Felder auseinander. [Am] Gelandete fliegen im nächsten Zug vollgetankt weiter; wer schon in der Stadt stand oder Wache hat, bleibt. Für neue Jäger geht die Flugroute dem Sammelpunkt vor. Geht eine der Städte verloren, endet die Route. [A]
 - Dauerbefehle greifen nie an und enden, sobald ein neuer Gegner oder eine bisher unbekannte Stadt in Sichtweite der Einheit kommt. Im Original halten sie neben jeder fremden Stadt. [A]
 - Jäger brechen einen Dauerbefehl ab, bevor die sichere Rückkehr unmöglich wird. [A]
@@ -135,7 +137,6 @@ Bewusst anders als dort bleiben:
 
 1. **Luftangriffe:** Jäger können Städten im Original nichts anhaben. Die Regel stammt aus der Deluxe-Ausgabe.
 2. **Schiffe gegen Jäger:** 33 % statt gleicher Chancen, ebenfalls aus der Deluxe-Ausgabe.
-3. **Kapitulation:** Im Original bietet der letzte Computergegner die Aufgabe an, wenn er nicht mehr gewinnen kann. Noch offen.
 
 Partien, die mit Version 1 begonnen wurden, laufen seit 0.8.0 nach Version 2 weiter.
 
@@ -153,7 +154,7 @@ Erweiterungen richten sich nach dem Handbuch, Punkt 2 ist die Ausnahme.
 
 Weitere Kandidaten:
 
-- Schiffsliste mit Namen, Ort und Schaden, Geleitschutz, Befehle für Gruppen (Amiga-Version)
+- Schiffsliste mit Namen, Ort und Schaden, Befehle für Gruppen (Amiga-Version)
 - weitere Siegbedingungen (Hauptstadt, Prozentsatz der Städte)
 - Geländearten mit Kampf- und Bewegungseffekten
 - Stadteffizienz und Produktionsbremse

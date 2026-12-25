@@ -6,6 +6,7 @@ export 'src/engine.dart' hide updateKnowledge;
 export 'src/event.dart';
 export 'src/grid.dart';
 export 'src/new_game.dart';
+export 'src/odds.dart';
 export 'src/order.dart';
 export 'src/pathfinding.dart';
 export 'src/rng.dart';

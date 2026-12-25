@@ -16,10 +16,26 @@ extension GameTexts on AppLocalizations {
     UnitType.battleship => battleship,
   };
 
+  /// What is special about a unit.
+  String guideText(UnitType type) => switch (type) {
+    UnitType.army => guideArmy,
+    UnitType.fighter => guideFighter,
+    UnitType.destroyer => guideDestroyer,
+    UnitType.submarine => guideSubmarine,
+    UnitType.transport => guideTransport,
+    UnitType.cruiser => guideCruiser,
+    UnitType.carrier => guideCarrier,
+    UnitType.battleship => guideBattleship,
+  };
+
+  /// A chance in percent. Nothing is ever quite certain.
+  String percent(double chance) => percentOf(percentage(chance));
+
   String orderName(Order order) => switch (order) {
     Sentry() => orderSentry,
     Explore() => orderExplore,
     GoTo() => orderGoTo,
+    Escort() => orderEscort,
     GoHome() => orderHome,
     Loading() => orderLoading,
     Patrol() => orderPatrol,
@@ -189,6 +205,7 @@ extension GameTexts on AppLocalizations {
           HaltReason.repaired => evRepaired(unit),
           HaltReason.loaded => evLoaded(unit),
           HaltReason.cityDiscovered => evHaltCity(unit),
+          HaltReason.escortedLost => evHaltEscort(unit),
         };
       case EnemySighted(:final type, :final owner):
         return evSighted(unitName(type), names[owner]);
@@ -196,11 +213,16 @@ extension GameTexts on AppLocalizations {
         return evDiscovered;
       case TurnsSkipped(:final count):
         return evSkipped(count);
+      case SurrenderOffered(:final player):
+        return evSurrender(names[player]);
       case PlayerEliminated(:final player):
         return evEliminated(names[player]);
     }
   }
 }
+
+/// [chance] in whole percent, but neither 0 nor 100.
+int percentage(double chance) => (chance * 100).round().clamp(1, 99);
 
 /// A line of the report, with the place and the own unit it is about.
 typedef ReportLine = ({String text, int? pos, int? unit});
@@ -221,5 +243,9 @@ int? positionOf(GameEvent event) => switch (event) {
   OrderHalted(:final pos) => pos,
   EnemySighted(:final pos) => pos,
   CityDiscovered(:final city) => city,
-  TurnStarted() || TurnsSkipped() || PlayerEliminated() || GameWon() => null,
+  TurnStarted() ||
+  TurnsSkipped() ||
+  SurrenderOffered() ||
+  PlayerEliminated() ||
+  GameWon() => null,
 };

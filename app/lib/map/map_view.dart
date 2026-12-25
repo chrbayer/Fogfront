@@ -40,6 +40,7 @@ class _MapViewState extends State<MapView>
   late final StreamSubscription<List<GameEvent>> _events;
   double _lastScale = 1;
   int _focusRequest = 0;
+  GameEvent? _struck;
 
   MapCamera get _camera => widget.camera;
 
@@ -47,7 +48,9 @@ class _MapViewState extends State<MapView>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    widget.controller.onFocus = _focus;
+    widget.controller
+      ..onFocus = _focus
+      ..onStrike = _strike;
     _events = widget.controller.session.events.listen((events) {
       _showMoves(events);
       _showFights(events);
@@ -56,7 +59,9 @@ class _MapViewState extends State<MapView>
 
   @override
   void dispose() {
-    widget.controller.onFocus = null;
+    widget.controller
+      ..onFocus = null
+      ..onStrike = null;
     _events.cancel();
     _flash.dispose();
     _travel.dispose();
@@ -107,6 +112,12 @@ class _MapViewState extends State<MapView>
       ..clear()
       ..addAll(fields);
     _flash.forward(from: 0);
+  }
+
+  void _strike(GameEvent fight) {
+    if (!mounted) return;
+    setState(() => _struck = fight);
+    _showFights([fight]);
   }
 
   /// Waits for the next frame: the panel below may be about to grow and hide
@@ -175,6 +186,7 @@ class _MapViewState extends State<MapView>
                 camera: _camera,
                 flashes: _flashes,
                 flash: _flash,
+                struck: _struck,
                 moves: _moves,
                 move: _move,
                 terrain: _terrain,

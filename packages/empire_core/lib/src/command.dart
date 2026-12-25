@@ -25,6 +25,7 @@ sealed class Command {
     'autoCargo' => SetAutoCargo(j['on'] as bool),
     'runOrders' => const RunOrders(),
     'endTurn' => EndTurn(untilEvent: j['untilEvent'] == true),
+    'surrender' => AnswerSurrender(j['accept'] as bool),
     'resign' => const Resign(),
     final other => throw FormatException('Unknown command "$other"'),
   };
@@ -138,6 +139,14 @@ class EndTurn extends Command {
     'cmd': 'endTurn',
     if (untilEvent) 'untilEvent': true,
   };
+}
+
+/// Accept or refuse the surrender offered by the last opponent.
+class AnswerSurrender extends Command {
+  const AnswerSurrender(this.accept);
+  final bool accept;
+  @override
+  Map<String, dynamic> toJson() => {'cmd': 'surrender', 'accept': accept};
 }
 
 /// Give up. The only command allowed outside the own turn.

@@ -710,7 +710,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpText.
   ///
   /// In en, this message translates to:
-  /// **'Tap a field next to the unit to move or attack.\n\nTap a field further away to see the route, tap it again to go.\n\nTouch and hold a city or unit to open it.\n\nDrag to move the map, pinch to zoom.\n\n“Next” leads in turn to all units without an order, then to cities that build nothing.\n\nThe medal at the top opens the list of all units. Tap one to select it, even while it carries out an order.\n\n“Fast forward” ends the turn and keeps carrying out standing orders until something happens or a unit needs an order.\n\nArmies capture cities and are used up doing so. Fighters must land in a city or on a carrier in time.\n\nTransports leaving a city take armies without orders along and put them ashore in own cities. Off a coast, “Unload” sends the armies ashore one by one.\n\n“Go home” sends ships and fighters to your nearest city, fighters also to a carrier. “Wait for cargo” lets a ship take aboard units without orders next to it until it is full.\n\nA fighter next to an enemy city sees what it builds.\n\nShips that are half destroyed only move 1 field per turn until repaired in a city. Transports are weak in combat, carriers when attacking and submarines when defending.\n\nFighters can bomb cities but not capture them.'**
+  /// **'Tap a field next to the unit to move or attack.\n\nTap a field further away to see the route, tap it again to go.\n\nTouch and hold a city or unit to open it.\n\nDrag to move the map, pinch to zoom.\n\n“Next” leads in turn to all units without an order, then to cities that build nothing.\n\nIf enemies or foreign cities are next to the selected unit, the map shows the chance of winning. It assumes an undamaged enemy and can be switched off in the menu.\n\n“Escort” lets a ship follow another one.\n\nThe “Unit guide” in the menu tells what every unit can do.\n\nThe medal at the top opens the list of all units. Tap one to select it, even while it carries out an order.\n\n“Fast forward” ends the turn and keeps carrying out standing orders until something happens or a unit needs an order.\n\nArmies capture cities and are used up doing so. Fighters must land in a city or on a carrier in time.\n\nTransports leaving a city take armies without orders along and put them ashore in own cities. Off a coast, “Unload” sends the armies ashore one by one.\n\n“Go home” sends ships and fighters to your nearest city, fighters also to a carrier. “Wait for cargo” lets a ship take aboard units without orders next to it until it is full.\n\nA fighter next to an enemy city sees what it builds.\n\nShips that are half destroyed only move 1 field per turn until repaired in a city. Transports are weak in combat, carriers when attacking and submarines when defending.\n\nFighters can bomb cities but not capture them.'**
   String get helpText;
 
   /// No description provided for @seenInTurn.
@@ -1588,6 +1588,204 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'In a city'**
   String get inCity;
+
+  /// No description provided for @unitGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit guide'**
+  String get unitGuide;
+
+  /// No description provided for @showOdds.
+  ///
+  /// In en, this message translates to:
+  /// **'Show chances of winning'**
+  String get showOdds;
+
+  /// No description provided for @replayFights.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch fights'**
+  String get replayFights;
+
+  /// No description provided for @replaySkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to end'**
+  String get replaySkip;
+
+  /// No description provided for @escort.
+  ///
+  /// In en, this message translates to:
+  /// **'Escort'**
+  String get escort;
+
+  /// No description provided for @orderEscort.
+  ///
+  /// In en, this message translates to:
+  /// **'Escorting'**
+  String get orderEscort;
+
+  /// No description provided for @chooseEscorted.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the ship to escort.'**
+  String get chooseEscorted;
+
+  /// No description provided for @evHaltEscort.
+  ///
+  /// In en, this message translates to:
+  /// **'{unit}: the escorted ship is gone'**
+  String evHaltEscort(String unit);
+
+  /// No description provided for @evSurrender.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} offers to surrender'**
+  String evSurrender(String name);
+
+  /// No description provided for @surrenderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Surrender'**
+  String get surrenderTitle;
+
+  /// No description provided for @surrenderText.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} sees no chance any more and wants to give up. If you accept, you have won.'**
+  String surrenderText(String name);
+
+  /// No description provided for @surrenderAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get surrenderAccept;
+
+  /// No description provided for @surrenderRefuse.
+  ///
+  /// In en, this message translates to:
+  /// **'Fight on'**
+  String get surrenderRefuse;
+
+  /// No description provided for @percentOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{n}%'**
+  String percentOf(int n);
+
+  /// No description provided for @guideBuildTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Build time'**
+  String get guideBuildTime;
+
+  /// No description provided for @guideMoves.
+  ///
+  /// In en, this message translates to:
+  /// **'Moves per turn'**
+  String get guideMoves;
+
+  /// No description provided for @guideFields.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 field} other{{n} fields}}'**
+  String guideFields(int n);
+
+  /// No description provided for @guideHits.
+  ///
+  /// In en, this message translates to:
+  /// **'Hit points'**
+  String get guideHits;
+
+  /// No description provided for @guideDamage.
+  ///
+  /// In en, this message translates to:
+  /// **'Damage per hit'**
+  String get guideDamage;
+
+  /// No description provided for @guideFuel.
+  ///
+  /// In en, this message translates to:
+  /// **'Fuel'**
+  String get guideFuel;
+
+  /// No description provided for @guideCargo.
+  ///
+  /// In en, this message translates to:
+  /// **'Carries'**
+  String get guideCargo;
+
+  /// No description provided for @guideChances.
+  ///
+  /// In en, this message translates to:
+  /// **'Chances of winning'**
+  String get guideChances;
+
+  /// No description provided for @guideChancesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Both undamaged and with the same combat efficiency. A dash means that no attack is possible.'**
+  String get guideChancesHint;
+
+  /// No description provided for @guideAttacking.
+  ///
+  /// In en, this message translates to:
+  /// **'attacking'**
+  String get guideAttacking;
+
+  /// No description provided for @guideDefending.
+  ///
+  /// In en, this message translates to:
+  /// **'defending'**
+  String get guideDefending;
+
+  /// No description provided for @guideArmy.
+  ///
+  /// In en, this message translates to:
+  /// **'The only unit that captures cities, and always used up by it. Cannot attack submarines. Defends only half as well when shelled by ships.'**
+  String get guideArmy;
+
+  /// No description provided for @guideFighter.
+  ///
+  /// In en, this message translates to:
+  /// **'Flies over land and sea and must land in an own city or on a carrier in time. Bombs enemy cities and sees what they build when next to them.'**
+  String get guideFighter;
+
+  /// No description provided for @guideDestroyer.
+  ///
+  /// In en, this message translates to:
+  /// **'The fastest ship. Sees submarines and makes a good escort. Cannot attack armies on land.'**
+  String get guideDestroyer;
+
+  /// No description provided for @guideSubmarine.
+  ///
+  /// In en, this message translates to:
+  /// **'Only seen by cities, destroyers, cruisers and other submarines. Hits hard but defends only half as well. Cannot attack armies on land.'**
+  String get guideSubmarine;
+
+  /// No description provided for @guideTransport.
+  ///
+  /// In en, this message translates to:
+  /// **'Takes armies across the sea. Fights with half strength only and loses room with every damage. If it sinks, its cargo is lost.'**
+  String get guideTransport;
+
+  /// No description provided for @guideCruiser.
+  ///
+  /// In en, this message translates to:
+  /// **'Shells armies on the coast next to it and sees submarines.'**
+  String get guideCruiser;
+
+  /// No description provided for @guideCarrier.
+  ///
+  /// In en, this message translates to:
+  /// **'A floating base for fighters. Attacks with half strength only and loses room with every damage. Cannot attack armies on land.'**
+  String get guideCarrier;
+
+  /// No description provided for @guideBattleship.
+  ///
+  /// In en, this message translates to:
+  /// **'The strongest ship. Shells armies on the coast next to it. Does not see submarines.'**
+  String get guideBattleship;
 }
 
 class _AppLocalizationsDelegate

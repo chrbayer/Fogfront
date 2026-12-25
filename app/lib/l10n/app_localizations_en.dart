@@ -409,7 +409,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpText =>
-      'Tap a field next to the unit to move or attack.\n\nTap a field further away to see the route, tap it again to go.\n\nTouch and hold a city or unit to open it.\n\nDrag to move the map, pinch to zoom.\n\n“Next” leads in turn to all units without an order, then to cities that build nothing.\n\nThe medal at the top opens the list of all units. Tap one to select it, even while it carries out an order.\n\n“Fast forward” ends the turn and keeps carrying out standing orders until something happens or a unit needs an order.\n\nArmies capture cities and are used up doing so. Fighters must land in a city or on a carrier in time.\n\nTransports leaving a city take armies without orders along and put them ashore in own cities. Off a coast, “Unload” sends the armies ashore one by one.\n\n“Go home” sends ships and fighters to your nearest city, fighters also to a carrier. “Wait for cargo” lets a ship take aboard units without orders next to it until it is full.\n\nA fighter next to an enemy city sees what it builds.\n\nShips that are half destroyed only move 1 field per turn until repaired in a city. Transports are weak in combat, carriers when attacking and submarines when defending.\n\nFighters can bomb cities but not capture them.';
+      'Tap a field next to the unit to move or attack.\n\nTap a field further away to see the route, tap it again to go.\n\nTouch and hold a city or unit to open it.\n\nDrag to move the map, pinch to zoom.\n\n“Next” leads in turn to all units without an order, then to cities that build nothing.\n\nIf enemies or foreign cities are next to the selected unit, the map shows the chance of winning. It assumes an undamaged enemy and can be switched off in the menu.\n\n“Escort” lets a ship follow another one.\n\nThe “Unit guide” in the menu tells what every unit can do.\n\nThe medal at the top opens the list of all units. Tap one to select it, even while it carries out an order.\n\n“Fast forward” ends the turn and keeps carrying out standing orders until something happens or a unit needs an order.\n\nArmies capture cities and are used up doing so. Fighters must land in a city or on a carrier in time.\n\nTransports leaving a city take armies without orders along and put them ashore in own cities. Off a coast, “Unload” sends the armies ashore one by one.\n\n“Go home” sends ships and fighters to your nearest city, fighters also to a carrier. “Wait for cargo” lets a ship take aboard units without orders next to it until it is full.\n\nA fighter next to an enemy city sees what it builds.\n\nShips that are half destroyed only move 1 field per turn until repaired in a city. Transports are weak in combat, carriers when attacking and submarines when defending.\n\nFighters can bomb cities but not capture them.';
 
   @override
   String seenInTurn(String unit, String name, int n) {
@@ -965,4 +965,128 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get inCity => 'In a city';
+
+  @override
+  String get unitGuide => 'Unit guide';
+
+  @override
+  String get showOdds => 'Show chances of winning';
+
+  @override
+  String get replayFights => 'Watch fights';
+
+  @override
+  String get replaySkip => 'Tap to end';
+
+  @override
+  String get escort => 'Escort';
+
+  @override
+  String get orderEscort => 'Escorting';
+
+  @override
+  String get chooseEscorted => 'Tap the ship to escort.';
+
+  @override
+  String evHaltEscort(String unit) {
+    return '$unit: the escorted ship is gone';
+  }
+
+  @override
+  String evSurrender(String name) {
+    return '$name offers to surrender';
+  }
+
+  @override
+  String get surrenderTitle => 'Surrender';
+
+  @override
+  String surrenderText(String name) {
+    return '$name sees no chance any more and wants to give up. If you accept, you have won.';
+  }
+
+  @override
+  String get surrenderAccept => 'Accept';
+
+  @override
+  String get surrenderRefuse => 'Fight on';
+
+  @override
+  String percentOf(int n) {
+    return '$n%';
+  }
+
+  @override
+  String get guideBuildTime => 'Build time';
+
+  @override
+  String get guideMoves => 'Moves per turn';
+
+  @override
+  String guideFields(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n fields',
+      one: '1 field',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get guideHits => 'Hit points';
+
+  @override
+  String get guideDamage => 'Damage per hit';
+
+  @override
+  String get guideFuel => 'Fuel';
+
+  @override
+  String get guideCargo => 'Carries';
+
+  @override
+  String get guideChances => 'Chances of winning';
+
+  @override
+  String get guideChancesHint =>
+      'Both undamaged and with the same combat efficiency. A dash means that no attack is possible.';
+
+  @override
+  String get guideAttacking => 'attacking';
+
+  @override
+  String get guideDefending => 'defending';
+
+  @override
+  String get guideArmy =>
+      'The only unit that captures cities, and always used up by it. Cannot attack submarines. Defends only half as well when shelled by ships.';
+
+  @override
+  String get guideFighter =>
+      'Flies over land and sea and must land in an own city or on a carrier in time. Bombs enemy cities and sees what they build when next to them.';
+
+  @override
+  String get guideDestroyer =>
+      'The fastest ship. Sees submarines and makes a good escort. Cannot attack armies on land.';
+
+  @override
+  String get guideSubmarine =>
+      'Only seen by cities, destroyers, cruisers and other submarines. Hits hard but defends only half as well. Cannot attack armies on land.';
+
+  @override
+  String get guideTransport =>
+      'Takes armies across the sea. Fights with half strength only and loses room with every damage. If it sinks, its cargo is lost.';
+
+  @override
+  String get guideCruiser =>
+      'Shells armies on the coast next to it and sees submarines.';
+
+  @override
+  String get guideCarrier =>
+      'A floating base for fighters. Attacks with half strength only and loses room with every damage. Cannot attack armies on land.';
+
+  @override
+  String get guideBattleship =>
+      'The strongest ship. Shells armies on the coast next to it. Does not see submarines.';
 }

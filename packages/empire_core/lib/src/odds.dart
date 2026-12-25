@@ -1,4 +1,4 @@
-import 'package:empire_core/empire_core.dart';
+import 'ruleset.dart';
 
 /// Chance from 0 to 1 that [attacker] with [hp] beats a [defender], which is
 /// assumed to be undamaged unless [defenderHp] says otherwise. [attack] and

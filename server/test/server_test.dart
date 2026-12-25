@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:empire_core/empire_core.dart';
@@ -312,6 +313,58 @@ void main() {
     expect(results.toSet(), {'{"t":"result","id":"x","violation":null}'});
     await ben.untilMyTurn();
     expect(ben.view.turn, 1);
+  });
+
+  test('a beaten computer surrenders, but never for an absent human', () async {
+    for (final absent in [false, true]) {
+      var (server, api) = await start();
+      final port = server.port;
+      final anna = Player(
+        api.server,
+        await api.create(request(others: [SeatKind.normal])),
+      );
+      await api.start(anna.ticket);
+      await anna.untilMyTurn();
+      expect(anna.view.surrenderOffers, isEmpty);
+      await server.stop();
+
+      // Everything but one city belongs to Anna.
+      final db = sqlite3.open('${folder.path}/empire.db');
+      final row = db.select('SELECT * FROM games ORDER BY id DESC').first;
+      final state = jsonDecode(row['state'] as String) as Map<String, dynamic>;
+      for (final c in (state['cities'] as List).cast<Map<String, dynamic>>()) {
+        if (c['owner'] != 1) c['owner'] = 0;
+      }
+      final seats = jsonDecode(row['seats'] as String) as List;
+      if (absent) {
+        (seats[1] as Map<String, dynamic>)
+          ..['kind'] = 'human'
+          ..['away'] = true;
+      }
+      db
+        ..execute('UPDATE games SET state = ?, seats = ? WHERE id = ?', [
+          jsonEncode(state),
+          jsonEncode(seats),
+          row['id'],
+        ])
+        ..close();
+      (server, _) = await start(port: port);
+
+      await anna.until(() => anna.view.ownCities.length > 2);
+      final turn = anna.view.turn;
+      await anna.playTurn();
+      await anna.until(() => anna.view.turn > turn && anna.view.isMyTurn);
+      if (absent) {
+        expect(anna.view.surrenderOffers, isEmpty);
+      } else {
+        expect(anna.view.surrenderOffers, {1});
+        expect(anna.state!.report.whereType<SurrenderOffered>(), hasLength(1));
+        await anna.connection.send(const AnswerSurrender(true));
+        await anna.until(() => anna.view.winner == 0);
+      }
+      await anna.connection.close();
+      await server.stop();
+    }
   });
 
   group('time', () {

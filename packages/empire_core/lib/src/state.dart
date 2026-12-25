@@ -240,6 +240,9 @@ class ScoutReport {
   };
 }
 
+/// Whether a computer has offered to give up. It only asks once.
+enum Surrender { none, offered, refused }
+
 class PlayerState {
   PlayerState({
     required this.explored,
@@ -252,6 +255,7 @@ class PlayerState {
     this.news = false,
     this.skipped = 0,
     this.autoCargo = true,
+    this.surrender = Surrender.none,
     this.efficiency = const Efficiency(),
   }) : sightings = sightings ?? {},
        knownCities = knownCities ?? {},
@@ -281,6 +285,7 @@ class PlayerState {
       news: j['news'] as bool? ?? false,
       skipped: j['skipped'] as int? ?? 0,
       autoCargo: j['autoCargo'] as bool? ?? true,
+      surrender: Surrender.values.byName(j['surrender'] as String? ?? 'none'),
       efficiency: switch (j['efficiency']) {
         null => const Efficiency(),
         final e => Efficiency.fromJson(e as Map<String, dynamic>),
@@ -313,6 +318,8 @@ class PlayerState {
   /// Whether transports load and unload by themselves in own cities.
   bool autoCargo;
 
+  Surrender surrender;
+
   final Efficiency efficiency;
 
   PlayerState clone() => PlayerState(
@@ -326,6 +333,7 @@ class PlayerState {
     news: news,
     skipped: skipped,
     autoCargo: autoCargo,
+    surrender: surrender,
     efficiency: efficiency,
   );
 
@@ -349,6 +357,7 @@ class PlayerState {
     'news': news,
     'skipped': skipped,
     if (!autoCargo) 'autoCargo': false,
+    if (surrender != Surrender.none) 'surrender': surrender.name,
     if (!efficiency.isNormal) 'efficiency': efficiency.toJson(),
   };
 }

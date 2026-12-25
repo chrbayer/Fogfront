@@ -5,6 +5,8 @@ import 'package:empire_core/empire_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../game_controller.dart';
+import '../settings.dart';
+import '../texts.dart';
 import '../theme.dart';
 import 'camera.dart';
 import 'glyphs.dart';
@@ -17,11 +19,14 @@ class MapPainter extends CustomPainter {
     required this.camera,
     required this.flashes,
     required this.flash,
+    required this.struck,
     required this.moves,
     required this.move,
     required this.terrain,
     required this.pixelRatio,
-  }) : super(repaint: Listenable.merge([controller, camera, flash, move]));
+  }) : super(
+         repaint: Listenable.merge([controller, camera, flash, move, settings]),
+       );
 
   final GameController controller;
   final MapCamera camera;
@@ -31,6 +36,9 @@ class MapPainter extends CustomPainter {
 
   /// Progress of the flash from 0 to 1.
   final Animation<double> flash;
+
+  /// The last fight that was shown again.
+  final GameEvent? struck;
 
   /// The fields through which units have just travelled, by unit.
   final Map<int, List<int>> moves;
@@ -195,6 +203,7 @@ class MapPainter extends CustomPainter {
           GoTo() || GoHome() => '»',
           Loading() => '+',
           Patrol() => '↔',
+          Escort() => '&',
         };
         _badge(canvas, area.topLeft, sign, Colors.black87);
       }
@@ -230,11 +239,57 @@ class MapPainter extends CustomPainter {
       draw();
     }
 
+    if (selected != null) _chances(canvas, rectOf, selected);
+    if (controller.replayed case Combat(
+      :final pos,
+      :final attacker,
+      :final attackerOwner,
+      :final defender,
+      :final defenderOwner,
+      :final attackerWon,
+    )) {
+      // First who was attacked, then who was left.
+      final after = flash.isAnimating
+          ? flash.value > 0.4
+          : identical(struck, controller.replayed);
+      final won = after && attackerWon;
+      paintUnitBadge(
+        canvas,
+        won ? attacker : defender,
+        colorOf(won ? attackerOwner : defenderOwner),
+        rectOf(pos).deflate(t * 0.12),
+      );
+    }
+
     if (flash.value < 1) {
       for (final pos in flashes) {
         if (!onScreen(pos)) continue;
         _explosion(canvas, rectOf(pos).center, flash.value, pos);
       }
+    }
+  }
+
+  /// The chances of all attacks [unit] could make with its next step.
+  void _chances(Canvas canvas, Rect Function(int) rectOf, Unit unit) {
+    final view = controller.view;
+    if (!settings.showOdds ||
+        !view.isMyTurn ||
+        unit.movesLeft < 1 ||
+        controller.mode != TapMode.normal ||
+        controller.replayed != null ||
+        camera.tile < 20) {
+      return;
+    }
+    for (final pos in view.grid.neighbors(unit.pos)) {
+      final chance = view.attackChance(unit, pos);
+      if (chance == null) continue;
+      final area = rectOf(pos);
+      _badge(
+        canvas,
+        area.bottomCenter - Offset(0, area.height * 0.2),
+        '${percentage(chance)}%',
+        chanceColor(chance, Brightness.light),
+      );
     }
   }
 
@@ -512,6 +567,7 @@ class MapPainter extends CustomPainter {
       old.controller != controller ||
       old.camera != camera ||
       old.flashes != flashes ||
+      old.struck != struck ||
       old.moves != moves ||
       old.pixelRatio != pixelRatio;
 }

@@ -1,6 +1,5 @@
 import 'package:empire_core/empire_core.dart';
 
-import 'odds.dart';
 import 'world.dart';
 
 enum ComputerLevel {

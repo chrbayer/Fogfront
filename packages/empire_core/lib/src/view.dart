@@ -1,4 +1,5 @@
 import 'grid.dart';
+import 'odds.dart';
 import 'route.dart';
 import 'ruleset.dart';
 import 'state.dart';
@@ -25,6 +26,7 @@ class PlayerView {
     required this.contacts,
     required this.scouted,
     required this.autoCargo,
+    required this.surrenderOffers,
   });
 
   final int player;
@@ -68,6 +70,38 @@ class PlayerView {
 
   /// Whether own transports load and unload by themselves in own cities.
   final bool autoCargo;
+
+  /// Players who offer to give up and wait for an answer.
+  final Set<int> surrenderOffers;
+
+  /// Chance from 0 to 1 that [unit] wins if it attacks the field [pos] next to
+  /// it. Null if there is nothing it could attack.
+  ///
+  /// Nobody knows how damaged an enemy is, so it counts as undamaged.
+  double? attackChance(Unit unit, int pos) {
+    if (grid.distance(unit.pos, pos) != 1) return null;
+    final stats = rules[unit.type];
+    if (knownCities.containsKey(pos)) {
+      final owner = knownCities[pos];
+      if (owner == player) return null;
+      if (stats.capturesCities) {
+        return rules.captureChanceFor(efficiency.combat) / 100;
+      }
+      return stats.bombsCities && owner != null
+          ? rules.bombChanceFor(efficiency.combat) / 100
+          : null;
+    }
+    final enemy = contacts.contains(pos) ? sightings[pos] : null;
+    if (enemy == null || !rules.canAttack(unit.type, enemy.type)) return null;
+    return winChance(
+      rules,
+      unit.type,
+      unit.hp,
+      enemy.type,
+      attack: efficiency.combat,
+      defense: efficiencies[enemy.owner].combat,
+    );
+  }
 
   late final RoutePlanner routes = RoutePlanner(
     rules: rules,
@@ -134,6 +168,7 @@ class PlayerView {
           (s as Map<String, dynamic>)['pos'] as int: ScoutReport.fromJson(s),
       },
       autoCargo: j['autoCargo'] as bool,
+      surrenderOffers: {...(j['surrender'] as List? ?? const []).cast<int>()},
     );
   }
 
@@ -170,6 +205,7 @@ class PlayerView {
       for (final e in scouted.entries) {'pos': e.key, ...e.value.toJson()},
     ],
     'autoCargo': autoCargo,
+    if (surrenderOffers.isNotEmpty) 'surrender': [...surrenderOffers],
   };
 
   bool isCoastal(int pos) =>
@@ -210,5 +246,9 @@ PlayerView viewFor(GameState state, int player) {
     contacts: state.contactsOf(player),
     scouted: {...me.scouted},
     autoCargo: me.autoCargo,
+    surrenderOffers: {
+      for (final (i, p) in state.players.indexed)
+        if (i != player && p.alive && p.surrender == Surrender.offered) i,
+    },
   );
 }

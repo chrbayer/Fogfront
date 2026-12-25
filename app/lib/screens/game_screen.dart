@@ -13,12 +13,15 @@ import '../online/online_session.dart';
 import '../online/players_sheet.dart';
 import '../session/game_session.dart';
 import '../session/save_store.dart';
+import '../settings.dart';
 import '../sound/sounds.dart';
 import '../texts.dart';
 import '../theme.dart';
 import 'city_sheet.dart';
 import 'dialogs.dart';
+import 'fight_replay.dart';
 import 'scenery.dart';
+import 'unit_guide.dart';
 import 'unit_list.dart';
 import 'unit_panel.dart';
 
@@ -40,7 +43,9 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     ..onInspect = _inspect
     ..onRejected = _rejected
     ..onRallySet = _rallySet
-    ..onAirRouteSet = _airRouteSet;
+    ..onAirRouteSet = _airRouteSet
+    ..onChooseShip = _chooseShip;
+  final _replay = FightReplay();
   late final MapCamera _camera = MapCamera(widget.session.view.grid)
     ..coveredTop = () => _newsKey.currentContext?.size?.height ?? 0;
   final _newsKey = GlobalKey();
@@ -114,6 +119,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       unawaited(_store().catchError((_) {}));
     }
     _events.cancel();
+    _replay.dispose();
     _controller.dispose();
     super.dispose();
   }
@@ -255,6 +261,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   void _openReport() {
     final l = AppLocalizations.of(context);
     final lines = _report();
+    final fights = attacksOn(_session.view.player, _session.report);
     _sheet(
       (context) => SafeArea(
         child: ListView(
@@ -265,6 +272,16 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                 l.report,
                 style: Theme.of(context).textTheme.headlineSmall,
               ),
+              trailing: fights.isEmpty
+                  ? null
+                  : TextButton.icon(
+                      icon: const Icon(Icons.replay),
+                      label: Text(l.replayFights),
+                      onPressed: () {
+                        Navigator.pop(context);
+                        _showFights(fights);
+                      },
+                    ),
             ),
             if (lines.isEmpty) ListTile(title: Text(l.reportEmpty)),
             for (final line in lines)
@@ -346,6 +363,77 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     if (sure) await _controller.send(const Resign());
   }
 
+  Future<int?> _chooseShip(List<Unit> ships) {
+    final l = AppLocalizations.of(context);
+    return showDialog<int>(
+      context: context,
+      builder: (context) => SimpleDialog(
+        title: Text(l.escort),
+        children: [
+          for (final u in ships)
+            ListTile(
+              leading: UnitBadge(u.type, colorOf(u.owner)),
+              title: Text(l.unitName(u.type)),
+              subtitle: _controller.cargoOf(u).isEmpty
+                  ? null
+                  : Text(
+                      l.cargoOf(
+                        _controller.cargoOf(u).length,
+                        _session.view.rules.capacity(u.type, u.hp),
+                      ),
+                    ),
+              onTap: () => Navigator.pop(context, u.id),
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// Shows what others did to the player. Any tap or key ends it.
+  Future<void> _showFights(List<GameEvent> fights) async {
+    await _replay.play(
+      fights,
+      aim: _controller.aim,
+      strike: (fight) {
+        _controller.onStrike?.call(fight);
+        sounds.playEvents([fight], _session.view.player);
+      },
+    );
+    if (mounted) _controller.endReplay();
+  }
+
+  /// The last opponent has offered to give up. Returns false if the game is
+  /// over or the screen gone.
+  Future<bool> _answerSurrender() async {
+    final offers = _session.view.surrenderOffers;
+    if (offers.isEmpty) return true;
+    final l = AppLocalizations.of(context);
+    final accept = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => PopScope(
+        canPop: false,
+        child: AlertDialog(
+          title: Text(l.surrenderTitle),
+          content: Text(l.surrenderText(_session.names[offers.first])),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(l.surrenderRefuse),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(l.surrenderAccept),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (accept == null || !mounted) return false;
+    await _controller.send(AnswerSurrender(accept));
+    return mounted && !_session.isOver && !accept;
+  }
+
   void _help() {
     final l = AppLocalizations.of(context);
     showDialog<void>(
@@ -373,16 +461,29 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     _hasMap = true;
     final pos = await _controller.startTurn(newMap: newMap);
     sounds.play(_turnSound());
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted || _session.locked) return;
       if (pos != null) {
         newMap
             ? _camera.moveTo(_camera.centerOf(pos))
             : _controller.onFocus?.call(pos);
       }
-      if (_report().isEmpty) return;
+      if (!await _answerSurrender() || _report().isEmpty) return;
       // The report says the same in full.
       setState(() => _news = const []);
+      final turn = _session.view.turn;
+      final fights = attacksOn(_session.view.player, _session.report);
+      if (fights.isNotEmpty) {
+        await _showFights(fights);
+        if (!mounted ||
+            _session.locked ||
+            _session.isOver ||
+            _session.view.turn != turn) {
+          return;
+        }
+        final back = _controller.selected?.pos ?? pos;
+        if (back != null) _controller.onFocus?.call(back);
+      }
       _openReport();
     });
   }
@@ -448,6 +549,10 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     if (event is! KeyDownEvent || _session.locked) {
       return KeyEventResult.ignored;
     }
+    if (_replay.isRunning) {
+      _replay.stop();
+      return KeyEventResult.handled;
+    }
     final unit = _controller.selected;
     final direction = _directions[event.logicalKey];
     if (direction != null && unit != null) {
@@ -473,6 +578,8 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
         if (_controller.canGoHome) _controller.order(const GoHome());
       case LogicalKeyboardKey.keyL:
         if (_controller.canWaitForCargo) _controller.order(const Loading());
+      case LogicalKeyboardKey.keyG:
+        if (_controller.canEscort) _controller.chooseEscorted();
       case LogicalKeyboardKey.escape:
         _controller.cancelMode();
       default:
@@ -546,15 +653,18 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       wide: wide,
     );
     return ListenableBuilder(
-      listenable: _controller,
+      listenable: Listenable.merge([_controller, _replay]),
       // Going back first ends whatever is being chosen on the map.
       builder: (_, child) {
         final choosing =
-            _controller.mode != TapMode.normal || _controller.preview != null;
+            _replay.isRunning ||
+            _controller.mode != TapMode.normal ||
+            _controller.preview != null;
         return PopScope(
           canPop: !choosing,
           onPopInvokedWithResult: (popped, _) {
-            if (!popped) _controller.cancelMode();
+            if (popped) return;
+            _replay.isRunning ? _replay.stop() : _controller.cancelMode();
           },
           child: child!,
         );
@@ -562,28 +672,42 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       child: Focus(
         autofocus: true,
         onKeyEvent: _key,
-        child: Scaffold(
-          appBar: _appBar(),
-          body: SafeArea(
-            child: wide
-                ? Row(
-                    children: [
-                      Expanded(child: map),
-                      Container(
-                        width: 300,
-                        height: double.infinity,
-                        color: Theme.of(context).colorScheme.surfaceContainer,
-                        child: SingleChildScrollView(child: panel),
-                      ),
-                    ],
-                  )
-                : Column(
-                    children: [
-                      Expanded(child: map),
-                      panel,
-                    ],
-                  ),
-          ),
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: Scaffold(
+                appBar: _appBar(),
+                body: SafeArea(
+                  child: wide
+                      ? Row(
+                          children: [
+                            Expanded(child: map),
+                            Container(
+                              width: 300,
+                              height: double.infinity,
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .surfaceContainer,
+                              child: SingleChildScrollView(child: panel),
+                            ),
+                          ],
+                        )
+                      : Column(
+                          children: [
+                            Expanded(child: map),
+                            panel,
+                          ],
+                        ),
+                ),
+              ),
+            ),
+            Positioned.fill(
+              child: ReplayOverlay(
+                _replay,
+                describe: (e) => _describe([e]).firstOrNull?.text ?? '',
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -643,7 +767,20 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
           itemBuilder: (_) => [
             if (_online != null)
               PopupMenuItem(value: _openPlayers, child: Text(l.players)),
+            PopupMenuItem(
+              value: () => UnitGuide.open(
+                context,
+                _session.view,
+                first: _controller.selected?.type,
+              ),
+              child: Text(l.unitGuide),
+            ),
             PopupMenuItem(value: _help, child: Text(l.help)),
+            CheckedPopupMenuItem(
+              value: settings.toggleOdds,
+              checked: settings.showOdds,
+              child: Text(l.showOdds),
+            ),
             CheckedPopupMenuItem(
               value: sounds.toggle,
               checked: sounds.on,

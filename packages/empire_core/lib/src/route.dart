@@ -112,6 +112,22 @@ class RoutePlanner {
     return null;
   }
 
+  /// The route to a field next to [ship]. Empty if [unit] is there already.
+  List<int>? routeToShip(Unit unit, Unit ship) {
+    bool near(int pos) => grid.distance(pos, ship.pos) <= 1;
+    if (near(unit.pos)) return const [];
+    for (final avoidOwn in const [true, false]) {
+      final path = findNearest(
+        grid,
+        unit.pos,
+        _passable(unit, avoidOwn: avoidOwn),
+        near,
+      );
+      if (path != null) return path;
+    }
+    return null;
+  }
+
   /// The route to the nearest field that borders unexplored territory.
   List<int>? routeToUnexplored(Unit unit) {
     final passable = _passable(unit, avoidOwn: true);

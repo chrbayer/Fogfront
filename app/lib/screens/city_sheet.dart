@@ -6,6 +6,7 @@ import '../l10n/app_localizations.dart';
 import '../map/glyphs.dart';
 import '../texts.dart';
 import '../theme.dart';
+import 'unit_guide.dart';
 
 /// Production, rally point and garrison of an own city.
 class CitySheet extends StatelessWidget {
@@ -85,7 +86,19 @@ class CitySheet extends StatelessWidget {
               ),
             ],
             const SizedBox(height: 16),
-            Text(l.production, style: theme.textTheme.titleMedium),
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(l.production, style: theme.textTheme.titleMedium),
+                TextButton.icon(
+                  icon: const Icon(Icons.info_outline),
+                  label: Text(l.unitGuide),
+                  onPressed: () =>
+                      UnitGuide.open(context, view, first: c.production),
+                ),
+              ],
+            ),
             if (c.progress > 0 && view.isMyTurn) Text(l.progressWarning),
             for (final type in UnitType.values)
               if (c.turnsLeft(

@@ -410,7 +410,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get helpText =>
-      'Tippe auf ein Feld neben der Einheit, um zu ziehen oder anzugreifen.\n\nTippe auf ein entferntes Feld, um den Weg zu sehen, und noch einmal, um loszugehen.\n\nHalte eine Stadt oder Einheit gedrückt, um sie zu öffnen.\n\nVerschiebe die Karte mit einem Finger, zoome mit zweien.\n\n„Nächste“ führt reihum zu allen Einheiten ohne Befehl und danach zu Städten, die nichts bauen.\n\nDie Medaille oben öffnet die Liste aller Einheiten. Ein Tipp wählt eine aus, auch wenn sie gerade einen Befehl ausführt.\n\n„Vorspulen“ beendet den Zug und führt Dauerbefehle weiter aus, bis etwas passiert oder eine Einheit einen Befehl braucht.\n\nArmeen erobern Städte und werden dabei verbraucht. Jäger müssen rechtzeitig in einer Stadt oder auf einem Träger landen.\n\nTransporter nehmen beim Auslaufen Armeen ohne Befehl mit und setzen sie in eigenen Städten ab. Vor einer Küste schickt „Ausladen“ die Armeen nacheinander an Land.\n\n„Heimkehren“ schickt Schiffe und Jäger zur nächsten eigenen Stadt, Jäger auch zu einem Träger. „Auf Ladung warten“ lässt ein Schiff Einheiten ohne Befehl aufnehmen, die neben ihm stehen, bis es voll ist.\n\nEin Jäger neben einer feindlichen Stadt sieht, was sie baut.\n\nHalb zerstörte Schiffe fahren nur noch 1 Feld pro Zug, bis sie in einer Stadt repariert sind. Transporter sind im Kampf schwach, Träger im Angriff und U-Boote in der Verteidigung.\n\nJäger können Städte bombardieren, aber nicht erobern.';
+      'Tippe auf ein Feld neben der Einheit, um zu ziehen oder anzugreifen.\n\nTippe auf ein entferntes Feld, um den Weg zu sehen, und noch einmal, um loszugehen.\n\nHalte eine Stadt oder Einheit gedrückt, um sie zu öffnen.\n\nVerschiebe die Karte mit einem Finger, zoome mit zweien.\n\n„Nächste“ führt reihum zu allen Einheiten ohne Befehl und danach zu Städten, die nichts bauen.\n\nStehen Gegner oder fremde Städte neben der gewählten Einheit, zeigt die Karte die Siegchance. Sie gilt gegen einen unbeschädigten Gegner und lässt sich im Menü abschalten.\n\n„Geleitschutz“ lässt ein Schiff einem anderen folgen.\n\nWas jede Einheit kann, steht im Menü unter „Einheitenkunde“.\n\nDie Medaille oben öffnet die Liste aller Einheiten. Ein Tipp wählt eine aus, auch wenn sie gerade einen Befehl ausführt.\n\n„Vorspulen“ beendet den Zug und führt Dauerbefehle weiter aus, bis etwas passiert oder eine Einheit einen Befehl braucht.\n\nArmeen erobern Städte und werden dabei verbraucht. Jäger müssen rechtzeitig in einer Stadt oder auf einem Träger landen.\n\nTransporter nehmen beim Auslaufen Armeen ohne Befehl mit und setzen sie in eigenen Städten ab. Vor einer Küste schickt „Ausladen“ die Armeen nacheinander an Land.\n\n„Heimkehren“ schickt Schiffe und Jäger zur nächsten eigenen Stadt, Jäger auch zu einem Träger. „Auf Ladung warten“ lässt ein Schiff Einheiten ohne Befehl aufnehmen, die neben ihm stehen, bis es voll ist.\n\nEin Jäger neben einer feindlichen Stadt sieht, was sie baut.\n\nHalb zerstörte Schiffe fahren nur noch 1 Feld pro Zug, bis sie in einer Stadt repariert sind. Transporter sind im Kampf schwach, Träger im Angriff und U-Boote in der Verteidigung.\n\nJäger können Städte bombardieren, aber nicht erobern.';
 
   @override
   String seenInTurn(String unit, String name, int n) {
@@ -967,4 +967,129 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get inCity => 'In einer Stadt';
+
+  @override
+  String get unitGuide => 'Einheitenkunde';
+
+  @override
+  String get showOdds => 'Siegchancen anzeigen';
+
+  @override
+  String get replayFights => 'Kämpfe ansehen';
+
+  @override
+  String get replaySkip => 'Tippen zum Beenden';
+
+  @override
+  String get escort => 'Geleitschutz';
+
+  @override
+  String get orderEscort => 'Im Geleit';
+
+  @override
+  String get chooseEscorted =>
+      'Tippe auf das Schiff, das begleitet werden soll.';
+
+  @override
+  String evHaltEscort(String unit) {
+    return '$unit: begleitetes Schiff ist nicht mehr da';
+  }
+
+  @override
+  String evSurrender(String name) {
+    return '$name bietet die Kapitulation an';
+  }
+
+  @override
+  String get surrenderTitle => 'Kapitulation';
+
+  @override
+  String surrenderText(String name) {
+    return '$name sieht keine Chance mehr und will aufgeben. Nimmst du an, hast du gewonnen.';
+  }
+
+  @override
+  String get surrenderAccept => 'Annehmen';
+
+  @override
+  String get surrenderRefuse => 'Weiterkämpfen';
+
+  @override
+  String percentOf(int n) {
+    return '$n %';
+  }
+
+  @override
+  String get guideBuildTime => 'Bauzeit';
+
+  @override
+  String get guideMoves => 'Bewegung pro Zug';
+
+  @override
+  String guideFields(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n Felder',
+      one: '1 Feld',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get guideHits => 'Trefferpunkte';
+
+  @override
+  String get guideDamage => 'Schaden pro Treffer';
+
+  @override
+  String get guideFuel => 'Treibstoff';
+
+  @override
+  String get guideCargo => 'Trägt';
+
+  @override
+  String get guideChances => 'Siegchancen';
+
+  @override
+  String get guideChancesHint =>
+      'Beide unbeschädigt und mit gleicher Kampfeffizienz. Ein Strich heißt: kein Angriff möglich.';
+
+  @override
+  String get guideAttacking => 'greift an';
+
+  @override
+  String get guideDefending => 'wehrt ab';
+
+  @override
+  String get guideArmy =>
+      'Erobert als einzige Einheit Städte und wird dabei immer verbraucht. Kann U-Boote nicht angreifen. Gegen Beschuss von Schiffen verteidigt sie sich nur halb so gut.';
+
+  @override
+  String get guideFighter =>
+      'Fliegt über Land und Meer und muss rechtzeitig in einer eigenen Stadt oder auf einem Träger landen. Bombardiert feindliche Städte und sieht daneben, was sie bauen.';
+
+  @override
+  String get guideDestroyer =>
+      'Das schnellste Schiff. Sieht U-Boote und eignet sich gut als Geleitschutz. Kann keine Armeen an Land angreifen.';
+
+  @override
+  String get guideSubmarine =>
+      'Nur Städte, Zerstörer, Kreuzer und andere U-Boote sehen es. Trifft hart, verteidigt sich aber nur halb so gut. Kann keine Armeen an Land angreifen.';
+
+  @override
+  String get guideTransport =>
+      'Bringt Armeen übers Meer. Kämpft nur mit halber Stärke und verliert mit jedem Schaden Platz. Sinkt es, geht die Ladung mit unter.';
+
+  @override
+  String get guideCruiser =>
+      'Beschießt Armeen, die an der Küste neben ihm stehen, und sieht U-Boote.';
+
+  @override
+  String get guideCarrier =>
+      'Schwimmender Landeplatz für Jäger. Greift nur mit halber Stärke an und verliert mit jedem Schaden Platz. Kann keine Armeen an Land angreifen.';
+
+  @override
+  String get guideBattleship =>
+      'Das stärkste Schiff. Beschießt Armeen, die an der Küste neben ihm stehen. Sieht keine U-Boote.';
 }

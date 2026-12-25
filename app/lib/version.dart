@@ -1,2 +1,2 @@
 /// Shown on the home screen. A test keeps it the same as in `pubspec.yaml`.
-const appVersion = '0.11.1';
+const appVersion = '0.12.0';

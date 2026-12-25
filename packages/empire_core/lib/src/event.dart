@@ -53,6 +53,7 @@ sealed class GameEvent {
       'discovered' => CityDiscovered(number('city'), optional('owner')),
       'turn' => TurnStarted(number('player'), number('turn')),
       'skipped' => TurnsSkipped(number('count')),
+      'surrender' => SurrenderOffered(number('player')),
       'eliminated' => PlayerEliminated(number('player')),
       'won' => GameWon(number('player')),
       final other => throw FormatException('Unknown event "$other"'),
@@ -192,6 +193,7 @@ enum HaltReason {
   repaired,
   loaded,
   cityDiscovered,
+  escortedLost,
 }
 
 /// The standing order of an own unit ended early.
@@ -253,6 +255,14 @@ class TurnsSkipped extends GameEvent {
   final int count;
   @override
   Map<String, dynamic> toJson() => {'event': 'skipped', 'count': count};
+}
+
+/// The last opponent sees no chance any more and offers to give up.
+class SurrenderOffered extends GameEvent {
+  const SurrenderOffered(this.player);
+  final int player;
+  @override
+  Map<String, dynamic> toJson() => {'event': 'surrender', 'player': player};
 }
 
 class PlayerEliminated extends GameEvent {

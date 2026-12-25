@@ -59,7 +59,11 @@ class _UnitListState extends State<UnitList> {
             : switch (u.order) {
                 null => idle,
                 Sentry() || Loading() => resting,
-                GoTo() || GoHome() || Patrol() || Explore() => moving,
+                GoTo() ||
+                GoHome() ||
+                Patrol() ||
+                Escort() ||
+                Explore() => moving,
               };
         group.add(u);
       }

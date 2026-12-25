@@ -214,6 +214,15 @@ class LocalSession extends GameSession {
       for (var p = 0; p < names.length; p++) {
         _remember(p, result.events[p]);
       }
+      final offer = surrenderOffer(_state, [
+        for (final c in computers) c != null,
+      ]);
+      if (offer != null) {
+        _state = offer.state;
+        for (var p = 0; p < names.length; p++) {
+          _remember(p, offer.eventsFor(p));
+        }
+      }
     }
     if (isOver) {
       _locked = false;

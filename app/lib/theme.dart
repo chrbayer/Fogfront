@@ -18,6 +18,16 @@ const brass = Color(0xFFE2B04A);
 Color colorOf(int? player) =>
     player == null ? neutralColor : playerColors[player];
 
+/// How promising an attack is, always shown together with the number.
+Color chanceColor(double chance, Brightness background) {
+  final dark = background == Brightness.dark;
+  if (chance >= 0.6) {
+    return dark ? Colors.green.shade300 : Colors.green.shade800;
+  }
+  if (chance >= 0.4) return dark ? brass : const Color(0xFF8A5A00);
+  return dark ? const Color(0xFFFF8A75) : const Color(0xFFB3261E);
+}
+
 /// Letters for titles and headings.
 TextStyle display(TextStyle? base, {FontWeight weight = FontWeight.w500}) =>
     (base ?? const TextStyle()).copyWith(

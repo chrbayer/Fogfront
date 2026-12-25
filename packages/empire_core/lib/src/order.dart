@@ -12,6 +12,7 @@ sealed class Order {
     'home' => const GoHome(),
     'load' => const Loading(),
     'goTo' => GoTo(j['target'] as int),
+    'escort' => Escort(j['ship'] as int),
     'patrol' => Patrol(j['target'] as int, j['back'] as int),
     final other => throw FormatException('Unknown order "$other"'),
   };
@@ -44,6 +45,16 @@ class Loading extends Order {
   const Loading();
   @override
   Map<String, dynamic> toJson() => {'order': 'load'};
+}
+
+/// Follow another own ship and stay next to it.
+class Escort extends Order {
+  const Escort(this.ship);
+
+  /// Id of the ship to follow.
+  final int ship;
+  @override
+  Map<String, dynamic> toJson() => {'order': 'escort', 'ship': ship};
 }
 
 class GoTo extends Order {

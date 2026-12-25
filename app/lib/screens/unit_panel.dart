@@ -123,6 +123,7 @@ class _Hint extends StatelessWidget {
         Expanded(
           child: Text(switch (controller.mode) {
             TapMode.patrol => l.choosePatrol,
+            TapMode.escort => l.chooseEscorted,
             TapMode.airRoute => l.chooseAirRoute(
               controller.view.rules[UnitType.fighter].range!,
             ),
@@ -307,6 +308,8 @@ class _Actions extends StatelessWidget {
           () => controller.order(const Explore()),
         ),
       action(Icons.sync_alt, l.patrol, controller.choosePatrol),
+      if (controller.canEscort)
+        action(Icons.group_outlined, l.escort, controller.chooseEscorted),
       action(Icons.delete_outline, l.disband, () async {
         final sure = await confirm(
           context,

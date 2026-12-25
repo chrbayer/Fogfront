@@ -41,7 +41,7 @@ class PlannedRoute {
 }
 
 /// What the next tap on the map means.
-enum TapMode { normal, patrol, rally, airRoute }
+enum TapMode { normal, patrol, rally, airRoute, escort }
 
 /// Things worth asking about before a turn ends.
 typedef TurnWarnings = ({int units, int cities, int fighters});
@@ -74,6 +74,27 @@ class GameController extends ChangeNotifier {
 
   /// Shows what is known about a foreign unit or city.
   void Function(int pos)? onInspect;
+
+  /// Shows a fight at its place; set by the map.
+  void Function(GameEvent fight)? onStrike;
+
+  /// Lets the player choose among several ships on one field.
+  Future<int?> Function(List<Unit> ships)? onChooseShip;
+
+  /// The fight that is being shown again. The map draws who fought there.
+  GameEvent? replayed;
+
+  void aim(GameEvent fight) {
+    replayed = fight;
+    if (positionOf(fight) case final pos?) onFocus?.call(pos);
+    notifyListeners();
+  }
+
+  void endReplay() {
+    if (replayed == null) return;
+    replayed = null;
+    notifyListeners();
+  }
 
   int? _selected;
   final Set<int> _skipped = {};
@@ -145,6 +166,11 @@ class GameController extends ChangeNotifier {
         return path == null || path.isEmpty
             ? null
             : PlannedRoute(path.last, path);
+      case Escort(:final ship):
+        final other = view.units[ship];
+        return other == null
+            ? null
+            : PlannedRoute(other.pos, routes.routeToShip(u, other));
       case Patrol(:final target, :final back):
         return PlannedRoute(
           target,
@@ -521,6 +547,25 @@ class GameController extends ChangeNotifier {
     notifyListeners();
   }
 
+  Iterable<Unit> get _otherShips => view.units.values.where(
+    (o) => o.id != _selected && view.rules[o.type].domain == Domain.sea,
+  );
+
+  /// Whether the selected unit is a ship and there is another one to follow.
+  bool get canEscort {
+    final u = selected;
+    return u != null &&
+        view.rules[u.type].domain == Domain.sea &&
+        _otherShips.isNotEmpty;
+  }
+
+  void chooseEscorted() {
+    _advance?.cancel();
+    mode = TapMode.escort;
+    preview = null;
+    notifyListeners();
+  }
+
   void chooseRallyPoint(int city) {
     select(null);
     mode = TapMode.rally;
@@ -572,6 +617,14 @@ class GameController extends ChangeNotifier {
     switch (mode) {
       case TapMode.patrol when u != null:
         if (pos != u.pos) await order(Patrol(pos, u.pos));
+        return;
+      case TapMode.escort when u != null:
+        final ships = _otherShips.where((o) => o.pos == pos).toList();
+        final ship = ships.length > 1
+            ? await onChooseShip?.call(ships)
+            : ships.firstOrNull?.id;
+        // The turn may have ended in the meantime.
+        if (ship != null && selected?.id == u.id) await order(Escort(ship));
         return;
       case TapMode.rally:
         final city = _origin!;

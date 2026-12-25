@@ -354,9 +354,15 @@ class Room {
         final result = await _playComputers((state: state, levels: levels));
         changed = true;
         _game.state = result.state;
+        // Never on behalf of a human who is just away.
+        final offer = surrenderOffer(result.state, [
+          for (final s in _seats) s.kind.isComputer,
+        ]);
+        if (offer != null) _game.state = offer.state;
         for (final (p, s) in _seats.indexed) {
-          s.tell(result.events[p]);
-          events[p].addAll(result.events[p]);
+          final news = [...result.events[p], ...?offer?.eventsFor(p)];
+          s.tell(news);
+          events[p].addAll(news);
         }
         continue;
       }

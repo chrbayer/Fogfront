@@ -176,4 +176,31 @@ void main() {
     s = playComputerTurn(s, ComputerLevel.normal);
     expect(s.winner, 0);
   });
+
+  test('the last computer gives up when it has lost, not before', () {
+    var offers = 0;
+    for (var seed = 0; seed < 8; seed++) {
+      var s = small(seed);
+      final loser = seed.isEven ? 0 : 1;
+      expect(surrenderOffer(s, [true, false]), isNull);
+      while (s.winner == null && s.turn < 500) {
+        // The other one is a much better player.
+        s = playComputerTurn(
+          s,
+          s.currentPlayer == loser ? ComputerLevel.easy : ComputerLevel.normal,
+        );
+        final computers = [loser == 0, loser == 1];
+        if (surrenderOffer(s, computers) case final offer?) {
+          offers++;
+          expect(offer.eventsFor(1 - loser).single, isA<SurrenderOffered>());
+          expect(surrenderOffer(offer.state, computers), isNull);
+          // Two humans or two computers never do.
+          expect(surrenderOffer(s, [false, false]), isNull);
+          expect(surrenderOffer(s, [true, true]), isNull);
+          break;
+        }
+      }
+    }
+    expect(offers, greaterThan(4));
+  });
 }
