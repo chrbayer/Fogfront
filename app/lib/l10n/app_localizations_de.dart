@@ -843,6 +843,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get seatOut => 'Ausgeschieden';
 
   @override
+  String get sound => 'Töne';
+
+  @override
   String get autoCargo => 'Transporter automatisch be- und entladen';
 
   @override

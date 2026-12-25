@@ -1385,6 +1385,12 @@ abstract class AppLocalizations {
   /// **'Eliminated'**
   String get seatOut;
 
+  /// No description provided for @sound.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound'**
+  String get sound;
+
   /// No description provided for @autoCargo.
   ///
   /// In en, this message translates to:

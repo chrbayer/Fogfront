@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="15 15 78 78">
+<defs>
+ <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#12293B"/><stop offset=".55" stop-color="#2F5871"/>
+  <stop offset="1" stop-color="#C98352"/></linearGradient>
+ <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#2A5872"/><stop offset="1" stop-color="#0E2233"/></linearGradient>
+ <radialGradient id="glow"><stop offset="0" stop-color="#FFE3A0" stop-opacity=".9"/>
+  <stop offset="1" stop-color="#FFD88A" stop-opacity="0"/></radialGradient>
+</defs><clipPath id="r"><rect x="18" y="18" width="72" height="72" rx="15"/></clipPath><g clip-path="url(#r)">
+<rect width="108" height="74" fill="url(#sky)"/>
+<circle cx="54" cy="52" r="40" fill="url(#glow)"/>
+<circle cx="54" cy="50" r="22" fill="#F6C667"/>
+<rect y="66" width="108" height="42" fill="url(#sea)"/>
+<g transform="translate(27.6 26.5) scale(2.2)"><path d="M0.6 13 H17.6 L23.4 11.8 Q22.6 17.4 20.4 19 H3.6 Q1.2 17.4 0.6 13 Z  M8.2 13.2 V10.2 H9.4 V7.6 H10.6 V4.8 H13.6 V7.6 H14.4 V10.2 H15 V13.2 Z  M11.7 5 V1.4 H12.5 V5 Z M10 1 H14.2 V1.9 H10 Z M10.8 3.4 H13.4 V4 H10.8 Z  M5.8 13.2 L6 7.8 H8 L8.2 13.2 Z  M15.2 13 V11 H17.8 L22.6 9.6 V10.4 L18.4 11.8 V13 Z  M14.6 10.4 V8.4 H17 L21.2 7 V7.8 L17.6 9.2 V10.4 Z  M1.4 13.2 V11.2 L0.4 10.6 V9.8 L2.4 10.6 H5.2 V13.2 Z" fill="#12293B"/></g>
+<path d="M0 68 q6.75 -6 13.5 0 t13.5 0 t13.5 0 t13.5 0 t13.5 0 t13.5 0 t13.5 0 t13.5 0 V108 H0 Z" fill="#2C6483"/>
+<path d="M-7 74 q6.75 -6 13.5 0 t13.5 0 t13.5 0 t13.5 0 t13.5 0 t13.5 0 t13.5 0 t13.5 0 t13.5 0 V108 H-7 Z" fill="#1A415A"/></g></svg>

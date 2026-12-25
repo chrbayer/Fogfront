@@ -841,6 +841,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get seatOut => 'Eliminated';
 
   @override
+  String get sound => 'Sound';
+
+  @override
   String get autoCargo => 'Load and unload transports automatically';
 
   @override

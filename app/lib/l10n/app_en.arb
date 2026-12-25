@@ -671,6 +671,7 @@
   "srvReplaced": "You are now playing on another device.",
   "srvOther": "The server could not do this.",
   "seatOut": "Eliminated",
+  "sound": "Sound",
   "autoCargo": "Load and unload transports automatically",
   "repeatBuild": "repeat build",
   "evLostOverboard": "{unit} lost overboard: ship damaged",

@@ -3,10 +3,10 @@
     "short_name": "Empire",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
+    "background_color": "#12293B",
+    "theme_color": "#12293B",
     "description": "Empire, a turn-based strategy game.",
-    "orientation": "portrait-primary",
+    "orientation": "any",
     "prefer_related_applications": false,
     "icons": [
         {

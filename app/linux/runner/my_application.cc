@@ -33,7 +33,16 @@ static void my_application_activate(GApplication* application) {
   // gtk_header_bar_set_show_close_button(header_bar, TRUE);
   // gtk_window_set_titlebar(window, GTK_WIDGET(header_bar));
 
-  gtk_window_set_title(window, "empire_app");
+  gtk_window_set_title(window, "Empire");
+
+  // The icon lies next to the program; without it the window has none.
+  g_autofree gchar* program = g_file_read_link("/proc/self/exe", nullptr);
+  if (program != nullptr) {
+    g_autofree gchar* folder = g_path_get_dirname(program);
+    g_autofree gchar* icon =
+        g_build_filename(folder, "data", "icon.png", nullptr);
+    gtk_window_set_icon_from_file(window, icon, nullptr);
+  }
 
   g_autoptr(FlDartProject) project = fl_dart_project_new();
   fl_dart_project_set_dart_entrypoint_arguments(
@@ -43,7 +52,7 @@ static void my_application_activate(GApplication* application) {
   GdkRGBA background_color;
   // Background defaults to black, override it here if necessary, e.g. #00000000
   // for transparent.
-  gdk_rgba_parse(&background_color, "#000000");
+  gdk_rgba_parse(&background_color, "#12293B");
   fl_view_set_background_color(view, &background_color);
   gtk_widget_show(GTK_WIDGET(view));
   gtk_container_add(GTK_CONTAINER(window), GTK_WIDGET(view));

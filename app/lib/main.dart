@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -9,12 +10,20 @@ import 'online/online_store.dart';
 import 'online/turn_alerts.dart';
 import 'screens/home_screen.dart';
 import 'session/save_store.dart';
+import 'sound/sounds.dart';
 import 'theme.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   final storage = PreferencesStorage();
+  unawaited(sounds.start(storage));
+  // Shown with the licenses of all other parts.
+  LicenseRegistry.addLicense(() async* {
+    yield LicenseEntryWithLineBreaks([
+      'Oswald',
+    ], await rootBundle.loadString('assets/fonts/OFL.txt'));
+  });
   final alerts = TurnAlerts.forThisDevice();
   final online = OnlineStore(storage, alerts: alerts);
   final navigator = GlobalKey<NavigatorState>();

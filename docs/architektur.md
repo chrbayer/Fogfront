@@ -154,3 +154,23 @@ Nur auf Android, und dort ganz in Kotlin (`Alerts.kt`), damit im Hintergrund kei
 4. **Online** *(fertig)*: Server im Container, Tickets, Einladungen, Fristen
 5. **Benachrichtigungen** *(fertig, nur Android)*: Hinweis, wenn man am Zug ist und die App nicht offen hat
 6. **Feinschliff:** Web, Linux, Windows, Vorbereitung für F-Droid
+
+## Grafik und Klang
+
+Alles ist selbst gemacht, damit eine Veröffentlichung auf F-Droid offen bleibt.
+
+- **Karte:** `app/lib/map/terrain_art.dart` zeichnet Küsten, Meer, Wald und
+  Nebel aus dem, was der Spieler kennt, und verrät deshalb nichts. Je 8 x 8
+  Felder werden als Bild aufbewahrt und nur bei Änderungen neu gezeichnet.
+  Wald und Gras sind nur Schmuck, für die Regeln ist alles Land gleich.
+- **Einheiten und Städte:** Formen in `app/lib/map/glyphs.dart`.
+- **Titelbild:** `app/lib/screens/scenery.dart`.
+- **Icon:** `tool/art/make_icons.py` erzeugt alle Größen für Android, Web,
+  Linux und Windows (braucht `rsvg-convert` und ImageMagick). Das Schiff ist
+  das Schlachtschiff von der Karte.
+- **Klänge:** `tool/art/make_sounds.py` berechnet alle Dateien in
+  `app/assets/sounds`. `app/lib/sound/sounds.dart` entscheidet, was wann zu
+  hören ist, und spielt sie mit `audioplayers` ab (MIT-Lizenz). Unter Linux
+  braucht der Bau dafür die Entwicklerpakete von GStreamer.
+- **Schrift:** Oswald für Überschriften, SIL Open Font License, Text in
+  `app/assets/fonts/OFL.txt`.

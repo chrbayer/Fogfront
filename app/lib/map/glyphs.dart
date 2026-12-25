@@ -1,132 +1,162 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:empire_core/empire_core.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Outlines of all units on a 24 x 24 grid. Drawn in code, so they are sharp
-/// at every zoom level and free of foreign artwork.
-final Map<UnitType, Path> _glyphs = {
-  UnitType.army: _army(),
-  UnitType.fighter: _fighter(),
-  UnitType.destroyer: _ship(
-    from: 3,
-    to: 21,
-    parts: const [
-      Rect.fromLTRB(10, 9, 14, 14),
-      Rect.fromLTRB(11.5, 5, 12.5, 9),
-      Rect.fromLTRB(5.5, 12, 8.5, 14),
-    ],
-  ),
-  UnitType.submarine: _submarine(),
-  UnitType.transport: _ship(
-    from: 2,
-    to: 22,
-    parts: const [
-      Rect.fromLTRB(4.5, 9.5, 8, 14),
-      Rect.fromLTRB(8.7, 9.5, 12.2, 14),
-      Rect.fromLTRB(12.9, 9.5, 16.4, 14),
-      Rect.fromLTRB(17.2, 6.5, 19.5, 14),
-    ],
-  ),
-  UnitType.cruiser: _ship(
-    from: 2,
-    to: 22,
-    parts: const [
-      Rect.fromLTRB(8, 9, 11, 14),
-      Rect.fromLTRB(12.5, 7, 15.5, 14),
-      Rect.fromLTRB(13.5, 4, 14.5, 7),
-      Rect.fromLTRB(4, 11.5, 7, 14),
-      Rect.fromLTRB(2, 12, 5, 13),
-    ],
-  ),
-  UnitType.carrier: _carrier(),
-  UnitType.battleship: _ship(
-    from: 1,
-    to: 23,
-    depth: 6,
-    parts: const [
-      Rect.fromLTRB(9.5, 6, 14.5, 14),
-      Rect.fromLTRB(11.2, 2.5, 12.8, 6),
-      Rect.fromLTRB(4.5, 11, 8.5, 14),
-      Rect.fromLTRB(1.5, 11.7, 5, 12.8),
-      Rect.fromLTRB(15.5, 11, 19.5, 14),
-      Rect.fromLTRB(19, 11.7, 22.5, 12.8),
-    ],
-  ),
-};
+import '../theme.dart';
 
-/// Helmet.
-Path _army() => Path()
-  ..moveTo(4, 14)
-  ..arcToPoint(const Offset(20, 14), radius: const Radius.circular(8))
-  ..close()
-  ..addRRect(
-    RRect.fromLTRBR(2.5, 14.8, 21.5, 17.6, const Radius.circular(1.4)),
-  );
+/// A drawing on a 24 x 24 grid: the shape itself and lines that are cut into
+/// it. Drawn in code, so it is sharp at every size and free of foreign art.
+class _Glyph {
+  _Glyph(String body, String lines) : body = _path(body), lines = _path(lines);
+  final Path body;
+  final Path lines;
+}
 
-/// Aircraft seen from above, nose up.
-Path _fighter() => Path()
-  ..moveTo(12, 2)
-  ..lineTo(13.6, 8)
-  ..lineTo(22, 14)
-  ..lineTo(22, 16)
-  ..lineTo(13.6, 13.6)
-  ..lineTo(13.2, 18)
-  ..lineTo(16, 20.5)
-  ..lineTo(16, 22)
-  ..lineTo(12, 20.8)
-  ..lineTo(8, 22)
-  ..lineTo(8, 20.5)
-  ..lineTo(10.8, 18)
-  ..lineTo(10.4, 13.6)
-  ..lineTo(2, 16)
-  ..lineTo(2, 14)
-  ..lineTo(10.4, 8)
-  ..close();
-
-Path _ship({
-  required double from,
-  required double to,
-  required List<Rect> parts,
-  double depth = 5,
-}) {
-  final path = Path()
-    ..moveTo(from, 14.8)
-    ..lineTo(to, 14.8)
-    ..lineTo(to - 3, 14.8 + depth)
-    ..lineTo(from + 3, 14.8 + depth)
-    ..close();
-  parts.forEach(path.addRect);
+/// Reads the commands M, L, H, V, Q, C and Z with absolute positions.
+Path _path(String text) {
+  final path = Path();
+  var x = 0.0, y = 0.0;
+  for (final m in RegExp('([MLHVQCZ])([^MLHVQCZ]*)').allMatches(text)) {
+    final n = [
+      for (final s in m[2]!.trim().split(RegExp(r'[\s,]+')))
+        if (s.isNotEmpty) double.parse(s),
+    ];
+    switch (m[1]) {
+      case 'M':
+        path.moveTo(x = n[0], y = n[1]);
+      case 'L':
+        for (var i = 0; i < n.length; i += 2) {
+          path.lineTo(x = n[i], y = n[i + 1]);
+        }
+      case 'H':
+        path.lineTo(x = n[0], y);
+      case 'V':
+        path.lineTo(x, y = n[0]);
+      case 'Q':
+        path.quadraticBezierTo(n[0], n[1], x = n[2], y = n[3]);
+      case 'C':
+        path.cubicTo(n[0], n[1], n[2], n[3], x = n[4], y = n[5]);
+      case 'Z':
+        path.close();
+    }
+  }
   return path;
 }
 
-Path _submarine() => Path()
-  ..addRRect(RRect.fromLTRBR(2, 11.5, 22, 18, const Radius.circular(3.2)))
-  ..addRect(const Rect.fromLTRB(10, 7.5, 14.5, 11.7))
-  ..addRect(const Rect.fromLTRB(11.2, 4.5, 12.2, 7.6));
+final Map<UnitType, _Glyph> _glyphs = {
+  // Steel helmet with a chin strap.
+  UnitType.army: _Glyph(
+    'M4.2 13.6 C4.2 7.6 7.6 4.6 12 4.6 C16.4 4.6 19.8 7.6 19.8 13.6 '
+        'L22 15.4 Q22.4 16.6 21 16.6 H3 Q1.6 16.6 2 15.4 Z '
+        'M6.6 17.6 H8.2 Q8.8 20 12 20 Q15.2 20 15.8 17.6 H17.4 '
+        'Q16.8 21.6 12 21.6 Q7.2 21.6 6.6 17.6 Z',
+    'M4.4 12.9 Q12 11.1 19.6 12.9 L19.8 14.1 Q12 12.3 4.2 14.1 Z '
+        'M12 6.2 L12.7 7.8 L14.4 7.9 L13.1 9 L13.5 10.7 L12 9.8 '
+        'L10.5 10.7 L10.9 9 L9.6 7.9 L11.3 7.8 Z',
+  ),
+  // Propeller aircraft from above.
+  UnitType.fighter: _Glyph(
+    'M8.4 1.8 H15.6 V2.6 H12.9 L13.6 4.4 V8 L21.6 9.2 Q23.4 9.8 23 11.6 '
+        'Q22.8 12.6 21.4 12.6 L13.6 13.2 L13 18.6 L16.2 19.6 '
+        'Q17 20.2 16.6 21.4 L12.6 21.2 L12 22.6 L11.4 21.2 L7.4 21.4 '
+        'Q7 20.2 7.8 19.6 L11 18.6 L10.4 13.2 L2.6 12.6 Q1.2 12.6 1 11.6 '
+        'Q0.6 9.8 2.4 9.2 L10.4 8 V4.4 L11.1 2.6 H8.4 Z',
+    'M11.2 8.6 Q12 7.2 12.8 8.6 V11.6 H11.2 Z '
+        'M4.4 9.9 H6 V11.7 H4.4 Z M18 9.9 H19.6 V11.7 H18 Z',
+  ),
+  UnitType.destroyer: _Glyph(
+    'M1.4 13.6 H16 L22.9 12.4 Q21.8 16.8 19.8 18 H4 Q2 17 1.4 13.6 Z '
+        'M9.4 13.8 V10.6 H10.6 V8.4 H13.4 V10.6 H14.8 V13.8 Z '
+        'M11.6 8.6 V3.6 H12.3 V8.6 Z M10.4 3.2 H13.5 V4 H10.4 Z '
+        'M5.8 13.8 L6.2 9.8 H8.2 L8.6 13.8 Z '
+        'M15.8 13.6 V11.6 H17.6 L21.2 10.2 L21.5 10.9 L18.2 12.4 V13.6 Z '
+        'M2.4 13.8 V12.2 H5 V13.8 Z',
+    'M3 15.2 L21.4 14.6 L21.1 15.4 L3.3 16 Z M10.9 9 H13.1 V9.7 H10.9 Z '
+        'M6.1 10.6 H8.3 V11.3 H6.1 Z',
+  ),
+  UnitType.submarine: _Glyph(
+    'M1.6 11.4 L3.6 13.4 Q5 12.2 8 12 L8.8 8.4 Q9 7.4 10 7.4 H13.4 '
+        'Q14.4 7.4 14.6 8.4 L15.2 12 Q21 12.2 22.8 15 Q21 18.2 15 18.2 H7.4 '
+        'Q4.6 18.2 3.6 16.8 L1.6 18.6 Z '
+        'M11 7.6 V3.8 H13.6 V4.7 H11.9 V7.6 Z',
+    'M5.4 14.9 H20.6 V15.6 H5.4 Z M10.4 9 H13 V9.8 H10.4 Z '
+        'M17.4 13.2 H18.4 V14 H17.4 Z M15.4 13.2 H16.4 V14 H15.4 Z',
+  ),
+  // Freighter with cranes.
+  UnitType.transport: _Glyph(
+    'M1.6 13.4 H18.4 L22.6 11.8 Q22.2 16.8 20 18.6 H3.8 Q1.8 17 1.6 13.4 Z '
+        'M3 13.6 V7.8 H4.2 V6 H7.2 V7.8 H8 V13.6 Z '
+        'M9.2 13.6 V10 H12.8 V13.6 Z M13.6 13.6 V10 H17.2 V13.6 Z '
+        'M12.8 10.2 V4 H13.6 V10.2 Z M9.4 7.8 L12.9 4.2 L13.4 4.8 L9.9 8.4 Z '
+        'M17 7.8 L13.5 4.2 L13 4.8 L16.5 8.4 Z',
+    'M2.6 15.4 H21.6 L21.2 16.2 H2.8 Z M4 8.8 H7 V9.6 H4 Z '
+        'M4 10.8 H7 V11.6 H4 Z M10.7 10.6 H11.3 V13 H10.7 Z '
+        'M15.1 10.6 H15.7 V13 H15.1 Z',
+  ),
+  UnitType.cruiser: _Glyph(
+    'M1.2 13.4 H17 L23 12 Q22 17 20 18.4 H3.8 Q1.8 17.2 1.2 13.4 Z '
+        'M8 13.6 V11 H9.4 V8.8 H11 V6.4 H13.8 V8.8 H15 V11 H16 V13.6 Z '
+        'M12 6.6 V2.4 H12.8 V6.6 Z M10.7 2 H14.1 V2.8 H10.7 Z '
+        'M5.6 13.6 L5.9 8.8 H7.9 L8.2 13.6 Z '
+        'M16.4 13.4 V11.2 H18.6 L22.2 9.8 L22.5 10.5 L19.2 12 V13.4 Z '
+        'M1.8 13.6 V11.6 H0.8 V10.9 H5 V13.6 Z',
+    'M2.8 15 L21.7 14.4 L21.4 15.2 L3.1 15.8 Z '
+        'M11.4 7.2 H13.4 V7.9 H11.4 Z M10 9.6 H14.4 V10.3 H10 Z '
+        'M5.8 9.8 H8 V10.5 H5.8 Z',
+  ),
+  // Flat deck, island and aircraft.
+  UnitType.carrier: _Glyph(
+    'M0.8 11.6 H23.2 L22.4 13.6 H21.6 Q20.8 17.4 19 18.8 H5 '
+        'Q3.2 17.2 2.8 13.6 H1.6 Z '
+        'M13.6 11.8 V8 H14.8 V6 H17.4 V8 H18.6 V11.8 Z '
+        'M15.7 6.2 V2.6 H16.4 V6.2 Z M14.5 2.2 H17.6 V3 H14.5 Z '
+        'M3 11 L3.4 9.6 L5 10.2 H8.4 Q9.8 10.3 10 11 Z',
+    'M3.6 13.8 H20.8 V14.5 H3.6 Z M15.2 6.9 H17 V7.6 H15.2 Z '
+        'M6 15.8 H7.4 V16.8 H6 Z M9 15.8 H10.4 V16.8 H9 Z '
+        'M12 15.8 H13.4 V16.8 H12 Z M15 15.8 H16.4 V16.8 H15 Z',
+  ),
+  // Heavy, with two large towers ahead and one behind.
+  UnitType.battleship: _Glyph(
+    'M0.6 13 H17.6 L23.4 11.8 Q22.6 17.4 20.4 19 H3.6 Q1.2 17.4 0.6 13 Z '
+        'M8.2 13.2 V10.2 H9.4 V7.6 H10.6 V4.8 H13.6 V7.6 H14.4 V10.2 H15 V13.2 Z '
+        'M11.7 5 V1.4 H12.5 V5 Z M10 1 H14.2 V1.9 H10 Z M10.8 3.4 H13.4 V4 H10.8 Z '
+        'M5.8 13.2 L6 7.8 H8 L8.2 13.2 Z '
+        'M15.2 13 V11 H17.8 L22.6 9.6 V10.4 L18.4 11.8 V13 Z '
+        'M14.6 10.4 V8.4 H17 L21.2 7 V7.8 L17.6 9.2 V10.4 Z '
+        'M1.4 13.2 V11.2 L0.4 10.6 V9.8 L2.4 10.6 H5.2 V13.2 Z',
+    'M2.2 14.8 L22.2 14.2 L21.9 15 L2.5 15.6 Z M3 16.8 L21 16.4 L20.6 17.1 '
+        'L3.5 17.5 Z M11.1 5.8 H13.1 V6.5 H11.1 Z M9.9 8.6 H14 V9.3 H9.9 Z '
+        'M5.9 9 H8.1 V9.7 H5.9 Z',
+  ),
+};
 
-/// Long flat deck with a small tower.
-Path _carrier() => Path()
-  ..addRect(const Rect.fromLTRB(1, 11.5, 23, 14))
-  ..moveTo(3, 14.8)
-  ..lineTo(21.5, 14.8)
-  ..lineTo(18.5, 19.8)
-  ..lineTo(5.5, 19.8)
-  ..close()
-  ..addRect(const Rect.fromLTRB(14.5, 7, 18, 11.5))
-  ..addRect(const Rect.fromLTRB(15.8, 4, 16.8, 7));
-
-void paintGlyph(Canvas canvas, UnitType type, Rect area, Paint paint) {
+void paintGlyph(
+  Canvas canvas,
+  UnitType type,
+  Rect area,
+  Color color, {
+  Color? lines,
+}) {
   final scale = math.min(area.width, area.height) / 24;
+  final glyph = _glyphs[type]!;
   canvas
     ..save()
     ..translate(area.center.dx - 12 * scale, area.center.dy - 12 * scale)
     ..scale(scale)
-    ..drawPath(_glyphs[type]!, paint)
-    ..restore();
+    ..drawPath(glyph.body, Paint()..color = color);
+  // Too fine to be seen on a small drawing.
+  if (lines != null && scale > 0.8) {
+    canvas.drawPath(glyph.lines, Paint()..color = lines);
+  }
+  canvas.restore();
 }
 
-/// The coloured badge of a unit, as on the map.
+Color _lighter(Color c, double by) => Color.lerp(c, Colors.white, by)!;
+Color _darker(Color c, double by) => Color.lerp(c, Colors.black, by)!;
+
+/// The token of a unit in the colour of its owner.
 void paintUnitBadge(
   Canvas canvas,
   UnitType type,
@@ -134,25 +164,138 @@ void paintUnitBadge(
   Rect area, {
   double opacity = 1,
 }) {
-  final shape = RRect.fromRectAndRadius(
-    area,
-    Radius.circular(area.width * 0.22),
-  );
+  final w = area.width;
+  final radius = Radius.circular(w * 0.2);
+  final shape = RRect.fromRectAndRadius(area, radius);
+  final faint = opacity < 1;
+  if (faint) {
+    canvas.saveLayer(
+      area.inflate(w * 0.2),
+      Paint()..color = Colors.black.withValues(alpha: opacity),
+    );
+  }
+  if (w > 14) {
+    canvas.drawRRect(
+      shape.shift(Offset(w * 0.03, w * 0.07)),
+      Paint()..color = const Color(0x66000000),
+    );
+  }
   canvas
-    ..drawRRect(shape, Paint()..color = color.withValues(alpha: opacity))
+    ..drawRRect(
+      shape,
+      Paint()
+        ..shader = ui.Gradient.linear(area.topCenter, area.bottomCenter, [
+          _lighter(color, 0.22),
+          _darker(color, 0.16),
+        ]),
+    )
+    ..drawRRect(
+      shape.deflate(w * 0.045),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = math.max(0.6, w * 0.03)
+        ..color = const Color(0x59FFFFFF),
+    )
     ..drawRRect(
       shape,
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = math.max(1, area.width * 0.05)
-        ..color = Colors.black.withValues(alpha: 0.55 * opacity),
+        ..strokeWidth = math.max(0.8, w * 0.04)
+        ..color = _darker(color, 0.62),
     );
+  final inner = area.deflate(w * 0.1);
+  if (w > 20) {
+    paintGlyph(
+      canvas,
+      type,
+      inner.shift(Offset(w * 0.015, w * 0.035)),
+      const Color(0x59000000),
+    );
+  }
   paintGlyph(
     canvas,
     type,
-    area.deflate(area.width * 0.1),
-    Paint()..color = Colors.white.withValues(alpha: opacity),
+    inner,
+    paper,
+    lines: _darker(color, 0.25).withValues(alpha: 0.8),
   );
+  if (faint) canvas.restore();
+}
+
+/// A walled town on ground in the colour of its owner.
+void paintCity(Canvas canvas, Color color, Rect field) {
+  final w = field.width;
+  final area = field.deflate(w * 0.05);
+  final shape = RRect.fromRectAndRadius(area, Radius.circular(w * 0.14));
+  if (w > 14) {
+    canvas.drawRRect(
+      shape.shift(Offset(w * 0.02, w * 0.05)),
+      Paint()..color = const Color(0x66000000),
+    );
+  }
+  canvas
+    ..drawRRect(
+      shape,
+      Paint()
+        ..shader = ui.Gradient.linear(area.topCenter, area.bottomCenter, [
+          _lighter(color, 0.16),
+          _darker(color, 0.18),
+        ]),
+    )
+    ..drawRRect(
+      shape,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = math.max(0.8, w * 0.045)
+        ..color = _darker(color, 0.62),
+    );
+
+  final s = area.width / 24;
+  canvas
+    ..save()
+    ..translate(area.left, area.top)
+    ..scale(s);
+  final front = Paint()..color = paper;
+  final side = Paint()..color = const Color(0xFFC3B794);
+  final roof = Paint()..color = _darker(color, 0.45);
+  final window = Paint()..color = _darker(color, 0.35);
+  // Left, top, right and depth of each house, those at the back first.
+  for (final (l, t, r, d) in const [
+    (8.6, 5.0, 13.4, 1.8),
+    (15.2, 8.0, 19.0, 1.6),
+    (3.4, 10.4, 7.6, 1.6),
+    (11.8, 12.2, 16.4, 1.6),
+  ]) {
+    const ground = 20.4;
+    canvas
+      ..drawRect(Rect.fromLTRB(l, t, r, ground), front)
+      ..drawPath(
+        Path()
+          ..moveTo(r, t)
+          ..lineTo(r + d, t - d * 0.7)
+          ..lineTo(r + d, ground)
+          ..lineTo(r, ground)
+          ..close(),
+        side,
+      )
+      ..drawPath(
+        Path()
+          ..moveTo(l - 0.3, t)
+          ..lineTo(l + d, t - d * 0.7 - 0.4)
+          ..lineTo(r + d + 0.3, t - d * 0.7 - 0.4)
+          ..lineTo(r + 0.2, t + 0.3)
+          ..lineTo(l - 0.3, t + 0.3)
+          ..close(),
+        roof,
+      );
+    if (s < 0.9) continue;
+    for (var y = t + 1.4; y < ground - 1.6; y += 2.4) {
+      for (var x = l + 0.8; x < r - 0.8; x += 1.6) {
+        canvas.drawRect(Rect.fromLTWH(x, y, 0.8, 1.3), window);
+      }
+    }
+  }
+  canvas.restore();
 }
 
 class UnitBadge extends StatelessWidget {
@@ -173,8 +316,12 @@ class _BadgePainter extends CustomPainter {
   final Color color;
 
   @override
-  void paint(Canvas canvas, Size size) =>
-      paintUnitBadge(canvas, type, color, (Offset.zero & size).deflate(1));
+  void paint(Canvas canvas, Size size) => paintUnitBadge(
+    canvas,
+    type,
+    color,
+    (Offset.zero & size).deflate(size.width * 0.05),
+  );
 
   @override
   bool shouldRepaint(_BadgePainter old) =>

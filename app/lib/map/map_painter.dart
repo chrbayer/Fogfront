@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:empire_core/empire_core.dart';
 import 'package:material_ui/material_ui.dart';
@@ -7,6 +8,7 @@ import '../game_controller.dart';
 import '../theme.dart';
 import 'camera.dart';
 import 'glyphs.dart';
+import 'terrain_art.dart';
 
 /// Draws the visible part of the map from a player's view.
 class MapPainter extends CustomPainter {
@@ -15,7 +17,11 @@ class MapPainter extends CustomPainter {
     required this.camera,
     required this.flashes,
     required this.flash,
-  }) : super(repaint: Listenable.merge([controller, camera, flash]));
+    required this.moves,
+    required this.move,
+    required this.terrain,
+    required this.pixelRatio,
+  }) : super(repaint: Listenable.merge([controller, camera, flash, move]));
 
   final GameController controller;
   final MapCamera camera;
@@ -26,12 +32,15 @@ class MapPainter extends CustomPainter {
   /// Progress of the flash from 0 to 1.
   final Animation<double> flash;
 
-  static const _outside = Color(0xFF3A424C);
-  static const _unknown = Color(0xFF14181D);
-  static const _sea = Color(0xFF3E7CA6);
-  static const _seaFog = Color(0xFF2B5673);
-  static const _land = Color(0xFF7FA35A);
-  static const _landFog = Color(0xFF566E3F);
+  /// The fields through which units have just travelled, by unit.
+  final Map<int, List<int>> moves;
+
+  /// Progress of these journeys from 0 to 1.
+  final Animation<double> move;
+  final TerrainArt terrain;
+  final double pixelRatio;
+
+  static const _outside = Color(0xFF26313B);
 
   static final Map<(String, int, Color), TextPainter> _texts = {};
 
@@ -48,7 +57,7 @@ class MapPainter extends CustomPainter {
       ..drawRect(Offset.zero & size, Paint()..color = _outside)
       ..drawRect(
         origin & Size(grid.width * t, grid.height * t),
-        Paint()..color = _unknown,
+        Paint()..color = TerrainArt.fog,
       );
     final x0 = math.max(0, (-origin.dx / t).floor());
     final y0 = math.max(0, (-origin.dy / t).floor());
@@ -63,77 +72,36 @@ class MapPainter extends CustomPainter {
       t,
       t,
     );
+
+    /// Where a unit is drawn, which may still be on its way.
+    Rect placeOf(Unit u) {
+      final path = moves[u.id];
+      if (path == null || move.value >= 1 || path.last != u.pos) {
+        return rectOf(u.pos);
+      }
+      final way = move.value * (path.length - 1);
+      final step = way.floor();
+      return Rect.lerp(
+        rectOf(path[step]),
+        rectOf(path[math.min(step + 1, path.length - 1)]),
+        way - step,
+      )!;
+    }
+
     bool onScreen(int pos) {
       final x = grid.x(pos), y = grid.y(pos);
       return x >= x0 && x <= x1 && y >= y0 && y <= y1;
     }
 
-    // Terrain, joining equal neighbours to save drawing calls.
-    Color colorAt(int pos) => switch (view.terrain[pos]) {
-      null => _unknown,
-      Terrain.sea => view.visible.contains(pos) ? _sea : _seaFog,
-      Terrain.land => view.visible.contains(pos) ? _land : _landFog,
-    };
-    final fill = Paint()..isAntiAlias = false;
-    for (var y = y0; y <= y1; y++) {
-      var start = x0;
-      while (start <= x1) {
-        final color = colorAt(grid.at(start, y));
-        var end = start + 1;
-        while (end <= x1 && colorAt(grid.at(end, y)) == color) {
-          end++;
-        }
-        if (color != _unknown) {
-          canvas.drawRect(
-            Rect.fromLTRB(
-              origin.dx + start * t,
-              origin.dy + y * t,
-              origin.dx + end * t + 0.5,
-              origin.dy + (y + 1) * t + 0.5,
-            ),
-            fill..color = color,
-          );
-        }
-        start = end;
-      }
-    }
-
-    // Coast lines and a faint grid.
-    final coast = Path(), lines = Path();
-    for (var y = y0; y <= y1; y++) {
-      for (var x = x0; x <= x1; x++) {
-        final here = view.terrain[grid.at(x, y)];
-        if (here == null) continue;
-        final left = origin.dx + x * t, top = origin.dy + y * t;
-        if (x + 1 < grid.width) {
-          final right = view.terrain[grid.at(x + 1, y)];
-          (right != null && right != here ? coast : lines)
-            ..moveTo(left + t, top)
-            ..lineTo(left + t, top + t);
-        }
-        if (y + 1 < grid.height) {
-          final below = view.terrain[grid.at(x, y + 1)];
-          (below != null && below != here ? coast : lines)
-            ..moveTo(left, top + t)
-            ..lineTo(left + t, top + t);
-        }
-      }
-    }
-    final stroke = Paint()..style = PaintingStyle.stroke;
-    if (t > 24) {
-      canvas.drawPath(
-        lines,
-        stroke
-          ..strokeWidth = 1
-          ..color = const Color(0x18000000),
-      );
-    }
-    canvas.drawPath(
-      coast,
-      stroke
-        ..strokeWidth = math.max(1, t * 0.05)
-        ..color = const Color(0xFFE6D9A8),
-    );
+    final world = origin & Size(grid.width * t, grid.height * t);
+    canvas
+      ..save()
+      ..clipRect(world);
+    terrain
+      ..paint(canvas, view, origin, t, pixelRatio, (x0, y0, x1, y1))
+      ..paintFog(canvas, world);
+    canvas.restore();
+    if (t > 24) _grid(canvas, view, origin, (x0, y0, x1, y1));
 
     final selected = controller.selected;
     final garrison = <int, int>{};
@@ -153,7 +121,7 @@ class MapPainter extends CustomPainter {
     for (final e in view.knownCities.entries) {
       if (!onScreen(e.key)) continue;
       final own = view.ownCities[e.key];
-      _city(canvas, rectOf(e.key), colorOf(e.value));
+      paintCity(canvas, colorOf(e.value), rectOf(e.key));
       if (t < 20) continue;
       if (own != null && own.production == null) {
         _badge(canvas, rectOf(e.key).topLeft, '!', const Color(0xFFC62828));
@@ -199,7 +167,7 @@ class MapPainter extends CustomPainter {
       if (!onScreen(u.pos)) continue;
       // Inside a city only the active unit is drawn.
       if (view.ownCities.containsKey(u.pos) && !isSelected) continue;
-      final area = rectOf(u.pos);
+      final area = placeOf(u);
       final tired = u.movesLeft == 0 && view.isMyTurn;
       paintUnitBadge(
         canvas,
@@ -238,12 +206,12 @@ class MapPainter extends CustomPainter {
         canvas,
         selected.type,
         colorOf(selected.owner),
-        rectOf(selected.pos).deflate(t * 0.2),
+        placeOf(selected).deflate(t * 0.2),
       );
     }
     if (selected != null) {
       _route(canvas, rectOf, selected);
-      _ring(canvas, rectOf(selected.pos));
+      _ring(canvas, placeOf(selected));
     }
     if (view.ownCities[controller.rallyShown] case City(
       :final pos,
@@ -264,40 +232,89 @@ class MapPainter extends CustomPainter {
 
     if (flash.value < 1) {
       for (final pos in flashes) {
-        final r = rectOf(pos);
-        canvas.drawCircle(
-          r.center,
-          t * (0.3 + flash.value * 0.6),
-          Paint()
-            ..color = const Color(0xFFFFC107)
-                .withValues(alpha: 0.85 * (1 - flash.value)),
-        );
+        if (!onScreen(pos)) continue;
+        _explosion(canvas, rectOf(pos).center, flash.value, pos);
       }
     }
   }
 
-  void _city(Canvas canvas, Rect area, Color color) {
-    final r = area.deflate(area.width * 0.08);
-    canvas
-      ..drawRect(r, Paint()..color = color)
-      ..drawRect(
-        r,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = math.max(1, r.width * 0.06)
-          ..color = Colors.black87,
-      );
-    final w = r.width, white = Paint()..color = Colors.white;
-    Rect house(double l, double top, double right) => Rect.fromLTRB(
-      r.left + w * l,
-      r.top + w * top,
-      r.left + w * right,
-      r.top + w * 0.84,
+  /// Faint lines between the known fields.
+  void _grid(
+    Canvas canvas,
+    PlayerView view,
+    Offset origin,
+    (int, int, int, int) fields,
+  ) {
+    final (x0, y0, x1, y1) = fields;
+    final grid = view.grid, t = camera.tile;
+    final lines = Path();
+    for (var y = y0; y <= y1; y++) {
+      for (var x = x0; x <= x1; x++) {
+        if (view.terrain[grid.at(x, y)] == null) continue;
+        final left = origin.dx + x * t, top = origin.dy + y * t;
+        lines
+          ..moveTo(left + t, top)
+          ..lineTo(left + t, top + t)
+          ..lineTo(left, top + t);
+      }
+    }
+    canvas.drawPath(
+      lines,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1
+        ..color = const Color(0x1C000000),
     );
-    canvas
-      ..drawRect(house(0.16, 0.5, 0.36), white)
-      ..drawRect(house(0.4, 0.22, 0.62), white)
-      ..drawRect(house(0.66, 0.4, 0.84), white);
+  }
+
+  /// A burst of fire that turns into smoke.
+  void _explosion(Canvas canvas, Offset center, double progress, int seed) {
+    final t = camera.tile;
+    final fade = 1 - progress * progress;
+    final random = math.Random(seed);
+    for (var i = 0; i < 7; i++) {
+      final way = Offset.fromDirection(
+        random.nextDouble() * 2 * math.pi,
+        t * (0.12 + 0.3 * random.nextDouble()) * (0.4 + progress),
+      );
+      canvas.drawCircle(
+        center + way - Offset(0, t * 0.25 * progress),
+        t * (0.18 + 0.2 * progress),
+        Paint()..color = const Color(0xFF3A3632).withValues(alpha: 0.6 * fade),
+      );
+    }
+    final radius = t * (0.4 + 0.5 * progress);
+    canvas.drawCircle(
+      center,
+      radius,
+      Paint()
+        ..shader = ui.Gradient.radial(
+          center,
+          radius,
+          [
+            Colors.white.withValues(alpha: fade),
+            const Color(0xFFFFC838).withValues(alpha: 0.95 * fade),
+            const Color(0xFFE5521B).withValues(alpha: 0.8 * fade),
+            const Color(0x00E5521B),
+          ],
+          const [0, 0.35, 0.7, 1],
+        ),
+    );
+    final sparks = Paint()
+      ..strokeWidth = math.max(1, t * 0.035)
+      ..strokeCap = StrokeCap.round
+      ..color = const Color(0xFFFFE08A).withValues(alpha: fade);
+    for (var i = 0; i < 9; i++) {
+      final way = Offset.fromDirection(
+        random.nextDouble() * 2 * math.pi,
+        t * (0.8 + 0.6 * random.nextDouble()),
+      );
+      canvas.drawLine(
+        center + way * progress,
+        center + way * math.min(1, progress + 0.12),
+        sparks,
+      );
+    }
   }
 
   void _health(Canvas canvas, Rect area, double share) {
@@ -454,5 +471,7 @@ class MapPainter extends CustomPainter {
   bool shouldRepaint(MapPainter old) =>
       old.controller != controller ||
       old.camera != camera ||
-      old.flashes != flashes;
+      old.flashes != flashes ||
+      old.moves != moves ||
+      old.pixelRatio != pixelRatio;
 }

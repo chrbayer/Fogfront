@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import '../game_controller.dart';
 import 'camera.dart';
 import 'map_painter.dart';
+import 'terrain_art.dart';
 
 /// The map: drag to move, pinch or scroll to zoom, tap to act.
 class MapView extends StatefulWidget {
@@ -20,7 +21,8 @@ class MapView extends StatefulWidget {
   State<MapView> createState() => _MapViewState();
 }
 
-class _MapViewState extends State<MapView> with TickerProviderStateMixin {
+class _MapViewState extends State<MapView>
+    with TickerProviderStateMixin, WidgetsBindingObserver {
   late final _flash = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 700),
@@ -30,6 +32,9 @@ class _MapViewState extends State<MapView> with TickerProviderStateMixin {
     vsync: this,
     duration: const Duration(milliseconds: 220),
   )..addListener(_travelStep);
+  late final _move = AnimationController(vsync: this, value: 1);
+  final Map<int, List<int>> _moves = {};
+  final _terrain = TerrainArt();
   Offset _from = Offset.zero, _to = Offset.zero;
   final Set<int> _flashes = {};
   late final StreamSubscription<List<GameEvent>> _events;
@@ -41,8 +46,12 @@ class _MapViewState extends State<MapView> with TickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     widget.controller.onFocus = _focus;
-    _events = widget.controller.session.events.listen(_showFights);
+    _events = widget.controller.session.events.listen((events) {
+      _showMoves(events);
+      _showFights(events);
+    });
   }
 
   @override
@@ -51,7 +60,41 @@ class _MapViewState extends State<MapView> with TickerProviderStateMixin {
     _events.cancel();
     _flash.dispose();
     _travel.dispose();
+    _move.dispose();
+    _terrain.dispose();
+    WidgetsBinding.instance.removeObserver(this);
     super.dispose();
+  }
+
+  /// The system may drop images on the graphics card in the background.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) setState(_terrain.dispose);
+  }
+
+  void _showMoves(List<GameEvent> events) {
+    final own = widget.controller.view.player;
+    final paths = <int, List<int>>{};
+    for (final e in events) {
+      if (e
+          case UnitMoved(
+            :final owner,
+            unit: final unit?,
+            from: final from?,
+            to: final to?,
+          )
+          when owner == own) {
+        (paths[unit] ??= [from]).add(to);
+      }
+    }
+    if (paths.isEmpty) return;
+    _moves
+      ..clear()
+      ..addAll(paths);
+    final steps = paths.values.map((p) => p.length - 1).reduce(math.max);
+    _move
+      ..duration = Duration(milliseconds: math.min(110 + 60 * steps, 500))
+      ..forward(from: 0);
   }
 
   void _showFights(List<GameEvent> events) {
@@ -132,6 +175,10 @@ class _MapViewState extends State<MapView> with TickerProviderStateMixin {
                 camera: _camera,
                 flashes: _flashes,
                 flash: _flash,
+                moves: _moves,
+                move: _move,
+                terrain: _terrain,
+                pixelRatio: MediaQuery.devicePixelRatioOf(context),
               ),
             ),
           ),

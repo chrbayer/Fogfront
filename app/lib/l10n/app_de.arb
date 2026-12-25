@@ -215,6 +215,7 @@
   "srvReplaced": "Du spielst inzwischen auf einem anderen Gerät.",
   "srvOther": "Der Server konnte das nicht ausführen.",
   "seatOut": "Ausgeschieden",
+  "sound": "Töne",
   "autoCargo": "Transporter automatisch be- und entladen",
   "repeatBuild": "Folgebau",
   "evLostOverboard": "{unit} über Bord: Schiff beschädigt",

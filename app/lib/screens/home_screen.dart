@@ -5,9 +5,12 @@ import '../online/online_games.dart';
 import '../online/online_store.dart';
 import '../session/game_session.dart';
 import '../session/save_store.dart';
+import '../sound/sounds.dart';
+import '../theme.dart';
 import 'dialogs.dart';
 import 'game_screen.dart';
 import 'new_game_screen.dart';
+import 'scenery.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key, required this.store, required this.online});
@@ -80,53 +83,73 @@ class _HomeScreenState extends State<HomeScreen> {
     final text = Theme.of(context).textTheme;
     final saves = _saves;
     return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 560),
-            child: ListView(
-              padding: const EdgeInsets.all(24),
-              children: [
-                const SizedBox(height: 24),
-                Text(l.appTitle, style: text.displayMedium),
-                const SizedBox(height: 24),
-                FilledButton.icon(
-                  onPressed: _newGame,
-                  icon: const Icon(Icons.add),
-                  label: Text(l.newGame),
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size.fromHeight(56),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                OnlineGames(store: widget.online),
-                const SizedBox(height: 32),
-                Text(l.savedGames, style: text.titleMedium),
-                const SizedBox(height: 8),
-                if (saves != null && saves.isEmpty) Text(l.noSavedGames),
-                for (final info in saves ?? const <SaveInfo>[])
-                  Card(
-                    child: ListTile(
-                      title: Text(info.names.join(', ')),
-                      subtitle: Text(
-                        [
-                          info.isOver ? l.finished : l.turnN(info.turn),
-                          MaterialLocalizations.of(context)
-                              .formatShortDate(info.savedAt),
-                        ].join(' · '),
-                      ),
-                      onTap: () => _load(info),
-                      trailing: IconButton(
-                        icon: const Icon(Icons.delete_outline),
-                        tooltip: l.deleteGame,
-                        onPressed: () => _delete(info),
-                      ),
-                    ),
-                  ),
-              ],
+      body: ListView(
+        padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
+        children: [
+          TitleBanner(
+            l.appTitle,
+            action: ListenableBuilder(
+              listenable: sounds,
+              builder: (_, _) => IconButton(
+                icon: Icon(sounds.on ? Icons.volume_up : Icons.volume_off),
+                color: paper,
+                tooltip: l.sound,
+                isSelected: sounds.on,
+                onPressed: sounds.toggle,
+              ),
             ),
           ),
-        ),
+          SafeArea(
+            top: false,
+            bottom: false,
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 560),
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      FilledButton.icon(
+                        onPressed: _newGame,
+                        icon: const Icon(Icons.add),
+                        label: Text(l.newGame),
+                        style: FilledButton.styleFrom(
+                          minimumSize: const Size.fromHeight(56),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      OnlineGames(store: widget.online),
+                      const SizedBox(height: 32),
+                      Text(l.savedGames, style: text.titleMedium),
+                      const SizedBox(height: 8),
+                      if (saves != null && saves.isEmpty) Text(l.noSavedGames),
+                      for (final info in saves ?? const <SaveInfo>[])
+                        Card(
+                          child: ListTile(
+                            title: Text(info.names.join(', ')),
+                            subtitle: Text(
+                              [
+                                info.isOver ? l.finished : l.turnN(info.turn),
+                                MaterialLocalizations.of(context)
+                                    .formatShortDate(info.savedAt),
+                              ].join(' · '),
+                            ),
+                            onTap: () => _load(info),
+                            trailing: IconButton(
+                              icon: const Icon(Icons.delete_outline),
+                              tooltip: l.deleteGame,
+                              onPressed: () => _delete(info),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

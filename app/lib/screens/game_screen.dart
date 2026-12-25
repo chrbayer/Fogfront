@@ -13,10 +13,12 @@ import '../online/online_session.dart';
 import '../online/players_sheet.dart';
 import '../session/game_session.dart';
 import '../session/save_store.dart';
+import '../sound/sounds.dart';
 import '../texts.dart';
 import '../theme.dart';
 import 'city_sheet.dart';
 import 'dialogs.dart';
+import 'scenery.dart';
 import 'unit_panel.dart';
 
 class GameScreen extends StatefulWidget {
@@ -49,6 +51,9 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   Timer? _saveTimer;
   Timer? _clock;
   bool _resultClosed = false;
+
+  /// Whether the end of the game was heard, or happened before.
+  late bool _endHeard = _session.isOver;
 
   /// The last turn that was opened on this screen, for games in which the
   /// turn begins without the player doing anything.
@@ -124,6 +129,13 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   }
 
   void _changed() {
+    if (_session.isOver && !_endHeard) {
+      _endHeard = true;
+      final winner = _session.victor;
+      final won =
+          winner != null && (_online == null || winner == _session.view.player);
+      sounds.play(won ? Sound.victory : Sound.defeat);
+    }
     if (_online != null) {
       setState(() {});
       return _openOnline();
@@ -162,7 +174,10 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
 
   // ---------------------------------------------------------------- Messages
 
-  void _showNews(List<GameEvent> events) => _addNews(_describe(events));
+  void _showNews(List<GameEvent> events) {
+    sounds.playEvents(events, _session.view.player);
+    _addNews(_describe(events));
+  }
 
   void _addNews(List<ReportLine> lines) {
     if (lines.isEmpty) return;
@@ -354,6 +369,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     final newMap = _session.locked || (_online != null && !_hasMap);
     _hasMap = true;
     final pos = await _controller.startTurn(newMap: newMap);
+    sounds.play(_turnSound());
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || _session.locked) return;
       if (pos != null) {
@@ -366,6 +382,16 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       setState(() => _news = const []);
       _openReport();
     });
+  }
+
+  /// The worst or best news of the report, otherwise the signal to begin.
+  Sound _turnSound() {
+    final report = _session.report;
+    final me = _session.view.player;
+    if (report.any((e) => e is CityAttacked && e.previousOwner == me)) {
+      return Sound.alarm;
+    }
+    return report.any((e) => e is UnitBuilt) ? Sound.built : Sound.turn;
   }
 
   Future<void> _endTurn({bool untilEvent = false}) async {
@@ -568,7 +594,11 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       titleSpacing: 0,
       title: Row(
         children: [
-          Icon(Icons.flag, color: colorOf(view.player)),
+          Icon(
+            Icons.flag,
+            // Lighter, as the bar is dark.
+            color: Color.lerp(colorOf(view.player), Colors.white, 0.3),
+          ),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
@@ -579,7 +609,8 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                 _ => '${_session.names[view.player]} · ${l.turnN(view.turn)}',
               },
               overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.titleMedium,
+              style: Theme.of(context).textTheme.titleMedium
+                  ?.copyWith(color: paper),
             ),
           ),
         ],
@@ -601,6 +632,11 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
             if (_online != null)
               PopupMenuItem(value: _openPlayers, child: Text(l.players)),
             PopupMenuItem(value: _help, child: Text(l.help)),
+            CheckedPopupMenuItem(
+              value: sounds.toggle,
+              checked: sounds.on,
+              child: Text(l.sound),
+            ),
             if (view.isMyTurn)
               CheckedPopupMenuItem(
                 value: () => _controller.send(SetAutoCargo(!view.autoCargo)),
@@ -763,11 +799,21 @@ class _Centered extends StatelessWidget {
   final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) => SafeArea(
-    child: Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
-        child: Column(children: children),
+  Widget build(BuildContext context) => Scenery(
+    child: SafeArea(
+      child: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 420),
+            child: Card(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(children: children),
+              ),
+            ),
+          ),
+        ),
       ),
     ),
   );
