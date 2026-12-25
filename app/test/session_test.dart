@@ -335,6 +335,29 @@ void main() {
       expect(s.view.units[army.id]!.order, isA<GoTo>());
     });
 
+    test(
+      'next goes through all waiting units before it starts again',
+      () async {
+        final (s, c) = await harbour();
+        final all = {for (final u in c.waiting) u.id};
+        expect(all.length, greaterThan(2));
+        await c.send(SetProduction(s.view.ownCities.keys.first, null));
+        final opened = <int>[];
+        c.onOpenCity = opened.add;
+        for (var round = 0; round < 3; round++) {
+          final seen = <int>{if (round == 0) c.selected!.id};
+          while (seen.length < all.length) {
+            c.next();
+            expect(seen.add(c.selected!.id), isTrue, reason: 'round $round');
+          }
+          expect(seen, all);
+          // The idle city follows once, after the first round.
+          if (round == 0) c.next();
+          expect(opened, hasLength(1));
+        }
+      },
+    );
+
     test('next leads to units, then once to each idle city', () async {
       final (s, c) = await harbour();
       final city = s.view.ownCities.keys.first;

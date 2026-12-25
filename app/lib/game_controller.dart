@@ -62,6 +62,9 @@ class GameController extends ChangeNotifier {
   int? _selected;
   final Set<int> _skipped = {};
 
+  /// Units already shown this turn, the latest at the end.
+  final Set<int> _visited = {};
+
   /// Idle cities the player has been led to and left as they are.
   final Set<int> _seenCities = {};
 
@@ -107,6 +110,7 @@ class GameController extends ChangeNotifier {
     _settle?.cancel();
     _selected = null;
     _skipped.clear();
+    _visited.clear();
     _seenCities.clear();
     _landing.clear();
     rallyShown = null;
@@ -238,7 +242,12 @@ class GameController extends ChangeNotifier {
     select(troops.first.id, focus: true);
   }
 
-  /// Selects the nearest waiting unit other than the current one.
+  /// Waiting units that were not shown this turn yet.
+  Iterable<Unit> get _unvisited =>
+      waiting.where((u) => u.id != _selected && !_visited.contains(u.id));
+
+  /// Selects the nearest waiting unit that was not shown yet. Once all were,
+  /// they follow in the same order again.
   bool selectNext({bool focus = true}) {
     final units = waiting;
     if (units.isEmpty) {
@@ -246,13 +255,22 @@ class GameController extends ChangeNotifier {
       return false;
     }
     final from = selected?.pos ?? units.first.pos;
+    if (_selected case final id?) {
+      _visited
+        ..remove(id)
+        ..add(id);
+    }
+    final shown = _visited.toList();
+    // First finish the landing that is under way.
+    int rank(Unit u) {
+      final last = shown.indexOf(u.id);
+      return last < 0 && _landing.contains(u.host) ? -2 : last;
+    }
+
     final others = units.where((u) => u.id != _selected).toList()
       ..sort((a, b) {
-        // First finish the landing that is under way.
-        final landing =
-            (_landing.contains(a.host) ? 0 : 1) -
-            (_landing.contains(b.host) ? 0 : 1);
-        if (landing != 0) return landing;
+        final order = rank(a) - rank(b);
+        if (order != 0) return order;
         final d =
             view.grid.distance(from, a.pos) - view.grid.distance(from, b.pos);
         return d != 0 ? d : a.id - b.id;
@@ -271,12 +289,12 @@ class GameController extends ChangeNotifier {
           ? _idleCities.where((c) => !_seenCities.contains(c.pos)).length
           : 0);
 
-  /// Leads to the next unit without an order, then to idle cities.
+  /// Leads to all units without an order one by one, then to idle cities.
   void next() {
     final city = _idleCities
         .where((c) => !_seenCities.contains(c.pos))
         .firstOrNull;
-    if (city == null || waiting.any((u) => u.id != _selected)) {
+    if (city == null || _unvisited.isNotEmpty) {
       selectNext();
     } else {
       _openIdle(city);
