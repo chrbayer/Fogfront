@@ -1,6 +1,8 @@
+import 'package:empire_core/empire_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
+import '../screens/manual_screen.dart';
 
 /// The frame of both online forms: a title, fields and one button.
 class OnlineForm extends StatelessWidget {
@@ -11,6 +13,7 @@ class OnlineForm extends StatelessWidget {
     required this.busy,
     required this.onSubmit,
     required this.children,
+    this.rules,
   });
 
   final String title;
@@ -19,9 +22,15 @@ class OnlineForm extends StatelessWidget {
   final VoidCallback onSubmit;
   final List<Widget> children;
 
+  /// Which the manual is opened with, if they are known.
+  final RuleSet? rules;
+
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(title)),
+    appBar: AppBar(
+      title: Text(title),
+      actions: [ManualButton(rules: rules)],
+    ),
     body: SafeArea(
       child: Center(
         child: ConstrainedBox(

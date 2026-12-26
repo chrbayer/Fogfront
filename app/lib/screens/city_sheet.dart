@@ -100,7 +100,7 @@ class CitySheet extends StatelessWidget {
               ],
             ),
             if (c.progress > 0 && view.isMyTurn) Text(l.progressWarning),
-            for (final type in UnitType.values)
+            for (final type in view.rules.types)
               if (c.turnsLeft(
                     view.rules,
                     type,
@@ -156,7 +156,8 @@ class CitySheet extends StatelessWidget {
               onShow: controller.showRallyPoint,
               clearing: SetRallyPoint(city, null),
             ),
-            if (view.ownCities.length > 1) ...[
+            if (view.ownCities.length > 1 &&
+                view.rules.has(UnitType.fighter)) ...[
               const SizedBox(height: 16),
               ..._destination(
                 context,

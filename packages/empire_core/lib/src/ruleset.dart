@@ -107,6 +107,8 @@ class RuleSet {
     this.bombChance = 50,
     this.bombHitsUnitChance = 50,
     this.repairPerTurn = 1,
+    this.fasterRepeats = true,
+    this.explores = true,
   });
 
   /// Stored in saved games. Change it whenever a rule changes.
@@ -125,6 +127,16 @@ class RuleSet {
   final int bombHitsUnitChance;
   final int repairPerTurn;
 
+  /// Whether a city builds the same type again in less time.
+  final bool fasterRepeats;
+
+  /// Whether the map is meant to be explored. Only a suggestion, see `Sight`.
+  final bool explores;
+
+  /// All types that exist in these rules.
+  Iterable<UnitType> get types => UnitType.values.where(units.containsKey);
+  bool has(UnitType type) => units.containsKey(type);
+
   UnitStats operator [](UnitType type) => units[type]!;
 
   /// Build time in turns; [repeat] if the city just built the same type.
@@ -136,7 +148,7 @@ class RuleSet {
   }) {
     final first = this[type].buildTime;
     // A sixth less, rounded up: 30 instead of 35 turns for a cruiser.
-    final time = repeat ? (first * 5 + 5) ~/ 6 : first;
+    final time = repeat && fasterRepeats ? (first * 5 + 5) ~/ 6 : first;
     return _divide(time * Efficiency.normal, production);
   }
 
@@ -199,88 +211,117 @@ class RuleSet {
       _weigh(bombChance, combat, Efficiency.normal);
 
   /// Games with the rules from before 0.8.0 go on with the current ones.
-  static RuleSet byId(String id) => id == standard.id || id == 'standard-1'
-      ? standard
-      : throw FormatException('Unknown rule set "$id"');
+  static RuleSet byId(String id) => switch (id) {
+    'standard-2' || 'standard-1' => standard,
+    'basic-1' => basic,
+    _ => throw FormatException('Unknown rule set "$id"'),
+  };
 
+  /// From the simplest to the richest.
+  static const all = [basic, standard];
+
+  static const _army = UnitStats(
+    domain: Domain.land,
+    buildTime: 6,
+    speed: 1,
+    hp: 1,
+    damage: 1,
+    capturesCities: true,
+    shelledDefense: 50,
+  );
+  static const _fighter = UnitStats(
+    domain: Domain.air,
+    buildTime: 12,
+    speed: 5,
+    hp: 1,
+    damage: 1,
+    fuel: 4,
+    bombsCities: true,
+    scoutsCities: true,
+  );
+  static const _destroyer = UnitStats(
+    domain: Domain.sea,
+    buildTime: 24,
+    speed: 3,
+    hp: 3,
+    damage: 1,
+    detectsStealth: true,
+  );
+  static const _submarine = UnitStats(
+    domain: Domain.sea,
+    buildTime: 24,
+    speed: 2,
+    hp: 2,
+    damage: 3,
+    defense: 50,
+    stealth: true,
+    detectsStealth: true,
+  );
+  static const _transport = UnitStats(
+    domain: Domain.sea,
+    buildTime: 30,
+    speed: 2,
+    hp: 3,
+    damage: 1,
+    attack: 50,
+    defense: 50,
+    hosts: UnitType.army,
+    capacity: 6,
+  );
+  static const _cruiser = UnitStats(
+    domain: Domain.sea,
+    buildTime: 35,
+    speed: 2,
+    hp: 8,
+    damage: 2,
+    detectsStealth: true,
+    attacksLand: true,
+  );
+  static const _carrier = UnitStats(
+    domain: Domain.sea,
+    buildTime: 48,
+    speed: 2,
+    hp: 8,
+    damage: 1,
+    attack: 50,
+    hosts: UnitType.fighter,
+    capacity: 8,
+  );
+  static const _battleship = UnitStats(
+    domain: Domain.sea,
+    buildTime: 60,
+    speed: 2,
+    hp: 12,
+    damage: 3,
+    attacksLand: true,
+  );
+
+  /// Few units, nothing to explore: for getting to know the game.
+  static const basic = RuleSet(
+    id: 'basic-1',
+    fasterRepeats: false,
+    explores: false,
+    units: {
+      UnitType.army: _army,
+      UnitType.destroyer: _destroyer,
+      UnitType.transport: _transport,
+      UnitType.cruiser: _cruiser,
+      UnitType.battleship: _battleship,
+    },
+  );
+
+  /// Called "Original" in the app.
   static const standard = RuleSet(
     id: 'standard-2',
     units: {
-      UnitType.army: UnitStats(
-        domain: Domain.land,
-        buildTime: 6,
-        speed: 1,
-        hp: 1,
-        damage: 1,
-        capturesCities: true,
-        shelledDefense: 50,
-      ),
-      UnitType.fighter: UnitStats(
-        domain: Domain.air,
-        buildTime: 12,
-        speed: 5,
-        hp: 1,
-        damage: 1,
-        fuel: 4,
-        bombsCities: true,
-        scoutsCities: true,
-      ),
-      UnitType.destroyer: UnitStats(
-        domain: Domain.sea,
-        buildTime: 24,
-        speed: 3,
-        hp: 3,
-        damage: 1,
-        detectsStealth: true,
-      ),
-      UnitType.submarine: UnitStats(
-        domain: Domain.sea,
-        buildTime: 24,
-        speed: 2,
-        hp: 2,
-        damage: 3,
-        defense: 50,
-        stealth: true,
-        detectsStealth: true,
-      ),
-      UnitType.transport: UnitStats(
-        domain: Domain.sea,
-        buildTime: 30,
-        speed: 2,
-        hp: 3,
-        damage: 1,
-        attack: 50,
-        defense: 50,
-        hosts: UnitType.army,
-        capacity: 6,
-      ),
-      UnitType.cruiser: UnitStats(
-        domain: Domain.sea,
-        buildTime: 35,
-        speed: 2,
-        hp: 8,
-        damage: 2,
-        detectsStealth: true,
-        attacksLand: true,
-      ),
-      UnitType.carrier: UnitStats(
-        domain: Domain.sea,
-        buildTime: 48,
-        speed: 2,
-        hp: 8,
-        damage: 1,
-        attack: 50,
-        hosts: UnitType.fighter,
-        capacity: 8,
-      ),
-      UnitType.battleship: UnitStats(
-        domain: Domain.sea,
-        buildTime: 60,
-        speed: 2,
-        hp: 12,
-        damage: 3,
-        attacksLand: true,
-      ),
+      UnitType.army: _army,
+      UnitType.fighter: _fighter,
+      UnitType.destroyer: _destroyer,
+      UnitType.submarine: _submarine,
+      UnitType.transport: _transport,
+      UnitType.cruiser: _cruiser,
+      UnitType.carrier: _carrier,
+      UnitType.battleship: _battleship,
     },
   );
 }

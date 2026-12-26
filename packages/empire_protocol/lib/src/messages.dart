@@ -2,7 +2,7 @@ import 'package:empire_core/empire_core.dart';
 
 /// Increased whenever app and server of different versions would no longer
 /// understand each other. This includes changes to the rules.
-const protocolVersion = 8;
+const protocolVersion = 9;
 
 /// Characters of game codes, without those that look alike.
 const codeAlphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -101,6 +101,8 @@ class GameInfo {
     this.winner,
     this.remainingSeconds,
     this.said = const [],
+    this.rules = RuleSet.standard,
+    this.sight = Sight.fog,
   });
 
   GameInfo.fromJson(Map<String, dynamic> j)
@@ -116,6 +118,8 @@ class GameInfo {
       currentPlayer = j['current'] as int,
       winner = j['winner'] as int?,
       remainingSeconds = j['remaining'] as int?,
+      rules = RuleSet.byId(j['rules'] as String),
+      sight = Sight.values.byName(j['sight'] as String),
       said = [
         for (final s in j['said'] as List)
           Said.fromJson(s as Map<String, dynamic>),
@@ -142,6 +146,10 @@ class GameInfo {
   /// The latest messages between the players, the oldest first.
   final List<Said> said;
 
+  /// So that everybody knows beforehand what will be played.
+  final RuleSet rules;
+  final Sight sight;
+
   bool get isCreator => seat == 0;
   bool get isMyTurn => status == GameStatus.running && currentPlayer == seat;
   List<String> get names => [for (final s in seats) s.name];
@@ -156,6 +164,8 @@ class GameInfo {
     'current': currentPlayer,
     'winner': winner,
     'remaining': remainingSeconds,
+    'rules': rules.id,
+    'sight': sight.name,
     'said': [for (final s in said) s.toJson()],
   };
 }
@@ -249,6 +259,7 @@ class GameRequest {
     required this.skipIdle,
     required this.limitSeconds,
     this.sight = Sight.fog,
+    this.rules = RuleSet.standard,
     this.efficiencies = const [],
     this.password = '',
   });
@@ -267,6 +278,8 @@ class GameRequest {
       limitSeconds: j['limit'] as int?,
       // Apps from before 0.24.0 do not send it.
       sight: Sight.values.byName(j['sight'] as String? ?? Sight.fog.name),
+      // Missing in games from before 0.25.0.
+      rules: RuleSet.byId(j['rules'] as String? ?? RuleSet.standard.id),
       efficiencies: [
         for (final e in j['efficiencies'] as List? ?? const [])
           Efficiency.fromJson(e as Map<String, dynamic>),
@@ -300,6 +313,7 @@ class GameRequest {
   final bool skipIdle;
   final int? limitSeconds;
   final Sight sight;
+  final RuleSet rules;
 
   /// By seat; those without an entry are normal.
   final List<Efficiency> efficiencies;
@@ -316,6 +330,7 @@ class GameRequest {
     'skipIdle': skipIdle,
     'limit': limitSeconds,
     'sight': sight.name,
+    'rules': rules.id,
     'efficiencies': [for (final e in efficiencies) e.toJson()],
     'password': password,
   };

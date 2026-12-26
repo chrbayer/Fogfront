@@ -149,9 +149,10 @@ class _SceneryPainter extends CustomPainter {
 
 /// The name of the game above the fleet.
 class TitleBanner extends StatelessWidget {
-  const TitleBanner(this.title, {super.key, this.action});
+  const TitleBanner(this.title, {super.key, this.action, this.leading});
   final String title;
   final Widget? action;
+  final Widget? leading;
 
   @override
   Widget build(BuildContext context) {
@@ -192,6 +193,7 @@ class TitleBanner extends StatelessWidget {
                   ),
                 ),
               ),
+              if (leading != null) Positioned(top: 4, left: 4, child: leading!),
               if (action != null) Positioned(top: 4, right: 4, child: action!),
               Positioned(
                 right: 12,

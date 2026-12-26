@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
 import '../screens/game_screen.dart';
+import '../screens/manual_screen.dart';
 import '../texts.dart';
 import 'lobby.dart';
 import 'online_session.dart';
@@ -98,7 +99,7 @@ class _Connecting extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(),
+    appBar: AppBar(actions: const [ManualButton()]),
     body: Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -121,7 +122,7 @@ class _Problem extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(),
+      appBar: AppBar(actions: const [ManualButton()]),
       body: Center(
         child: Padding(
           padding: const EdgeInsets.all(24),

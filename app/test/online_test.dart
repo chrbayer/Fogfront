@@ -42,6 +42,7 @@ class FakeConnection implements GameConnection {
   List<Said> said = [];
   bool finished = false;
   SeatKind other = SeatKind.human;
+  RuleSet rules = RuleSet.standard;
 
   GameInfo get info => GameInfo(
     status: state == null
@@ -50,6 +51,7 @@ class FakeConnection implements GameConnection {
         ? GameStatus.finished
         : GameStatus.running,
     said: [...said],
+    rules: rules,
     seat: 0,
     seats: [
       SeatInfo(name: 'Anna', kind: SeatKind.human, connected: true, away: away),
@@ -178,7 +180,7 @@ void main() {
 
   Future<void> open(
     WidgetTester tester, {
-    Size size = const Size(400, 1600),
+    Size size = const Size(400, 2000),
     double textScale = 1,
   }) async {
     tester.view

@@ -1,0 +1,172 @@
+import 'package:empire_app/main.dart';
+import 'package:empire_app/map/map_view.dart';
+import 'package:empire_app/online/online_store.dart';
+import 'package:empire_app/screens/manual_screen.dart';
+import 'package:empire_app/screens/unit_guide.dart';
+import 'package:empire_app/session/save_store.dart';
+import 'package:empire_core/empire_core.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'helpers.dart';
+
+void main() {
+  Future<void> start(
+    WidgetTester tester, {
+    Size size = const Size(400, 860),
+    double scale = 1,
+    Locale locale = const Locale('de'),
+    SaveStore? store,
+  }) async {
+    tester.view
+      ..physicalSize = size
+      ..devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = scale;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+    await tester.pumpWidget(
+      EmpireApp(
+        store: store ?? SaveStore(MemoryStorage()),
+        online: OnlineStore(MemoryStorage()),
+        locale: locale,
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> back(WidgetTester tester) async {
+    await tester.tap(find.byType(BackButton).last);
+    await tester.pumpAndSettle();
+  }
+
+  /// All that is written in the open manual, chapter by chapter.
+  Future<String> read(WidgetTester tester) async {
+    final all = StringBuffer();
+    final count = find.byType(ExpansionTile).evaluate().length;
+    for (var i = 0; i < count; i++) {
+      final tile = find.byType(ExpansionTile).at(i);
+      await tester.ensureVisible(tile);
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(of: tile, matching: find.byType(ListTile)),
+      );
+      await tester.pumpAndSettle();
+      for (final t in tester.widgetList<Text>(
+        find.descendant(of: tile, matching: find.byType(Text)),
+      )) {
+        all.writeln(t.data);
+      }
+      await tester.tap(
+        find.descendant(of: tile, matching: find.byType(ListTile)),
+      );
+      await tester.pumpAndSettle();
+    }
+    return '$all';
+  }
+
+  for (final (size, scale, locale) in [
+    (const Size(400, 3000), 1.0, const Locale('de')),
+    (const Size(320, 4000), 1.6, const Locale('de')),
+    (const Size(740, 3000), 1.0, const Locale('en')),
+  ]) {
+    testWidgets('the manual fits the rules, $size $locale', (tester) async {
+      await start(tester, size: size, scale: scale, locale: locale);
+      final german = locale.languageCode == 'de';
+      await tester.tap(find.byTooltip(german ? 'Anleitung' : 'Manual'));
+      await tester.pumpAndSettle();
+      final original = await read(tester);
+      expect(original, contains(german ? 'Sechstel' : 'a sixth'));
+      expect(original, contains(german ? 'Heimkehren' : 'Go home'));
+      await tester.tap(find.text(german ? 'Basis' : 'Basic'));
+      await tester.pumpAndSettle();
+      final basic = await read(tester);
+      expect(basic.length, lessThan(original.length));
+      expect(basic, isNot(contains(german ? 'Sechstel' : 'a sixth')));
+      expect(basic, isNot(contains(german ? 'Jäger' : 'ighter')));
+      expect(basic, isNot(contains(german ? 'Träger' : 'arrier')));
+      await tester.tap(find.text(german ? 'Einheitenkunde' : 'Unit guide'));
+      await tester.pumpAndSettle();
+      final guide = tester.widget<UnitGuide>(find.byType(UnitGuide));
+      expect(guide.rules, RuleSet.basic);
+      expect(find.byTooltip(german ? 'Jäger' : 'Fighter'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('the manual opens from everywhere', (tester) async {
+    final store = SaveStore(MemoryStorage());
+    await store.save(newSession());
+    await start(tester, store: store, size: const Size(400, 1400));
+    Future<void> look(Finder button) async {
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+      expect(find.byType(ManualScreen), findsOneWidget);
+      await back(tester);
+      expect(find.byType(ManualScreen), findsNothing);
+    }
+
+    final icon = find.byTooltip('Anleitung');
+    await look(icon);
+    await look(find.text('Anleitung'));
+    for (final page in [
+      'Neues Spiel',
+      'Online-Partie erstellen',
+      'Online-Partie beitreten',
+    ]) {
+      await tester.tap(find.text(page));
+      await tester.pumpAndSettle();
+      await look(icon);
+      await back(tester);
+    }
+    // Before a turn, during it and after the game.
+    await tester.tap(find.text('Anna, Ben'));
+    await tester.pumpAndSettle();
+    await look(find.text('Anleitung'));
+    await tester.tap(find.text('Zug beginnen'));
+    await tester.pumpAndSettle();
+    expect(find.byType(MapView), findsOneWidget);
+    final menu = find.byType(PopupMenuButton<VoidCallback>);
+    await tester.tap(menu);
+    await tester.pumpAndSettle();
+    await look(find.text('Anleitung'));
+    await tester.tap(menu);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Aufgeben'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Aufgeben'));
+    await tester.pumpAndSettle();
+    await look(find.text('Anleitung'));
+  });
+
+  testWidgets('a game by the basic rules offers only its units', (
+    tester,
+  ) async {
+    await start(tester, size: const Size(400, 2000));
+    await tester.tap(find.text('Neues Spiel'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('klassischen Regeln'), findsOneWidget);
+    await tester.tap(find.text('Basis'));
+    await tester.pumpAndSettle();
+    // They come with everything in sight.
+    expect(find.textContaining('Alle sehen alles'), findsOneWidget);
+    await tester.tap(find.text('Klein'));
+    await tester.tap(find.text('Spiel starten'));
+    for (var i = 0; i < 100 && find.byType(MapView).evaluate().isEmpty; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    await tester.pumpAndSettle();
+    final c = tester.widget<MapView>(find.byType(MapView)).controller;
+    expect(c.view.rules, RuleSet.basic);
+    c.onOpenCity!(c.view.ownCities.keys.first);
+    await tester.pumpAndSettle();
+    expect(find.text('Schlachtschiff'), findsOneWidget);
+    expect(find.text('Jäger'), findsNothing);
+    expect(find.text('U-Boot'), findsNothing);
+    expect(find.text('Flugroute'), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 10));
+  });
+}

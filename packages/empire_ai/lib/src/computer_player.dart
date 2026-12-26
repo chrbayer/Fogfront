@@ -65,7 +65,7 @@ class ComputerPlayer {
       final type = _chooseProduction(city);
       if (type != city.production) return SetProduction(city.pos, type);
     }
-    if (_s.airRoutes) {
+    if (_s.airRoutes && _rules.has(UnitType.fighter)) {
       final route = _airRoute();
       if (route != null) return route;
     }
@@ -187,7 +187,8 @@ class ComputerPlayer {
     }
     if (armies < land.need) return UnitType.army;
     final fighters = count((t) => t == UnitType.fighter);
-    if (cities >= 2 &&
+    if (_rules.has(UnitType.fighter) &&
+        cities >= 2 &&
         fighters < _min(3, 1 + cities ~/ 5) &&
         _v.terrain.contains(null)) {
       return UnitType.fighter;
@@ -199,7 +200,8 @@ class ComputerPlayer {
     if (coastal) {
       final wanted = _min(1 + _idle.length ~/ 6, 1 + cities ~/ 2);
       if (transports < wanted) return UnitType.transport;
-      if (_s.citiesPerCarrier > 0 &&
+      if (_rules.has(UnitType.carrier) &&
+          _s.citiesPerCarrier > 0 &&
           carriers < cities ~/ _s.citiesPerCarrier &&
           _v.knownCities.values.any((o) => o != null && o != _v.player)) {
         return UnitType.carrier;
@@ -207,7 +209,8 @@ class ComputerPlayer {
       final warships = count(_isWarship);
       final plenty = _idle.length > 6 + cities;
       if (_s.warships && warships < cities ~/ (plenty ? 2 : 3)) {
-        return _s.fleet[warships % _s.fleet.length];
+        final fleet = _s.fleet.where(_rules.has).toList();
+        return fleet[warships % fleet.length];
       }
     }
     final allArmies = count((t) => t == UnitType.army);

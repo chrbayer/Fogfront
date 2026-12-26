@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
 import '../screens/dialogs.dart';
+import '../screens/manual_screen.dart';
 import '../texts.dart';
 import '../map/glyphs.dart';
 import 'online_session.dart';
@@ -64,7 +65,10 @@ class _LobbyState extends State<Lobby> {
     final code = info.code;
     final link = code == null ? null : GameLink.join(_session.server, code);
     return Scaffold(
-      appBar: AppBar(title: Text(l.waitingForPlayers)),
+      appBar: AppBar(
+        title: Text(l.waitingForPlayers),
+        actions: [ManualButton(rules: info.rules)],
+      ),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -96,6 +100,8 @@ class _LobbyState extends State<Lobby> {
                     ),
                     trailing: i == info.seat ? Text(l.seatYou) : null,
                   ),
+                Text('${l.rules}: ${l.rulesName(info.rules)}'),
+                Text('${l.sight}: ${l.sightName(info.sight)}'),
                 Text('${l.timeForTurn}: ${l.limit(info.limitSeconds)}'),
                 const SizedBox(height: 24),
                 if (info.isCreator) ...[

@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'game_controller.dart';
 import 'session/game_session.dart';
 import 'session/guide.dart';
+import 'session/known_lessons.dart';
 
 /// Picks the hint that helps right now in a guided game.
 ///
@@ -32,11 +33,17 @@ class Coach extends ChangeNotifier {
   int _since = 0;
   bool _failed = false;
 
+  /// Whether a city of the enemy was taken.
+  bool _conquered = false;
+
   bool get on => _guide.on;
+
+  RuleSet get rules => _session.view.rules;
 
   /// The player has read the hint.
   void dismiss() {
     if (lesson case final l?) _guide.done.add(l);
+    knownLessons.addAll(_guide.done);
     _session.guideChanged();
   }
 
@@ -55,9 +62,19 @@ class Coach extends ChangeNotifier {
           if (type == UnitType.army && view.terrain[from] == Terrain.sea) {
             _guide.done.add(Lesson.land);
           }
-        case CityAttacked(:final attackerOwner, :final city)
+        case CityAttacked(
+              :final attackerOwner,
+              :final attacker,
+              :final city,
+              :final previousOwner,
+            )
             when attackerOwner == view.player:
-          _failed = !view.ownCities.containsKey(city);
+          if (attacker == UnitType.army) {
+            _failed = !view.ownCities.containsKey(city);
+            _conquered |= !_failed && previousOwner != null;
+          } else {
+            _guide.done.add(Lesson.scout);
+          }
         default:
       }
     }
@@ -76,6 +93,7 @@ class Coach extends ChangeNotifier {
       _guide.done.addAll(
         Lesson.values.where((l) => !_guide.done.contains(l) && _known(l)),
       );
+      knownLessons.addAll(_guide.done);
       if (_guide.on && _controller.mode == TapMode.normal) {
         for (final l in Lesson.values) {
           if (_guide.done.contains(l)) continue;
@@ -102,7 +120,8 @@ class Coach extends ChangeNotifier {
     return switch (l) {
       Lesson.production => cities.any((c) => c.production != null),
       Lesson.endTurn => view.turn > 1,
-      Lesson.journey => units.any((u) => u.order is GoTo || u.order is Explore),
+      Lesson.journey => units.any((u) => u.order is GoTo),
+      Lesson.explore => units.any((u) => u.order is Explore),
       Lesson.capture => cities.length > 1,
       Lesson.captured =>
         cities.length > 1 && cities.every((c) => c.production != null),
@@ -126,6 +145,13 @@ class Coach extends ChangeNotifier {
     final selected = _controller.selected;
     int? unit(bool Function(Unit u) test) => units.where(test).firstOrNull?.pos;
     (bool, int?) at(int? pos) => (pos != null, pos);
+    final enemyCities = [
+      for (final c in view.knownCities.entries)
+        if (c.value != null && c.value != view.player) c.key,
+    ];
+    final canExplore = view.terrain.contains(null);
+    final idle =
+        selected != null && selected.movesLeft > 0 && selected.order == null;
     switch (l) {
       case Lesson.production:
         // In the middle of the map anyway.
@@ -139,15 +165,40 @@ class Coach extends ChangeNotifier {
           selected != null && _controller.landable(selected).isNotEmpty,
           null,
         );
+      case Lesson.graduate:
+        // After the last one there is nothing to go on with.
+        return (_conquered && rules != RuleSet.all.last, null);
       case Lesson.fighter:
         return at(unit((u) => u.type == UnitType.fighter));
-      case Lesson.enemy:
+      case Lesson.scout:
         return at(
-          view.contacts.firstOrNull ??
-              view.knownCities.entries
-                  .where((c) => c.value != null && c.value != view.player)
-                  .firstOrNull
-                  ?.key,
+          enemyCities
+              .where(
+                (c) =>
+                    unit(
+                      (u) =>
+                          u.type == UnitType.fighter &&
+                          view.grid.distance(u.pos, c) <= 8,
+                    ) !=
+                    null,
+              )
+              .firstOrNull,
+        );
+      case Lesson.submarine:
+        return at(unit((u) => u.type == UnitType.submarine));
+      case Lesson.carrier:
+        return at(unit((u) => u.type == UnitType.carrier));
+      case Lesson.enemy:
+        // If everything is in sight, only who comes close is of interest.
+        final all = view.visible.length == view.grid.size;
+        return at(
+          [...view.contacts, ...enemyCities]
+              .where(
+                (pos) =>
+                    !all ||
+                    unit((u) => view.grid.distance(u.pos, pos) <= 3) != null,
+              )
+              .firstOrNull,
         );
       case Lesson.damaged:
         return at(
@@ -174,9 +225,27 @@ class Coach extends ChangeNotifier {
           for (final c in view.knownCities.entries)
             if (c.value == null) c.key,
         ];
-        if (free.isEmpty) return (false, null);
         int far(int pos) => view.grid.distance(army.pos, pos);
-        return at(free.reduce((a, b) => far(b) < far(a) ? b : a));
+        free.sort((a, b) => far(a) - far(b));
+        // First things first: how to move at all.
+        if (!_guide.done.contains(Lesson.move)) {
+          free.removeWhere((pos) => far(pos) > 1);
+        }
+        return at(
+          free
+              .take(4)
+              .where(
+                (pos) => view.grid
+                    .neighbors(pos)
+                    .any(
+                      (n) =>
+                          n == army.pos ||
+                          view.terrain[n] == Terrain.land &&
+                              view.routes.route(army, n) != null,
+                    ),
+              )
+              .firstOrNull,
+        );
       case Lesson.sail:
         return at(unit((u) => u.type == UnitType.transport));
       case Lesson.ship:
@@ -188,10 +257,18 @@ class Coach extends ChangeNotifier {
         );
       case Lesson.move:
         return (selected != null && selected.movesLeft > 0, null);
+      case Lesson.fog:
+        return (idle && canExplore, null);
       case Lesson.journey:
-        return (
-          selected != null && selected.movesLeft > 0 && selected.order == null,
-          null,
+        return (idle, null);
+      case Lesson.explore:
+        return (idle && canExplore, null);
+      case Lesson.repeat:
+        return at(
+          view.ownCities.values
+              .where((c) => c.repeat && c.production != null)
+              .firstOrNull
+              ?.pos,
         );
       case Lesson.next:
         return (_controller.waiting.length > 1, null);

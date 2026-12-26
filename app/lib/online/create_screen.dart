@@ -7,6 +7,7 @@ import '../screens/dialogs.dart';
 import '../screens/efficiency_form.dart';
 import '../screens/map_form.dart';
 import '../screens/opponent.dart';
+import '../screens/rules_form.dart';
 import '../texts.dart';
 import '../map/glyphs.dart';
 import 'form.dart';
@@ -85,6 +86,7 @@ class _CreateScreenState extends State<CreateScreen> {
           landPercent: _map.land,
           skipIdle: _map.skipIdle,
           sight: _map.sight,
+          rules: _map.rules,
           limitSeconds: _limit,
           efficiencies: _efficiencies.take(_players).toList(),
           password: _password.text,
@@ -113,6 +115,7 @@ class _CreateScreenState extends State<CreateScreen> {
       action: l.createGame,
       busy: _busy,
       onSubmit: _create,
+      rules: _map.rules,
       children: [
         ServerField(_server),
         if (_askPassword)
@@ -129,6 +132,11 @@ class _CreateScreenState extends State<CreateScreen> {
             ),
           ),
         NameField(_name),
+        FormHeading(l.rules),
+        RulesChoice(
+          _map.rules,
+          onChanged: (r) => setState(() => _map = _map.copyWith(rules: r)),
+        ),
         FormHeading(l.players),
         SegmentedButton<int>(
           segments: const [

@@ -56,7 +56,7 @@ class _UnitGuideState extends State<UnitGuide> {
         _rules.buildTime(_type, repeat: repeat, production: widget.production);
     final facts = [
       (l.guideBuildTime, l.turns(time(repeat: false))),
-      (l.repeatBuild, l.turns(time(repeat: true))),
+      if (_rules.fasterRepeats) (l.repeatBuild, l.turns(time(repeat: true))),
       (l.guideMoves, l.guideFields(stats.speed)),
       (l.guideHits, '${stats.hp}'),
       (l.guideDamage, '${stats.damage}'),
@@ -76,7 +76,7 @@ class _UnitGuideState extends State<UnitGuide> {
               children: [
                 Row(
                   children: [
-                    for (final t in UnitType.values)
+                    for (final t in _rules.types)
                       Expanded(
                         child: FittedBox(
                           fit: BoxFit.scaleDown,
@@ -197,7 +197,7 @@ class _UnitGuideState extends State<UnitGuide> {
             head(l.guideDefending),
           ],
         ),
-        for (final other in UnitType.values)
+        for (final other in _rules.types)
           row(
             UnitBadge(other, widget.color, size: 28),
             l.unitName(other),

@@ -425,7 +425,7 @@ void main() {
 
   testWidgets('a game can begin with a known map', (tester) async {
     tester.view
-      ..physicalSize = const Size(320, 1800)
+      ..physicalSize = const Size(320, 2400)
       ..devicePixelRatio = 1;
     tester.platformDispatcher.textScaleFactorTestValue = 1.3;
     addTearDown(tester.view.reset);
@@ -441,7 +441,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Neues Spiel'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('erst erkunden'), findsOneWidget);
+    expect(find.textContaining('So ist das Spiel gedacht'), findsOneWidget);
     await tester.tap(find.text('Alles'));
     await tester.pumpAndSettle();
     expect(find.textContaining('außer U-Booten'), findsOneWidget);

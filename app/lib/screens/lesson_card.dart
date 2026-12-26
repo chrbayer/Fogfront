@@ -35,7 +35,7 @@ class LessonCard extends StatelessWidget {
                     children: [
                       const Icon(Icons.lightbulb_outline),
                       const SizedBox(width: 8),
-                      Expanded(child: Text(l.lesson(lesson))),
+                      Expanded(child: Text(l.lesson(lesson, coach.rules))),
                     ],
                   ),
                   Wrap(

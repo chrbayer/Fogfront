@@ -27,8 +27,8 @@ import 'city_list.dart';
 import 'city_sheet.dart';
 import 'dialogs.dart';
 import 'fight_replay.dart';
-import 'help_sheet.dart';
 import 'lesson_card.dart';
+import 'manual_screen.dart';
 import 'opponent.dart';
 import 'scenery.dart';
 import 'report_sheet.dart';
@@ -592,7 +592,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     return mounted && !_session.isOver && !accept;
   }
 
-  void _help() => _sheet((_) => const HelpSheet());
+  void _openManual() => ManualScreen.open(context, rules: _session.view.rules);
 
   // ------------------------------------------------------------------- Turns
 
@@ -751,6 +751,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
         player: _session.view.player,
         turn: _session.view.turn,
         onStart: _startTurn,
+        onManual: _openManual,
       );
     }
     if (_session.isOver && !_resultClosed) {
@@ -775,6 +776,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
         onShowMap: () => setState(() => _resultClosed = true),
         onReview: _review,
         onMessages: _messages,
+        onManual: _openManual,
       );
     }
     final wide = MediaQuery.orientationOf(context) == Orientation.landscape;
@@ -957,7 +959,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
               ),
               child: Text(l.unitGuide),
             ),
-            PopupMenuItem(value: _help, child: Text(l.help)),
+            PopupMenuItem(value: _openManual, child: Text(l.manual)),
             if (_coach case final coach? when !_session.isOver)
               CheckedPopupMenuItem(
                 value: coach.toggle,
@@ -1039,12 +1041,14 @@ class _HandoverScreen extends StatelessWidget {
     required this.player,
     required this.turn,
     required this.onStart,
+    required this.onManual,
   });
 
   final String name;
   final int player;
   final int turn;
   final VoidCallback onStart;
+  final VoidCallback onManual;
 
   @override
   Widget build(BuildContext context) {
@@ -1065,6 +1069,7 @@ class _HandoverScreen extends StatelessWidget {
           child: Text(l.startTurn),
         ),
         const SizedBox(height: 12),
+        TextButton(onPressed: onManual, child: Text(l.manual)),
         TextButton(
           onPressed: () => Navigator.maybePop(context),
           child: Text(l.backToMenu),
@@ -1083,6 +1088,7 @@ class _ResultScreen extends StatelessWidget {
     required this.turn,
     required this.eliminated,
     required this.onShowMap,
+    required this.onManual,
     this.onReview,
     this.onMessages,
   });
@@ -1099,6 +1105,7 @@ class _ResultScreen extends StatelessWidget {
   final Color color;
   final int turn;
   final VoidCallback onShowMap;
+  final VoidCallback onManual;
   final VoidCallback? onReview;
   final VoidCallback? onMessages;
 
@@ -1142,6 +1149,7 @@ class _ResultScreen extends StatelessWidget {
         TextButton(onPressed: onShowMap, child: Text(l.showMap)),
         if (onMessages != null)
           TextButton(onPressed: onMessages, child: Text(l.messages)),
+        TextButton(onPressed: onManual, child: Text(l.manual)),
       ]),
     );
   }

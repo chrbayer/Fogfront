@@ -185,6 +185,39 @@ void main() {
     expect(aboard, greaterThan(0));
   });
 
+  test('all levels play by the basic rules', () {
+    var refused = 0, applied = 0, finished = 0;
+    for (var seed = 0; seed < 6; seed++) {
+      var s = newGame(
+        GameConfig(
+          seed: seed,
+          width: 30,
+          height: 24,
+          landPercent: 45,
+          rules: RuleSet.basic,
+          sight: Sight.values[seed % 3],
+        ),
+      );
+      while (s.winner == null && s.turn < 400) {
+        final turn = ComputerTurn(
+          s,
+          ComputerLevel.values[(seed + s.currentPlayer) % 3],
+          onApplied: (_) => applied++,
+        );
+        while (!turn.isOver) {
+          final before = turn.state;
+          turn.step();
+          if (identical(before, turn.state)) refused++;
+        }
+        s = turn.state;
+        expect(s.units.values.every((u) => RuleSet.basic.has(u.type)), isTrue);
+      }
+      if (s.winner != null) finished++;
+    }
+    expect(refused * 100, lessThan(applied));
+    expect(finished, greaterThan(3));
+  });
+
   test('a handicap decides between equal computers', () {
     var strong = 0, weak = 0;
     for (var seed = 0; seed < 8; seed++) {

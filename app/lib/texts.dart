@@ -93,12 +93,15 @@ extension GameTexts on AppLocalizations {
     };
   }
 
-  String lesson(Lesson lesson) => switch (lesson) {
+  String lesson(Lesson lesson, RuleSet rules) => switch (lesson) {
     Lesson.production => lessonProduction,
     Lesson.endTurn => lessonEndTurn,
     Lesson.failed => lessonFailed,
     Lesson.land => lessonLand,
     Lesson.fighter => lessonFighter,
+    Lesson.scout => lessonScout,
+    Lesson.submarine => lessonSubmarine,
+    Lesson.carrier => lessonCarrier,
     Lesson.enemy => lessonEnemy,
     Lesson.damaged => lessonDamaged,
     Lesson.captured => lessonCaptured,
@@ -106,10 +109,31 @@ extension GameTexts on AppLocalizations {
     Lesson.sail => lessonSail,
     Lesson.ship => lessonShip,
     Lesson.move => lessonMove,
+    Lesson.fog => lessonFog,
     Lesson.journey => lessonJourney,
+    Lesson.explore => lessonExplore,
     Lesson.next => lessonNext,
+    Lesson.repeat => lessonRepeat,
     Lesson.fastForward => lessonFastForward,
     Lesson.units => lessonUnits,
+    Lesson.graduate => lessonGraduate(
+      rulesName(RuleSet.all[RuleSet.all.indexOf(rules) + 1]),
+    ),
+  };
+
+  String rulesName(RuleSet rules) =>
+      rules == RuleSet.basic ? rulesBasic : rulesOriginal;
+
+  String rulesHint(RuleSet rules) =>
+      rules == RuleSet.basic ? rulesBasicHint : rulesOriginalHint;
+
+  String guidedHint(RuleSet rules) =>
+      rules == RuleSet.basic ? guidedBasicHint : guidedOriginalHint;
+
+  String sightName(Sight sight) => switch (sight) {
+    Sight.fog => sightFog,
+    Sight.map => sightMap,
+    Sight.all => sightAll,
   };
 
   String phrase(Phrase phrase) => switch (phrase) {

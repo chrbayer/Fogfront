@@ -266,30 +266,44 @@
   "playedOutWon": "The computer would still have won for you",
   "playedOutOpen": "No decision",
   "playedOutDetail": "You gave up in turn {from}, the computer went on until turn {to}.",
-  "@playedOutDetail": {"placeholders": {"from": {"type": "int"}, "to": {"type": "int"}}},
+  "@playedOutDetail": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  },
   "playedOutSince": "From turn {n} on, the computer plays for {name}.",
-  "@playedOutSince": {"placeholders": {"n": {"type": "int"}, "name": {"type": "String"}}},
+  "@playedOutSince": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "resignQuestion": "Give up? Your units disappear and your cities become neutral.",
-  "help": "How to play",
   "helpMap": "Map",
-  "helpMapText": "Drag to move the map, pinch to zoom.\n\nThe overview in the lower right corner shows the whole map. Tap or drag on it to move the view.\n\nTouch and hold a city or unit to open it.\n\nBright fields are within reach of the selected unit this turn. From red ones a fighter cannot return; the yellow line shows how far it can fly and still get back.",
+  "helpMapText": "Drag to move the map, pinch to zoom.\n\nThe overview in the lower right corner shows the whole map. Tap or drag on it to move the view.\n\nTouch and hold a city or unit to open it.\n\nBright fields are within reach of the selected unit this turn.",
   "helpOrders": "Moving and orders",
-  "helpOrdersText": "Tap a field next to the unit to move or attack.\n\nTap a field further away to see the route, tap it again to go.\n\n“Next” leads in turn to all units without an order, then to cities that build nothing.\n\nThe medal at the top opens the list of all units. Tap one to select it, even while it carries out an order.\n\n“Fast forward” ends the turn and keeps carrying out standing orders until something happens or a unit needs an order.\n\n“Go home” sends ships and fighters to your nearest city, fighters also to a carrier. “Wait for cargo” lets a ship take aboard units without orders next to it until it is full.",
-  "helpFights": "Combat and cities",
-  "helpFightsText": "Armies capture cities and are used up doing so.\n\nIf enemies or foreign cities are next to the selected unit, the map shows the chance of winning. It assumes an undamaged enemy and can be switched off in the settings.\n\nThe “Unit guide” in the menu tells what every unit can do.",
+  "helpOrdersText": "Tap a field next to the unit to move or attack.\n\nTap a field further away to see the route, tap it again to go.\n\n“Next” leads in turn to all units without an order, then to cities that build nothing.\n\nThe medal at the top opens the list of all units. Tap one to select it, even while it carries out an order.\n\n“Fast forward” ends the turn and keeps carrying out standing orders until something happens or a unit needs an order.\n\n“Go home” sends ships to your nearest city. “Wait for cargo” lets a ship take aboard units without orders next to it until it is full.",
   "helpShips": "Ships",
-  "helpShipsText": "Transports leaving a city take armies without orders along and put them ashore in own cities. Off a coast, “Unload” sends the armies ashore one by one.\n\n“Escort” lets a ship follow another one.\n\nShips that are half destroyed only move 1 field per turn until repaired in a city. Transports are weak in combat, carriers when attacking and submarines when defending.",
+  "helpShipsText": "Transports leaving a city take armies without orders along and put them ashore in own cities. Off a coast, “Unload” sends the armies ashore one by one.\n\n“Escort” lets a ship follow another one.\n\nShips that are half destroyed only move 1 field per turn until repaired in a city. Transports are weak in combat. Cruisers and battleships can shell armies on the coast.",
   "helpFighters": "Fighters",
   "helpFightersText": "Fighters must land in a city or on a carrier in time.\n\nA fighter next to an enemy city sees what it builds.\n\nFighters can bomb cities but not capture them.",
-  "guidedGame": "Guided first game",
   "guidedGameHint": "Small map, easy opponent, short hints while you play",
   "hints": "Hints",
   "hintsOff": "No hints",
   "gotIt": "Got it",
   "lessonProduction": "This is your first city. Tap it and choose what to build. An army is the best start.",
   "lessonEndTurn": "The city is building now. Tap “End turn”. Turns in which you cannot do anything are skipped.",
-  "lessonMove": "Your unit is waiting for you. Tap a field next to it to move. This is how you uncover the map.",
-  "lessonJourney": "Long ways are easier: tap a field further away, then “Go”. “Explore” lets the unit search on its own.",
+  "lessonMove": "Your unit is waiting for you. Tap a field next to it to move.",
+  "lessonJourney": "Long ways are easier: tap a field further away, then “Go”.",
   "lessonCapture": "A free city! Put an army next to it and tap the city. The number shows the chance. The army is used up either way.",
   "lessonFailed": "This time the city held out. That happens: just send the next army, or better several at once.",
   "lessonCaptured": "The city is yours! Tap it and let it build something too. More cities mean more units.",
@@ -299,7 +313,7 @@
   "lessonSail": "A transport leaving a city takes along armies that have no order. Send it to a foreign coast.",
   "lessonLand": "Land in sight! “Unload” sends the armies ashore one by one. Tap a land field for each.",
   "lessonFighter": "Fighters are fast but must land in a city or on a carrier in time. They cannot return from red fields.",
-  "lessonEnemy": "You have found the enemy! If your unit is next to them, the map shows its chance of winning. Tap to attack.",
+  "lessonEnemy": "An enemy! If your unit is next to them, the map shows its chance of winning. Tap to attack.",
   "lessonDamaged": "This ship is damaged. It is repaired in your own cities. “Go home” takes it to the nearest one.",
   "lessonUnits": "Your forces are growing. The medal at the top opens a list of all units and what each is doing.",
   "seenInTurn": "{unit} of {name}, seen in turn {n}",
@@ -761,25 +775,61 @@
   "goHome": "Go home",
   "waitForCargo": "Wait for cargo",
   "evLoaded": "{unit} is fully loaded",
-  "@evLoaded": {"placeholders": {"unit": {"type": "String"}}},
+  "@evLoaded": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
   "airRoute": "Air route",
   "airRouteHint": "Fighters built or landing here fly on by themselves. Give the order “Sentry” to those that should stay.",
   "setAirRoute": "Set air route",
   "clearAirRoute": "Remove air route",
   "chooseAirRoute": "Tap one of your cities, at most {n} fields away.",
-  "@chooseAirRoute": {"placeholders": {"n": {"type": "int"}}},
+  "@chooseAirRoute": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "airRouteSet": "Fighters now fly there by themselves.",
   "errOutOfRange": "That is too far for a fighter.",
   "scouted": "Builds: {what} (seen in turn {n})",
-  "@scouted": {"placeholders": {"what": {"type": "String"}, "n": {"type": "int"}}},
+  "@scouted": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "efficiency": "Efficiency",
   "efficiencyEven": "Everyone equally strong",
   "efficiencyHint": "50% is normal. At 100% production a player builds twice as fast, at 25% half as fast. In combat the ratio counts: whoever has twice as much as the opponent hits twice as often.",
   "combat": "Combat",
   "efficiencyOf": "Production {production}%, combat {combat}%",
-  "@efficiencyOf": {"placeholders": {"production": {"type": "int"}, "combat": {"type": "int"}}},
+  "@efficiencyOf": {
+    "placeholders": {
+      "production": {
+        "type": "int"
+      },
+      "combat": {
+        "type": "int"
+      }
+    }
+  },
   "evHaltCity": "{unit} stops: city discovered",
-  "@evHaltCity": {"placeholders": {"unit": {"type": "String"}}},
+  "@evHaltCity": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
   "units": "Units",
   "unitsIdle": "Without orders",
   "unitsResting": "Holding position",
@@ -798,7 +848,13 @@
   "chooseSeveral": "Several",
   "chooseAll": "All",
   "changeProduction": "{n, plural, =0{Change production} =1{Change 1 city} other{Change {n} cities}}",
-  "@changeProduction": {"placeholders": {"n": {"type": "int"}}},
+  "@changeProduction": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "coastal": "by the sea",
   "shipsNeedCoast": "Ships are only offered if all chosen cities are by the sea.",
   "reportImportant": "Important",
@@ -806,7 +862,16 @@
   "reportSeen": "Seen",
   "reportBuilt": "Built",
   "evBuiltMany": "Built: {n} × {unit}",
-  "@evBuiltMany": {"placeholders": {"n": {"type": "int"}, "unit": {"type": "String"}}},
+  "@evBuiltMany": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
   "music": "Music",
   "ambience": "Waves and wind",
   "ambienceHint": "Quietly in the background, matching what the map shows",
@@ -819,18 +884,39 @@
   "backUpFailed": "The backup could not be saved.",
   "restore": "Restore backup",
   "restored": "{n, plural, =0{Everything was here already.} =1{1 game taken over.} other{{n} games taken over.}}",
-  "@restored": {"placeholders": {"n": {"type": "int"}}},
+  "@restored": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "restoreFailed": "This is not a readable backup.",
   "review": "Review",
   "losses": "Losses",
   "play": "Play",
   "pause": "Pause",
   "reviewSince": "Recorded since turn {n}",
-  "@reviewSince": {"placeholders": {"n": {"type": "int"}}},
+  "@reviewSince": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "messages": "Messages",
   "messagesHint": "Short greetings to the others",
   "saidBy": "{name}: “{text}”",
-  "@saidBy": {"placeholders": {"name": {"type": "String"}, "text": {"type": "String"}}},
+  "@saidBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "text": {
+        "type": "String"
+      }
+    }
+  },
   "phraseHello": "Hello everyone!",
   "phraseGoodMove": "Good move!",
   "phraseOuch": "Ouch!",
@@ -847,20 +933,50 @@
   "orderEscort": "Escorting",
   "chooseEscorted": "Tap the ship to escort.",
   "evHaltEscort": "{unit}: the escorted ship is gone",
-  "@evHaltEscort": {"placeholders": {"unit": {"type": "String"}}},
+  "@evHaltEscort": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
   "evSurrender": "{name} offers to surrender",
-  "@evSurrender": {"placeholders": {"name": {"type": "String"}}},
+  "@evSurrender": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "surrenderTitle": "Surrender",
   "surrenderText": "{name} sees no chance any more and wants to give up. If you accept, you have won.",
-  "@surrenderText": {"placeholders": {"name": {"type": "String"}}},
+  "@surrenderText": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "surrenderAccept": "Accept",
   "surrenderRefuse": "Fight on",
   "percentOf": "{n}%",
-  "@percentOf": {"placeholders": {"n": {"type": "int"}}},
+  "@percentOf": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "guideBuildTime": "Build time",
   "guideMoves": "Moves per turn",
   "guideFields": "{n, plural, =1{1 field} other{{n} fields}}",
-  "@guideFields": {"placeholders": {"n": {"type": "int"}}},
+  "@guideFields": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "guideHits": "Hit points",
   "guideDamage": "Damage per hit",
   "guideFuel": "Fuel",
@@ -876,5 +992,49 @@
   "guideTransport": "Takes armies across the sea. Fights with half strength only and loses room with every damage. If it sinks, its cargo is lost.",
   "guideCruiser": "Shells armies on the coast next to it and sees submarines.",
   "guideCarrier": "A floating base for fighters. Attacks with half strength only and loses room with every damage. Cannot attack armies on land.",
-  "guideBattleship": "The strongest ship. Shells armies on the coast next to it. Does not see submarines."
+  "guideBattleship": "The strongest ship. Shells armies on the coast next to it. Does not see submarines.",
+  "manual": "Manual",
+  "rules": "Rules",
+  "rulesBasic": "Basic",
+  "rulesOriginal": "Original",
+  "rulesBasicHint": "Five units, and everything is in sight from the beginning. Good for getting to know the game.",
+  "rulesOriginalHint": "The classic rules with fighters, submarines and carriers. You have to explore the map first.",
+  "guidedGames": "Guided games",
+  "guidedBasicHint": "Cities, armies, transports: the basics, step by step",
+  "guidedOriginalHint": "Adds exploring, fighters, submarines and carriers",
+  "guidedOnlyNew": "Only explain what is new",
+  "guidedOnlyNewHint": "Leaves out hints you already know",
+  "manualGoal": "Goal and course of the game",
+  "manualGoalText": "The last one who has cities or can still capture some wins.\n\nEverybody begins with one city on the coast. All others are free. Whoever captures one can build there as well.\n\nThe players take turns. In yours, you move your units, attack and decide what your cities build. “End turn” passes on.\n\nWhen the last computer opponent is beaten, it offers to surrender. You can refuse and play to the end.",
+  "manualCities": "Cities",
+  "manualCitiesText": "Every city builds only one type of unit, one after another. Tap the city to change that.\n\nIf you switch halfway, the new one begins from the start. If you return to the old one right away, its progress is still there.\n\nOnly cities on the coast build ships. Damaged ships are repaired there as well: 1 hit point per turn as long as they do not move.\n\nA rally point sends new units somewhere by themselves.\n\nA city has room for any number of units. They do not help to defend it though, and are lost if it falls.\n\nThe city sign at the top opens the list of all cities. There you can also change several at once.",
+  "manualRepeat": "If a city builds the same again, it takes about a sixth less time.",
+  "manualHome": "“Go home” sends fighters to your nearest city or to a carrier.",
+  "manualFights": "Combat",
+  "manualFightsText": "Whoever moves onto the field of an enemy attacks. A fight goes on in rounds until one of them is destroyed. In each round either the attacker or the defender hits, usually with 50%.\n\nOnly armies capture cities. Each attempt succeeds with 50%, and the army is used up either way. So better send several.\n\nIf enemies or foreign cities are next to the selected unit, the map shows the chance of winning. It assumes an undamaged enemy and can be switched off in the settings.\n\nDamage stays until it is repaired in a city.\n\nAt the end of a turn there is only one unit on a field, except in cities and aboard ships.\n\nThe unit guide shows who is good against whom.",
+  "manualSubmarines": "Only cities, destroyers, cruisers and other submarines see submarines. They hit hard but defend themselves badly.\n\nCarriers hold up to 8 fighters. When attacking, they fight with half their strength only.",
+  "manualSightText": "When setting up a game, you choose what everybody sees:\n\nFog: the map is dark at first and uncovered by moving. You see enemies only right next to your units and cities. Whoever was there before stays as a faint last sighting.\n\nKnown map: everybody knows land and cities from the beginning. Units and captured cities are only seen close by.\n\nEverything: everybody sees everything except submarines and the inside of foreign cities.",
+  "manualReach": "From red fields a fighter cannot return. The yellow line shows how far it can fly and still get back.",
+  "manualComputers": "Computer opponents",
+  "manualComputersText": "Easy: often hesitates and builds no warships.\n\nNormal: plays without a break.\n\nHard: explores better, escorts its transports and uses more of what the game offers.\n\nVery hard: plays like “Hard” and builds a fifth faster than you.\n\nNone of them sees more than you would in its place.\n\nWith “Efficiency” you can let every player build faster or slower and fight better or worse, yourself included.",
+  "manualOthers": "Playing with others",
+  "manualOthersText": "On one device: set several players to “Human” when you create a new game. The map is hidden before every change until the next player begins their turn.\n\nOnline: whoever creates a game gets a code to pass on. The others type it in or scan the picture. There are no accounts.\n\nEverybody can move as soon as it is their turn. With a time limit, a missed turn ends by itself. After three missed turns the computer takes over until the player returns.\n\nUnder “Messages” you can send each other short phrases.",
+  "manualAfter": "Giving up and looking back",
+  "manualAfterText": "“Resign” is in the menu of the game. If you play alone against computers, the computer can take over your side and play to the end.\n\nAfter the end, the review shows the whole map in time lapse, with curves for cities, units and losses.\n\nGames on this device are saved by themselves. The backup on the start page writes all of them into one file, also for a new device.",
+  "manualKeys": "Keyboard",
+  "manualKeysText": "Arrows or number pad: move and attack\nSpace: skip\nN: next unit\nS: sentry\nE: explore\nH: go home\nL: wait for cargo\nG: escort\nEsc: cancel the selection",
+  "lessonGraduate": "You have taken a city from the enemy! You know the basics and can manage the rest on your own. After that, the next guided game is waiting: “{rules}”.",
+  "lessonScout": "Next to an enemy city, a fighter sees what it builds. It can also bomb the city and undo its work, but not capture it.",
+  "lessonSubmarine": "Only cities, destroyers, cruisers and other submarines see your submarine. Attack with it, it defends itself badly.",
+  "lessonCarrier": "Up to 8 fighters land and refuel on a carrier. This way they can be used far away from your cities.",
+  "lessonFog": "You do not know the dark fields yet. Every move uncovers a piece of the map.",
+  "lessonExplore": "“Explore” lets a unit search on its own until it finds something.",
+  "lessonRepeat": "If a city builds the same again, it takes a sixth less time. So do not switch without a reason.",
+  "@lessonGraduate": {
+    "placeholders": {
+      "rules": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -11,12 +11,15 @@ import '../session/backup.dart';
 import '../session/files.dart';
 import '../session/game_session.dart';
 import '../session/guide.dart';
+import '../session/known_lessons.dart';
 import '../session/save_store.dart';
 import '../settings.dart';
 import '../sound/sounds.dart';
 import '../theme.dart';
 import 'dialogs.dart';
 import 'game_screen.dart';
+import 'guided_sheet.dart';
+import 'manual_screen.dart';
 import 'new_game_screen.dart';
 import 'scenery.dart';
 
@@ -66,10 +69,15 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<void> _guidedGame() async {
     if (_preparing) return;
+    final choice = await GuidedSheet.choose(context);
+    if (choice == null || !mounted) return;
     final l = AppLocalizations.of(context);
     _preparing = true;
     try {
-      final state = await compute(guidedGame, Random().nextInt(0x7FFFFFFF));
+      final state = await compute(guidedGame, (
+        seed: Random().nextInt(0x7FFFFFFF),
+        rules: choice.rules,
+      ));
       if (!mounted) return;
       await _play(
         LocalSession.start(
@@ -77,7 +85,7 @@ class _HomeScreenState extends State<HomeScreen> {
           names: [l.playerN(1), l.computerN(2)],
           computers: const [null, ComputerLevel.easy],
           state: state,
-          guide: Guide(),
+          guide: Guide(known: choice.onlyNew ? knownLessons.all : const []),
         ),
       );
     } finally {
@@ -156,6 +164,7 @@ class _HomeScreenState extends State<HomeScreen> {
         children: [
           TitleBanner(
             l.appTitle,
+            leading: const ManualButton(color: paper),
             action: ListenableBuilder(
               listenable: Listenable.merge([sounds, settings]),
               builder: (_, _) {
@@ -243,10 +252,15 @@ class _HomeScreenState extends State<HomeScreen> {
                       Wrap(
                         spacing: 8,
                         children: [
+                          TextButton.icon(
+                            icon: const Icon(Icons.menu_book),
+                            label: Text(l.manual),
+                            onPressed: () => ManualScreen.open(context),
+                          ),
                           if (saves != null && saves.isNotEmpty)
                             TextButton.icon(
                               icon: const Icon(Icons.lightbulb_outline),
-                              label: Text(l.guidedGame),
+                              label: Text(l.guidedGames),
                               onPressed: _guidedGame,
                             ),
                           TextButton.icon(
@@ -288,7 +302,7 @@ class _FirstGame extends StatelessWidget {
         FilledButton.tonalIcon(
           onPressed: onStart,
           icon: const Icon(Icons.lightbulb_outline),
-          label: Text(l.guidedGame),
+          label: Text(l.guidedGames),
           style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
         ),
         const SizedBox(height: 4),

@@ -12,6 +12,10 @@ Kennzeichnung:
 - **[O]** steht so im Originalhandbuch von Interstel
 - **[A]** eigene Annahme, im Originalspiel zu prüfen oder bewusst festzulegen
 
+## Regelsätze
+
+Dieses Dokument beschreibt den Satz, der in der App **Original** heißt. Daneben gibt es seit 0.25.0 **Basis** nach dem *Basic Set* des Handbuchs [H]: nur Armee, Zerstörer, Transporter, Kreuzer und Schlachtschiff mit denselben Werten, kein schnellerer Folgebau, und vorgegeben ist die Sicht „Alles“. Dass halb zerstörte Schiffe langsamer fahren, gilt auch dort. [A]
+
 ## Ziel und Ablauf
 
 - 2 bis 4 Spieler, Menschen und KI beliebig gemischt. [A]
@@ -147,7 +151,7 @@ Der Regelkern liest Einheitenwerte und Regelschalter aus einem Regelsatz.
 
 Beschlossene Reihenfolge:
 
-1. Vorerst gelten nur die Originalregeln des Standard Set.
+1. *Basis* und *Original* (fertig).
 2. Als Nächstes das Advanced Set nach Handbuch, mit Gelände. Dort erobern Panzer Städte (Bauzeit 12, Bewegung 2, Trefferpunkte 2, Schaden 1, Platzbedarf 2); war der Panzer beim Sieg unbeschädigt, bleibt eine Infanterie in der Stadt.
 
 Der Vorschlag mit allen Sätzen und Etappen steht in [erweiterungen.md](erweiterungen.md). Erweiterungen richten sich nach dem Handbuch. Eine eigene Panzer-Option für das Standard Set war geplant und ist gestrichen, weil sie in der Simulation kaum etwas änderte (siehe `balance.md`).

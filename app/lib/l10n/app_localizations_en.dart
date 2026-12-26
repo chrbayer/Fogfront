@@ -469,35 +469,25 @@ class AppLocalizationsEn extends AppLocalizations {
       'Give up? Your units disappear and your cities become neutral.';
 
   @override
-  String get help => 'How to play';
-
-  @override
   String get helpMap => 'Map';
 
   @override
   String get helpMapText =>
-      'Drag to move the map, pinch to zoom.\n\nThe overview in the lower right corner shows the whole map. Tap or drag on it to move the view.\n\nTouch and hold a city or unit to open it.\n\nBright fields are within reach of the selected unit this turn. From red ones a fighter cannot return; the yellow line shows how far it can fly and still get back.';
+      'Drag to move the map, pinch to zoom.\n\nThe overview in the lower right corner shows the whole map. Tap or drag on it to move the view.\n\nTouch and hold a city or unit to open it.\n\nBright fields are within reach of the selected unit this turn.';
 
   @override
   String get helpOrders => 'Moving and orders';
 
   @override
   String get helpOrdersText =>
-      'Tap a field next to the unit to move or attack.\n\nTap a field further away to see the route, tap it again to go.\n\n“Next” leads in turn to all units without an order, then to cities that build nothing.\n\nThe medal at the top opens the list of all units. Tap one to select it, even while it carries out an order.\n\n“Fast forward” ends the turn and keeps carrying out standing orders until something happens or a unit needs an order.\n\n“Go home” sends ships and fighters to your nearest city, fighters also to a carrier. “Wait for cargo” lets a ship take aboard units without orders next to it until it is full.';
-
-  @override
-  String get helpFights => 'Combat and cities';
-
-  @override
-  String get helpFightsText =>
-      'Armies capture cities and are used up doing so.\n\nIf enemies or foreign cities are next to the selected unit, the map shows the chance of winning. It assumes an undamaged enemy and can be switched off in the settings.\n\nThe “Unit guide” in the menu tells what every unit can do.';
+      'Tap a field next to the unit to move or attack.\n\nTap a field further away to see the route, tap it again to go.\n\n“Next” leads in turn to all units without an order, then to cities that build nothing.\n\nThe medal at the top opens the list of all units. Tap one to select it, even while it carries out an order.\n\n“Fast forward” ends the turn and keeps carrying out standing orders until something happens or a unit needs an order.\n\n“Go home” sends ships to your nearest city. “Wait for cargo” lets a ship take aboard units without orders next to it until it is full.';
 
   @override
   String get helpShips => 'Ships';
 
   @override
   String get helpShipsText =>
-      'Transports leaving a city take armies without orders along and put them ashore in own cities. Off a coast, “Unload” sends the armies ashore one by one.\n\n“Escort” lets a ship follow another one.\n\nShips that are half destroyed only move 1 field per turn until repaired in a city. Transports are weak in combat, carriers when attacking and submarines when defending.';
+      'Transports leaving a city take armies without orders along and put them ashore in own cities. Off a coast, “Unload” sends the armies ashore one by one.\n\n“Escort” lets a ship follow another one.\n\nShips that are half destroyed only move 1 field per turn until repaired in a city. Transports are weak in combat. Cruisers and battleships can shell armies on the coast.';
 
   @override
   String get helpFighters => 'Fighters';
@@ -505,9 +495,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get helpFightersText =>
       'Fighters must land in a city or on a carrier in time.\n\nA fighter next to an enemy city sees what it builds.\n\nFighters can bomb cities but not capture them.';
-
-  @override
-  String get guidedGame => 'Guided first game';
 
   @override
   String get guidedGameHint =>
@@ -532,11 +519,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lessonMove =>
-      'Your unit is waiting for you. Tap a field next to it to move. This is how you uncover the map.';
+      'Your unit is waiting for you. Tap a field next to it to move.';
 
   @override
   String get lessonJourney =>
-      'Long ways are easier: tap a field further away, then “Go”. “Explore” lets the unit search on its own.';
+      'Long ways are easier: tap a field further away, then “Go”.';
 
   @override
   String get lessonCapture =>
@@ -576,7 +563,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lessonEnemy =>
-      'You have found the enemy! If your unit is next to them, the map shows its chance of winning. Tap to attack.';
+      'An enemy! If your unit is next to them, the map shows its chance of winning. Tap to attack.';
 
   @override
   String get lessonDamaged =>
@@ -1454,4 +1441,139 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get guideBattleship =>
       'The strongest ship. Shells armies on the coast next to it. Does not see submarines.';
+
+  @override
+  String get manual => 'Manual';
+
+  @override
+  String get rules => 'Rules';
+
+  @override
+  String get rulesBasic => 'Basic';
+
+  @override
+  String get rulesOriginal => 'Original';
+
+  @override
+  String get rulesBasicHint =>
+      'Five units, and everything is in sight from the beginning. Good for getting to know the game.';
+
+  @override
+  String get rulesOriginalHint =>
+      'The classic rules with fighters, submarines and carriers. You have to explore the map first.';
+
+  @override
+  String get guidedGames => 'Guided games';
+
+  @override
+  String get guidedBasicHint =>
+      'Cities, armies, transports: the basics, step by step';
+
+  @override
+  String get guidedOriginalHint =>
+      'Adds exploring, fighters, submarines and carriers';
+
+  @override
+  String get guidedOnlyNew => 'Only explain what is new';
+
+  @override
+  String get guidedOnlyNewHint => 'Leaves out hints you already know';
+
+  @override
+  String get manualGoal => 'Goal and course of the game';
+
+  @override
+  String get manualGoalText =>
+      'The last one who has cities or can still capture some wins.\n\nEverybody begins with one city on the coast. All others are free. Whoever captures one can build there as well.\n\nThe players take turns. In yours, you move your units, attack and decide what your cities build. “End turn” passes on.\n\nWhen the last computer opponent is beaten, it offers to surrender. You can refuse and play to the end.';
+
+  @override
+  String get manualCities => 'Cities';
+
+  @override
+  String get manualCitiesText =>
+      'Every city builds only one type of unit, one after another. Tap the city to change that.\n\nIf you switch halfway, the new one begins from the start. If you return to the old one right away, its progress is still there.\n\nOnly cities on the coast build ships. Damaged ships are repaired there as well: 1 hit point per turn as long as they do not move.\n\nA rally point sends new units somewhere by themselves.\n\nA city has room for any number of units. They do not help to defend it though, and are lost if it falls.\n\nThe city sign at the top opens the list of all cities. There you can also change several at once.';
+
+  @override
+  String get manualRepeat =>
+      'If a city builds the same again, it takes about a sixth less time.';
+
+  @override
+  String get manualHome =>
+      '“Go home” sends fighters to your nearest city or to a carrier.';
+
+  @override
+  String get manualFights => 'Combat';
+
+  @override
+  String get manualFightsText =>
+      'Whoever moves onto the field of an enemy attacks. A fight goes on in rounds until one of them is destroyed. In each round either the attacker or the defender hits, usually with 50%.\n\nOnly armies capture cities. Each attempt succeeds with 50%, and the army is used up either way. So better send several.\n\nIf enemies or foreign cities are next to the selected unit, the map shows the chance of winning. It assumes an undamaged enemy and can be switched off in the settings.\n\nDamage stays until it is repaired in a city.\n\nAt the end of a turn there is only one unit on a field, except in cities and aboard ships.\n\nThe unit guide shows who is good against whom.';
+
+  @override
+  String get manualSubmarines =>
+      'Only cities, destroyers, cruisers and other submarines see submarines. They hit hard but defend themselves badly.\n\nCarriers hold up to 8 fighters. When attacking, they fight with half their strength only.';
+
+  @override
+  String get manualSightText =>
+      'When setting up a game, you choose what everybody sees:\n\nFog: the map is dark at first and uncovered by moving. You see enemies only right next to your units and cities. Whoever was there before stays as a faint last sighting.\n\nKnown map: everybody knows land and cities from the beginning. Units and captured cities are only seen close by.\n\nEverything: everybody sees everything except submarines and the inside of foreign cities.';
+
+  @override
+  String get manualReach =>
+      'From red fields a fighter cannot return. The yellow line shows how far it can fly and still get back.';
+
+  @override
+  String get manualComputers => 'Computer opponents';
+
+  @override
+  String get manualComputersText =>
+      'Easy: often hesitates and builds no warships.\n\nNormal: plays without a break.\n\nHard: explores better, escorts its transports and uses more of what the game offers.\n\nVery hard: plays like “Hard” and builds a fifth faster than you.\n\nNone of them sees more than you would in its place.\n\nWith “Efficiency” you can let every player build faster or slower and fight better or worse, yourself included.';
+
+  @override
+  String get manualOthers => 'Playing with others';
+
+  @override
+  String get manualOthersText =>
+      'On one device: set several players to “Human” when you create a new game. The map is hidden before every change until the next player begins their turn.\n\nOnline: whoever creates a game gets a code to pass on. The others type it in or scan the picture. There are no accounts.\n\nEverybody can move as soon as it is their turn. With a time limit, a missed turn ends by itself. After three missed turns the computer takes over until the player returns.\n\nUnder “Messages” you can send each other short phrases.';
+
+  @override
+  String get manualAfter => 'Giving up and looking back';
+
+  @override
+  String get manualAfterText =>
+      '“Resign” is in the menu of the game. If you play alone against computers, the computer can take over your side and play to the end.\n\nAfter the end, the review shows the whole map in time lapse, with curves for cities, units and losses.\n\nGames on this device are saved by themselves. The backup on the start page writes all of them into one file, also for a new device.';
+
+  @override
+  String get manualKeys => 'Keyboard';
+
+  @override
+  String get manualKeysText =>
+      'Arrows or number pad: move and attack\nSpace: skip\nN: next unit\nS: sentry\nE: explore\nH: go home\nL: wait for cargo\nG: escort\nEsc: cancel the selection';
+
+  @override
+  String lessonGraduate(String rules) {
+    return 'You have taken a city from the enemy! You know the basics and can manage the rest on your own. After that, the next guided game is waiting: “$rules”.';
+  }
+
+  @override
+  String get lessonScout =>
+      'Next to an enemy city, a fighter sees what it builds. It can also bomb the city and undo its work, but not capture it.';
+
+  @override
+  String get lessonSubmarine =>
+      'Only cities, destroyers, cruisers and other submarines see your submarine. Attack with it, it defends itself badly.';
+
+  @override
+  String get lessonCarrier =>
+      'Up to 8 fighters land and refuel on a carrier. This way they can be used far away from your cities.';
+
+  @override
+  String get lessonFog =>
+      'You do not know the dark fields yet. Every move uncovers a piece of the map.';
+
+  @override
+  String get lessonExplore =>
+      '“Explore” lets a unit search on its own until it finds something.';
+
+  @override
+  String get lessonRepeat =>
+      'If a city builds the same again, it takes a sixth less time. So do not switch without a reason.';
 }

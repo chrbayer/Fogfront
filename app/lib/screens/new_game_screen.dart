@@ -9,8 +9,10 @@ import '../session/game_session.dart';
 import '../map/glyphs.dart';
 import 'dialogs.dart';
 import 'efficiency_form.dart';
+import 'manual_screen.dart';
 import 'map_form.dart';
 import 'opponent.dart';
+import 'rules_form.dart';
 
 /// Returns null if no map fits the configuration.
 GameState? _create(GameConfig config) {
@@ -66,6 +68,7 @@ class _NewGameScreenState extends State<NewGameScreen> {
         landPercent: _map.land,
         skipIdle: _map.skipIdle,
         sight: _map.sight,
+        rules: _map.rules,
         efficiencies: _efficiencies.take(_players).toList(),
       ),
     );
@@ -150,7 +153,10 @@ class _NewGameScreenState extends State<NewGameScreen> {
     final l = AppLocalizations.of(context);
     final hasHuman = _opponents.take(_players).contains(Opponent.human);
     return Scaffold(
-      appBar: AppBar(title: Text(l.newGame)),
+      appBar: AppBar(
+        title: Text(l.newGame),
+        actions: [ManualButton(rules: _map.rules)],
+      ),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -158,6 +164,12 @@ class _NewGameScreenState extends State<NewGameScreen> {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
               children: [
+                FormHeading(l.rules),
+                RulesChoice(
+                  _map.rules,
+                  onChanged: (r) =>
+                      setState(() => _map = _map.copyWith(rules: r)),
+                ),
                 FormHeading(l.players),
                 SegmentedButton<int>(
                   segments: const [

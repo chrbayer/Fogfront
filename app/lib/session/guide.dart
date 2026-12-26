@@ -5,8 +5,12 @@ enum Lesson {
   production,
   endTurn,
   failed,
+  graduate,
   land,
   fighter,
+  scout,
+  submarine,
+  carrier,
   enemy,
   damaged,
   captured,
@@ -14,15 +18,21 @@ enum Lesson {
   sail,
   ship,
   move,
+  fog,
   journey,
+  explore,
   next,
   fastForward,
+  repeat,
   units,
 }
 
 /// How far a player has come in a guided game. Saved with the game.
 class Guide {
-  Guide();
+  /// Without hints about what the player has [known] before.
+  Guide({Iterable<Lesson> known = const []}) {
+    done.addAll(known);
+  }
 
   Guide.fromJson(Map<String, dynamic> j) : on = j['on'] as bool? ?? true {
     // Lessons of other versions are left out.
@@ -40,9 +50,10 @@ class Guide {
   };
 }
 
-/// A map for the first game: a few free cities on the own island, and the
-/// opponent across the sea, so there is time to learn. The human is player 0.
-GameState guidedGame(int seed) {
+/// A map for learning: a few free cities on the own island, and the opponent
+/// across the sea, so there is time. The human is player 0.
+GameState guidedGame(({int seed, RuleSet rules}) task) {
+  final (:seed, :rules) = task;
   for (var i = 0; i < 1000; i++) {
     final GameState state;
     try {
@@ -52,6 +63,8 @@ GameState guidedGame(int seed) {
           width: 36,
           height: 28,
           landPercent: 40,
+          rules: rules,
+          sight: usualSight(rules),
         ),
       );
     } on ArgumentError {
@@ -61,6 +74,9 @@ GameState guidedGame(int seed) {
   }
   throw StateError('No map for a guided game');
 }
+
+/// What the map is like unless the player wants something else.
+Sight usualSight(RuleSet rules) => rules.explores ? Sight.fog : Sight.all;
 
 bool _suits(GameState state) {
   final start = state.cities.values.firstWhere((c) => c.owner == 0).pos;

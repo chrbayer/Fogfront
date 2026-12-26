@@ -77,6 +77,8 @@ class Room {
         null => null,
         final d => max(0, d.difference(DateTime.now()).inSeconds),
       },
+      rules: _game.request.rules,
+      sight: _game.request.sight,
       said: _game.said,
     );
   }
@@ -181,6 +183,7 @@ class Room {
               landPercent: request.landPercent,
               skipIdle: request.skipIdle,
               sight: request.sight,
+              rules: request.rules,
               efficiencies: request.efficiencies,
             ),
           );

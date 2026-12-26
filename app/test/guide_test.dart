@@ -8,6 +8,7 @@ import 'package:empire_app/online/online_store.dart';
 import 'package:empire_app/screens/lesson_card.dart';
 import 'package:empire_app/session/game_session.dart';
 import 'package:empire_app/session/guide.dart';
+import 'package:empire_app/session/known_lessons.dart';
 import 'package:empire_app/session/save_store.dart';
 import 'package:empire_core/empire_core.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,18 +16,27 @@ import 'package:material_ui/material_ui.dart';
 
 import 'helpers.dart';
 
-LocalSession guided({int seed = 1, Guide? guide}) => LocalSession.start(
+LocalSession guided({
+  int seed = 1,
+  Guide? guide,
+  RuleSet rules = RuleSet.standard,
+}) => LocalSession.start(
   id: 'test',
   names: ['Anna', 'Computer'],
   computers: const [null, ComputerLevel.easy],
-  state: guidedGame(seed),
+  state: guidedGame((seed: seed, rules: rules)),
   guide: guide ?? Guide(),
 );
 
 void main() {
+  setUp(knownLessons.clear);
+
   test('the map leaves room to learn', () {
     for (var seed = 0; seed < 20; seed++) {
-      final state = guidedGame(seed * 1000003);
+      final state = guidedGame((
+        seed: seed * 1000003,
+        rules: RuleSet.all[seed % 2],
+      ));
       expect(state.players, hasLength(2));
       expect(state.cities.values.where((c) => c.owner == 0), hasLength(1));
     }
@@ -47,7 +57,6 @@ void main() {
     await controller.endTurn();
     await controller.startTurn();
     expect(session.guide!.done, contains(Lesson.endTurn));
-    // Free cities in sight come before moving in general.
     expect(coach.lesson, anyOf(Lesson.move, Lesson.capture));
     final before = coach.lesson;
     coach.dismiss();
@@ -84,7 +93,7 @@ void main() {
     session.guide!.done.addAll({Lesson.move, Lesson.capture});
     await controller.order(const Explore());
     await Future<void>.delayed(const Duration(milliseconds: 10));
-    expect(session.guide!.done, contains(Lesson.journey));
+    expect(session.guide!.done, contains(Lesson.explore));
     expect(coach.lesson, Lesson.fastForward);
     coach.dispose();
     controller.dispose();
@@ -111,6 +120,65 @@ void main() {
     expect(guide.lesson, isNot(Lesson.ship));
     guide.dispose();
     other.dispose();
+  });
+
+  test('one guided game builds on the other', () async {
+    // Everything is in sight, so there is no word about fog or the enemy.
+    final first = guided(rules: RuleSet.basic);
+    final controller = GameController(first, advanceDelay: Duration.zero);
+    final coach = Coach(controller, first, first.guide!);
+    final told = <Lesson>{};
+    void note() {
+      if (coach.lesson case final l?) told.add(l);
+    }
+
+    coach.addListener(note);
+    await controller.startTurn(newMap: true);
+    expect(first.view.terrain, isNot(contains(null)));
+    await controller.send(
+      SetProduction(first.view.ownCities.keys.first, UnitType.army),
+    );
+    await controller.endTurn();
+    await controller.startTurn();
+    while (coach.lesson != null) {
+      coach.dismiss();
+    }
+    expect(told, contains(Lesson.production));
+    expect(told, contains(Lesson.move));
+    expect(told, contains(Lesson.journey));
+    for (final l in [Lesson.fog, Lesson.explore, Lesson.enemy, Lesson.repeat]) {
+      expect(told, isNot(contains(l)));
+    }
+    coach.dispose();
+    controller.dispose();
+
+    // The next one begins with what is new.
+    final second = guided(guide: Guide(known: knownLessons.all));
+    final other = GameController(second, advanceDelay: Duration.zero);
+    final next = Coach(other, second, second.guide!);
+    await other.startTurn(newMap: true);
+    expect(next.lesson, isNull);
+    await other.send(
+      SetProduction(second.view.ownCities.keys.first, UnitType.army),
+    );
+    await other.endTurn();
+    await other.startTurn();
+    expect(next.lesson, Lesson.fog);
+    next.dismiss();
+    expect(next.lesson, anyOf(Lesson.explore, Lesson.capture));
+    next.dispose();
+    other.dispose();
+  });
+
+  test('what was learned is remembered on the device', () async {
+    final storage = MemoryStorage();
+    final known = KnownLessons();
+    await known.start(storage);
+    known.addAll([Lesson.move, Lesson.land]);
+    await Future<void>.delayed(Duration.zero);
+    final again = KnownLessons();
+    await again.start(storage);
+    expect(again.all, {Lesson.move, Lesson.land});
   });
 
   test('nothing over the map hides its first row', () {
@@ -152,9 +220,12 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text('Geführtes erstes Spiel'));
+      await tester.ensureVisible(find.text('Geführte Spiele'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Geführtes erstes Spiel'));
+      await tester.tap(find.text('Geführte Spiele'));
+      await tester.pumpAndSettle();
+      expect(find.text('Nur Neues erklären'), findsNothing);
+      await tester.tap(find.text('Basis'));
       for (var i = 0; i < 100 && find.byType(MapView).evaluate().isEmpty; i++) {
         await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 50)),
@@ -202,9 +273,11 @@ void main() {
 
       await tester.tap(find.byType(PopupMenuButton<VoidCallback>));
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text('Bedienung'));
+      await tester.ensureVisible(find.text('Anleitung'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Bedienung'));
+      await tester.tap(find.text('Anleitung'));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(find.text('Karte'), 80);
       await tester.pumpAndSettle();
       await tester.tap(find.text('Karte'));
       await tester.pumpAndSettle();

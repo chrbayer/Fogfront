@@ -8,6 +8,7 @@ import '../l10n/app_localizations.dart';
 import '../map/glyphs.dart';
 import '../map/overview.dart';
 import '../theme.dart';
+import 'manual_screen.dart';
 
 /// What the curves show.
 enum Metric {
@@ -271,7 +272,11 @@ class _ReviewScreenState extends State<ReviewScreen> {
       ],
     );
     return Scaffold(
-      appBar: AppBar(toolbarHeight: 48, title: Text(l.review)),
+      appBar: AppBar(
+        toolbarHeight: 48,
+        title: Text(l.review),
+        actions: const [ManualButton()],
+      ),
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, box) => box.maxWidth > box.maxHeight

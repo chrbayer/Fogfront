@@ -173,6 +173,7 @@ class _Engine {
         _runEscorts(player);
       case SetProduction(:final city, :final type):
         final c = _ownCity(player, city);
+        if (type != null && !rules.has(type)) _reject(Violation.invalidTarget);
         if (type != null &&
             rules[type].domain == Domain.sea &&
             !s.isCoastal(city)) {
@@ -199,7 +200,9 @@ class _Engine {
         final c = _ownCity(player, city);
         if (to != null) {
           _checkPos(to);
-          if (to == city || s.cities[to]?.owner != player) {
+          if (!rules.has(UnitType.fighter) ||
+              to == city ||
+              s.cities[to]?.owner != player) {
             _reject(Violation.invalidTarget);
           }
           if (s.grid.distance(city, to) > rules[UnitType.fighter].range!) {
@@ -933,7 +936,7 @@ class _Engine {
     );
     c
       ..progress = 0
-      ..repeat = true;
+      ..repeat = rules.fasterRepeats;
     _tell(player, UnitBuilt(id, type, c.pos));
   }
 

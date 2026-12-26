@@ -1,10 +1,10 @@
 # Vorschlag: weitere Regelsätze
 
-Stand Dezember 2026, noch nichts davon umgesetzt. Grundlage ist das Handbuch der *Empire Deluxe Combined Edition* und die mitgelieferten Vorgaben der vier Spielarten. Dort bauen die Sätze aufeinander auf: Basic, Standard, Advanced, Enhanced.
+Stand Dezember 2026. Etappe 1 ist seit 0.25.0 umgesetzt, die Sätze heißen in der App *Basis* und *Original*. Grundlage ist das Handbuch der *Empire Deluxe Combined Edition* und die mitgelieferten Vorgaben der vier Spielarten. Dort bauen die Sätze aufeinander auf: Basic, Standard, Advanced, Enhanced.
 
 ## Was die Sätze unterscheidet
 
-| Regel | Einfach (Basic) | Standard (heute) | Erweitert (Advanced) | Experte (Enhanced) |
+| Regel | Basis (Basic) | Original (Standard) | Erweitert (Advanced) | Experte (Enhanced) |
 |---|---|---|---|---|
 | Erkunden | nein | ja | ja | ja |
 | Folgebau schneller | nein | ja | ja | ja |
@@ -54,9 +54,10 @@ Zusätzlich zu allem aus *Erweitert*:
 
 ## Etappen
 
-1. **Regelsatz wählbar**, dazu *Einfach* als erster kleiner Satz. Neue Partien merken sich ihren Satz, laufende bleiben beim Standard. Alle Mitspieler brauchen danach das Update.
+1. **Regelsatz wählbar**, dazu *Basis* als erster kleiner Satz. Neue Partien merken sich ihren Satz, laufende bleiben bei *Original*. Alle Mitspieler brauchen danach das Update.
 2. **Gelände:** Karten mit Wald, Hügeln, Sumpf, Wüste und Gebirge, Bewegung, Wegsuche, Kampf, Grafik.
 3. **Einheiten:** Infanterie, Panzer, Jäger, Bomber, Fliegerhorst mit Symbolen und Einheitenkunde.
 4. **Städte:** Effizienz, Spezialisierung, Produktionsbremse mit Anzeige in Stadt und Städteliste.
 5. **KI und Balance** für *Erweitert*, geprüft mit `compare.dart`.
+   Zu jedem Satz gehören ein geführtes Spiel und eigene Kapitel in der Anleitung.
 6. Erst danach entscheiden, welche Teile von *Experte* kommen. Jeder der fünf Blöcke ist etwa so groß wie eine Etappe, und die KI muss jeden lernen.

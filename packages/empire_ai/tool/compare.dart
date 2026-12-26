@@ -3,6 +3,7 @@
 // dart run tool/compare.dart <variant> [against] [maps] [size] [land] [cores]
 // [first seed] [maxTurns] [other build times, e.g. carrier:30,cruiser:40]
 // [fog, map or all]
+// Instead of build times, "basic" chooses the simpler rules.
 // Variants: "normal", "hard" or names joined by "+": "plain" is hard without
 // carriers and air routes, "carrier8" adds one carrier for every 8 cities,
 // "wing6" gives it 6 fighters, "production60" builds faster, "only-destroyer"
@@ -192,6 +193,7 @@ _Result _play(
 
 /// The standard rules with other build times, for both sides.
 RuleSet _rules(String changes) {
+  if (changes == 'basic') return RuleSet.basic;
   const r = RuleSet.standard;
   final times = {
     for (final c in changes.split(','))

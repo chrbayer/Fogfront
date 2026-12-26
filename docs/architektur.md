@@ -141,9 +141,21 @@ Reines Dart (`server/`), ein Prozess, eine SQLite-Datei. Betrieb: [server.md](se
 
 Nur in der Android-App (`scanner.dart`, `Scanner.kt`): Sie liest den QR-Code aus der Lobby mit ZXing auf dem Gerät selbst, ohne Google-Dienste. Ist der Name schon bekannt, tritt man sofort bei. Ein Code für einen vergebenen Platz (Ticket) fragt vorher nach. Ohne die App öffnet derselbe Code mit jeder Kamera die Web-Version.
 
-## Geführtes erstes Spiel
+## Regelsätze
 
-`guidedGame` (`app/lib/session/guide.dart`) sucht eine kleine Karte mit freien Städten auf der eigenen Insel und dem Gegner jenseits des Meeres. `Coach` (`app/lib/coach.dart`) wählt daraus, was gerade geschieht, den dringendsten Hinweis (`Lesson`). Was der Spieler schon von selbst getan hat, wird nie erklärt. Der Fortschritt (`Guide`) liegt im Spielstand; gewöhnliche Partien haben keinen. Die Hilfe im Menü ist nach Themen geordnet (`help_sheet.dart`).
+`RuleSet.all` listet alle auf, vom einfachsten zum reichsten: *Basis* (`basic-1`) und *Original* (`standard-2`, im Code `standard`). Ein Satz enthält nur seine eigenen Einheiten (`RuleSet.types`, `has`); Listen in der App müssen darüber gehen, nicht über `UnitType.values`. Unbekannte Sätze lehnt `RuleSet.byId` ab, deshalb gehört zu jedem neuen Satz eine höhere `protocolVersion`.
+
+Für einen neuen Satz sind nötig: Eintrag in `RuleSet.all`, Name und Texte in `texts.dart` (`rulesName`, `rulesHint`, `guidedHint`), eigene Kapitel in der Anleitung und neue `Lesson`s für das geführte Spiel.
+
+## Anleitung
+
+`manual_screen.dart` zeigt Kapitel passend zum Regelsatz. `ManualButton` gehört in jede Titelleiste, während der Partie steht sie im Menü. Was nur in manchen Sätzen gilt, steht in eigenen Texten.
+
+## Geführte Spiele
+
+`guidedGame` (`app/lib/session/guide.dart`) sucht eine kleine Karte mit freien Städten auf der eigenen Insel und dem Gegner jenseits des Meeres. `Coach` (`app/lib/coach.dart`) wählt daraus, was gerade geschieht, den dringendsten Hinweis (`Lesson`). Was der Spieler schon von selbst getan hat, wird nie erklärt. Der Fortschritt (`Guide`) liegt im Spielstand; gewöhnliche Partien haben keinen.
+
+Es gibt eins je Regelsatz, und sie bauen aufeinander auf: `KnownLessons` merkt sich auf dem Gerät, was schon gelernt wurde, und das nächste lässt es weg.
 
 ## Rückblick
 

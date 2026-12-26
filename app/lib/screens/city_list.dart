@@ -213,7 +213,7 @@ class _ProductionDialog extends StatelessWidget {
       children: [
         if (cities.any((c) => c.progress > 0)) note(l.progressWarning),
         if (!coastal) note(l.shipsNeedCoast),
-        for (final type in UnitType.values)
+        for (final type in view.rules.types)
           if (coastal || view.rules[type].domain != Domain.sea)
             ListTile(
               contentPadding: const EdgeInsets.symmetric(horizontal: 24),

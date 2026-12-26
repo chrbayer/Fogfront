@@ -2,6 +2,7 @@ import 'package:empire_core/empire_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
+import '../session/guide.dart';
 
 enum MapSize {
   small(30, 24),
@@ -20,23 +21,28 @@ class MapOptions {
     this.land = 35,
     this.skipIdle = true,
     this.sight = Sight.fog,
+    this.rules = RuleSet.standard,
   });
 
   final MapSize size;
   final int land;
   final bool skipIdle;
   final Sight sight;
+  final RuleSet rules;
 
   MapOptions copyWith({
     MapSize? size,
     int? land,
     bool? skipIdle,
     Sight? sight,
+    RuleSet? rules,
   }) => MapOptions(
     size: size ?? this.size,
     land: land ?? this.land,
     skipIdle: skipIdle ?? this.skipIdle,
-    sight: sight ?? this.sight,
+    // Other rules bring along what they are meant for.
+    sight: sight ?? (rules == null ? this.sight : usualSight(rules)),
+    rules: rules ?? this.rules,
   );
 }
 
