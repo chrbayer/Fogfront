@@ -84,6 +84,7 @@ class _CreateScreenState extends State<CreateScreen> {
           height: _map.size.height,
           landPercent: _map.land,
           skipIdle: _map.skipIdle,
+          sight: _map.sight,
           limitSeconds: _limit,
           efficiencies: _efficiencies.take(_players).toList(),
           password: _password.text,

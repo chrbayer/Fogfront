@@ -16,8 +16,11 @@ import 'turn_alerts.dart';
 
 /// The part of the start page about online games.
 class OnlineGames extends StatefulWidget {
-  const OnlineGames({super.key, required this.store});
+  const OnlineGames({super.key, required this.store, this.onReturn});
   final OnlineStore store;
+
+  /// Called when the player comes back from one of the pages behind this.
+  final VoidCallback? onReturn;
 
   @override
   State<OnlineGames> createState() => _OnlineGamesState();
@@ -98,6 +101,7 @@ class _OnlineGamesState extends State<OnlineGames> {
       context,
       MaterialPageRoute<void>(builder: (_) => screen),
     );
+    widget.onReturn?.call();
     if (mounted) await _refresh();
   }
 

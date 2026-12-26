@@ -60,6 +60,7 @@ viewFor(Zustand, Spieler) -> Spielersicht
 - Warum Träger sich nicht lohnen: Mehr davon schadet (ein Träger je 5 Städte: 43 %). Ein geschenkter Träger mit vier Jägern bringt 57 %, die vier Jäger allein 61 %, 16 Armeen vom gleichen Bauwert 58 %, zwei Kreuzer und ein Jäger 69 % (je 160 Partien, ± 5). Städte fallen zu 50 %, egal wer darin steht, deshalb hilft Bombardieren kaum beim Erobern. Flugrouten nützen der KI nichts, weil sie Jäger ohnehin von Hand nach vorn verlegt.
 - Mehr Kreuzer machen *Schwer* ebenfalls nicht stärker, obwohl geschenkte so viel bringen: Bei anderthalbfacher Flotte mit Vorrang vor Armeen und doppelter Jagdweite sind es 48,6 % (± 2,5) auf 44 x 32 und 50,2 % (± 2,9) auf 60 x 40 (je 520 Partien), bei dreifacher Flotte 45 %, bei halber 46 % (± 5). Auch Risikofreude, Reparaturschwelle, weiterer Geleitschutz und eine Flotte mit Zerstörern ändern nichts. Einzelne Varianten lagen im ersten Versuch bei 53 bis 55 %, das hielt auf neuen Karten nicht stand: Verbesserungen deshalb immer mit frischen Karten bestätigen.
 - Stufe *Sehr schwer* (seit 0.21.0) ist *Schwer* mit 60 statt 50 % Produktion und gewinnt damit 75 % (± 5, 200 Partien) gegen *Schwer*. Sie ist nur eine Vorgabe in den Formularen (`opponent.dart`); Spielstände und Server kennen sie nicht.
+- Mit bekannter Karte oder voller Sicht (`Sight`) gewinnt *Schwer* noch 54 % (± 4, je 300 Partien) gegen *Normal*, denn sein Vorsprung kommt vor allem vom Erkunden. Beide nutzen das Wissen von selbst: Partien sind rund 30 Züge kürzer. Rund 30 Änderungen brachten nichts, darunter frühere Transporter, Jäger zum Jagen, Alarm bei nahenden Transportern, Landen bei vielen freien Städten, Meiden sichtbarer Gegner, umkämpfte Städte zuerst.
 - Patrouillen benutzt keine Stufe.
 - Wie ausgewogen die Einheiten sind, steht in [balance.md](balance.md).
 - `packages/empire_ai/tool/arena.dart` lässt Stufen gegeneinander antreten, `tool/compare.dart` Varianten von *Schwer* auf mehreren Kernen und mit vertauschten Seiten.
@@ -151,6 +152,8 @@ Nur in der Android-App (`scanner.dart`, `Scanner.kt`): Sie liest den QR-Code aus
 ### Aufgeben und zuschauen
 
 Wer allein gegen Computer spielt, kann beim Aufgeben die KI weiterspielen lassen (`LocalSession.playOut`, höchstens 400 Runden). Sie übernimmt auf der Stufe des stärksten Gegners, mindestens *Normal*. Bis zum Ende ändert sich an der Partie nichts, Abbrechen führt also zurück ins Spiel. Danach startet der Rückblick beim Zug der Aufgabe.
+
+Online geht das ebenso, sobald kein anderer Mensch mehr mitspielt: Die App holt den vollen Stand (`api/takeHome`), rechnet selbst, legt die Partie unter den gespeicherten Spielen ab und gibt erst dann auf dem Server auf. Solange noch ein anderer Mensch lebt, verweigert der Server den Stand, denn er verrät alles.
 
 ## Nachrichten
 

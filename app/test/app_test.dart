@@ -423,6 +423,46 @@ void main() {
     });
   }
 
+  testWidgets('a game can begin with a known map', (tester) async {
+    tester.view
+      ..physicalSize = const Size(320, 1800)
+      ..devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+    final store = SaveStore(MemoryStorage());
+    await tester.pumpWidget(
+      EmpireApp(
+        store: store,
+        online: OnlineStore(MemoryStorage()),
+        locale: const Locale('de'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Neues Spiel'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('erst erkunden'), findsOneWidget);
+    await tester.tap(find.text('Alles'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('außer U-Booten'), findsOneWidget);
+    await tester.tap(find.text('Karte bekannt'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.text('Klein'));
+    await tester.ensureVisible(find.text('Spiel starten'));
+    await tester.tap(find.text('Spiel starten'));
+    for (var i = 0; i < 100 && find.byType(MapView).evaluate().isEmpty; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    final view = tester.widget<MapView>(find.byType(MapView)).controller.view;
+    expect(view.terrain, isNot(contains(null)));
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 10));
+  });
+
   testWidgets('a new game can be set up', (tester) async {
     tester.view
       ..physicalSize = const Size(400, 1400)

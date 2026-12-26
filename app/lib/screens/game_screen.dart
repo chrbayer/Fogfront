@@ -29,6 +29,7 @@ import 'dialogs.dart';
 import 'fight_replay.dart';
 import 'help_sheet.dart';
 import 'lesson_card.dart';
+import 'opponent.dart';
 import 'scenery.dart';
 import 'report_sheet.dart';
 import 'review_screen.dart';
@@ -38,12 +39,15 @@ import 'unit_list.dart';
 import 'unit_panel.dart';
 
 class GameScreen extends StatefulWidget {
-  const GameScreen({super.key, required this.session, this.store});
+  const GameScreen({super.key, required this.session, this.store, this.saves});
 
   final GameSession session;
 
   /// Null if the game is kept elsewhere.
   final SaveStore? store;
+
+  /// Where an online game goes that is played to its end on this device.
+  final SaveStore? saves;
 
   @override
   State<GameScreen> createState() => _GameScreenState();
@@ -409,24 +413,73 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     final l = AppLocalizations.of(context);
     // Whoever plays with others leaves the game to them.
     final alone = switch (_session) {
-      final LocalSession s when s.isSolo => s,
-      _ => null,
+      final LocalSession s => s.isSolo,
+      final OnlineSession s => s.isLastHuman,
+      _ => false,
     };
     final answer = await ask(
       context,
       title: l.resign,
-      text: alone == null
-          ? l.resignQuestion
-          : '${l.resignQuestion}\n\n${l.playOutHint}',
-      other: alone == null ? null : l.playOut,
+      text: [
+        l.resignQuestion,
+        if (alone) l.playOutHint,
+        if (alone && _online != null) l.playOutOnline,
+      ].join('\n\n'),
+      other: alone ? l.playOut : null,
       action: l.resign,
     );
     if (answer == Answer.action) await _controller.send(const Resign());
-    if (answer == Answer.other && mounted) await _playOut(alone!);
+    if (answer != Answer.other || !mounted) return;
+    switch (_session) {
+      case final LocalSession s:
+        if (await _playOut(s) && mounted) await _openReview(autoplay: true);
+      case final OnlineSession s:
+        await _takeHome(s);
+    }
   }
 
-  /// Computers play the rest, then the player sees how it went.
-  Future<void> _playOut(LocalSession session) async {
+  /// Fetches an online game and plays it to its end here. Only then the player
+  /// has given up on the server as well.
+  Future<void> _takeHome(OnlineSession online) async {
+    final state = await request(
+      context,
+      online.server,
+      (api) => api.takeHome(online.ticket),
+    );
+    if (state == null || !mounted) return;
+    final me = online.info.seat;
+    final home = LocalSession.start(
+      id: '${DateTime.now().microsecondsSinceEpoch}',
+      names: online.names,
+      computers: [
+        for (final (i, s) in online.info.seats.indexed)
+          i == me ? null : levelOf(s.kind),
+      ],
+      state: state,
+    );
+    if (!await _playOut(home) || !mounted) return home.dispose();
+    try {
+      await widget.saves?.save(home);
+    } on Object catch (e) {
+      debugPrint('Game not saved: $e');
+    }
+    // Without a connection the game stays open on the server for now.
+    unawaited(online.send(const Resign()));
+    final review = home.review!;
+    final turn = home.gaveUp!;
+    home.dispose();
+    if (!mounted) return;
+    await ReviewScreen.open(
+      context,
+      review,
+      online.names,
+      gaveUp: (turn: turn, player: me),
+      autoplay: true,
+    );
+  }
+
+  /// Computers play the rest. Returns whether they came to an end.
+  Future<bool> _playOut(LocalSession session) async {
     final turn = ValueNotifier(session.turn);
     var open = true;
     final dialog = showDialog<void>(
@@ -463,7 +516,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     if (open && mounted) navigator.pop();
     await dialog;
     turn.dispose();
-    if (done && mounted) await _openReview(autoplay: true);
+    return done;
   }
 
   Future<int?> _chooseShip(List<Unit> ships) {

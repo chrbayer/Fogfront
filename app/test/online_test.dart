@@ -6,7 +6,9 @@ import 'package:empire_app/map/map_view.dart';
 import 'package:empire_app/online/lobby.dart';
 import 'package:empire_app/online/online_store.dart';
 import 'package:empire_app/screens/review_screen.dart';
+import 'package:empire_app/session/computers.dart';
 import 'package:empire_app/session/save_store.dart';
+import 'package:empire_ai/empire_ai.dart';
 import 'package:empire_core/empire_core.dart';
 import 'package:empire_protocol/client.dart';
 import 'package:flutter/services.dart';
@@ -39,6 +41,7 @@ class FakeConnection implements GameConnection {
   int? limit = 24 * 3600;
   List<Said> said = [];
   bool finished = false;
+  SeatKind other = SeatKind.human;
 
   GameInfo get info => GameInfo(
     status: state == null
@@ -52,7 +55,7 @@ class FakeConnection implements GameConnection {
       SeatInfo(name: 'Anna', kind: SeatKind.human, connected: true, away: away),
       state == null
           ? const SeatInfo(name: '', kind: SeatKind.open)
-          : const SeatInfo(name: 'Ben', kind: SeatKind.human, missed: 1),
+          : SeatInfo(name: 'Ben', kind: other, missed: 1),
     ],
     code: state == null ? 'ABC234' : null,
     limitSeconds: limit,
@@ -525,6 +528,54 @@ void main() {
     expect(find.text('Ben gewinnt'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
+
+  for (final (other, alone) in [
+    (SeatKind.human, false),
+    (SeatKind.hard, true),
+  ]) {
+    online('a game against ${other.name} is played out at home: $alone', (
+      tester,
+    ) async {
+      runWithoutHumans = (task) async {
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+        return playOn(task);
+      };
+      await play(tester, prepare: () => connection.other = other);
+      final before = answer;
+      answer = (action) => action == 'takeHome'
+          ? {'state': connection.state!.toJson()}
+          : before(action);
+      await tester.tap(find.byType(PopupMenuButton<VoidCallback>));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Aufgeben'));
+      await tester.pumpAndSettle();
+      final button = find.text('KI weiterspielen lassen');
+      expect(button, alone ? findsOneWidget : findsNothing);
+      if (!alone) return tester.pumpWidget(const SizedBox());
+      expect(find.textContaining('holt dafür den Spielstand'), findsOneWidget);
+      await tester.tap(button);
+      for (
+        var i = 0;
+        i < 300 && find.byType(ReviewScreen).evaluate().isEmpty;
+        i++
+      ) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      expect(find.byType(ReviewScreen), findsOneWidget);
+      expect(requests.map((r) => r.$1), contains('takeHome'));
+      // Given up on the server as well, and kept here.
+      expect(connection.state!.players[0].alive, isFalse);
+      final kept = (await store.saves.list()).single;
+      expect(kept.isOver, isTrue);
+      final game = (await store.saves.load(kept.id))!;
+      expect(game.gaveUp, 1);
+      expect(game.computers, [null, ComputerLevel.hard]);
+      expect(game.turn, greaterThan(1));
+      game.dispose();
+      await tester.pump(const Duration(seconds: 60));
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
 
   online('the creator can hand out a new ticket', (tester) async {
     await play(tester);

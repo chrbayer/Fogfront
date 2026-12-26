@@ -611,6 +611,48 @@ abstract class AppLocalizations {
   /// **'{n, plural, =1{1 turn} other{{n} turns}} skipped'**
   String evSkipped(int n);
 
+  /// No description provided for @sight.
+  ///
+  /// In en, this message translates to:
+  /// **'Sight'**
+  String get sight;
+
+  /// No description provided for @sightFog.
+  ///
+  /// In en, this message translates to:
+  /// **'Fog'**
+  String get sightFog;
+
+  /// No description provided for @sightMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Known map'**
+  String get sightMap;
+
+  /// No description provided for @sightAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything'**
+  String get sightAll;
+
+  /// No description provided for @sightFogHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You have to explore the map first. This is how the game is meant.'**
+  String get sightFogHint;
+
+  /// No description provided for @sightMapHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Everybody knows land and cities from the beginning. Units and captured cities are only seen close by.'**
+  String get sightMapHint;
+
+  /// No description provided for @sightAllHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Everybody sees everything except submarines and the inside of foreign cities.'**
+  String get sightAllHint;
+
   /// No description provided for @skipIdle.
   ///
   /// In en, this message translates to:
@@ -724,6 +766,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The computer can also take over your side and play to the end. Then you see in time lapse how it would have gone.'**
   String get playOutHint;
+
+  /// No description provided for @playOutOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'For this, your device fetches the game from the server. Afterwards you find the result among the saved games.'**
+  String get playOutOnline;
 
   /// No description provided for @playingOut.
   ///

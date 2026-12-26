@@ -234,6 +234,7 @@ class EmpireServer {
         ),
         'replace' => await _replace(client, body),
         'review' => await _review(client, body),
+        'takeHome' => await _takeHome(client, body),
         _ => throw const _Refused(ServerError.badRequest),
       };
     } on _Refused catch (e) {
@@ -382,6 +383,18 @@ class EmpireServer {
     final review = await _withRoom(found.game, (r) => r.review());
     if (review == null) throw const _Refused(ServerError.notAllowed);
     return {'review': review.toJson()};
+  }
+
+  Future<Map<String, dynamic>> _takeHome(
+    String client,
+    Map<String, dynamic> body,
+  ) async {
+    _checkAttempts(client);
+    final found = _store.findTicket(body['ticket'] as String);
+    if (found == null) _failed(client, ServerError.unknownTicket);
+    final state = await _withRoom(found.game, (r) => r.takeHome(found.seat));
+    if (state == null) throw const _Refused(ServerError.notAllowed);
+    return {'state': state};
   }
 
   void _check(ServerError? error) {

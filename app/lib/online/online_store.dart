@@ -47,6 +47,9 @@ class OnlineStore extends ChangeNotifier {
   /// Null on devices without notifications.
   final TurnAlerts? alerts;
 
+  /// Where games go that are played to their end on this device.
+  late final saves = SaveStore(_storage);
+
   static const _key = 'online.tickets';
 
   final TextStorage _storage;

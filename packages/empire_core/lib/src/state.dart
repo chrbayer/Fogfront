@@ -370,6 +370,18 @@ class PlayerState {
   };
 }
 
+/// What everybody may see of the map.
+enum Sight {
+  /// Only what is near own units and cities, or was once.
+  fog,
+
+  /// Land, sea and cities are known from the beginning, units are not.
+  map,
+
+  /// Everything but submarines, and what is inside of foreign cities.
+  all,
+}
+
 /// The complete truth about a game, including everything hidden.
 ///
 /// Treat it as immutable: only `applyCommand` creates new states. Interfaces
@@ -387,6 +399,7 @@ class GameState {
     this.currentPlayer = 0,
     this.winner,
     this.skipIdle = false,
+    this.sight = Sight.fog,
     this.history = const [],
   });
 
@@ -419,6 +432,7 @@ class GameState {
       currentPlayer: j['current'] as int,
       winner: j['winner'] as int?,
       skipIdle: j['skipIdle'] as bool? ?? true,
+      sight: Sight.values.byName(j['sight'] as String? ?? Sight.fog.name),
       // Missing in games from before 0.17.0.
       history: [
         for (final f in j['history'] as List? ?? const [])
@@ -448,6 +462,7 @@ class GameState {
 
   /// Whether turns are skipped while a player has no units to command.
   final bool skipIdle;
+  final Sight sight;
   int turn;
   int currentPlayer;
   int? winner;
@@ -467,6 +482,7 @@ class GameState {
     currentPlayer: currentPlayer,
     winner: winner,
     skipIdle: skipIdle,
+    sight: sight,
     history: history,
   );
 
@@ -485,6 +501,7 @@ class GameState {
     'current': currentPlayer,
     'winner': winner,
     'skipIdle': skipIdle,
+    if (sight != Sight.fog) 'sight': sight.name,
     if (withHistory && history.isNotEmpty)
       'history': [for (final f in history) f.toJson()],
   };
@@ -519,8 +536,10 @@ class GameState {
   bool isCoastal(int pos) =>
       grid.neighbors(pos).any((n) => terrain[n] == Terrain.sea);
 
-  /// Whether [player] currently sees [pos], or a stealthy unit there.
-  bool sees(int player, int pos, {bool stealth = false}) {
+  /// Whether [player] currently sees [pos], or a stealthy unit there. With
+  /// [near], own units or cities have to be there, whatever [sight] says.
+  bool sees(int player, int pos, {bool stealth = false, bool near = false}) {
+    if (sight == Sight.all && !stealth && !near) return true;
     for (final c in cities.values) {
       if (c.owner == player && grid.distance(c.pos, pos) <= rules.citySight) {
         return true;
@@ -537,8 +556,9 @@ class GameState {
 
   /// What [player] currently sees: for every field 0 for nothing, 1 for
   /// visible, 3 if stealthy units would be noticed as well.
-  Uint8List visionOf(int player) {
+  Uint8List visionOf(int player, {bool near = false}) {
     final vision = Uint8List(grid.size);
+    if (sight == Sight.all && !near) vision.fillRange(0, grid.size, 1);
     void look(int pos, int radius, int level) {
       final px = grid.x(pos), py = grid.y(pos);
       for (var y = py - radius; y <= py + radius; y++) {

@@ -353,7 +353,7 @@ class _Engine {
     final stealth = rules[u.type].stealth;
     final sawFrom = [
       for (var p = 0; p < s.players.length; p++)
-        p == u.owner || s.sees(p, from, stealth: stealth),
+        p == u.owner || s.sees(p, from, stealth: stealth, near: true),
     ];
     u
       ..pos = to
@@ -362,7 +362,8 @@ class _Engine {
       c.pos = to;
     }
     for (var p = 0; p < s.players.length; p++) {
-      final seesTo = p == u.owner || s.sees(p, to, stealth: stealth);
+      final seesTo =
+          p == u.owner || s.sees(p, to, stealth: stealth, near: true);
       if (!sawFrom[p] && !seesTo) continue;
       _tell(
         p,
@@ -424,7 +425,7 @@ class _Engine {
       survivorDamage: won ? attHp - att.hp : defHp - def.hp,
     );
     for (var p = 0; p < s.players.length; p++) {
-      if (p == att.owner || p == def.owner || s.sees(p, pos)) {
+      if (p == att.owner || p == def.owner || s.sees(p, pos, near: true)) {
         _tell(p, event);
         _forget(p, won ? def : att);
       }
@@ -488,7 +489,7 @@ class _Engine {
     }
     final event = CityAttacked(city.pos, att.owner, att.type, previous, result);
     for (var p = 0; p < s.players.length; p++) {
-      if (p == att.owner || p == previous || s.sees(p, city.pos)) {
+      if (p == att.owner || p == previous || s.sees(p, city.pos, near: true)) {
         _tell(p, event);
         if (!s.units.containsKey(att.id)) _forget(p, att);
       }
@@ -695,6 +696,8 @@ class _Engine {
       final me = s.players[p];
       if (!me.alive) continue;
       final vision = s.visionOf(p);
+      // News are only what happens close by, even if everything is in sight.
+      final near = s.sight == Sight.all ? s.visionOf(p, near: true) : vision;
       final seen = <int, Unit>{
         for (final u in s.units.values)
           if (u.owner != p &&
@@ -742,6 +745,7 @@ class _Engine {
         if (before?.owner == enemy.owner && before?.type == enemy.type) {
           continue;
         }
+        if (near[pos] == 0) continue;
         _tell(p, EnemySighted(enemy.owner, enemy.type, pos));
         _haltNear(p, pos, HaltReason.enemySighted);
       }

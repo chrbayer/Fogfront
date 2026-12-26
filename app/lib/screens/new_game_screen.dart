@@ -65,6 +65,7 @@ class _NewGameScreenState extends State<NewGameScreen> {
         height: _map.size.height,
         landPercent: _map.land,
         skipIdle: _map.skipIdle,
+        sight: _map.sight,
         efficiencies: _efficiencies.take(_players).toList(),
       ),
     );

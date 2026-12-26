@@ -355,6 +355,30 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get sight => 'Sicht';
+
+  @override
+  String get sightFog => 'Nebel';
+
+  @override
+  String get sightMap => 'Karte bekannt';
+
+  @override
+  String get sightAll => 'Alles';
+
+  @override
+  String get sightFogHint =>
+      'Du musst die Karte erst erkunden. So ist das Spiel gedacht.';
+
+  @override
+  String get sightMapHint =>
+      'Land und Städte kennen alle von Anfang an. Einheiten und eroberte Städte siehst du nur in der Nähe.';
+
+  @override
+  String get sightAllHint =>
+      'Alle sehen alles, außer U-Booten und dem Inneren fremder Städte.';
+
+  @override
   String get skipIdle => 'Leere Züge überspringen';
 
   @override
@@ -417,6 +441,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get playOutHint =>
       'Die KI kann deine Seite auch übernehmen und zu Ende spielen. Danach siehst du im Zeitraffer, wie es ausgegangen wäre.';
+
+  @override
+  String get playOutOnline =>
+      'Dein Gerät holt dafür den Spielstand vom Server. Das Ergebnis liegt danach unter „Gespeicherte Spiele“.';
 
   @override
   String get playingOut => 'Die KI spielt zu Ende …';

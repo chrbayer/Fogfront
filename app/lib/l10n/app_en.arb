@@ -221,6 +221,13 @@
       }
     }
   },
+  "sight": "Sight",
+  "sightFog": "Fog",
+  "sightMap": "Known map",
+  "sightAll": "Everything",
+  "sightFogHint": "You have to explore the map first. This is how the game is meant.",
+  "sightMapHint": "Everybody knows land and cities from the beginning. Units and captured cities are only seen close by.",
+  "sightAllHint": "Everybody sees everything except submarines and the inside of foreign cities.",
   "skipIdle": "Skip empty turns",
   "skipIdleHint": "While a player has no units and all their cities are building",
   "human": "Human",
@@ -254,6 +261,7 @@
   "resign": "Resign",
   "playOut": "Let the computer go on",
   "playOutHint": "The computer can also take over your side and play to the end. Then you see in time lapse how it would have gone.",
+  "playOutOnline": "For this, your device fetches the game from the server. Afterwards you find the result among the saved games.",
   "playingOut": "The computer plays to the end …",
   "playedOutWon": "The computer would still have won for you",
   "playedOutOpen": "No decision",

@@ -82,7 +82,9 @@ class _OnlineGameScreenState extends State<OnlineGameScreen> {
   Widget build(BuildContext context) {
     final error = _session.error;
     if (error != null) return _Problem(_session, error);
-    if (_session.hasStarted) return GameScreen(session: _session);
+    if (_session.hasStarted) {
+      return GameScreen(session: _session, saves: widget.store.saves);
+    }
     if (_session.hasInfo) {
       return Lobby(session: _session, store: widget.store);
     }

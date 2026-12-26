@@ -66,6 +66,11 @@ class OnlineSession extends GameSession {
     (s) => s.$1 != info.seat && s.$2.kind == SeatKind.human,
   );
 
+  /// Whether only computers are left besides the player.
+  bool get isLastHuman => !info.seats.indexed.any(
+    (s) => s.$1 != info.seat && s.$2.kind == SeatKind.human && view.alive[s.$1],
+  );
+
   void say(Phrase phrase) => _connection.say(phrase);
 
   void retry() => _connection.retry();

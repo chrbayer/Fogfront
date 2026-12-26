@@ -53,6 +53,15 @@ enum Opponent {
   };
 }
 
+/// How well the computer on a seat plays. A human who is out of the game
+/// counts as a normal one.
+ComputerLevel levelOf(SeatKind kind) =>
+    Opponent.values
+        .where((o) => o.level != null && o.seat == kind)
+        .firstOrNull
+        ?.level ??
+    ComputerLevel.normal;
+
 /// Explains the advantage of [Opponent.veryHard] where one is chosen.
 class VeryHardHint extends StatelessWidget {
   const VeryHardHint(this.opponents, {super.key});

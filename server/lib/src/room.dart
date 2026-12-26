@@ -180,6 +180,7 @@ class Room {
               height: request.height,
               landPercent: request.landPercent,
               skipIdle: request.skipIdle,
+              sight: request.sight,
               efficiencies: request.efficiencies,
             ),
           );
@@ -293,6 +294,18 @@ class Room {
     }
     _store.save(_game);
     _sendStates();
+  });
+
+  /// The whole state for the last human in a running game. Null for everybody
+  /// else: they could learn something about their opponents from it.
+  Future<Map<String, dynamic>?> takeHome(int seat) => _run(() {
+    final state = _state;
+    if (state == null || _game.status != GameStatus.running) return null;
+    for (final (i, s) in _seats.indexed) {
+      final plays = s.kind == SeatKind.human && state.players[i].alive;
+      if (plays != (i == seat)) return null;
+    }
+    return state.toJson();
   });
 
   /// Null as long as there is something to hide.

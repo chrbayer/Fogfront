@@ -213,6 +213,8 @@ class _HomeScreenState extends State<HomeScreen> {
                         // Keeps its state when the entry above goes.
                         key: const ValueKey('online'),
                         store: widget.online,
+                        // One of them may have been taken home.
+                        onReturn: _refresh,
                       ),
                       const SizedBox(height: 32),
                       Text(l.savedGames, style: text.titleMedium),

@@ -1,3 +1,4 @@
+import 'package:empire_core/empire_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
@@ -18,16 +19,24 @@ class MapOptions {
     this.size = MapSize.medium,
     this.land = 35,
     this.skipIdle = true,
+    this.sight = Sight.fog,
   });
 
   final MapSize size;
   final int land;
   final bool skipIdle;
+  final Sight sight;
 
-  MapOptions copyWith({MapSize? size, int? land, bool? skipIdle}) => MapOptions(
+  MapOptions copyWith({
+    MapSize? size,
+    int? land,
+    bool? skipIdle,
+    Sight? sight,
+  }) => MapOptions(
     size: size ?? this.size,
     land: land ?? this.land,
     skipIdle: skipIdle ?? this.skipIdle,
+    sight: sight ?? this.sight,
   );
 }
 
@@ -74,6 +83,24 @@ class MapForm extends StatelessWidget {
           selected: {options.land},
           onSelectionChanged: (s) => onChanged(options.copyWith(land: s.first)),
         ),
+        FormHeading(l.sight),
+        SegmentedButton<Sight>(
+          showSelectedIcon: false,
+          segments: [
+            ButtonSegment(value: Sight.fog, label: Text(l.sightFog)),
+            ButtonSegment(value: Sight.map, label: Text(l.sightMap)),
+            ButtonSegment(value: Sight.all, label: Text(l.sightAll)),
+          ],
+          selected: {options.sight},
+          onSelectionChanged: (s) =>
+              onChanged(options.copyWith(sight: s.first)),
+        ),
+        const SizedBox(height: 8),
+        Text(switch (options.sight) {
+          Sight.fog => l.sightFogHint,
+          Sight.map => l.sightMapHint,
+          Sight.all => l.sightAllHint,
+        }, style: Theme.of(context).textTheme.bodySmall),
         const SizedBox(height: 16),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,

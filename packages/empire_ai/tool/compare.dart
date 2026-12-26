@@ -2,6 +2,7 @@
 // maps, each map twice with swapped sides, on several cores.
 // dart run tool/compare.dart <variant> [against] [maps] [size] [land] [cores]
 // [first seed] [maxTurns] [other build times, e.g. carrier:30,cruiser:40]
+// [fog, map or all]
 // Variants: "normal", "hard" or names joined by "+": "plain" is hard without
 // carriers and air routes, "carrier8" adds one carrier for every 8 cities,
 // "wing6" gives it 6 fighters, "production60" builds faster, "only-destroyer"
@@ -109,6 +110,7 @@ _Result _play(
   int land,
   int max,
   RuleSet rules,
+  Sight sight,
 ) {
   var s = newGame(
     GameConfig(
@@ -117,6 +119,7 @@ _Result _play(
       height: h,
       landPercent: land,
       rules: rules,
+      sight: sight,
       efficiencies: [
         for (final n in names)
           Efficiency(production: _number(n.split('+'), 'production', 50)),
@@ -233,6 +236,7 @@ Future<void> main(List<String> args) async {
   final land = int.parse(arg(4, '35')), cores = int.parse(arg(5, '4'));
   final first = int.parse(arg(6, '0')), maxTurns = int.parse(arg(7, '400'));
   final changes = arg(8, '');
+  final sight = Sight.values.byName(arg(9, 'fog'));
   final watch = Stopwatch()..start();
   var next = first;
   var wins = 0, losses = 0, draws = 0, turns = 0;
@@ -247,7 +251,17 @@ Future<void> main(List<String> args) async {
       final results = await Isolate.run(() {
         final rules = _rules(changes);
         final a = _variant(names[0]), b = _variant(names[1]);
-        final one = _play(seed, [a, b], names, w, h, land, maxTurns, rules);
+        final one = _play(
+          seed,
+          [a, b],
+          names,
+          w,
+          h,
+          land,
+          maxTurns,
+          rules,
+          sight,
+        );
         final two = _play(
           seed,
           [b, a],
@@ -257,6 +271,7 @@ Future<void> main(List<String> args) async {
           land,
           maxTurns,
           rules,
+          sight,
         );
         return (one, two);
       });

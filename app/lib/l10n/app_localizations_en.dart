@@ -354,6 +354,30 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get sight => 'Sight';
+
+  @override
+  String get sightFog => 'Fog';
+
+  @override
+  String get sightMap => 'Known map';
+
+  @override
+  String get sightAll => 'Everything';
+
+  @override
+  String get sightFogHint =>
+      'You have to explore the map first. This is how the game is meant.';
+
+  @override
+  String get sightMapHint =>
+      'Everybody knows land and cities from the beginning. Units and captured cities are only seen close by.';
+
+  @override
+  String get sightAllHint =>
+      'Everybody sees everything except submarines and the inside of foreign cities.';
+
+  @override
   String get skipIdle => 'Skip empty turns';
 
   @override
@@ -416,6 +440,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get playOutHint =>
       'The computer can also take over your side and play to the end. Then you see in time lapse how it would have gone.';
+
+  @override
+  String get playOutOnline =>
+      'For this, your device fetches the game from the server. Afterwards you find the result among the saved games.';
 
   @override
   String get playingOut => 'The computer plays to the end …';

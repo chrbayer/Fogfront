@@ -45,6 +45,7 @@ Kennzeichnung:
 - Wer eine Stadt verliert, erfährt es immer. [A]
 - Ein Jäger direkt neben einer feindlichen Stadt sieht, was sie baut. [Am] Das Wissen bleibt als Stand jenes Zuges erhalten, bis die Stadt den Besitzer wechselt. An Bord eines Trägers klärt er nicht auf. [A]
 - U-Boote werden nur von Städten, Zerstörern, Kreuzern und U-Booten gesehen. [H]
+- Beim Anlegen wählbar, für alle Spieler gleich [A]: **Nebel** (Vorgabe, wie oben), **Karte bekannt** (Land und alle Städte mit Startbesitzer sind von Anfang an bekannt, Einheiten und spätere Eroberungen sieht man nur in Sichtweite) oder **Alles** (auch Einheiten und Stadtbesitzer sind immer zu sehen, nur U-Boote und das Innere fremder Städte bleiben verborgen). Meldungen und das Anhalten von Befehlen gibt es weiter nur für das, was in der Nähe geschieht.
 
 ## Einheiten [H]
 
@@ -154,7 +155,6 @@ Erweiterungen richten sich nach dem Handbuch. Eine eigene Panzer-Option für das
 Weitere Kandidaten:
 
 - Schiffsliste mit Namen, Ort und Schaden, Befehle für Gruppen (Amiga-Version)
-- beim Anlegen wählbar: normal, Karte bekannt, alles sichtbar
 - weitere Siegbedingungen (Hauptstadt, Prozentsatz der Städte)
 - Geländearten mit Kampf- und Bewegungseffekten
 - Stadteffizienz und Produktionsbremse

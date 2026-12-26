@@ -309,7 +309,7 @@ class _Actions extends StatelessWidget {
           l.sentry,
           () => controller.order(const Sentry()),
         ),
-      if (unit.order is! Explore)
+      if (unit.order is! Explore && controller.view.terrain.contains(null))
         action(
           Icons.explore_outlined,
           l.explore,

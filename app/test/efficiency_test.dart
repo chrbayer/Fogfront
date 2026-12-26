@@ -14,7 +14,7 @@ import 'helpers.dart';
 void main() {
   testWidgets('efficiencies are set before a game', (tester) async {
     tester.view
-      ..physicalSize = const Size(400, 1300)
+      ..physicalSize = const Size(400, 1600)
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final storage = MemoryStorage();

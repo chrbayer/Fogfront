@@ -18,6 +18,7 @@ class GameConfig {
     this.cities,
     this.rules = RuleSet.standard,
     this.skipIdle = true,
+    this.sight = Sight.fog,
     this.efficiencies = const [],
   });
 
@@ -34,6 +35,7 @@ class GameConfig {
 
   /// Whether turns are skipped while a player has no units to command.
   final bool skipIdle;
+  final Sight sight;
 
   /// By player; those without an entry are normal.
   final List<Efficiency> efficiencies;
@@ -88,9 +90,18 @@ GameState newGame(GameConfig config) {
       ],
       rng: rng,
       skipIdle: config.skipIdle,
+      sight: config.sight,
     );
     for (var i = 0; i < starts.length; i++) {
       state.cities[starts[i]]!.owner = i;
+    }
+    if (config.sight != Sight.fog) {
+      for (final p in state.players) {
+        p.explored.fillRange(0, grid.size, 1);
+        p.knownCities.addAll({
+          for (final c in state.cities.values) c.pos: c.owner,
+        });
+      }
     }
     updateKnowledge(state);
     state.history = [Frame.of(state)];

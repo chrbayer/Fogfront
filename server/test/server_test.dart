@@ -101,6 +101,7 @@ void main() {
     int? limit,
     String password = '',
     List<Efficiency> efficiencies = const [],
+    Sight sight = Sight.fog,
   }) => GameRequest(
     name: 'Anna',
     others: others,
@@ -111,6 +112,7 @@ void main() {
     limitSeconds: limit,
     password: password,
     efficiencies: efficiencies,
+    sight: sight,
   );
 
   Matcher refuses(ServerError error) =>
@@ -290,6 +292,48 @@ void main() {
     await ben.untilMyTurn();
     await anna.until(() => anna.connection.online && !anna.view.isMyTurn);
     expect(anna.view.ownCities[city]!.production, UnitType.fighter);
+  });
+
+  test('only the last human can take a game home', () async {
+    final (_, api) = await start();
+    final (anna, ben) = await pair(api);
+    await anna.playTurn();
+    for (final p in [anna, ben]) {
+      await expectLater(
+        api.takeHome(p.ticket),
+        refuses(ServerError.notAllowed),
+      );
+    }
+    await expectLater(
+      api.takeHome('x' * 32),
+      refuses(ServerError.unknownTicket),
+    );
+
+    // Alone against computers there is nobody to betray.
+    final cleo = Player(
+      api.server,
+      await api.create(
+        request(others: const [SeatKind.hard], sight: Sight.map),
+      ),
+    );
+    await cleo.until(() => cleo.info != null);
+    if (cleo.state == null) await api.start(cleo.ticket);
+    await cleo.untilMyTurn();
+    expect(cleo.view.terrain, isNot(contains(null)));
+    await cleo.playTurn();
+    await cleo.untilMyTurn();
+    final state = await api.takeHome(cleo.ticket);
+    expect(state.turn, cleo.view.turn);
+    expect(state.sight, Sight.map);
+    expect(state.history, isNotEmpty);
+    expect(state.unitsOf(0).map((u) => u.id), cleo.view.units.keys);
+    // It is still there and goes on.
+    expect(await cleo.connection.send(const Resign()), isNull);
+    await cleo.until(() => cleo.info!.status == GameStatus.finished);
+    await expectLater(
+      api.takeHome(cleo.ticket),
+      refuses(ServerError.notAllowed),
+    );
   });
 
   test('the review is only for finished games and survives restarts', () async {

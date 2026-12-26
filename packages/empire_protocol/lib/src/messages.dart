@@ -248,6 +248,7 @@ class GameRequest {
     required this.landPercent,
     required this.skipIdle,
     required this.limitSeconds,
+    this.sight = Sight.fog,
     this.efficiencies = const [],
     this.password = '',
   });
@@ -264,6 +265,8 @@ class GameRequest {
       landPercent: j['land'] as int,
       skipIdle: j['skipIdle'] as bool,
       limitSeconds: j['limit'] as int?,
+      // Apps from before 0.24.0 do not send it.
+      sight: Sight.values.byName(j['sight'] as String? ?? Sight.fog.name),
       efficiencies: [
         for (final e in j['efficiencies'] as List? ?? const [])
           Efficiency.fromJson(e as Map<String, dynamic>),
@@ -296,6 +299,7 @@ class GameRequest {
   final int landPercent;
   final bool skipIdle;
   final int? limitSeconds;
+  final Sight sight;
 
   /// By seat; those without an entry are normal.
   final List<Efficiency> efficiencies;
@@ -311,6 +315,7 @@ class GameRequest {
     'land': landPercent,
     'skipIdle': skipIdle,
     'limit': limitSeconds,
+    'sight': sight.name,
     'efficiencies': [for (final e in efficiencies) e.toJson()],
     'password': password,
   };
