@@ -495,6 +495,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Kim'), findsOneWidget);
     expect(find.text('Zug beginnen'), findsOneWidget);
-    expect(UnitType.values, hasLength(8));
+    expect(RuleSet.standard.types, hasLength(8));
   });
 }

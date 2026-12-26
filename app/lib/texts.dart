@@ -15,12 +15,19 @@ extension GameTexts on AppLocalizations {
     UnitType.cruiser => cruiser,
     UnitType.carrier => carrier,
     UnitType.battleship => battleship,
+    UnitType.tank => tank,
+    UnitType.bomber => bomber,
+    UnitType.airbase => airbase,
   };
 
   /// What is special about a unit.
-  String guideText(UnitType type) => switch (type) {
-    UnitType.army => guideArmy,
-    UnitType.fighter => guideFighter,
+  String guideText(UnitType type, RuleSet rules) => switch (type) {
+    UnitType.army => rules.has(UnitType.tank) ? guideArmyAdvanced : guideArmy,
+    UnitType.fighter =>
+      rules.has(UnitType.bomber) ? guideFighterAdvanced : guideFighter,
+    UnitType.tank => guideTank,
+    UnitType.bomber => guideBomber,
+    UnitType.airbase => guideAirbase,
     UnitType.destroyer => guideDestroyer,
     UnitType.submarine => guideSubmarine,
     UnitType.transport => guideTransport,
@@ -78,6 +85,7 @@ extension GameTexts on AppLocalizations {
     Violation.impassable => errImpassable,
     Violation.occupied => errOccupied,
     Violation.outOfRange => errOutOfRange,
+    Violation.wrongGround => violWrongGround,
     Violation.cannotAttack => errCannotAttack,
     _ => errOther,
   };
@@ -150,7 +158,17 @@ extension GameTexts on AppLocalizations {
   /// What [ground] does to armies, according to the rules.
   String groundEffect(Ground ground, RuleSet rules) {
     final effects = [
-      if (rules.moveCost(UnitType.army, ground) == null) groundBlocked,
+      if (rules.moveCost(UnitType.army, ground) == null)
+        groundBlocked
+      else if (rules.has(UnitType.tank))
+        if (rules.moveCost(UnitType.tank, ground) case final cost?)
+          ?(cost > 1 ? groundSlow : null)
+        else
+          groundNoTanks,
+      if (rules.has(UnitType.tank) &&
+          rules.hasCover(UnitType.tank, UnitType.army, ground))
+        groundCoverTanks,
+      if (rules.has(UnitType.airbase) && rules.canSettleOn(ground)) groundBase,
       if (rules.hasCover(UnitType.fighter, UnitType.army, ground)) groundCover,
     ];
     return effects.isEmpty ? groundPlain : effects.join(' ');

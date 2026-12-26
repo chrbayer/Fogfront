@@ -4,7 +4,8 @@ import 'package:empire_app/main.dart';
 import 'package:empire_app/map/map_view.dart';
 import 'package:empire_app/online/online_store.dart';
 import 'package:empire_app/screens/fight_replay.dart';
-import 'package:empire_app/screens/unit_guide.dart';
+import 'package:empire_app/screens/manual_screen.dart';
+import 'package:empire_app/screens/unit_details.dart';
 import 'package:empire_app/session/game_session.dart';
 import 'package:empire_app/session/save_store.dart';
 import 'package:empire_app/texts.dart' show positionOf;
@@ -308,7 +309,7 @@ void main() {
     await _close(tester);
   });
 
-  testWidgets('the guide tells who can attack armies', (tester) async {
+  testWidgets('the manual tells who can attack armies', (tester) async {
     tester.view
       ..physicalSize = const Size(360, 1400)
       ..devicePixelRatio = 1;
@@ -326,17 +327,27 @@ void main() {
     final (game, _) = _war();
     updateKnowledge(game);
     final context = tester.element(find.text('Neues Spiel'));
-    UnitGuide.open(context, viewFor(game, 0), first: UnitType.cruiser);
+    ManualScreen.open(context, view: viewFor(game, 0), unit: UnitType.cruiser);
     await tester.pumpAndSettle();
-    expect(find.text('35 Züge'), findsOneWidget);
+    // Unfolded right there, without looking for it.
+    expect(find.text('35 Züge').hitTestable(), findsOneWidget);
     expect(tester.takeException(), isNull);
     Table table() => tester.widget<Table>(find.byType(Table));
     String cell(int row, int column) =>
         ((table().children[row].children[column] as Padding).child! as Text)
             .data!;
     expect(cell(1, 1), '99 %');
-    await tester.tap(find.byTooltip('Zerstörer'));
-    await tester.pumpAndSettle();
+    Future<void> tap(String unit) async {
+      final tile = find.widgetWithText(UnitDetails, unit).first;
+      await tester.ensureVisible(tile);
+      await tester.pumpAndSettle();
+      await tester.tapAt(tester.getTopLeft(tile) + const Offset(100, 24));
+      await tester.pumpAndSettle();
+    }
+
+    await tap('Kreuzer');
+    expect(find.byType(Table), findsNothing);
+    await tap('Zerstörer');
     expect(cell(1, 1), '–');
     expect(find.text('24 Züge'), findsOneWidget);
     expect(tester.takeException(), isNull);

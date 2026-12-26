@@ -521,6 +521,24 @@ class GameController extends ChangeNotifier {
     selectNext();
   }
 
+  /// Whether the selected troops can become an air base right here.
+  bool get canSettle {
+    final u = selected;
+    return u != null &&
+        view.isMyTurn &&
+        view.rules[u.type].canSettle &&
+        view.rules.has(UnitType.airbase) &&
+        u.host == null &&
+        u.movesLeft >= view.rules.speed(u.type, u.hp) &&
+        !view.knownCities.containsKey(u.pos) &&
+        view.rules.canSettleOn(view.groundAt(u.pos));
+  }
+
+  Future<void> settle() async {
+    final u = selected;
+    if (u != null && await send(BuildAirbase(u.id))) _advanceSoon();
+  }
+
   Future<void> disband() async {
     final u = selected;
     if (u != null && await send(Disband(u.id))) _advanceSoon();
@@ -568,31 +586,45 @@ class GameController extends ChangeNotifier {
     final u = selected;
     return u != null &&
         u.order is! Loading &&
-        view.rules[u.type].hosts != null &&
+        view.rules[u.type].hosts.isNotEmpty &&
+        view.rules[u.type].speed > 0 &&
         _roomOn(u) > 0;
   }
 
-  int _roomOn(Unit host) => math.max(
-    0,
-    view.rules.capacity(host.type, host.hp) - cargoOf(host).length,
-  );
+  /// Those of [units] that find room on [host], one after another.
+  List<Unit> _fitting(Unit host, Iterable<Unit> units) {
+    var room = _roomOn(host);
+    return [
+      for (final u in units)
+        if (view.rules[u.type].weight <= room)
+          _taking(u, () => room -= view.rules[u.type].weight),
+    ];
+  }
+
+  static Unit _taking(Unit u, void Function() then) {
+    then();
+    return u;
+  }
+
+  /// Room taken up on [host].
+  int loadOf(Unit host) => view.routes.loadOf(host);
+
+  int _roomOn(Unit host) =>
+      math.max(0, view.rules.capacity(host.type, host.hp) - loadOf(host));
 
   /// How many units go aboard by themselves when [ship] leaves its city.
   int boardingOnDeparture(Unit ship) {
     final waits = ship.order == null || ship.order is GoTo;
-    if (!view.autoCargo ||
-        !waits ||
-        view.rules[ship.type].hosts != UnitType.army) {
+    if (!view.autoCargo || !waits || !view.rules.carriesTroops(ship.type)) {
       return 0;
     }
-    final idle = loadable(ship).where((u) => !u.stays).length;
-    return math.min(idle, _roomOn(ship));
+    return _fitting(ship, loadable(ship).where((u) => !u.stays)).length;
   }
 
   Future<void> loadAll() async {
     final host = selected;
     if (host == null) return;
-    for (final u in loadable(host).take(_roomOn(host))) {
+    for (final u in _fitting(host, loadable(host))) {
       await send(Board(u.id, host.id));
     }
   }

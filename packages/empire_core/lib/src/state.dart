@@ -535,6 +535,10 @@ class GameState {
 
   int capacityOf(Unit host) => rules.capacity(host.type, host.hp);
 
+  /// Room taken up on [host].
+  int loadOf(Unit host) =>
+      cargoOf(host).fold(0, (sum, u) => sum + statsOf(u).weight);
+
   /// Fields where [player] has an enemy in sight right now.
   Set<int> contactsOf(int player) => {
     for (final e in players[player].sightings.entries)
@@ -543,8 +547,8 @@ class GameState {
 
   bool canHost(Unit host, Unit guest) =>
       host.owner == guest.owner &&
-      statsOf(host).hosts == guest.type &&
-      cargoOf(host).length < capacityOf(host);
+      rules.canCarry(host.type, guest.type) &&
+      loadOf(host) + statsOf(guest).weight <= capacityOf(host);
 
   bool isCoastal(int pos) =>
       grid.neighbors(pos).any((n) => terrain[n] == Terrain.sea);

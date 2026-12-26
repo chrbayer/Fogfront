@@ -1144,9 +1144,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get inCity => 'In einer Stadt';
 
   @override
-  String get unitGuide => 'Einheitenkunde';
-
-  @override
   String get settings => 'Einstellungen';
 
   @override
@@ -1510,7 +1507,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get manualFightsText =>
-      'Wer auf das Feld eines Gegners zieht, greift ihn an. Gekämpft wird in Runden, bis einer zerstört ist. In jeder Runde trifft entweder der Angreifer oder der Verteidiger, meistens mit 50 %.\n\nNur Armeen erobern Städte. Jeder Versuch gelingt mit 50 %, und die Armee ist danach in jedem Fall verbraucht. Schick also am besten mehrere.\n\nStehen Gegner oder fremde Städte neben der gewählten Einheit, zeigt die Karte die Siegchance. Sie gilt gegen einen unbeschädigten Gegner und lässt sich in den Einstellungen abschalten.\n\nSchäden bleiben, bis sie in einer Stadt repariert sind.\n\nAuf einem Feld steht am Ende des Zuges nur eine Einheit, außer in Städten und an Bord von Schiffen.\n\nWer gegen wen gut ist, zeigt die Einheitenkunde.';
+      'Wer auf das Feld eines Gegners zieht, greift ihn an. Gekämpft wird in Runden, bis einer zerstört ist. In jeder Runde trifft entweder der Angreifer oder der Verteidiger, meistens mit 50 %.\n\nNur Armeen erobern Städte. Jeder Versuch gelingt mit 50 %, und die Armee ist danach in jedem Fall verbraucht. Schick also am besten mehrere.\n\nStehen Gegner oder fremde Städte neben der gewählten Einheit, zeigt die Karte die Siegchance. Sie gilt gegen einen unbeschädigten Gegner und lässt sich in den Einstellungen abschalten.\n\nSchäden bleiben, bis sie in einer Stadt repariert sind.\n\nAuf einem Feld steht am Ende des Zuges nur eine Einheit, außer in Städten und an Bord von Schiffen.\n\nWer gegen wen gut ist, steht unter „Einheiten“.';
 
   @override
   String get manualSubmarines =>
@@ -1586,7 +1583,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get rulesAdvancedHint =>
-      'In Arbeit: Bisher unterscheidet sich nur das Gelände. Neue Einheiten und Städte folgen, und Regeln können sich noch ändern.';
+      'In Arbeit: Gelände, Panzer, Bomber und Fliegerhorste sind da. Unterschiedlich gute Städte folgen, und Regeln können sich noch ändern.';
 
   @override
   String get manualGround => 'Gelände';
@@ -1620,7 +1617,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get groundPeak => 'Gipfel';
 
   @override
-  String get groundPlain => 'Keine Besonderheiten für Armeen.';
+  String get groundPlain => 'Keine Besonderheiten.';
 
   @override
   String get groundBlocked => 'Für Armeen unpassierbar.';
@@ -1628,4 +1625,82 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get groundCover =>
       'Deckung gegen Flugzeuge: Sie treffen Landeinheiten hier nur zu 33 statt 50 %.';
+
+  @override
+  String get tank => 'Panzer';
+
+  @override
+  String get bomber => 'Bomber';
+
+  @override
+  String get airbase => 'Fliegerhorst';
+
+  @override
+  String guideSummary(int speed, int hp, int damage) {
+    return 'Bewegung $speed · Trefferpunkte $hp · Schaden $damage';
+  }
+
+  @override
+  String guideAnyNumber(String unit) {
+    return 'beliebig viele: $unit';
+  }
+
+  @override
+  String guestsOf(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n Flugzeuge',
+      one: '1 Flugzeug',
+      zero: 'leer',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get guideArmyAdvanced =>
+      'Billig und überall zu gebrauchen, nur Gipfel sind ihr zu steil. Erobert Städte und wird dabei immer verbraucht. Auf Ebene und Wüste kann sie zum Fliegerhorst werden.';
+
+  @override
+  String get guideFighterAdvanced =>
+      'Schnell, muss aber nach 3 Zügen in einer Stadt, auf einem Träger oder einem Fliegerhorst landen. Bombern in der Luft überlegen. Bombardiert feindliche Städte und sieht daneben, was sie bauen.';
+
+  @override
+  String get guideTank =>
+      'Doppelt so schnell und zäh wie eine Armee, aber nur auf Ebenen. Anderes Gelände kostet ihn 2 Bewegungen, Sumpf und Gebirge sind gesperrt. Erobert Städte zu 75 % und wird dabei verbraucht. Bleibt er dabei unbeschädigt, steht danach eine Armee in der Stadt. Braucht auf einem Transporter 2 Plätze.';
+
+  @override
+  String get guideBomber =>
+      'Fliegt langsamer als ein Jäger, aber doppelt so lange. Trifft hart und ist damit auch für Schiffe gefährlich. Bombardiert feindliche Städte. Gegen Jäger zieht er den Kürzeren. Passt nicht auf Träger.';
+
+  @override
+  String get guideAirbase =>
+      'Entsteht aus einer Armee oder einem Panzer, auf Ebene oder Wüste. Bewegt sich nicht. Beliebig viele Jäger und Bomber landen und tanken hier. Fällt er, sind sie mit verloren.';
+
+  @override
+  String get buildAirbase => 'Fliegerhorst bauen';
+
+  @override
+  String get buildAirbaseQuestion =>
+      'Die Einheit wird hier zu einem festen Landeplatz für Jäger und Bomber. Das lässt sich nicht rückgängig machen.';
+
+  @override
+  String get violWrongGround => 'Hier lässt sich kein Fliegerhorst bauen.';
+
+  @override
+  String get groundSlow => 'Kostet Panzer 2 Bewegungen.';
+
+  @override
+  String get groundNoTanks => 'Für Panzer gesperrt.';
+
+  @override
+  String get groundCoverTanks =>
+      'Deckung gegen Panzer: Sie treffen Landeinheiten hier nur zu 33 statt 50 %.';
+
+  @override
+  String get groundBase => 'Hier kann ein Fliegerhorst entstehen.';
+
+  @override
+  String get manualAdvancedAir =>
+      'Bomber fliegen langsamer, aber weiter als Jäger. Im Luftkampf treffen sie Jäger nur zu 33 %.\n\nEin Fliegerhorst gibt beiden einen Landeplatz fern deiner Städte. Wähle dazu eine Armee oder einen Panzer auf Ebene oder Wüste und tippe auf „Fliegerhorst bauen“. Das braucht den ganzen Zug der Einheit.';
 }

@@ -835,7 +835,6 @@
   "unitsResting": "Holding position",
   "unitsNone": "You have no units yet.",
   "inCity": "In a city",
-  "unitGuide": "Unit guide",
   "settings": "Settings",
   "showOverview": "Overview map",
   "showOverviewHint": "Shows the whole map in the lower right corner. Tap it to go there.",
@@ -1011,7 +1010,7 @@
   "manualRepeat": "If a city builds the same again, it takes about a sixth less time.",
   "manualHome": "“Go home” sends fighters to your nearest city or to a carrier.",
   "manualFights": "Combat",
-  "manualFightsText": "Whoever moves onto the field of an enemy attacks. A fight goes on in rounds until one of them is destroyed. In each round either the attacker or the defender hits, usually with 50%.\n\nOnly armies capture cities. Each attempt succeeds with 50%, and the army is used up either way. So better send several.\n\nIf enemies or foreign cities are next to the selected unit, the map shows the chance of winning. It assumes an undamaged enemy and can be switched off in the settings.\n\nDamage stays until it is repaired in a city.\n\nAt the end of a turn there is only one unit on a field, except in cities and aboard ships.\n\nThe unit guide shows who is good against whom.",
+  "manualFightsText": "Whoever moves onto the field of an enemy attacks. A fight goes on in rounds until one of them is destroyed. In each round either the attacker or the defender hits, usually with 50%.\n\nOnly armies capture cities. Each attempt succeeds with 50%, and the army is used up either way. So better send several.\n\nIf enemies or foreign cities are next to the selected unit, the map shows the chance of winning. It assumes an undamaged enemy and can be switched off in the settings.\n\nDamage stays until it is repaired in a city.\n\nAt the end of a turn there is only one unit on a field, except in cities and aboard ships.\n\n“Units” shows who is good against whom.",
   "manualSubmarines": "Only cities, destroyers, cruisers and other submarines see submarines. They hit hard but defend themselves badly.\n\nCarriers hold up to 8 fighters. When attacking, they fight with half their strength only.",
   "manualSightText": "When setting up a game, you choose what everybody sees:\n\nFog: the map is dark at first and uncovered by moving. You see enemies only right next to your units and cities. Whoever was there before stays as a faint last sighting.\n\nKnown map: everybody knows land and cities from the beginning. Units and captured cities are only seen close by.\n\nEverything: everybody sees everything except submarines and the inside of foreign cities.",
   "manualReach": "From red fields a fighter cannot return. The yellow line shows how far it can fly and still get back.",
@@ -1038,7 +1037,7 @@
     }
   },
   "rulesAdvanced": "Advanced",
-  "rulesAdvancedHint": "In progress: so far only the ground is different. New units and cities will follow, and rules may still change.",
+  "rulesAdvancedHint": "In progress: ground, tanks, bombers and air bases are there. Cities of different quality will follow, and rules may still change.",
   "manualGround": "Ground",
   "manualGroundText": "Land is not alike everywhere. During a game, tap an empty field to see what applies there. If a unit is selected, touch and hold the field.\n\nCover counts for whoever is attacked. Cities always lie on plains.",
   "groundClear": "Plain",
@@ -1049,7 +1048,53 @@
   "groundDesert": "Desert",
   "groundMountain": "Mountains",
   "groundPeak": "Peak",
-  "groundPlain": "Nothing special for armies.",
+  "groundPlain": "Nothing special.",
   "groundBlocked": "Impassable for armies.",
-  "groundCover": "Cover against aircraft: they hit land units here with only 33% instead of 50%."
+  "groundCover": "Cover against aircraft: they hit land units here with only 33% instead of 50%.",
+  "tank": "Tank",
+  "bomber": "Bomber",
+  "airbase": "Air base",
+  "guideSummary": "Moves {speed} · Hit points {hp} · Damage {damage}",
+  "guideAnyNumber": "any number: {unit}",
+  "guestsOf": "{n, plural, =0{empty} =1{1 aircraft} other{{n} aircraft}}",
+  "guideArmyAdvanced": "Cheap and useful everywhere, only peaks are too steep. Captures cities and is always used up doing so. On plains and in deserts it can become an air base.",
+  "guideFighterAdvanced": "Fast, but must land in a city, on a carrier or at an air base after 3 turns. Superior to bombers in the air. Bombs enemy cities and sees what they build from next to them.",
+  "guideTank": "Twice as fast and tough as an army, but only on plains. Other ground takes it 2 moves, swamps and mountains are closed to it. Captures cities with 75% and is used up doing so. If it stays undamaged, an army remains in the city. Takes 2 places on a transport.",
+  "guideBomber": "Slower than a fighter, but stays in the air twice as long. Hits hard, which makes it dangerous even for ships. Bombs enemy cities. Comes off worse against fighters. Does not fit on carriers.",
+  "guideAirbase": "Made from an army or a tank, on plains or in deserts. Does not move. Any number of fighters and bombers land and refuel here. If it falls, they are lost with it.",
+  "buildAirbase": "Build air base",
+  "buildAirbaseQuestion": "The unit becomes a fixed place for fighters and bombers to land. This cannot be undone.",
+  "violWrongGround": "No air base can be built here.",
+  "groundSlow": "Takes tanks 2 moves.",
+  "groundNoTanks": "Closed to tanks.",
+  "groundCoverTanks": "Cover against tanks: they hit land units here with only 33% instead of 50%.",
+  "groundBase": "An air base can be built here.",
+  "manualAdvancedAir": "Bombers are slower than fighters but fly further. In the air they hit fighters with only 33%.\n\nAn air base gives both a place to land far away from your cities. Select an army or a tank on plains or in a desert and tap “Build air base”. It takes the whole turn of the unit.",
+  "@guideSummary": {
+    "placeholders": {
+      "speed": {
+        "type": "int"
+      },
+      "hp": {
+        "type": "int"
+      },
+      "damage": {
+        "type": "int"
+      }
+    }
+  },
+  "@guideAnyNumber": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "@guestsOf": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  }
 }

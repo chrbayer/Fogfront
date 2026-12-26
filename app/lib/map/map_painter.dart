@@ -124,7 +124,8 @@ class MapPainter extends CustomPainter {
     for (final u in view.units.values) {
       garrison.update(u.pos, (n) => n + 1, ifAbsent: () => 1);
       if (u.host != null) {
-        cargo.update(u.host!, (n) => n + 1, ifAbsent: () => 1);
+        final weight = view.rules[u.type].weight;
+        cargo.update(u.host!, (n) => n + weight, ifAbsent: () => weight);
         continue;
       }
       if (top[u.pos] == null || u.id == selected?.id) top[u.pos] = u;
@@ -186,7 +187,8 @@ class MapPainter extends CustomPainter {
       // Inside a city only the active unit is drawn.
       if (view.ownCities.containsKey(u.pos) && !isSelected) continue;
       final area = placeOf(u);
-      final tired = u.movesLeft == 0 && view.isMyTurn;
+      final tired =
+          u.movesLeft == 0 && view.isMyTurn && view.rules[u.type].speed > 0;
       paintUnitBadge(
         canvas,
         u.type,
@@ -202,7 +204,9 @@ class MapPainter extends CustomPainter {
           () => _badge(
             canvas,
             area.bottomRight - Offset(0, t * 0.12),
-            '$n/${view.rules.capacity(u.type, u.hp)}',
+            view.rules[u.type].capacity > 50
+                ? '$n'
+                : '$n/${view.rules.capacity(u.type, u.hp)}',
             Colors.black87,
           ),
         );

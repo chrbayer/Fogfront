@@ -13,6 +13,11 @@ enum UnitType {
   cruiser,
   carrier,
   battleship,
+  tank,
+  bomber,
+
+  /// Built from troops on the spot, not in a city.
+  airbase,
 }
 
 /// How well a player builds and fights, in percent. Original handicap: 50 is
@@ -48,7 +53,7 @@ class UnitStats {
     this.defense = 100,
     this.shelledDefense,
     this.fuel,
-    this.hosts,
+    this.hosts = const {},
     this.capacity = 0,
     this.stealth = false,
     this.detectsStealth = false,
@@ -57,6 +62,9 @@ class UnitStats {
     this.bombsCities = false,
     this.scoutsCities = false,
     this.wheels = false,
+    this.weight = 1,
+    this.dogfights = false,
+    this.canSettle = false,
   });
 
   final Domain domain;
@@ -78,9 +86,18 @@ class UnitStats {
   /// Turns a unit can stay in the air, or null if it needs no fuel.
   final int? fuel;
 
-  /// The unit type this unit can carry.
-  final UnitType? hosts;
+  /// The unit types this unit can carry.
+  final Set<UnitType> hosts;
+
+  /// Room for them. Everybody takes up as much as their [weight].
   final int capacity;
+  final int weight;
+
+  /// Whether it is good at fighting other aircraft.
+  final bool dogfights;
+
+  /// Whether an air base can be made of it.
+  final bool canSettle;
 
   /// Only seen by cities and units that detect stealth.
   final bool stealth;
@@ -117,6 +134,7 @@ class RuleSet {
     this.explores = true,
     this.usesGround = false,
     this.coverHitChance = 33,
+    this.clumsyHitChance = 33,
     this.inProgress = false,
   });
 
@@ -148,12 +166,28 @@ class RuleSet {
   /// Chance to hit somebody who finds cover, in percent.
   final int coverHitChance;
 
+  /// Chance of slow aircraft to hit a fighter, in percent.
+  final int clumsyHitChance;
+
   /// Whether something is still missing. Such rules may change any time.
   final bool inProgress;
 
-  /// All types that exist in these rules.
-  Iterable<UnitType> get types => UnitType.values.where(units.containsKey);
+  /// All types that exist in these rules: troops, aircraft, then ships.
+  Iterable<UnitType> get types => units.keys;
   bool has(UnitType type) => units.containsKey(type);
+
+  /// What cities can build.
+  Iterable<UnitType> get buildable => types.where((t) => t != UnitType.airbase);
+
+  bool canCarry(UnitType host, UnitType guest) =>
+      this[host].hosts.contains(guest);
+
+  /// Whether it takes troops across the sea.
+  bool carriesTroops(UnitType type) => canCarry(type, UnitType.army);
+
+  /// Whether an air base can be built on this kind of land.
+  bool canSettleOn(Ground ground) =>
+      ground == Ground.clear || ground == Ground.desert;
 
   UnitStats operator [](UnitType type) => units[type]!;
 
@@ -215,6 +249,10 @@ class RuleSet {
         ? shipVersusAirHitChance
         : hasCover(attacker, defender, ground)
         ? coverHitChance
+        : _outflies(defender, attacker)
+        ? clumsyHitChance
+        : _outflies(attacker, defender)
+        ? 100 - clumsyHitChance
         : hitChance,
     attack * this[attacker].attack,
     defense * _defense(attacker, defender),
@@ -243,6 +281,10 @@ class RuleSet {
         (high || ground == Ground.river || ground == Ground.swamp);
   }
 
+  /// Fighters have the better of other aircraft.
+  bool _outflies(UnitType a, UnitType b) =>
+      this[a].dogfights && this[b].domain == Domain.air && !this[b].dogfights;
+
   int _defense(UnitType attacker, UnitType defender) {
     final stats = this[defender];
     final shelled = this[attacker].domain == Domain.sea;
@@ -252,6 +294,18 @@ class RuleSet {
   // Only the efficiency of the attacker counts against a city.
   int captureChanceFor(int combat) =>
       _weigh(captureChance, combat, Efficiency.normal);
+
+  /// Chance from 0 to 1 that [type] with [hp] takes a city. It goes on until
+  /// it has hit once or is destroyed.
+  double winCityChance(UnitType type, int hp, int combat) {
+    final miss = 1 - captureChanceFor(combat) / 100;
+    var lost = 1.0;
+    for (var i = 0; i < hp; i++) {
+      lost *= miss;
+    }
+    return 1 - lost;
+  }
+
   int bombChanceFor(int combat) =>
       _weigh(bombChance, combat, Efficiency.normal);
 
@@ -314,7 +368,7 @@ class RuleSet {
     damage: 1,
     attack: 50,
     defense: 50,
-    hosts: UnitType.army,
+    hosts: {UnitType.army, UnitType.tank},
     capacity: 6,
   );
   static const _cruiser = UnitStats(
@@ -333,7 +387,7 @@ class RuleSet {
     hp: 8,
     damage: 1,
     attack: 50,
-    hosts: UnitType.fighter,
+    hosts: {UnitType.fighter},
     capacity: 8,
   );
   static const _battleship = UnitStats(
@@ -374,14 +428,65 @@ class RuleSet {
     },
   );
 
-  /// Land is no longer all alike. Units and cities of their own will follow.
+  /// Land is no longer all alike, and there are tanks, bombers and air bases.
+  /// Cities of different quality will follow.
   static const advanced = RuleSet(
     id: 'advanced-0',
     usesGround: true,
     inProgress: true,
     units: {
-      UnitType.army: _army,
-      UnitType.fighter: _fighter,
+      UnitType.army: UnitStats(
+        domain: Domain.land,
+        buildTime: 6,
+        speed: 1,
+        hp: 1,
+        damage: 1,
+        capturesCities: true,
+        shelledDefense: 50,
+        canSettle: true,
+      ),
+      UnitType.tank: UnitStats(
+        domain: Domain.land,
+        buildTime: 12,
+        speed: 2,
+        hp: 2,
+        damage: 1,
+        capturesCities: true,
+        shelledDefense: 50,
+        wheels: true,
+        weight: 2,
+        canSettle: true,
+      ),
+      UnitType.fighter: UnitStats(
+        domain: Domain.air,
+        buildTime: 12,
+        speed: 6,
+        hp: 1,
+        damage: 1,
+        fuel: 3,
+        bombsCities: true,
+        scoutsCities: true,
+        dogfights: true,
+      ),
+      UnitType.bomber: UnitStats(
+        domain: Domain.air,
+        buildTime: 12,
+        speed: 4,
+        hp: 1,
+        damage: 2,
+        fuel: 6,
+        bombsCities: true,
+        scoutsCities: true,
+      ),
+      UnitType.airbase: UnitStats(
+        domain: Domain.land,
+        buildTime: 6,
+        speed: 0,
+        hp: 1,
+        damage: 1,
+        hosts: {UnitType.fighter, UnitType.bomber},
+        capacity: 99,
+      ),
       UnitType.destroyer: _destroyer,
       UnitType.submarine: _submarine,
       UnitType.transport: _transport,

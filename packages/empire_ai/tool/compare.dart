@@ -54,6 +54,8 @@ Strategy _variant(String name) {
     ),
     airWing: number('wing', 4),
     airRoutes: !parts.contains('plain'),
+    tankShare: number('tanks', _hard.tankShare),
+    citiesPerBomber: number('bomber', _hard.citiesPerBomber),
   );
 }
 

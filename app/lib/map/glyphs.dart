@@ -118,6 +118,38 @@ final Map<UnitType, _Glyph> _glyphs = {
         'M6 15.8 H7.4 V16.8 H6 Z M9 15.8 H10.4 V16.8 H9 Z '
         'M12 15.8 H13.4 V16.8 H12 Z M15 15.8 H16.4 V16.8 H15 Z',
   ),
+  // Tank from the side.
+  UnitType.tank: _Glyph(
+    'M3.4 13.2 H20.4 Q22.8 13.4 22.8 16 Q22.6 19.4 19.4 19.6 H5 '
+        'Q1.6 19.4 1.4 16.2 Q1.4 13.6 3.4 13.2 Z '
+        'M5 12.8 L6.2 10.6 H18.8 L20.4 12.8 Z '
+        'M7.6 10.4 L8.4 6.8 Q8.7 5.8 9.8 5.8 H14.4 Q15.5 5.8 15.8 6.8 '
+        'L16.4 10.4 Z M15.6 7 H23.2 V8.5 H15.9 Z M10 5.6 V4.6 H13 V5.6 Z',
+    'M3.6 14.6 H20.6 V15.2 H3.6 Z '
+        'M4.6 16.4 H6.4 V18.2 H4.6 Z M8 16.4 H9.8 V18.2 H8 Z '
+        'M11.3 16.4 H13.1 V18.2 H11.3 Z M14.6 16.4 H16.4 V18.2 H14.6 Z '
+        'M18 16.4 H19.8 V18.2 H18 Z M9.4 7.6 H13.6 V8.3 H9.4 Z',
+  ),
+  // Long straight wings with four engines, from above.
+  UnitType.bomber: _Glyph(
+    'M12 0.8 Q13.7 1.6 13.7 4.4 V8 H22.8 Q23.8 8.6 23.4 10.4 L13.7 12.6 '
+        'L13.2 18.6 L17.2 20.2 V21.8 L12.7 21.6 L12 23.2 L11.3 21.6 '
+        'L6.8 21.8 V20.2 L10.8 18.6 L10.3 12.6 L0.6 10.4 Q0.2 8.6 1.2 8 '
+        'H10.3 V4.4 Q10.3 1.6 12 0.8 Z '
+        'M4 5.8 H5.8 V8.4 H4 Z M7.2 5.8 H9 V8.4 H7.2 Z '
+        'M15 5.8 H16.8 V8.4 H15 Z M18.2 5.8 H20 V8.4 H18.2 Z',
+    'M11.2 3 H12.8 V5.2 H11.2 Z M3.6 9.2 H9.2 V9.9 H3.6 Z '
+        'M14.8 9.2 H20.4 V9.9 H14.8 Z M11.6 13 H12.4 V17.6 H11.6 Z',
+  ),
+  // Hangar with a wind sock, in front of it the runway.
+  UnitType.airbase: _Glyph(
+    'M2 15 V10.4 Q2.2 5.4 8 5.2 Q13.8 5.4 14 10.4 V15 Z '
+        'M17.4 15 V3.4 H18.2 V15 Z M18.2 3.6 L23 4.8 V6.6 L18.2 7.8 Z '
+        'M1.2 16.6 H22.8 L23.6 20.8 H0.4 Z',
+    'M4.4 15 V11.4 Q4.6 8.4 8 8.2 Q11.4 8.4 11.6 11.4 V15 Z '
+        'M3.4 18.3 H7 V19.1 H3.4 Z M10.2 18.3 H13.8 V19.1 H10.2 Z '
+        'M17 18.3 H20.6 V19.1 H17 Z',
+  ),
   // Heavy, with two large towers ahead and one behind.
   UnitType.battleship: _Glyph(
     'M0.6 13 H17.6 L23.4 11.8 Q22.6 17.4 20.4 19 H3.6 Q1.2 17.4 0.6 13 Z '

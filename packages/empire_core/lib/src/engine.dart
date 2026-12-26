@@ -138,8 +138,9 @@ class _Engine {
               _reject(Violation.invalidTarget);
             }
           case Loading():
-            if (rules[u.type].hosts == null ||
-                s.cargoOf(u).length >= s.capacityOf(u)) {
+            if (rules[u.type].hosts.isEmpty ||
+                rules[u.type].speed == 0 ||
+                s.loadOf(u) >= s.capacityOf(u)) {
               _reject(Violation.cannotBoard);
             }
           case Escort(:final ship):
@@ -171,9 +172,32 @@ class _Engine {
         _lose(_ownUnit(player, unit), LossReason.disbanded);
         look();
         _runEscorts(player);
+      case BuildAirbase(:final unit):
+        final u = _ownUnit(player, unit);
+        if (!rules[u.type].canSettle || !rules.has(UnitType.airbase)) {
+          _reject(Violation.cannotBoard);
+        }
+        if (u.host != null ||
+            s.cities.containsKey(u.pos) ||
+            !rules.canSettleOn(s.groundAt(u.pos))) {
+          _reject(Violation.wrongGround);
+        }
+        if (u.movesLeft < s.speedOf(u)) _reject(Violation.noMovesLeft);
+        s.units[u.id] = Unit(
+          id: u.id,
+          owner: player,
+          type: UnitType.airbase,
+          pos: u.pos,
+          hp: rules[UnitType.airbase].hp,
+          movesLeft: 0,
+        );
+        _tell(player, UnitBuilt(u.id, UnitType.airbase, u.pos));
+        look();
       case SetProduction(:final city, :final type):
         final c = _ownCity(player, city);
-        if (type != null && !rules.has(type)) _reject(Violation.invalidTarget);
+        if (type != null && !rules.buildable.contains(type)) {
+          _reject(Violation.invalidTarget);
+        }
         if (type != null &&
             rules[type].domain == Domain.sea &&
             !s.isCoastal(city)) {
@@ -327,7 +351,7 @@ class _Engine {
   /// Whether troops go aboard and ashore without being told. On patrol the
   /// same ones would travel back and forth forever.
   bool _loadsAlone(Unit u) =>
-      rules[u.type].hosts == UnitType.army &&
+      rules.carriesTroops(u.type) &&
       u.owner != withoutCargo &&
       s.players[u.owner].autoCargo &&
       (u.order == null || u.order is GoTo || u.order is GoHome);
@@ -468,7 +492,13 @@ class _Engine {
     att.movesLeft--;
     var result = CityAttackResult.repelled;
     if (stats.capturesCities) {
-      if (s.rng.chance(rules.captureChanceFor(_combat(att)))) {
+      final whole = att.hp == stats.hp;
+      var won = false;
+      while (!won && att.hp > 0) {
+        won = s.rng.chance(rules.captureChanceFor(_combat(att)));
+        if (!won) att.hp--;
+      }
+      if (won) {
         result = CityAttackResult.captured;
         for (final u in s.unitsAt(city.pos).toList()) {
           _lose(u, LossReason.lostInCity);
@@ -488,8 +518,22 @@ class _Engine {
           s.players[previous].knownCities[city.pos] = att.owner;
         }
       }
-      // Win or lose, the attacking army is used up.
+      // Win or lose, the attackers are used up.
+      final intact = won && whole && att.hp == stats.hp;
       _destroy(att);
+      // The crew of a tank without a scratch stays as an army.
+      if (intact && stats.wheels) {
+        final id =
+            s.players[att.owner].nextUnit++ * GameState.maxPlayers + att.owner;
+        s.units[id] = Unit(
+          id: id,
+          owner: att.owner,
+          type: UnitType.army,
+          pos: city.pos,
+          hp: rules[UnitType.army].hp,
+          movesLeft: 0,
+        );
+      }
     } else if (s.rng.chance(rules.bombChanceFor(_combat(att)))) {
       final targets = s.unitsAt(city.pos).toList();
       if (targets.isNotEmpty && s.rng.chance(rules.bombHitsUnitChance)) {
@@ -526,7 +570,10 @@ class _Engine {
 
   /// A damaged ship cannot keep everyone. In a city they just go ashore.
   void _dropExcess(Unit ship) {
-    for (final c in s.cargoOf(ship).skip(s.capacityOf(ship)).toList()) {
+    var room = s.capacityOf(ship);
+    for (final c in s.cargoOf(ship).toList()) {
+      room -= rules[c.type].weight;
+      if (room >= 0) continue;
       if (s.cities.containsKey(ship.pos)) {
         c.host = null;
       } else {
@@ -596,7 +643,7 @@ class _Engine {
       }
       u.host = ship.id;
     }
-    if (ship.order is Loading && s.cargoOf(ship).length >= s.capacityOf(ship)) {
+    if (ship.order is Loading && s.loadOf(ship) >= s.capacityOf(ship)) {
       _halt(ship, HaltReason.loaded);
     }
   }
@@ -932,7 +979,7 @@ class _Engine {
     if (c.progress < time) return;
     final stats = rules[type];
     final to = switch (c.airRoute) {
-      final route? when type == UnitType.fighter => route,
+      final route? when stats.domain == Domain.air => route,
       _ => c.rallyPoint,
     };
     // Ids are counted per player, so they reveal nothing about others.

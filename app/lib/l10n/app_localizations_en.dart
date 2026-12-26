@@ -1142,9 +1142,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inCity => 'In a city';
 
   @override
-  String get unitGuide => 'Unit guide';
-
-  @override
   String get settings => 'Settings';
 
   @override
@@ -1506,7 +1503,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get manualFightsText =>
-      'Whoever moves onto the field of an enemy attacks. A fight goes on in rounds until one of them is destroyed. In each round either the attacker or the defender hits, usually with 50%.\n\nOnly armies capture cities. Each attempt succeeds with 50%, and the army is used up either way. So better send several.\n\nIf enemies or foreign cities are next to the selected unit, the map shows the chance of winning. It assumes an undamaged enemy and can be switched off in the settings.\n\nDamage stays until it is repaired in a city.\n\nAt the end of a turn there is only one unit on a field, except in cities and aboard ships.\n\nThe unit guide shows who is good against whom.';
+      'Whoever moves onto the field of an enemy attacks. A fight goes on in rounds until one of them is destroyed. In each round either the attacker or the defender hits, usually with 50%.\n\nOnly armies capture cities. Each attempt succeeds with 50%, and the army is used up either way. So better send several.\n\nIf enemies or foreign cities are next to the selected unit, the map shows the chance of winning. It assumes an undamaged enemy and can be switched off in the settings.\n\nDamage stays until it is repaired in a city.\n\nAt the end of a turn there is only one unit on a field, except in cities and aboard ships.\n\n“Units” shows who is good against whom.';
 
   @override
   String get manualSubmarines =>
@@ -1582,7 +1579,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rulesAdvancedHint =>
-      'In progress: so far only the ground is different. New units and cities will follow, and rules may still change.';
+      'In progress: ground, tanks, bombers and air bases are there. Cities of different quality will follow, and rules may still change.';
 
   @override
   String get manualGround => 'Ground';
@@ -1616,7 +1613,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get groundPeak => 'Peak';
 
   @override
-  String get groundPlain => 'Nothing special for armies.';
+  String get groundPlain => 'Nothing special.';
 
   @override
   String get groundBlocked => 'Impassable for armies.';
@@ -1624,4 +1621,82 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get groundCover =>
       'Cover against aircraft: they hit land units here with only 33% instead of 50%.';
+
+  @override
+  String get tank => 'Tank';
+
+  @override
+  String get bomber => 'Bomber';
+
+  @override
+  String get airbase => 'Air base';
+
+  @override
+  String guideSummary(int speed, int hp, int damage) {
+    return 'Moves $speed · Hit points $hp · Damage $damage';
+  }
+
+  @override
+  String guideAnyNumber(String unit) {
+    return 'any number: $unit';
+  }
+
+  @override
+  String guestsOf(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n aircraft',
+      one: '1 aircraft',
+      zero: 'empty',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get guideArmyAdvanced =>
+      'Cheap and useful everywhere, only peaks are too steep. Captures cities and is always used up doing so. On plains and in deserts it can become an air base.';
+
+  @override
+  String get guideFighterAdvanced =>
+      'Fast, but must land in a city, on a carrier or at an air base after 3 turns. Superior to bombers in the air. Bombs enemy cities and sees what they build from next to them.';
+
+  @override
+  String get guideTank =>
+      'Twice as fast and tough as an army, but only on plains. Other ground takes it 2 moves, swamps and mountains are closed to it. Captures cities with 75% and is used up doing so. If it stays undamaged, an army remains in the city. Takes 2 places on a transport.';
+
+  @override
+  String get guideBomber =>
+      'Slower than a fighter, but stays in the air twice as long. Hits hard, which makes it dangerous even for ships. Bombs enemy cities. Comes off worse against fighters. Does not fit on carriers.';
+
+  @override
+  String get guideAirbase =>
+      'Made from an army or a tank, on plains or in deserts. Does not move. Any number of fighters and bombers land and refuel here. If it falls, they are lost with it.';
+
+  @override
+  String get buildAirbase => 'Build air base';
+
+  @override
+  String get buildAirbaseQuestion =>
+      'The unit becomes a fixed place for fighters and bombers to land. This cannot be undone.';
+
+  @override
+  String get violWrongGround => 'No air base can be built here.';
+
+  @override
+  String get groundSlow => 'Takes tanks 2 moves.';
+
+  @override
+  String get groundNoTanks => 'Closed to tanks.';
+
+  @override
+  String get groundCoverTanks =>
+      'Cover against tanks: they hit land units here with only 33% instead of 50%.';
+
+  @override
+  String get groundBase => 'An air base can be built here.';
+
+  @override
+  String get manualAdvancedAir =>
+      'Bombers are slower than fighters but fly further. In the air they hit fighters with only 33%.\n\nAn air base gives both a place to land far away from your cities. Select an army or a tank on plains or in a desert and tap “Build air base”. It takes the whole turn of the unit.';
 }

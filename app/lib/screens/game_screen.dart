@@ -35,7 +35,6 @@ import 'scenery.dart';
 import 'report_sheet.dart';
 import 'review_screen.dart';
 import 'settings_sheet.dart';
-import 'unit_guide.dart';
 import 'unit_list.dart';
 import 'unit_panel.dart';
 
@@ -535,7 +534,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                   ? null
                   : Text(
                       l.cargoOf(
-                        _controller.cargoOf(u).length,
+                        _controller.loadOf(u),
                         _session.view.rules.capacity(u.type, u.hp),
                       ),
                     ),
@@ -952,14 +951,6 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
               PopupMenuItem(value: open, child: Text(l.messages)),
             if (_review case final open?)
               PopupMenuItem(value: open, child: Text(l.review)),
-            PopupMenuItem(
-              value: () => UnitGuide.open(
-                context,
-                _session.view,
-                first: _controller.selected?.type,
-              ),
-              child: Text(l.unitGuide),
-            ),
             PopupMenuItem(value: _openManual, child: Text(l.manual)),
             if (_coach case final coach? when !_session.isOver)
               CheckedPopupMenuItem(

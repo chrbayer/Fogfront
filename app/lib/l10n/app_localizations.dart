@@ -1877,12 +1877,6 @@ abstract class AppLocalizations {
   /// **'In a city'**
   String get inCity;
 
-  /// No description provided for @unitGuide.
-  ///
-  /// In en, this message translates to:
-  /// **'Unit guide'**
-  String get unitGuide;
-
   /// No description provided for @settings.
   ///
   /// In en, this message translates to:
@@ -2480,7 +2474,7 @@ abstract class AppLocalizations {
   /// No description provided for @manualFightsText.
   ///
   /// In en, this message translates to:
-  /// **'Whoever moves onto the field of an enemy attacks. A fight goes on in rounds until one of them is destroyed. In each round either the attacker or the defender hits, usually with 50%.\n\nOnly armies capture cities. Each attempt succeeds with 50%, and the army is used up either way. So better send several.\n\nIf enemies or foreign cities are next to the selected unit, the map shows the chance of winning. It assumes an undamaged enemy and can be switched off in the settings.\n\nDamage stays until it is repaired in a city.\n\nAt the end of a turn there is only one unit on a field, except in cities and aboard ships.\n\nThe unit guide shows who is good against whom.'**
+  /// **'Whoever moves onto the field of an enemy attacks. A fight goes on in rounds until one of them is destroyed. In each round either the attacker or the defender hits, usually with 50%.\n\nOnly armies capture cities. Each attempt succeeds with 50%, and the army is used up either way. So better send several.\n\nIf enemies or foreign cities are next to the selected unit, the map shows the chance of winning. It assumes an undamaged enemy and can be switched off in the settings.\n\nDamage stays until it is repaired in a city.\n\nAt the end of a turn there is only one unit on a field, except in cities and aboard ships.\n\n“Units” shows who is good against whom.'**
   String get manualFightsText;
 
   /// No description provided for @manualSubmarines.
@@ -2600,7 +2594,7 @@ abstract class AppLocalizations {
   /// No description provided for @rulesAdvancedHint.
   ///
   /// In en, this message translates to:
-  /// **'In progress: so far only the ground is different. New units and cities will follow, and rules may still change.'**
+  /// **'In progress: ground, tanks, bombers and air bases are there. Cities of different quality will follow, and rules may still change.'**
   String get rulesAdvancedHint;
 
   /// No description provided for @manualGround.
@@ -2666,7 +2660,7 @@ abstract class AppLocalizations {
   /// No description provided for @groundPlain.
   ///
   /// In en, this message translates to:
-  /// **'Nothing special for armies.'**
+  /// **'Nothing special.'**
   String get groundPlain;
 
   /// No description provided for @groundBlocked.
@@ -2680,6 +2674,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cover against aircraft: they hit land units here with only 33% instead of 50%.'**
   String get groundCover;
+
+  /// No description provided for @tank.
+  ///
+  /// In en, this message translates to:
+  /// **'Tank'**
+  String get tank;
+
+  /// No description provided for @bomber.
+  ///
+  /// In en, this message translates to:
+  /// **'Bomber'**
+  String get bomber;
+
+  /// No description provided for @airbase.
+  ///
+  /// In en, this message translates to:
+  /// **'Air base'**
+  String get airbase;
+
+  /// No description provided for @guideSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Moves {speed} · Hit points {hp} · Damage {damage}'**
+  String guideSummary(int speed, int hp, int damage);
+
+  /// No description provided for @guideAnyNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'any number: {unit}'**
+  String guideAnyNumber(String unit);
+
+  /// No description provided for @guestsOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =0{empty} =1{1 aircraft} other{{n} aircraft}}'**
+  String guestsOf(int n);
+
+  /// No description provided for @guideArmyAdvanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Cheap and useful everywhere, only peaks are too steep. Captures cities and is always used up doing so. On plains and in deserts it can become an air base.'**
+  String get guideArmyAdvanced;
+
+  /// No description provided for @guideFighterAdvanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Fast, but must land in a city, on a carrier or at an air base after 3 turns. Superior to bombers in the air. Bombs enemy cities and sees what they build from next to them.'**
+  String get guideFighterAdvanced;
+
+  /// No description provided for @guideTank.
+  ///
+  /// In en, this message translates to:
+  /// **'Twice as fast and tough as an army, but only on plains. Other ground takes it 2 moves, swamps and mountains are closed to it. Captures cities with 75% and is used up doing so. If it stays undamaged, an army remains in the city. Takes 2 places on a transport.'**
+  String get guideTank;
+
+  /// No description provided for @guideBomber.
+  ///
+  /// In en, this message translates to:
+  /// **'Slower than a fighter, but stays in the air twice as long. Hits hard, which makes it dangerous even for ships. Bombs enemy cities. Comes off worse against fighters. Does not fit on carriers.'**
+  String get guideBomber;
+
+  /// No description provided for @guideAirbase.
+  ///
+  /// In en, this message translates to:
+  /// **'Made from an army or a tank, on plains or in deserts. Does not move. Any number of fighters and bombers land and refuel here. If it falls, they are lost with it.'**
+  String get guideAirbase;
+
+  /// No description provided for @buildAirbase.
+  ///
+  /// In en, this message translates to:
+  /// **'Build air base'**
+  String get buildAirbase;
+
+  /// No description provided for @buildAirbaseQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'The unit becomes a fixed place for fighters and bombers to land. This cannot be undone.'**
+  String get buildAirbaseQuestion;
+
+  /// No description provided for @violWrongGround.
+  ///
+  /// In en, this message translates to:
+  /// **'No air base can be built here.'**
+  String get violWrongGround;
+
+  /// No description provided for @groundSlow.
+  ///
+  /// In en, this message translates to:
+  /// **'Takes tanks 2 moves.'**
+  String get groundSlow;
+
+  /// No description provided for @groundNoTanks.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed to tanks.'**
+  String get groundNoTanks;
+
+  /// No description provided for @groundCoverTanks.
+  ///
+  /// In en, this message translates to:
+  /// **'Cover against tanks: they hit land units here with only 33% instead of 50%.'**
+  String get groundCoverTanks;
+
+  /// No description provided for @groundBase.
+  ///
+  /// In en, this message translates to:
+  /// **'An air base can be built here.'**
+  String get groundBase;
+
+  /// No description provided for @manualAdvancedAir.
+  ///
+  /// In en, this message translates to:
+  /// **'Bombers are slower than fighters but fly further. In the air they hit fighters with only 33%.\n\nAn air base gives both a place to land far away from your cities. Select an army or a tank on plains or in a desert and tap “Build air base”. It takes the whole turn of the unit.'**
+  String get manualAdvancedAir;
 }
 
 class _AppLocalizationsDelegate

@@ -28,6 +28,8 @@ class Strategy {
     this.citiesPerCarrier = 0,
     this.airWing = 4,
     this.airRoutes = false,
+    this.tankShare = 0,
+    this.citiesPerBomber = 0,
   });
 
   /// Lets units idle now and then.
@@ -77,8 +79,14 @@ class Strategy {
   /// Cities behind the front send their fighters on by air route.
   final bool airRoutes;
 
+  /// Tanks for every 12 armies where there are cities to be taken by land.
+  final int tankShare;
+
+  /// How many cities it takes for one bomber each, 0 for no bombers.
+  final int citiesPerBomber;
+
   static const easy = Strategy(hesitates: true, warships: false);
-  static const normal = Strategy();
+  static const normal = Strategy(tankShare: 3);
   static const hard = Strategy(
     fleet: [UnitType.cruiser],
     explorers: 4,
@@ -93,5 +101,7 @@ class Strategy {
     emergencies: true,
     citiesPerCarrier: 12,
     airRoutes: true,
+    tankShare: 4,
+    citiesPerBomber: 8,
   );
 }

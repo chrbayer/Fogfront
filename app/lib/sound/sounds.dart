@@ -10,6 +10,7 @@ import '../session/save_store.dart';
 enum Sound {
   tap,
   march,
+  drive,
   sail,
   fly,
   guns,
@@ -117,18 +118,32 @@ class Sounds extends ChangeNotifier {
     if (rank > outcomeRank) (outcome, outcomeRank) = (sound, rank);
   }
 
-  bool ship(UnitType type) => type != UnitType.army && type != UnitType.fighter;
+  bool ship(UnitType type) => switch (type) {
+    UnitType.army ||
+    UnitType.fighter ||
+    UnitType.tank ||
+    UnitType.bomber ||
+    UnitType.airbase => false,
+    _ => true,
+  };
 
   for (final e in events) {
     switch (e) {
       case Combat():
-        ship(e.attacker) || ship(e.defender)
+        ship(e.attacker) ||
+                ship(e.defender) ||
+                e.attacker == UnitType.tank ||
+                e.attacker == UnitType.bomber
             ? hear(Sound.cannon, 6)
             : hear(Sound.guns, 5);
         final lost = e.attackerWon ? e.defenderOwner : e.attackerOwner;
         if (lost == player) result(Sound.explosion, 2);
       case CityAttacked():
-        ship(e.attacker) ? hear(Sound.cannon, 6) : hear(Sound.guns, 5);
+        ship(e.attacker) ||
+                e.attacker == UnitType.tank ||
+                e.attacker == UnitType.bomber
+            ? hear(Sound.cannon, 6)
+            : hear(Sound.guns, 5);
         if (e.result == CityAttackResult.captured) {
           if (e.attackerOwner == player) {
             result(Sound.capture, 3);
@@ -143,7 +158,8 @@ class Sounds extends ChangeNotifier {
       case UnitMoved(:final owner, :final type) when owner == player:
         hear(switch (type) {
           UnitType.army => Sound.march,
-          UnitType.fighter => Sound.fly,
+          UnitType.tank => Sound.drive,
+          UnitType.fighter || UnitType.bomber => Sound.fly,
           _ => Sound.sail,
         }, 1);
       default:

@@ -94,7 +94,7 @@ class PlayerView {
       final owner = knownCities[pos];
       if (owner == player) return null;
       if (stats.capturesCities) {
-        return rules.captureChanceFor(efficiency.combat) / 100;
+        return rules.winCityChance(unit.type, unit.hp, efficiency.combat);
       }
       return stats.bombsCities && owner != null
           ? rules.bombChanceFor(efficiency.combat) / 100

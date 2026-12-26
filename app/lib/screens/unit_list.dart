@@ -104,7 +104,7 @@ class _UnitListState extends State<UnitList> {
                 child: Row(
                   spacing: 8,
                   children: [
-                    for (final t in UnitType.values)
+                    for (final t in widget.controller.view.rules.types)
                       if (counts[t] case final n?)
                         FilterChip(
                           label: Text('${l.unitName(t)} $n'),
@@ -138,9 +138,7 @@ class _UnitListState extends State<UnitList> {
     final stats = view.rules[u.type];
     final plan = _plans[u.id];
     final arrival = plan == null ? null : l.arrival(plan);
-    final cargo = stats.hosts == null
-        ? 0
-        : view.units.values.where((o) => o.host == u.id).length;
+    final cargo = stats.hosts.isEmpty ? 0 : widget.controller.loadOf(u);
     final details = [
       if (u.order case final order?) l.orderName(order),
       ?arrival,
@@ -151,7 +149,10 @@ class _UnitListState extends State<UnitList> {
       if (u.host == null && view.ownCities.containsKey(u.pos)) l.inCity,
       if (u.hp < stats.hp) l.hpOf(u.hp, stats.hp),
       if (u.fuel case final fuel?) l.fuelOf(fuel),
-      if (cargo > 0) l.cargoOf(cargo, view.rules.capacity(u.type, u.hp)),
+      if (cargo > 0)
+        stats.capacity > 50
+            ? l.guestsOf(widget.controller.cargoOf(u).length)
+            : l.cargoOf(cargo, view.rules.capacity(u.type, u.hp)),
     ];
     return ListTile(
       leading: UnitBadge(u.type, colorOf(u.owner)),

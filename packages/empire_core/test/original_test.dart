@@ -102,7 +102,7 @@ void main() {
 
   test('of all ships, only cruisers and battleships bombard armies', () {
     const bombarding = {UnitType.cruiser, UnitType.battleship};
-    for (final type in UnitType.values) {
+    for (final type in RuleSet.standard.types) {
       if (r[type].domain != Domain.sea) continue;
       // From a city as well as from the open sea.
       for (final x in [0, 1]) {

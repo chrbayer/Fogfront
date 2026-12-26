@@ -92,6 +92,27 @@ def march():
     return mix(0.42, *((at, v, step()) for at, v in ((0, 1), (0.02, 0.5), (0.2, 0.8), (0.225, 0.4))))
 
 
+def drive():
+    # Tracks that clatter over a deep engine.
+    n = 0.62
+    t = time(n)
+    shape = np.sin(np.pi * t / n) ** 1.2
+    f = 38 + 14 * np.sin(np.pi * t / n)
+    phase = 2 * np.pi * np.cumsum(f) / RATE
+    engine = sum(np.sin(phase * k + 0.4 * k) / k**0.8 for k in range(1, 9)) / 3
+    link = 0.5 + 0.5 * np.sign(np.sin(2 * np.pi * 21 * t))
+    return fade((0.8 * engine + 0.35 * drive_noise(n) * (0.3 + 0.7 * link)) * shape)
+
+
+def drive_noise(n):
+    # Other dice, so that all other sounds stay as they are.
+    global rng
+    kept, rng = rng, np.random.default_rng(31)
+    x = noise(n, 700, 3600)
+    rng = kept
+    return x
+
+
 def sail():
     t = time(0.75)
     water = noise(0.75, 250, 1800) * np.sin(np.pi * t / 0.75) ** 2
@@ -147,6 +168,7 @@ def alarm():
 SOUNDS = {
     "tap": (0.35, lambda: fade(tone(880, 0.07, (1, 0.4), 60), 0.001, 0.01)),
     "march": (0.5, march),
+    "drive": (0.5, drive),
     "sail": (0.45, sail),
     "fly": (0.45, fly),
     "guns": (0.7, guns),

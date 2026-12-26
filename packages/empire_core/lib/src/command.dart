@@ -16,6 +16,7 @@ sealed class Command {
     'board' => Board(j['unit'] as int, j['host'] as int),
     'unload' => Unload(j['unit'] as int),
     'disband' => Disband(j['unit'] as int),
+    'settle' => BuildAirbase(j['unit'] as int),
     'produce' => SetProduction(j['city'] as int, switch (j['type']) {
       null => null,
       final t => _unitType(t as String),
@@ -80,6 +81,14 @@ class Disband extends Command {
   final int unit;
   @override
   Map<String, dynamic> toJson() => {'cmd': 'disband', 'unit': unit};
+}
+
+/// Turn troops into an air base on the spot. Takes their whole turn.
+class BuildAirbase extends Command {
+  const BuildAirbase(this.unit);
+  final int unit;
+  @override
+  Map<String, dynamic> toJson() => {'cmd': 'settle', 'unit': unit};
 }
 
 /// Choose what a city builds. Changing the type discards all progress.
@@ -172,4 +181,7 @@ enum Violation {
   notCoastal,
   invalidTarget,
   outOfRange,
+
+  /// The land is no good for it.
+  wrongGround,
 }

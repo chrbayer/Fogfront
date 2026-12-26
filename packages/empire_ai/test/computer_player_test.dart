@@ -218,6 +218,47 @@ void main() {
     expect(finished, greaterThan(3));
   });
 
+  test('computers use tanks and bombers without trouble', () {
+    var refused = 0, applied = 0, crashed = 0;
+    final built = <UnitType>{};
+    for (var seed = 0; seed < 6; seed++) {
+      var s = newGame(
+        GameConfig(
+          seed: 50 + seed,
+          width: 36,
+          height: 28,
+          landPercent: 50,
+          rules: RuleSet.advanced,
+        ),
+      );
+      while (s.winner == null && s.turn < 160) {
+        final player = s.currentPlayer;
+        final turn = ComputerTurn(
+          s,
+          ComputerLevel.hard,
+          onApplied: (step) {
+            applied++;
+            crashed += step
+                .eventsFor(player)
+                .whereType<UnitLost>()
+                .where((e) => e.reason == LossReason.noLandingSpace)
+                .length;
+          },
+        );
+        while (!turn.isOver) {
+          final before = turn.state;
+          turn.step();
+          if (identical(before, turn.state)) refused++;
+        }
+        s = turn.state;
+        built.addAll(s.units.values.map((u) => u.type));
+      }
+    }
+    expect(built, containsAll([UnitType.tank, UnitType.bomber]));
+    expect(refused * 100, lessThan(applied));
+    expect(crashed, lessThanOrEqualTo(1));
+  });
+
   test('a handicap decides between equal computers', () {
     var strong = 0, weak = 0;
     for (var seed = 0; seed < 8; seed++) {

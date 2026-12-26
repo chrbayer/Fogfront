@@ -34,10 +34,16 @@ class Landmass {
   int explorers = 2;
 
   /// Armies that have something to do here.
+  /// Whether enemies have cities here or were seen on land.
+  bool isContested = false;
+
+  /// Those among them that count twice.
+  int tanks = 0;
+
   int get need =>
       foreignCities * perCity + (unexplored ? explorers : 0) + enemies;
   bool get wantsArmies =>
-      foreignCities * perCity + enemies > attackers ||
+      foreignCities * perCity + enemies > attackers + tanks ||
       (unexplored && armies.length < 2);
 }
 
@@ -71,10 +77,11 @@ class World {
 
   bool isLand(int pos) => view.terrain[pos] == Terrain.land;
 
-  /// Whether armies can go there, as far as the ground is concerned.
-  bool isWalkable(int pos) =>
-      isLand(pos) &&
-      view.rules.moveCost(UnitType.army, view.groundAt(pos)) != null;
+  /// Whether armies or others can go there, as far as the ground is concerned.
+  bool isWalkable(int pos, [UnitType type = UnitType.army]) =>
+      isLand(pos) && view.rules.moveCost(type, view.groundAt(pos)) != null;
+
+  bool isTroop(UnitType type) => view.rules[type].capturesCities;
   bool isUnknown(int pos) => view.terrain[pos] == null;
   bool isForeignCity(int pos) =>
       view.knownCities.containsKey(pos) && !view.ownCities.containsKey(pos);
@@ -99,6 +106,7 @@ class World {
         final pos = queue[head];
         if (isForeignCity(pos)) {
           land.foreignCities++;
+          if (view.knownCities[pos] != null) land.isContested = true;
         } else if (!land.unexplored && isWalkable(pos) && bordersUnknown(pos)) {
           land.unexplored = true;
         }
@@ -108,6 +116,7 @@ class World {
         if (view.contacts.contains(pos) &&
             view.rules[view.sightings[pos]!.type].domain == Domain.land) {
           land.enemies++;
+          land.isContested = true;
         }
         for (final n in near[pos]) {
           if (landOf[n] < 0 && isLand(n)) {
@@ -117,7 +126,7 @@ class World {
         }
       }
     }
-    final total = view.units.values.where((u) => u.type == UnitType.army);
+    final total = view.units.values.where((u) => isTroop(u.type));
     // Whoever has plenty attacks with more.
     final perCity = 3 + total.length ~/ 25;
     for (final land in lands) {
@@ -131,12 +140,14 @@ class World {
       if (u.host != null) continue;
       final land = landAt(u.pos)!;
       land.armies.add(u);
-      if (isAttacker(u)) land.attackers++;
+      if (!isAttacker(u)) continue;
+      land.attackers++;
+      if (u.type == UnitType.tank) land.tanks++;
     }
   }
 
   /// Whether a unit of [domain] may stand on [pos], own units aside.
-  bool passable(Domain domain, int pos) {
+  bool passable(Domain domain, int pos, [UnitType troop = UnitType.army]) {
     final terrain = view.terrain[pos];
     if (terrain == null || view.contacts.contains(pos)) return false;
     if (view.knownCities.containsKey(pos)) {
@@ -144,7 +155,7 @@ class World {
     }
     return switch (domain) {
       Domain.air => true,
-      Domain.land => isWalkable(pos),
+      Domain.land => isWalkable(pos, troop),
       Domain.sea => terrain == Terrain.sea,
     };
   }
@@ -171,8 +182,23 @@ class World {
   /// The first step of [unit] towards the nearest [goal], or null. A goal may
   /// be a field the unit can only attack. Walks around own units if possible.
   int? stepTo(Unit unit, bool Function(int) goal) {
-    final domain = view.rules[unit.type].domain;
+    final stats = view.rules[unit.type], domain = stats.domain;
+    final troop = domain == Domain.land ? unit.type : UnitType.army;
     for (final around in const [true, false]) {
+      if (view.rules.usesGround && stats.wheels) {
+        // The quickest way is not always the shortest.
+        final path = findNearest(
+          grid,
+          unit.pos,
+          (n) =>
+              goal(n) ||
+              passable(domain, n, troop) && !(around && occupied.contains(n)),
+          goal,
+          cost: (n) => view.rules.moveCost(unit.type, view.groundAt(n)) ?? 1,
+        );
+        if (path == null) continue;
+        return occupied.contains(path.first) ? null : path.first;
+      }
       final first = List.filled(grid.size, -1);
       first[unit.pos] = unit.pos;
       final queue = [unit.pos];
@@ -182,7 +208,8 @@ class World {
           if (first[n] >= 0) continue;
           final isGoal = goal(n);
           if (!isGoal &&
-              (!passable(domain, n) || (around && occupied.contains(n)))) {
+              (!passable(domain, n, troop) ||
+                  (around && occupied.contains(n)))) {
             continue;
           }
           first[n] = pos == unit.pos ? n : first[pos];

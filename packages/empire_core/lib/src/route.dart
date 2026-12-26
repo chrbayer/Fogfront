@@ -54,10 +54,16 @@ class RoutePlanner {
 
   int cargoCount(Unit host) => units.where((u) => u.host == host.id).length;
 
+  /// Room taken up on [host].
+  int loadOf(Unit host) => units
+      .where((u) => u.host == host.id)
+      .fold(0, (sum, u) => sum + rules[u.type].weight);
+
   bool canHost(Unit host, Unit guest) =>
       host.owner == guest.owner &&
-      rules[host.type].hosts == guest.type &&
-      cargoCount(host) < rules.capacity(host.type, host.hp);
+      rules.canCarry(host.type, guest.type) &&
+      loadOf(host) + rules[guest.type].weight <=
+          rules.capacity(host.type, host.hp);
 
   /// An own ship at sea on [pos] that [unit] could board.
   Unit? hostAt(Unit unit, int pos) => knownCities.containsKey(pos)

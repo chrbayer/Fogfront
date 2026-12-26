@@ -6,7 +6,7 @@ import '../l10n/app_localizations.dart';
 import '../map/glyphs.dart';
 import '../texts.dart';
 import '../theme.dart';
-import 'unit_guide.dart';
+import 'manual_screen.dart';
 
 /// Production, rally point and garrison of an own city.
 class CitySheet extends StatelessWidget {
@@ -70,7 +70,7 @@ class CitySheet extends StatelessWidget {
                     chip(ship),
                     Text(
                       l.cargoOf(
-                        on.length,
+                        controller.loadOf(ship),
                         view.rules.capacity(ship.type, ship.hp),
                       ),
                     ),
@@ -93,14 +93,17 @@ class CitySheet extends StatelessWidget {
                 Text(l.production, style: theme.textTheme.titleMedium),
                 TextButton.icon(
                   icon: const Icon(Icons.info_outline),
-                  label: Text(l.unitGuide),
-                  onPressed: () =>
-                      UnitGuide.open(context, view, first: c.production),
+                  label: Text(l.units),
+                  onPressed: () => ManualScreen.open(
+                    context,
+                    view: view,
+                    unit: c.production ?? UnitType.army,
+                  ),
                 ),
               ],
             ),
             if (c.progress > 0 && view.isMyTurn) Text(l.progressWarning),
-            for (final type in view.rules.types)
+            for (final type in view.rules.buildable)
               if (c.turnsLeft(
                     view.rules,
                     type,

@@ -33,7 +33,9 @@ void main() {
       expect(RuleSet.byId(rules.id), same(rules));
       // Everybody who is carried or carries exists as well.
       for (final t in rules.types) {
-        if (rules[t].hosts case final guest?) expect(rules.has(guest), isTrue);
+        if (rules[t].hosts.isNotEmpty) {
+          expect(rules[t].hosts.any(rules.has), isTrue);
+        }
       }
     }
   });
@@ -43,7 +45,11 @@ void main() {
     final city = s.cities.values.firstWhere((c) => c.owner == 0).pos;
     for (final type in UnitType.values) {
       final result = applyCommand(s, 0, SetProduction(city, type));
-      expect(result is Applied, RuleSet.basic.has(type), reason: type.name);
+      expect(
+        result is Applied,
+        RuleSet.basic.buildable.contains(type),
+        reason: type.name,
+      );
     }
     expect(
       (applyCommand(s, 0, SetAirRoute(city, city)) as Rejected).reason,

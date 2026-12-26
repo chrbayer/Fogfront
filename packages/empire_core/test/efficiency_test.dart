@@ -21,13 +21,13 @@ void main() {
   }
 
   test('50 percent changes nothing', () {
-    for (final a in UnitType.values) {
+    for (final a in RuleSet.standard.types) {
       for (final repeat in [false, true]) {
         final time = r[a].buildTime;
         final again = a == UnitType.cruiser ? 30 : time * 5 ~/ 6;
         expect(r.buildTime(a, repeat: repeat), repeat ? again : time);
       }
-      for (final d in UnitType.values) {
+      for (final d in RuleSet.standard.types) {
         for (final e in [25, 75, 100]) {
           final p = r.hitChanceFor(a, d, attack: e, defense: e);
           expect(p, r.hitChanceFor(a, d));

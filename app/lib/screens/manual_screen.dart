@@ -7,23 +7,42 @@ import '../map/figure.dart';
 import '../texts.dart';
 import '../theme.dart';
 import 'rules_form.dart';
-import 'unit_guide.dart';
+import 'unit_details.dart';
 
 /// Everything worth knowing about the game, by chapter. Tells only what is
 /// true for the chosen rules.
 class ManualScreen extends StatefulWidget {
-  const ManualScreen({super.key, this.rules = RuleSet.standard});
+  const ManualScreen({
+    super.key,
+    this.rules = RuleSet.standard,
+    this.view,
+    this.unit,
+  });
 
   /// Those of the current game, if there is one.
   final RuleSet rules;
 
-  static Future<void> open(BuildContext context, {RuleSet? rules}) =>
-      Navigator.push(
-        context,
-        MaterialPageRoute<void>(
-          builder: (_) => ManualScreen(rules: rules ?? RuleSet.standard),
-        ),
-      );
+  /// Of the player who is asking, if there is a game.
+  final PlayerView? view;
+
+  /// The unit to begin with, for opening the manual right there.
+  final UnitType? unit;
+
+  static Future<void> open(
+    BuildContext context, {
+    RuleSet? rules,
+    PlayerView? view,
+    UnitType? unit,
+  }) => Navigator.push(
+    context,
+    MaterialPageRoute<void>(
+      builder: (_) => ManualScreen(
+        rules: view?.rules ?? rules ?? RuleSet.standard,
+        view: view,
+        unit: unit,
+      ),
+    ),
+  );
 
   @override
   State<ManualScreen> createState() => _ManualScreenState();
@@ -37,12 +56,44 @@ class _ManualScreenState extends State<ManualScreen> {
       defaultTargetPlatform != TargetPlatform.android &&
           defaultTargetPlatform != TargetPlatform.iOS;
 
-  void _openUnits() => Navigator.push(
-    context,
-    MaterialPageRoute<void>(
-      builder: (_) => UnitGuide(rules: _rules, color: colorOf(0)),
-    ),
-  );
+  final _first = GlobalKey();
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.unit == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_first.currentContext case final context? when mounted) {
+        Scrollable.ensureVisible(context, alignment: 0.05);
+      }
+    });
+  }
+
+  /// All units one below the other, each to be unfolded.
+  Widget _units(AppLocalizations l) {
+    final view = widget.view;
+    return ExpansionTile(
+      key: ValueKey(l.units),
+      initiallyExpanded: widget.unit != null,
+      leading: const Icon(Icons.military_tech_outlined),
+      title: Text(l.units),
+      childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final type in _rules.types)
+          KeyedSubtree(
+            key: type == widget.unit ? _first : ValueKey(type),
+            child: UnitDetails(
+              type,
+              rules: _rules,
+              color: view == null ? null : colorOf(view.player),
+              production: view?.efficiency.production ?? Efficiency.normal,
+              unfolded: type == widget.unit,
+            ),
+          ),
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -138,7 +189,10 @@ class _ManualScreenState extends State<ManualScreen> {
               ArrowMark(7, 1, 3, 2, dashed: true),
             ],
           ),
-          [l.helpFightersText],
+          [
+            l.helpFightersText,
+            if (_rules.has(UnitType.bomber)) l.manualAdvancedAir,
+          ],
         ),
       (
         Icons.visibility_outlined,
@@ -176,47 +230,45 @@ class _ManualScreenState extends State<ManualScreen> {
           alignment: Alignment.topCenter,
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 640),
-            child: ListView(
+            // Not built bit by bit, so that every chapter can be scrolled to.
+            child: SingleChildScrollView(
               padding: const EdgeInsets.symmetric(vertical: 16),
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                  child: RulesChoice(
-                    _rules,
-                    onChanged: (r) => setState(() => _rules = r),
-                  ),
-                ),
-                for (final (i, (icon, title, figure, texts))
-                    in chapters.indexed) ...[
-                  ExpansionTile(
-                    key: ValueKey(title),
-                    leading: Icon(icon),
-                    title: Text(title),
-                    childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                    expandedCrossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      if (figure != null)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 16),
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 440),
-                            child: figure,
-                          ),
-                        ),
-                      Text(texts.join('\n\n')),
-                    ],
-                  ),
-                  // Right after the cities, which build them.
-                  if (i == 1)
-                    ListTile(
-                      leading: const Icon(Icons.military_tech_outlined),
-                      title: Text(l.unitGuide),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: _openUnits,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                    child: RulesChoice(
+                      _rules,
+                      onChanged: (r) => setState(() => _rules = r),
                     ),
-                  if (i == 2 && _rules.usesGround) _GroundChapter(_rules),
+                  ),
+                  for (final (i, (icon, title, figure, texts))
+                      in chapters.indexed) ...[
+                    ExpansionTile(
+                      key: ValueKey(title),
+                      leading: Icon(icon),
+                      title: Text(title),
+                      childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                      expandedCrossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (figure != null)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 16),
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 440),
+                              child: figure,
+                            ),
+                          ),
+                        Text(texts.join('\n\n')),
+                      ],
+                    ),
+                    // Right after the cities, which build them.
+                    if (i == 1) _units(l),
+                    if (i == 2 && _rules.usesGround) _GroundChapter(_rules),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         ),

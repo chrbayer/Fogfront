@@ -16,12 +16,16 @@ Kennzeichnung:
 
 Dieses Dokument beschreibt den Satz, der in der App **Original** heißt. Daneben gibt es seit 0.25.0 **Basis** nach dem *Basic Set* des Handbuchs [H]: nur Armee, Zerstörer, Transporter, Kreuzer und Schlachtschiff mit denselben Werten, kein schnellerer Folgebau, und vorgegeben ist die Sicht „Alles“. Dass halb zerstörte Schiffe langsamer fahren, gilt auch dort. [A]
 
-**Erweitert** ist seit 0.26.0 wählbar und in Arbeit. Bisher gelten dort die Regeln von *Original* mit Gelände:
+**Erweitert** ist seit 0.26.0 wählbar und in Arbeit. Es gelten die Regeln von *Original*, dazu:
 
-- Ebene, Wald, Hügel, Fluss, Sumpf, Wüste, Gebirge und Gipfel. Auf Gipfel kommt keine Landeinheit. [H]
-- Flugzeuge treffen Landeinheiten in Wald, Hügeln, Gebirge und auf Gipfeln nur zu 33 statt 50 %. [H]
+- Gelände: Ebene, Wald, Hügel, Fluss, Sumpf, Wüste, Gebirge und Gipfel. Auf Gipfel kommt keine Landeinheit. [H]
+- Flugzeuge treffen Landeinheiten in Wald, Hügeln, Gebirge und auf Gipfeln nur zu 33 statt 50 %, Panzer in Wald, Fluss, Sumpf und Gebirge. [H]
 - Städte liegen auf Ebenen, und Gipfel versperren keiner Armee den Weg zu einer Stadt. Verteilung etwa: 3 % Gipfel, 8 % Gebirge, 13 % Hügel, 22 % Wald, 5 % Sumpf, 9 % Wüste, dazu Flüsse. [A]
-- Vorbereitet für Panzer: 1 Bewegung auf Ebene, sonst 2; Sumpf, Gebirge und Gipfel gesperrt. [H] Reicht die Bewegung nicht mehr, wartet die Einheit bis zum nächsten Zug. [A]
+- **Panzer:** Bauzeit 12, Bewegung 2, Trefferpunkte 2, Schaden 1, Platzbedarf 2. 1 Bewegung auf Ebene, sonst 2; Sumpf, Gebirge und Gipfel gesperrt. Erobert Städte und wird dabei verbraucht; blieb er unbeschädigt, steht danach eine Armee in der Stadt. [H] Gegen eine Stadt wird wie sonst in Runden gekämpft, die Chance beträgt also 75 %. Reicht die Bewegung nicht mehr, wartet er bis zum nächsten Zug. Schiffe beschießen ihn wie eine Armee. [A]
+- **Jäger:** Bewegung 6, 3 Züge in der Luft. [H]
+- **Bomber:** Bauzeit 12, Bewegung 4, 6 Züge in der Luft, Schaden 2, passt nicht auf Träger, im Nachteil gegen Jäger. [H] Der Nachteil: Er trifft sie zu 33 %, sie ihn zu 67 %. [A] Städte bombardiert er bisher wie ein Jäger, die bleibenden Schäden folgen mit der Stadteffizienz.
+- **Fliegerhorst:** entsteht aus Armee oder Panzer, auf Ebene und Wüste, nicht in Städten. Trägt beliebig viele Jäger und Bomber, die dort tanken, und geht mit ihnen verloren. [H] Der Umbau braucht einen ganzen, ungenutzten Zug. [A]
+- Die Infanterie des Handbuchs heißt weiter Armee, denn die Werte sind dieselben. [A]
 
 ## Ziel und Ablauf
 

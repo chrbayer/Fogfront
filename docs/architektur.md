@@ -61,6 +61,7 @@ viewFor(Zustand, Spieler) -> Spielersicht
 - Mehr Kreuzer machen *Schwer* ebenfalls nicht stärker, obwohl geschenkte so viel bringen: Bei anderthalbfacher Flotte mit Vorrang vor Armeen und doppelter Jagdweite sind es 48,6 % (± 2,5) auf 44 x 32 und 50,2 % (± 2,9) auf 60 x 40 (je 520 Partien), bei dreifacher Flotte 45 %, bei halber 46 % (± 5). Auch Risikofreude, Reparaturschwelle, weiterer Geleitschutz und eine Flotte mit Zerstörern ändern nichts. Einzelne Varianten lagen im ersten Versuch bei 53 bis 55 %, das hielt auf neuen Karten nicht stand: Verbesserungen deshalb immer mit frischen Karten bestätigen.
 - Stufe *Sehr schwer* (seit 0.21.0) ist *Schwer* mit 60 statt 50 % Produktion und gewinnt damit 75 % (± 5, 200 Partien) gegen *Schwer*. Sie ist nur eine Vorgabe in den Formularen (`opponent.dart`); Spielstände und Server kennen sie nicht.
 - Mit bekannter Karte oder voller Sicht (`Sight`) gewinnt *Schwer* noch 54 % (± 4, je 300 Partien) gegen *Normal*, denn sein Vorsprung kommt vor allem vom Erkunden. Beide nutzen das Wissen von selbst: Partien sind rund 30 Züge kürzer. Rund 30 Änderungen brachten nichts, darunter frühere Transporter, Jäger zum Jagen, Alarm bei nahenden Transportern, Landen bei vielen freien Städten, Meiden sichtbarer Gegner, umkämpfte Städte zuerst.
+- In *Erweitert* bauen *Normal* und *Schwer* Panzer, wo Gegner auf derselben Landmasse sind, *Schwer* dazu Bomber. Noch nützt es ihnen nicht: 48 % (± 3, je 200 Partien) gegen sich selbst ohne beides. Baut die KI Panzer schon im Rennen um freie Städte, sind es 44 bis 47 %. Fliegerhorste baut sie nicht. Feinschliff in Etappe 5.
 - Patrouillen benutzt keine Stufe.
 - Wie ausgewogen die Einheiten sind, steht in [balance.md](balance.md).
 - `packages/empire_ai/tool/arena.dart` lässt Stufen gegeneinander antreten, `tool/compare.dart` Varianten von *Schwer* auf mehreren Kernen und mit vertauschten Seiten.
@@ -147,17 +148,21 @@ Nur in der Android-App (`scanner.dart`, `Scanner.kt`): Sie liest den QR-Code aus
 
 Für einen neuen Satz sind nötig: Eintrag in `RuleSet.all`, Name und Texte in `texts.dart` (`rulesName`, `rulesHint`, `guidedHint`), eigene Kapitel in der Anleitung und neue `Lesson`s für das geführte Spiel.
 
+## Fracht
+
+Was eine Einheit trägt, steht in `UnitStats.hosts`, wie viel Platz jemand braucht in `weight`. Gezählt wird mit `loadOf`, nicht mit der Zahl der Einheiten. Ein Fliegerhorst ist eine Einheit mit Bewegung 0, die Flugzeuge trägt wie ein Träger; `BuildAirbase` macht ihn aus einer Armee oder einem Panzer mit derselben Kennung. In Städten baut man nur `RuleSet.buildable`.
+
 ## Gelände
 
 Nur in Sätzen mit `usesGround` (bisher *Erweitert*, `advanced-0`, als `inProgress` gekennzeichnet). `Terrain` bleibt Land oder Meer, `Ground` ist eine eigene Schicht darunter (`GameState.ground`, sonst leer). `createGround` würfelt mit eigenen Würfeln, deshalb haben alle Sätze zum selben Startwert dieselbe Küste und dieselben Städte. Gipfel, die Armeen von etwas abschneiden würden, werden zu Gebirge.
 
-`RuleSet.moveCost` sagt, was ein Feld kostet, `hasCover`, ob es Deckung gibt. Für Einheiten mit `wheels` sucht `findNearest` nach Kosten statt nach Schritten. Bisher gibt es solche Einheiten nur im Test, Panzer folgen in Etappe 3.
+`RuleSet.moveCost` sagt, was ein Feld kostet, `hasCover`, ob es Deckung gibt. Für Einheiten mit `wheels` sucht `findNearest` nach Kosten statt nach Schritten. Das sind bisher nur Panzer.
 
 Gezeichnet wird in `terrain_art.dart` (`_GroundArt`), jede Art mit eigener Form. `landscape.dart` mischt die Hintergrundklänge danach, was im Bild ist; Flüsse zählen dreifach.
 
 ## Anleitung
 
-`manual_screen.dart` zeigt Kapitel passend zum Regelsatz. `ManualButton` gehört in jede Titelleiste, während der Partie steht sie im Menü. Was nur in manchen Sätzen gilt, steht in eigenen Texten. Die Bilder (`MapFigure`) zeichnet die App aus kleinen Karten mit denselben Grafiken wie im Spiel.
+`manual_screen.dart` zeigt Kapitel passend zum Regelsatz. Die Einheiten sind ein Kapitel wie jedes andere (`unit_details.dart`), kein eigener Bildschirm; `ManualScreen.open(unit: …)` öffnet die Anleitung gleich an dieser Stelle. `ManualButton` gehört in jede Titelleiste, während der Partie steht sie im Menü. Was nur in manchen Sätzen gilt, steht in eigenen Texten. Die Bilder (`MapFigure`) zeichnet die App aus kleinen Karten mit denselben Grafiken wie im Spiel.
 
 ## Geführte Spiele
 

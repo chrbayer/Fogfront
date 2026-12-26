@@ -156,11 +156,17 @@ class _Info extends StatelessWidget {
     final stats = view.rules[unit.type];
     final cargo = controller.cargoOf(unit);
     final details = [
-      l.movesOf(unit.movesLeft, view.rules.speed(unit.type, unit.hp)),
+      if (stats.speed > 0)
+        l.movesOf(unit.movesLeft, view.rules.speed(unit.type, unit.hp)),
       if (stats.hp > 1) l.hpOf(unit.hp, stats.hp),
       if (unit.fuel != null) l.fuelOf(unit.fuel!),
-      if (stats.hosts != null)
-        l.cargoOf(cargo.length, view.rules.capacity(unit.type, unit.hp)),
+      if (stats.hosts.isNotEmpty)
+        stats.capacity > 50
+            ? l.guestsOf(cargo.length)
+            : l.cargoOf(
+                controller.loadOf(unit),
+                view.rules.capacity(unit.type, unit.hp),
+              ),
       if (unit.order != null) l.orderName(unit.order!),
       if (controller.planned case final plan?) ?l.arrival(plan),
     ];
@@ -266,6 +272,7 @@ class _Actions extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final inCity = controller.view.ownCities.containsKey(unit.pos);
     final cargo = controller.cargoOf(unit);
+    final moves = controller.view.rules[unit.type].speed > 0;
     Widget action(IconData icon, String label, VoidCallback onPressed) =>
         ActionChip(
           avatar: Icon(icon),
@@ -303,19 +310,31 @@ class _Actions extends StatelessWidget {
           l.goHome,
           () => controller.order(const GoHome()),
         ),
-      if (unit.order is! Sentry)
+      if (controller.canSettle)
+        action(Icons.connecting_airports, l.buildAirbase, () async {
+          final sure = await confirm(
+            context,
+            title: l.buildAirbase,
+            text: l.buildAirbaseQuestion,
+            action: l.buildAirbase,
+          );
+          if (sure) await controller.settle();
+        }),
+      if (unit.order is! Sentry && moves)
         action(
           Icons.shield_outlined,
           l.sentry,
           () => controller.order(const Sentry()),
         ),
-      if (unit.order is! Explore && controller.view.terrain.contains(null))
+      if (moves &&
+          unit.order is! Explore &&
+          controller.view.terrain.contains(null))
         action(
           Icons.explore_outlined,
           l.explore,
           () => controller.order(const Explore()),
         ),
-      action(Icons.sync_alt, l.patrol, controller.choosePatrol),
+      if (moves) action(Icons.sync_alt, l.patrol, controller.choosePatrol),
       if (controller.canEscort)
         action(Icons.group_outlined, l.escort, controller.chooseEscorted),
       action(Icons.delete_outline, l.disband, () async {

@@ -3,7 +3,7 @@ import 'package:empire_app/map/figure.dart';
 import 'package:empire_app/map/map_view.dart';
 import 'package:empire_app/online/online_store.dart';
 import 'package:empire_app/screens/manual_screen.dart';
-import 'package:empire_app/screens/unit_guide.dart';
+import 'package:empire_app/screens/unit_details.dart';
 import 'package:empire_app/session/game_session.dart';
 import 'package:empire_app/session/save_store.dart';
 import 'package:empire_core/empire_core.dart';
@@ -50,7 +50,7 @@ void main() {
       await tester.ensureVisible(tile);
       await tester.pumpAndSettle();
       await tester.tap(
-        find.descendant(of: tile, matching: find.byType(ListTile)),
+        find.descendant(of: tile, matching: find.byType(ListTile)).first,
       );
       await tester.pumpAndSettle();
       for (final t in tester.widgetList<Text>(
@@ -59,7 +59,7 @@ void main() {
         all.writeln(t.data);
       }
       await tester.tap(
-        find.descendant(of: tile, matching: find.byType(ListTile)),
+        find.descendant(of: tile, matching: find.byType(ListTile)).first,
       );
       await tester.pumpAndSettle();
     }
@@ -98,11 +98,21 @@ void main() {
       );
       await tester.tap(find.text(german ? 'Basis' : 'Basic'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text(german ? 'Einheitenkunde' : 'Unit guide'));
+      // The units are a chapter like all others.
+      final units = find.widgetWithText(
+        ListTile,
+        german ? 'Einheiten' : 'Units',
+      );
+      await tester.ensureVisible(units);
       await tester.pumpAndSettle();
-      final guide = tester.widget<UnitGuide>(find.byType(UnitGuide));
-      expect(guide.rules, RuleSet.basic);
-      expect(find.byTooltip(german ? 'Jäger' : 'Fighter'), findsNothing);
+      await tester.tap(units);
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widgetList<UnitDetails>(find.byType(UnitDetails))
+            .map((u) => u.type),
+        RuleSet.basic.types,
+      );
       expect(tester.takeException(), isNull);
     });
   }
@@ -154,7 +164,7 @@ void main() {
     expect(find.textContaining('Gipfel: Für Armeen'), findsOneWidget);
     c.open(state.ground.indexOf(Ground.forest));
     await tester.pump();
-    expect(find.textContaining('Wald: Deckung'), findsOneWidget);
+    expect(find.textContaining('Wald: Kostet Panzer'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 10));
