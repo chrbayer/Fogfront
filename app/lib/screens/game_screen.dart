@@ -18,6 +18,7 @@ import '../online/players_sheet.dart';
 import '../online/request.dart';
 import '../session/game_session.dart';
 import '../session/save_store.dart';
+import '../sound/music.dart';
 import '../sound/sounds.dart';
 import '../sound/vibration.dart';
 import '../texts.dart';
@@ -99,6 +100,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
+    music.enterGame();
     WidgetsBinding.instance.addObserver(this);
     if (_session case final LocalSession s when s.guide != null) {
       _coach = Coach(_controller, s, s.guide!);
@@ -171,6 +173,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       unawaited(_store().catchError((_) {}));
     }
     _events.cancel();
+    music.leaveGame();
     _replay.dispose();
     _coach?.dispose();
     _controller.dispose();

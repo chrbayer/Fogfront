@@ -1171,6 +1171,12 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get music => 'Musik';
+
+  @override
+  String get musicHint => 'Auf dem Startbildschirm, nicht während einer Partie';
+
+  @override
   String get vibration => 'Vibration';
 
   @override

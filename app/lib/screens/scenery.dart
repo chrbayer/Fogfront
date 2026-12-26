@@ -169,20 +169,27 @@ class TitleBanner extends StatelessWidget {
             children: [
               Align(
                 alignment: const Alignment(0, -0.9),
-                child: Text(
-                  title.toUpperCase(),
-                  textAlign: TextAlign.center,
-                  style:
-                      display(
-                        Theme.of(context).textTheme.displayMedium,
-                        weight: FontWeight.w600,
-                      ).copyWith(
-                        color: paper,
-                        letterSpacing: 6,
-                        shadows: const [
-                          Shadow(blurRadius: 12, color: Color(0xAA0E2233)),
-                        ],
-                      ),
+                // Beside the buttons, also on small phones.
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 52),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      title.toUpperCase(),
+                      textAlign: TextAlign.center,
+                      style:
+                          display(
+                            Theme.of(context).textTheme.displayMedium,
+                            weight: FontWeight.w600,
+                          ).copyWith(
+                            color: paper,
+                            letterSpacing: 6,
+                            shadows: const [
+                              Shadow(blurRadius: 12, color: Color(0xAA0E2233)),
+                            ],
+                          ),
+                    ),
+                  ),
                 ),
               ),
               if (action != null) Positioned(top: 4, right: 4, child: action!),

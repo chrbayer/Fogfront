@@ -1169,6 +1169,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get music => 'Music';
+
+  @override
+  String get musicHint => 'On the start page, not during a game';
+
+  @override
   String get vibration => 'Vibration';
 
   @override

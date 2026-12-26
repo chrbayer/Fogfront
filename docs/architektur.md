@@ -185,7 +185,7 @@ Nur auf Android, und dort ganz in Kotlin (`Alerts.kt`), damit im Hintergrund kei
 
 ## Grafik und Klang
 
-Alles ist selbst gemacht, damit eine Veröffentlichung auf F-Droid offen bleibt.
+Alles außer der Titelmusik ist selbst gemacht, damit eine Veröffentlichung auf F-Droid offen bleibt.
 
 - **Karte:** `app/lib/map/terrain_art.dart` zeichnet Küsten, Meer, Wald und
   Nebel aus dem, was der Spieler kennt, und verrät deshalb nichts. Je 8 x 8
@@ -203,5 +203,11 @@ Alles ist selbst gemacht, damit eine Veröffentlichung auf F-Droid offen bleibt.
   `app/assets/sounds`. `app/lib/sound/sounds.dart` entscheidet, was wann zu
   hören ist, und spielt sie mit `audioplayers` ab (MIT-Lizenz). Unter Linux
   braucht der Bau dafür die Entwicklerpakete von GStreamer.
+- **Titelmusik:** mit Stable Audio 3 Medium erzeugt (Stability AI Community
+  License, keine freie Lizenz). Vor einer Veröffentlichung auf F-Droid klären
+  oder ersetzen. `tool/art/make_music.sh` macht aus dem Original in
+  `tool/art/music` die Datei in `app/assets/music`. `app/lib/sound/music.dart`
+  spielt sie auf dem Startbildschirm, blendet sie zu Beginn einer Partie aus
+  und schweigt, wenn auf Android schon eine andere App Musik spielt.
 - **Schrift:** Oswald für Überschriften, SIL Open Font License, Text in
   `app/assets/fonts/OFL.txt`.

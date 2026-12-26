@@ -11,6 +11,7 @@ import 'online/turn_alerts.dart';
 import 'screens/home_screen.dart';
 import 'session/save_store.dart';
 import 'settings.dart';
+import 'sound/music.dart';
 import 'sound/sounds.dart';
 import 'theme.dart';
 
@@ -18,8 +19,10 @@ void main() {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   final storage = PreferencesStorage();
-  unawaited(sounds.start(storage));
-  unawaited(settings.start(storage));
+  unawaited(
+    Future.wait([sounds.start(storage), settings.start(storage)])
+        .then((_) => music.start()),
+  );
   // Shown with the licenses of all other parts.
   LicenseRegistry.addLicense(() async* {
     yield LicenseEntryWithLineBreaks([

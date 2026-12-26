@@ -1919,6 +1919,18 @@ abstract class AppLocalizations {
   /// **'Built: {n} × {unit}'**
   String evBuiltMany(int n, String unit);
 
+  /// No description provided for @music.
+  ///
+  /// In en, this message translates to:
+  /// **'Music'**
+  String get music;
+
+  /// No description provided for @musicHint.
+  ///
+  /// In en, this message translates to:
+  /// **'On the start page, not during a game'**
+  String get musicHint;
+
   /// No description provided for @vibration.
   ///
   /// In en, this message translates to:

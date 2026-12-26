@@ -788,6 +788,8 @@
   "reportBuilt": "Built",
   "evBuiltMany": "Built: {n} × {unit}",
   "@evBuiltMany": {"placeholders": {"n": {"type": "int"}, "unit": {"type": "String"}}},
+  "music": "Music",
+  "musicHint": "On the start page, not during a game",
   "vibration": "Vibration",
   "vibrationHint": "For fights, losses and when your turn begins",
   "backUp": "Back up games",

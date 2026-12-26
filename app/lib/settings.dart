@@ -21,7 +21,10 @@ enum Setting {
   signs(false),
 
   /// Vibration for fights, losses and the begin of a turn.
-  vibration(true);
+  vibration(true),
+
+  /// Music on the start page. Never heard while all sounds are off.
+  music(true);
 
   const Setting(this.initially);
   final bool initially;

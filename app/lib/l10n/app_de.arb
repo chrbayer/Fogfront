@@ -304,6 +304,8 @@
   "reportSeen": "Gesehen",
   "reportBuilt": "Gebaut",
   "evBuiltMany": "Gebaut: {n} × {unit}",
+  "music": "Musik",
+  "musicHint": "Auf dem Startbildschirm, nicht während einer Partie",
   "vibration": "Vibration",
   "vibrationHint": "Bei Kämpfen, Verlusten und wenn dein Zug beginnt",
   "backUp": "Partien sichern",

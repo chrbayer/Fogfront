@@ -12,6 +12,7 @@ import '../session/files.dart';
 import '../session/game_session.dart';
 import '../session/guide.dart';
 import '../session/save_store.dart';
+import '../settings.dart';
 import '../sound/sounds.dart';
 import '../theme.dart';
 import 'dialogs.dart';
@@ -156,14 +157,33 @@ class _HomeScreenState extends State<HomeScreen> {
           TitleBanner(
             l.appTitle,
             action: ListenableBuilder(
-              listenable: sounds,
-              builder: (_, _) => IconButton(
-                icon: Icon(sounds.on ? Icons.volume_up : Icons.volume_off),
-                color: paper,
-                tooltip: l.sound,
-                isSelected: sounds.on,
-                onPressed: sounds.toggle,
-              ),
+              listenable: Listenable.merge([sounds, settings]),
+              builder: (_, _) {
+                final music = sounds.on && settings[Setting.music];
+                return Column(
+                  children: [
+                    IconButton(
+                      icon: Icon(
+                        sounds.on ? Icons.volume_up : Icons.volume_off,
+                      ),
+                      color: paper,
+                      tooltip: l.sound,
+                      isSelected: sounds.on,
+                      onPressed: sounds.toggle,
+                    ),
+                    IconButton(
+                      icon: Icon(music ? Icons.music_note : Icons.music_off),
+                      color: paper,
+                      disabledColor: paper.withValues(alpha: 0.4),
+                      tooltip: l.music,
+                      isSelected: music,
+                      onPressed: sounds.on
+                          ? () => settings.toggle(Setting.music)
+                          : null,
+                    ),
+                  ],
+                );
+              },
             ),
           ),
           SafeArea(

@@ -4,6 +4,7 @@ import android.Manifest
 import android.app.NotificationManager
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.media.AudioManager
 import android.os.Build
 import android.os.Bundle
 import io.flutter.embedding.android.FlutterActivity
@@ -43,6 +44,14 @@ class MainActivity : FlutterActivity() {
             .setMethodCallHandler { call, result ->
                 if (call.method == "save") {
                     files.save(call.argument("name")!!, call.argument("data")!!, result)
+                } else {
+                    result.notImplemented()
+                }
+            }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "fogfront/audio")
+            .setMethodCallHandler { call, result ->
+                if (call.method == "busy") {
+                    result.success((getSystemService(AUDIO_SERVICE) as AudioManager).isMusicActive)
                 } else {
                     result.notImplemented()
                 }
