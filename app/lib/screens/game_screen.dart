@@ -410,11 +410,12 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
 
   /// Shows what others did to the player. Any tap or key ends it.
   Future<void> _showFights(List<GameEvent> fights) async {
+    _controller.beginReplay(fights);
     await _replay.play(
       fights,
       aim: _controller.aim,
       strike: (fight) {
-        _controller.onStrike?.call(fight);
+        _controller.strike(fight);
         sounds.playEvents([fight], _session.view.player);
         vibrate(vibrationFor([fight], _session.view.player));
       },
@@ -464,16 +465,22 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     final newMap = _session.locked || (_online != null && !_hasMap);
     _hasMap = true;
     final pos = await _controller.startTurn(newMap: newMap);
+    // The map must not show the outcome before the fights.
+    _controller.beginReplay(attacksOn(_session.view.player, _session.report));
     sounds.play(_turnSound());
     vibrate(Vibration.turn);
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      if (!mounted || _session.locked) return;
+      if (!mounted) return;
+      if (_session.locked) return _controller.endReplay();
       if (pos != null) {
         newMap
             ? _camera.moveTo(_camera.focusOf(pos))
             : _controller.onFocus?.call(pos);
       }
-      if (!await _answerSurrender() || _report().isEmpty) return;
+      if (!await _answerSurrender() || _report().isEmpty) {
+        if (mounted) _controller.endReplay();
+        return;
+      }
       // The report says the same in full.
       setState(() => _news = const []);
       final turn = _session.view.turn;

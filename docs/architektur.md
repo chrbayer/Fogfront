@@ -61,6 +61,7 @@ viewFor(Zustand, Spieler) -> Spielersicht
 - Mehr Kreuzer machen *Schwer* ebenfalls nicht stärker, obwohl geschenkte so viel bringen: Bei anderthalbfacher Flotte mit Vorrang vor Armeen und doppelter Jagdweite sind es 48,6 % (± 2,5) auf 44 x 32 und 50,2 % (± 2,9) auf 60 x 40 (je 520 Partien), bei dreifacher Flotte 45 %, bei halber 46 % (± 5). Auch Risikofreude, Reparaturschwelle, weiterer Geleitschutz und eine Flotte mit Zerstörern ändern nichts. Einzelne Varianten lagen im ersten Versuch bei 53 bis 55 %, das hielt auf neuen Karten nicht stand: Verbesserungen deshalb immer mit frischen Karten bestätigen.
 - Stufe *Sehr schwer* (seit 0.21.0) ist *Schwer* mit 60 statt 50 % Produktion und gewinnt damit 75 % (± 5, 200 Partien) gegen *Schwer*. Sie ist nur eine Vorgabe in den Formularen (`opponent.dart`); Spielstände und Server kennen sie nicht.
 - Patrouillen benutzt keine Stufe.
+- Wie ausgewogen die Einheiten sind, steht in [balance.md](balance.md).
 - `packages/empire_ai/tool/arena.dart` lässt Stufen gegeneinander antreten, `tool/compare.dart` Varianten von *Schwer* auf mehreren Kernen und mit vertauschten Seiten.
 
 ## Spielmodi
@@ -118,7 +119,7 @@ Reines Dart (`server/`), ein Prozess, eine SQLite-Datei. Betrieb: [server.md](se
 - Tippen neben die Einheit zieht oder greift an. Entfernte Ziele zeigen erst den Weg und werden mit einem zweiten Tipp bestätigt. Vor fremden Städten und Gegnern hält die Einheit an.
 - Hat die gewählte Einheit einen Befehl mit einem Weg, zeigt die Karte Weg und Ziel in Gelb, bei einer Patrouille beide Enden; das Feld unten nennt die Ankunft.
 - Neben der gewählten Einheit zeigt die Karte die Chance jedes möglichen Angriffs (`PlayerView.attackChance`), gerechnet gegen einen unbeschädigten Gegner. Ein Tipp greift weiterhin sofort an. Im Menü abschaltbar.
-- Zu Zugbeginn werden fremde Angriffe auf eigene Einheiten und Städte noch einmal gezeigt; jeder Tipp und jede Taste beendet das. Aus dem Bericht lässt es sich wiederholen.
+- Zu Zugbeginn werden fremde Angriffe auf eigene Einheiten und Städte noch einmal gezeigt; jeder Tipp und jede Taste beendet das. Städte zeigt die Karte dabei mit dem Besitzer zu diesem Zeitpunkt (`GameController.ownerOf`). Aus dem Bericht lässt es sich wiederholen.
 - Die Einheitenliste ordnet alle Einheiten danach, was sie tun, und filtert nach Typ. Ein Tipp wählt die Einheit auf der Karte aus.
 
 - Karte als eigene, gekachelte Zeichenfläche mit Zoom und Verschieben; nur der sichtbare Ausschnitt wird gezeichnet.

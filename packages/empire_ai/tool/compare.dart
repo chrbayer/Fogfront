@@ -1,11 +1,12 @@
 // Lets two variants of the hard computer player fight each other on many
 // maps, each map twice with swapped sides, on several cores.
 // dart run tool/compare.dart <variant> [against] [maps] [size] [land] [cores]
-// [first seed] [maxTurns]
+// [first seed] [maxTurns] [other build times, e.g. carrier:30,cruiser:40]
 // Variants: "normal", "hard" or names joined by "+": "plain" is hard without
 // carriers and air routes, "carrier8" adds one carrier for every 8 cities,
-// "wing6" gives it 6 fighters, "production60" builds faster. Those in [_gifts] and
-// "giftarmies" get units for free in turn 80, to see what they are worth.
+// "wing6" gives it 6 fighters, "production60" builds faster, "only-destroyer"
+// builds no other warships, "none-warship" builds none at all. For
+// "gift-cruiser" see [_gift].
 import 'dart:io';
 import 'dart:isolate';
 import 'dart:math';
@@ -29,7 +30,12 @@ Strategy _variant(String name) {
   final parts = name.split('+');
   int number(String key, int or) => _number(parts, key, or);
   return Strategy(
-    fleet: _hard.fleet,
+    warships: !parts.contains('none-warship'),
+    fleet: [
+      for (final p in parts)
+        if (p.startsWith('only-')) UnitType.values.byName(p.substring(5)),
+      if (!name.contains('only-')) ..._hard.fleet,
+    ],
     explorers: _hard.explorers,
     landGain: _hard.landGain,
     seaGain: _hard.seaGain,
@@ -58,31 +64,24 @@ typedef _Result = ({
   int routes,
   int raids,
   int slowest,
+  int early,
+  bool clear,
 });
 
-/// Units that a side gets for free in turn 80, by the name of its variant.
-const _gifts = {
-  'giftcarrier': [
-    UnitType.carrier,
-    UnitType.fighter,
-    UnitType.fighter,
-    UnitType.fighter,
-    UnitType.fighter,
-  ],
-  'giftcruisers': [UnitType.cruiser, UnitType.cruiser, UnitType.fighter],
-  'giftfighters': [
-    UnitType.fighter,
-    UnitType.fighter,
-    UnitType.fighter,
-    UnitType.fighter,
-  ],
-};
+/// Units that a side gets for free in turn 80. "gift-cruiser" is as many
+/// cruisers as 150 turns of work bring.
+List<UnitType> _gift(String variant) {
+  for (final p in variant.split('+')) {
+    if (!p.startsWith('gift-')) continue;
+    final type = UnitType.values.byName(p.substring(5));
+    final cost = RuleSet.standard.buildTime(type, repeat: true);
+    return List.filled((150 / cost).round(), type);
+  }
+  return const [];
+}
 
 void _give(GameState s, int player, String variant) {
-  final gift = <UnitType>[
-    for (final p in variant.split('+')) ...?_gifts[p],
-    if (variant.contains('giftarmies')) ...List.filled(16, UnitType.army),
-  ];
+  final gift = _gift(variant);
   final port = s.cities.values
       .where((c) => c.owner == player && s.isCoastal(c.pos))
       .firstOrNull;
@@ -109,6 +108,7 @@ _Result _play(
   int h,
   int land,
   int max,
+  RuleSet rules,
 ) {
   var s = newGame(
     GameConfig(
@@ -116,6 +116,7 @@ _Result _play(
       width: w,
       height: h,
       landPercent: land,
+      rules: rules,
       efficiencies: [
         for (final n in names)
           Efficiency(production: _number(n.split('+'), 'production', 50)),
@@ -123,11 +124,23 @@ _Result _play(
     ),
   );
   var refused = 0, crashed = 0, routes = 0, raids = 0, slowest = 0;
+  // Who has more cities in turn 100, and whether at least twice as many.
+  var early = -1;
+  var clear = false;
   final given = [false, false];
   final built = List.filled(UnitType.values.length, 0);
   while (s.winner == null && s.turn <= max) {
     final p = s.currentPlayer;
-    if (s.turn >= 80 && !given[p]) {
+    if (s.turn == 100 && p == 0) {
+      final own = [
+        for (var i = 0; i < 2; i++)
+          s.cities.values.where((c) => c.owner == i).length,
+      ];
+      early = own[0] == own[1] ? -1 : (own[0] > own[1] ? 0 : 1);
+      clear = max2(own[0], own[1]) >= 2 * min(own[0], own[1]);
+    }
+    // Reading a game back in would also bring back the usual build times.
+    if (s.turn >= 80 && !given[p] && _gift(names[p]).isNotEmpty) {
       given[p] = true;
       s = GameState.fromJson(s.toJson());
       _give(s, p, names[p]);
@@ -169,6 +182,44 @@ _Result _play(
     routes: routes,
     raids: raids,
     slowest: slowest,
+    early: early,
+    clear: clear,
+  );
+}
+
+/// The standard rules with other build times, for both sides.
+RuleSet _rules(String changes) {
+  const r = RuleSet.standard;
+  final times = {
+    for (final c in changes.split(','))
+      if (c.contains(':')) c.split(':').first: int.parse(c.split(':').last),
+  };
+  if (times.isEmpty) return r;
+  return RuleSet(
+    id: r.id,
+    units: {
+      for (final MapEntry(key: type, value: u) in r.units.entries)
+        type: UnitStats(
+          domain: u.domain,
+          buildTime: times[type.name] ?? u.buildTime,
+          speed: u.speed,
+          hp: u.hp,
+          damage: u.damage,
+          sight: u.sight,
+          attack: u.attack,
+          defense: u.defense,
+          shelledDefense: u.shelledDefense,
+          fuel: u.fuel,
+          hosts: u.hosts,
+          capacity: u.capacity,
+          stealth: u.stealth,
+          detectsStealth: u.detectsStealth,
+          attacksLand: u.attacksLand,
+          capturesCities: u.capturesCities,
+          bombsCities: u.bombsCities,
+          scoutsCities: u.scoutsCities,
+        ),
+    },
   );
 }
 
@@ -181,6 +232,7 @@ Future<void> main(List<String> args) async {
   final [w, h] = arg(3, '44x32').split('x').map(int.parse).toList();
   final land = int.parse(arg(4, '35')), cores = int.parse(arg(5, '4'));
   final first = int.parse(arg(6, '0')), maxTurns = int.parse(arg(7, '400'));
+  final changes = arg(8, '');
   final watch = Stopwatch()..start();
   var next = first;
   var wins = 0, losses = 0, draws = 0, turns = 0;
@@ -188,12 +240,14 @@ Future<void> main(List<String> args) async {
   final built = List.filled(UnitType.values.length, 0);
   // Per map +1, 0 or -1 for each of both games: they are not independent.
   final scores = <double>[];
+  var seat = 0, decided = 0, leads = 0, kept = 0, clearLeads = 0, clearKept = 0;
   Future<void> worker() async {
     while (next < first + maps) {
       final seed = next++;
       final results = await Isolate.run(() {
+        final rules = _rules(changes);
         final a = _variant(names[0]), b = _variant(names[1]);
-        final one = _play(seed, [a, b], names, w, h, land, maxTurns);
+        final one = _play(seed, [a, b], names, w, h, land, maxTurns, rules);
         final two = _play(
           seed,
           [b, a],
@@ -202,6 +256,7 @@ Future<void> main(List<String> args) async {
           h,
           land,
           maxTurns,
+          rules,
         );
         return (one, two);
       });
@@ -212,6 +267,17 @@ Future<void> main(List<String> args) async {
       scores.add((s1 + s2) / 2);
       for (final s in [s1, s2]) {
         s == 1 ? wins++ : (s == 0 ? losses++ : draws++);
+      }
+      for (final r in [one, if (names[0] != names[1]) two]) {
+        if (r.winner < 0) continue;
+        decided++;
+        if (r.winner == 0) seat++;
+        if (r.early < 0) continue;
+        leads++;
+        if (r.early == r.winner) kept++;
+        if (!r.clear) continue;
+        clearLeads++;
+        if (r.early == r.winner) clearKept++;
       }
       turns += one.turns + two.turns;
       refused += one.refused;
@@ -240,6 +306,8 @@ Future<void> main(List<String> args) async {
     'crashed ${(crashed / n).toStringAsFixed(2)} '
     'refused ${(refused / n).toStringAsFixed(1)} '
     'built ${[for (final t in UnitType.values) '${t.name} ${(built[t.index] / n).toStringAsFixed(1)}'].join(' ')}'
+    ' first player won $seat of $decided, leader of turn 100 $kept of $leads,'
+    ' with twice the cities $clearKept of $clearLeads'
     ' routes ${(routes / n).toStringAsFixed(0)} slowest $slowest ms, '
     '${watch.elapsed.inSeconds} s',
   );

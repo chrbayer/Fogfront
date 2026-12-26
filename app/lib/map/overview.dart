@@ -163,8 +163,8 @@ class OverviewPainter extends CustomPainter {
         opacity: view.contacts.contains(pos) ? 1 : 0.4,
       );
     }
-    for (final MapEntry(key: pos, value: owner) in view.knownCities.entries) {
-      pen.city(pos, colorOf(owner));
+    for (final pos in view.knownCities.keys) {
+      pen.city(pos, colorOf(controller.ownerOf(pos)));
     }
   }
 

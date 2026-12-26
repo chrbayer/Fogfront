@@ -84,6 +84,48 @@ class GameController extends ChangeNotifier {
   /// The fight that is being shown again. The map draws who fought there.
   GameEvent? replayed;
 
+  /// All fights that are shown again, in order.
+  List<GameEvent> _fights = const [];
+  GameEvent? _struck;
+
+  /// From now on, the map shows the cities as they were before [fights].
+  void beginReplay(List<GameEvent> fights) {
+    _fights = fights;
+    _struck = null;
+    notifyListeners();
+  }
+
+  void strike(GameEvent fight) {
+    _struck = fight;
+    onStrike?.call(fight);
+    notifyListeners();
+  }
+
+  /// Who holds the city at [pos] on the map. During a replay this must not
+  /// give away how the fights will end. [struck] tells whether the outcome of
+  /// the current one is already to be seen.
+  int? ownerOf(int pos, {bool struck = true}) {
+    final now = _fights.indexWhere((e) => identical(e, replayed));
+    final seen = struck && identical(_struck, replayed) ? now : now - 1;
+    int? owner;
+    var changed = false;
+    for (final (i, e) in _fights.indexed) {
+      if (e
+          case CityAttacked(
+            :final city,
+            :final attackerOwner,
+            :final previousOwner,
+            result: CityAttackResult.captured,
+          )
+          when city == pos) {
+        if (i > seen) return changed ? owner : previousOwner;
+        owner = attackerOwner;
+        changed = true;
+      }
+    }
+    return changed ? owner : view.knownCities[pos];
+  }
+
   void aim(GameEvent fight) {
     replayed = fight;
     if (positionOf(fight) case final pos?) onFocus?.call(pos);
@@ -91,8 +133,10 @@ class GameController extends ChangeNotifier {
   }
 
   void endReplay() {
-    if (replayed == null) return;
+    if (replayed == null && _fights.isEmpty) return;
     replayed = null;
+    _struck = null;
+    _fights = const [];
     notifyListeners();
   }
 

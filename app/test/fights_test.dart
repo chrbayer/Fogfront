@@ -158,6 +158,46 @@ void main() {
     await _close(tester);
   });
 
+  testWidgets('a city changes hands only with the last fight', (tester) async {
+    final (game, add) = _war();
+    add(0, UnitType.army, 1, 8);
+    const city = 4 * 20 + 3;
+    // Ben has it by now, Anna has lost it after two attacks.
+    game.cities[city] = City(pos: city, owner: 1, production: UnitType.army);
+    CityAttacked attack(CityAttackResult result) =>
+        CityAttacked(city, 1, UnitType.army, 0, result);
+    final session = _with(game, [
+      attack(CityAttackResult.repelled),
+      _attack(70),
+      attack(CityAttackResult.captured),
+    ]);
+    final known = GameState.fromJson(
+      session.toJson()['state'] as Map<String, dynamic>,
+    );
+    known.players[0].knownCities[city] = 1;
+    final j = session.toJson()..['state'] = known.toJson();
+    final c = await _open(tester, LocalSession.fromJson(j));
+    expect(c.view.knownCities[city], 1);
+    for (var fight = 1; fight <= 3; fight++) {
+      expect(find.textContaining('$fight/3'), findsOneWidget);
+      if (fight < 3) {
+        expect(c.ownerOf(city), 0, reason: 'fight $fight');
+        // The first one has already been running for a moment.
+        await tester.pump(Duration(milliseconds: fight == 1 ? 1500 : 1950));
+        await tester.pump(const Duration(milliseconds: 1));
+      }
+    }
+    expect(c.ownerOf(city), 0, reason: 'the last fight has just begun');
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(c.ownerOf(city, struck: false), 0);
+    expect(c.ownerOf(city), 1);
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+    expect(c.replayed, isNull);
+    expect(c.ownerOf(city), 1);
+    await _close(tester);
+  });
+
   testWidgets('one tap ends all fights and does nothing else', (tester) async {
     final (game, add) = _war();
     final army = add(0, UnitType.army, 1, 8);

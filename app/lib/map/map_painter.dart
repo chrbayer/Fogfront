@@ -130,10 +130,15 @@ class MapPainter extends CustomPainter {
       if (top[u.pos] == null || u.id == selected?.id) top[u.pos] = u;
     }
 
+    // First who was attacked, then who was left.
+    final after = flash.isAnimating
+        ? flash.value > 0.4
+        : identical(struck, controller.replayed);
     for (final e in view.knownCities.entries) {
       if (!onScreen(e.key)) continue;
+      final owner = controller.ownerOf(e.key, struck: after);
       final own = view.ownCities[e.key];
-      paintCity(canvas, colorOf(e.value), rectOf(e.key), player: e.value);
+      paintCity(canvas, colorOf(owner), rectOf(e.key), player: owner);
       if (t < 20) continue;
       if (own != null && own.production == null) {
         _badge(canvas, rectOf(e.key).topLeft, '!', const Color(0xFFC62828));
@@ -255,10 +260,6 @@ class MapPainter extends CustomPainter {
       :final defenderOwner,
       :final attackerWon,
     )) {
-      // First who was attacked, then who was left.
-      final after = flash.isAnimating
-          ? flash.value > 0.4
-          : identical(struck, controller.replayed);
       final won = after && attackerWon;
       paintUnitBadge(
         canvas,
