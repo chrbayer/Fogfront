@@ -25,6 +25,9 @@ class Strategy {
     this.smartRaids = false,
     this.coastGuard = false,
     this.emergencies = false,
+    this.citiesPerCarrier = 0,
+    this.airWing = 4,
+    this.airRoutes = false,
   });
 
   /// Lets units idle now and then.
@@ -64,6 +67,16 @@ class Strategy {
   /// Cities build armies when enemies are close.
   final bool emergencies;
 
+  /// How many cities it takes to afford one carrier each, 0 for no carriers.
+  /// They never pay off, so only whoever has plenty should build them.
+  final int citiesPerCarrier;
+
+  /// Fighters for one carrier.
+  final int airWing;
+
+  /// Cities behind the front send their fighters on by air route.
+  final bool airRoutes;
+
   static const easy = Strategy(hesitates: true, warships: false);
   static const normal = Strategy();
   static const hard = Strategy(
@@ -78,5 +91,7 @@ class Strategy {
     smartRaids: true,
     coastGuard: true,
     emergencies: true,
+    citiesPerCarrier: 12,
+    airRoutes: true,
   );
 }

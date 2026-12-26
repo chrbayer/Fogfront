@@ -129,6 +129,62 @@ void main() {
     expect(escorts, greaterThan(0));
   });
 
+  /// Everybody knows the map, and with [rich] all free cities belong to
+  /// player 0.
+  GameState known({required bool rich}) {
+    final s = newGame(const GameConfig(seed: 3, landPercent: 30));
+    for (final c in s.cities.values) {
+      if (rich) c.owner ??= 0;
+    }
+    for (final p in s.players) {
+      p.explored.fillRange(0, p.explored.length, 1);
+      p.knownCities.addAll({for (final c in s.cities.values) c.pos: c.owner});
+    }
+    return s;
+  }
+
+  test('with plenty of cities, hard builds a carrier and air routes', () {
+    final s = playComputerTurn(known(rich: true), ComputerLevel.hard);
+    final cities = s.cities.values;
+    expect(
+      cities.where((c) => c.production == UnitType.carrier),
+      hasLength(cities.length ~/ 12),
+    );
+    expect(cities.where((c) => c.airRoute != null), isNotEmpty);
+  });
+
+  test('a carrier takes its fighters to the enemy', () {
+    var s = known(rich: false);
+    final enemy = s.cities.values.firstWhere((c) => c.owner == 1).pos;
+    final port = s.cities.values.firstWhere((c) => c.owner == 0).pos;
+    int far(int pos) => s.grid.distance(pos, enemy);
+    for (final (i, type) in [
+      UnitType.carrier,
+      for (var n = 0; n < 4; n++) UnitType.fighter,
+    ].indexed) {
+      s.units[1000 + 4 * i] = Unit(
+        id: 1000 + 4 * i,
+        owner: 0,
+        type: type,
+        pos: port,
+        hp: s.rules[type].hp,
+        movesLeft: s.rules[type].speed,
+        fuel: s.rules[type].fuel,
+      );
+    }
+    var nearest = far(port), aboard = 0;
+    expect(nearest, greaterThan(15));
+    while (s.winner == null && s.turn < 60 && nearest > 10) {
+      s = playComputerTurn(s, ComputerLevel.hard);
+      final ship = s.units[1000];
+      if (ship == null) break;
+      nearest = far(ship.pos);
+      aboard = s.cargoOf(ship).length;
+    }
+    expect(nearest, lessThanOrEqualTo(10));
+    expect(aboard, greaterThan(0));
+  });
+
   test('a handicap decides between equal computers', () {
     var strong = 0, weak = 0;
     for (var seed = 0; seed < 8; seed++) {

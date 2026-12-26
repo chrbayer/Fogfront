@@ -65,11 +65,16 @@ class ComputerPlayer {
       final type = _chooseProduction(city);
       if (type != city.production) return SetProduction(city.pos, type);
     }
+    if (_s.airRoutes) {
+      final route = _airRoute();
+      if (route != null) return route;
+    }
     for (final (group, decide)
         in <(bool Function(Unit), Command? Function(Unit))>[
           ((u) => u.type == UnitType.army && u.host == null, _army),
           ((u) => u.type == UnitType.transport, _transport),
           ((u) => u.type == UnitType.army && u.host != null, _cargo),
+          ((u) => u.type == UnitType.carrier, _carrier),
           ((u) => _isWarship(u.type), _warship),
           ((u) => u.type == UnitType.fighter, _fighter),
         ]) {
@@ -82,7 +87,9 @@ class ComputerPlayer {
         if (command != null) return command;
         _done.add(u.id);
         // An order from before a human handed over would still be carried out.
-        if (u.order != null && !_isEscorting(u)) return SetOrder(u.id, null);
+        if (u.order != null && !_isEscorting(u) && !_isTransferring(u)) {
+          return SetOrder(u.id, null);
+        }
       }
     }
     return const EndTurn();
@@ -141,7 +148,7 @@ class ComputerPlayer {
       _w.lands.every((l) => l.armies.isEmpty || l.foreignCities == 0);
 
   bool _isWarship(UnitType t) =>
-      _rules[t].domain == Domain.sea && _rules[t].hosts != UnitType.army;
+      _rules[t].domain == Domain.sea && _rules[t].hosts == null;
 
   int _claimed(int unit, bool Function(int) where) =>
       _claims.entries.where((e) => e.key != unit && where(e.value)).length;
@@ -185,9 +192,18 @@ class ComputerPlayer {
         _v.terrain.contains(null)) {
       return UnitType.fighter;
     }
+    final carriers = count((t) => t == UnitType.carrier);
+    if (fighters < carriers * _s.airWing) {
+      return UnitType.fighter;
+    }
     if (coastal) {
       final wanted = _min(1 + _idle.length ~/ 6, 1 + cities ~/ 2);
       if (transports < wanted) return UnitType.transport;
+      if (_s.citiesPerCarrier > 0 &&
+          carriers < cities ~/ _s.citiesPerCarrier &&
+          _v.knownCities.values.any((o) => o != null && o != _v.player)) {
+        return UnitType.carrier;
+      }
       final warships = count(_isWarship);
       final plenty = _idle.length > 6 + cities;
       if (_s.warships && warships < cities ~/ (plenty ? 2 : 3)) {
@@ -600,15 +616,149 @@ class ComputerPlayer {
     return post == u.pos ? null : _move(u, _w.stepTo(u, (p) => p == post));
   }
 
+  // ---------------------------------------------------------------- Carriers
+
+  /// Takes fighters to where they can reach enemy cities.
+  Command? _carrier(Unit u) {
+    final stats = _rules[u.type];
+    final inPort = _v.ownCities.containsKey(u.pos);
+    if (inPort && u.hp < stats.hp) return null;
+    final aboard = _v.routes.cargoCount(u);
+    final cities = _w.distances(
+      _v.ownCities.keys,
+      (p) => !_v.contacts.contains(p) && !_w.isForeignCity(p),
+    );
+    // Those still in the air must find the ship where they left it.
+    var out = 0;
+    for (final f in _v.units.values) {
+      if (f.type != UnitType.fighter || f.host != null) continue;
+      if (_v.ownCities.containsKey(f.pos)) continue;
+      if (_grid.distance(f.pos, u.pos) > 20) continue;
+      final range = f.movesLeft + (f.fuel! - 1) * _rules[f.type].speed;
+      final back = cities[f.pos];
+      if (back < 0 || back > range - 2) return null;
+      out++;
+    }
+    final reach = _w.distances([u.pos], (p) => _w.passable(Domain.sea, p));
+    final weak = u.hp * 2 <= stats.hp;
+    final full = _min(_s.airWing, _rules.capacity(u.type, u.hp));
+    if (inPort ? aboard < _min(full, 3) : weak || aboard + out < 1) {
+      return inPort ? null : _move(u, _w.stepTo(u, _v.ownCities.containsKey));
+    }
+    int? post;
+    var best = 1 << 20;
+    for (var pos = 0; pos < reach.length; pos++) {
+      if (reach[pos] < 0 || _v.terrain[pos] != Terrain.sea) continue;
+      if (pos != u.pos && _w.occupied.contains(pos)) continue;
+      var near = 1 << 20;
+      var targets = 0;
+      for (final e in _v.knownCities.entries) {
+        if (e.value == null || e.value == _v.player) continue;
+        final d = _grid.distance(e.key, pos);
+        near = _min(near, d);
+        if (d <= 9) targets++;
+      }
+      // Close enough to strike, but out of sight.
+      if (near < 3 || near > 9) continue;
+      final cost =
+          reach[pos] + 2 * near - 3 * targets + 6 * _dangerCount(pos, 4);
+      if (cost < best) {
+        best = cost;
+        post = pos;
+      }
+    }
+    if (post == null || post == u.pos) return null;
+    _claims[u.id] = post;
+    return _move(u, _w.stepTo(u, (p) => p == post));
+  }
+
+  bool _nearEnemyCity(int pos, int within) => _v.knownCities.entries.any(
+    (e) =>
+        e.value != null &&
+        e.value != _v.player &&
+        _grid.distance(e.key, pos) <= within,
+  );
+
+  int _dangerCount(int pos, int within) => _v.contacts
+      .where(
+        (c) =>
+            _isWarship(_v.sightings[c]!.type) &&
+            _grid.distance(c, pos) <= within,
+      )
+      .length;
+
+  // -------------------------------------------------------------- Air routes
+
+  /// Whether [u] is on its way between two own cities.
+  bool _isTransferring(Unit u) => switch (u.order) {
+    GoTo(:final target) =>
+      _s.airRoutes &&
+          u.type == UnitType.fighter &&
+          _v.ownCities.containsKey(target),
+    _ => false,
+  };
+
+  /// Sends fighters from the cities behind to those at the front.
+  Command? _airRoute() {
+    final enemies = [
+      for (final e in _v.knownCities.entries)
+        if (e.value != null && e.value != _v.player) e.key,
+    ];
+    int front(int city) =>
+        enemies.map((e) => _grid.distance(city, e)).fold(1 << 20, _min);
+    final range = _rules[UnitType.fighter].range! - 3;
+    for (final c in _v.ownCities.values) {
+      int? to;
+      if (enemies.isNotEmpty && front(c.pos) > 10) {
+        var best = front(c.pos) - 4;
+        for (final other in _v.ownCities.keys) {
+          if (other == c.pos || _grid.distance(c.pos, other) > range) continue;
+          if (front(other) < best) {
+            best = front(other);
+            to = other;
+          }
+        }
+      }
+      // Changing between equal ones all the time would lead nowhere.
+      final now = c.airRoute;
+      if (to != null && now != null && front(now) <= front(to)) continue;
+      if (now != to) return SetAirRoute(c.pos, to);
+    }
+    return null;
+  }
+
   // ---------------------------------------------------------------- Fighters
 
   Command? _fighter(Unit u) {
     final stats = _rules[u.type];
-    final atBase = _v.ownCities.containsKey(u.pos);
+    if (_isTransferring(u)) return null;
+    final inCity = _v.ownCities.containsKey(u.pos);
+    if (inCity) {
+      for (final ship in _v.units.values) {
+        if (ship.pos == u.pos &&
+            ship.type == UnitType.carrier &&
+            u.host == null &&
+            _v.routes.cargoCount(ship) < _s.airWing &&
+            _v.routes.canHost(ship, u)) {
+          return Board(u.id, ship.id);
+        }
+      }
+      // The ship takes them to the enemy.
+      if (u.host != null) return null;
+    }
+    final atBase = inCity || u.host != null;
     if (atBase && u.fuel! < stats.fuel!) return null; // Refuels overnight.
     final range = u.movesLeft + (u.fuel! - 1) * stats.speed;
     bool open(int pos) => !_v.contacts.contains(pos) && !_w.isForeignCity(pos);
-    final toBase = _w.distances(_v.ownCities.keys, open);
+    final decks = {
+      for (final ship in _v.units.values)
+        if (ship.type == UnitType.carrier &&
+            !_v.ownCities.containsKey(ship.pos) &&
+            (ship.id == u.host || _v.routes.canHost(ship, u)))
+          ship.pos,
+    };
+    bool taken(int pos) => _w.occupied.contains(pos) && !decks.contains(pos);
+    final toBase = _w.distances([..._v.ownCities.keys, ...decks], open);
     final reach = _w.distances([u.pos], open);
     const never = 1 << 20;
     int home(int pos) => toBase[pos] < 0 ? never : toBase[pos];
@@ -617,7 +767,7 @@ class ComputerPlayer {
     // Whoever cannot get back anyway does as much damage as possible.
     final doomed = home(u.pos) > range;
     final crowded = _v.units.values.any(
-      (o) => o.id != u.id && o.pos == u.pos && o.host == null,
+      (o) => o.id != u.id && o.id != u.host && o.pos == u.pos && o.host == null,
     );
     int? towards(int target) {
       final rest = _w.distances([target], open);
@@ -626,7 +776,7 @@ class ComputerPlayer {
         if (n == target) return n;
         if (!open(n) || rest[n] < 0) continue;
         // A turn cannot end above an own unit.
-        if (u.movesLeft == 1 && _w.occupied.contains(n)) continue;
+        if (u.movesLeft == 1 && taken(n)) continue;
         if (best == null || rest[n] < rest[best]) best = n;
       }
       return best;
@@ -668,13 +818,15 @@ class ComputerPlayer {
       }
     }
     if (prey != null) return _move(u, towards(prey));
+    // Under way, nobody leaves the ship just to look around.
+    if (u.host != null && !_nearEnemyCity(u.pos, 10)) return null;
 
     // Fly where the most can be seen while the way back is safe.
     int? next;
     var mostSeen = 0;
     for (final n in _w.near[u.pos]) {
       if (!open(n) || home(n) > range - reserve) continue;
-      if (u.movesLeft == 1 && _w.occupied.contains(n)) continue;
+      if (u.movesLeft == 1 && taken(n)) continue;
       final seen = _w.near[n].where(_w.isUnknown).length;
       if (seen > mostSeen) {
         mostSeen = seen;
@@ -728,6 +880,14 @@ class ComputerPlayer {
       }
     }
     if (raid != null) return _move(u, towards(raid));
+    if (u.host != null) return null; // Stays with the ship.
+    if (!atBase && decks.isNotEmpty) {
+      // Back to the ship rather than to a city far behind.
+      final deck = decks.reduce((a, b) => reach[a] <= reach[b] ? a : b);
+      if (reach[deck] > 0 && reach[deck] <= range - 1) {
+        return _move(u, towards(deck));
+      }
+    }
     if (_s.coastGuard) {
       // Another stretch of water every few turns.
       final waters = [

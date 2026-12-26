@@ -1,0 +1,235 @@
+// Lets two variants of the hard computer player fight each other on many
+// maps, each map twice with swapped sides, on several cores.
+// dart run tool/compare.dart <variant> [against] [maps] [size] [land] [cores]
+// [first seed] [maxTurns]
+// Variants: "normal", "hard" or names joined by "+": "plain" is hard without
+// carriers and air routes, "carrier8" adds one carrier for every 8 cities,
+// "wing6" gives it 6 fighters, "routes" adds air routes. Those in [_gifts] and
+// "giftarmies" get units for free in turn 80, to see what they are worth.
+import 'dart:io';
+import 'dart:isolate';
+import 'dart:math';
+
+import 'package:empire_ai/empire_ai.dart';
+import 'package:empire_ai/src/strategy.dart';
+import 'package:empire_core/empire_core.dart';
+
+const _hard = Strategy.hard;
+
+Strategy _variant(String name) {
+  if (name == 'normal') return Strategy.normal;
+  if (name == 'hard') return _hard;
+  final parts = name.split('+');
+  int number(String key, int or) {
+    for (final p in parts) {
+      if (p.startsWith(key)) {
+        return int.parse(p.substring(key.length));
+      }
+    }
+    return or;
+  }
+
+  return Strategy(
+    fleet: _hard.fleet,
+    explorers: _hard.explorers,
+    landGain: _hard.landGain,
+    seaGain: _hard.seaGain,
+    attackRange: _hard.attackRange,
+    fullLoad: _hard.fullLoad,
+    escorts: _hard.escorts,
+    dangerCost: _hard.dangerCost,
+    smartRaids: _hard.smartRaids,
+    coastGuard: _hard.coastGuard,
+    emergencies: _hard.emergencies,
+    citiesPerCarrier: number('carrier', 0),
+    airWing: number('wing', 4),
+    airRoutes: parts.contains('routes'),
+  );
+}
+
+typedef _Result = ({
+  int winner,
+  int turns,
+  List<int> built,
+  int refused,
+  int crashed,
+  int routes,
+  int raids,
+  int slowest,
+});
+
+/// Units that a side gets for free in turn 80, by the name of its variant.
+const _gifts = {
+  'giftcarrier': [
+    UnitType.carrier,
+    UnitType.fighter,
+    UnitType.fighter,
+    UnitType.fighter,
+    UnitType.fighter,
+  ],
+  'giftcruisers': [UnitType.cruiser, UnitType.cruiser, UnitType.fighter],
+  'giftfighters': [
+    UnitType.fighter,
+    UnitType.fighter,
+    UnitType.fighter,
+    UnitType.fighter,
+  ],
+};
+
+void _give(GameState s, int player, String variant) {
+  final gift = <UnitType>[
+    for (final p in variant.split('+')) ...?_gifts[p],
+    if (variant.contains('giftarmies')) ...List.filled(16, UnitType.army),
+  ];
+  final port = s.cities.values
+      .where((c) => c.owner == player && s.isCoastal(c.pos))
+      .firstOrNull;
+  if (port == null) return;
+  for (final type in gift) {
+    final id = s.players[player].nextUnit++ * GameState.maxPlayers + player;
+    s.units[id] = Unit(
+      id: id,
+      owner: player,
+      type: type,
+      pos: port.pos,
+      hp: s.rules[type].hp,
+      movesLeft: s.rules[type].speed,
+      fuel: s.rules[type].fuel,
+    );
+  }
+}
+
+_Result _play(
+  int seed,
+  List<Strategy> sides,
+  List<String> names,
+  int w,
+  int h,
+  int land,
+  int max,
+) {
+  var s = newGame(
+    GameConfig(seed: seed, width: w, height: h, landPercent: land),
+  );
+  var refused = 0, crashed = 0, routes = 0, raids = 0, slowest = 0;
+  final given = [false, false];
+  final built = List.filled(UnitType.values.length, 0);
+  while (s.winner == null && s.turn <= max) {
+    final p = s.currentPlayer;
+    if (s.turn >= 80 && !given[p]) {
+      given[p] = true;
+      s = GameState.fromJson(s.toJson());
+      _give(s, p, names[p]);
+    }
+    final watch = Stopwatch()..start();
+    final turn = ComputerTurn(
+      s,
+      ComputerLevel.hard,
+      strategy: sides[p],
+      onApplied: (step) {
+        if (p != 0) return;
+        for (final e in step.eventsFor(0)) {
+          if (e is UnitLost && e.reason == LossReason.outOfFuel) crashed++;
+          if (e is CityAttacked && e.attacker == UnitType.fighter) raids++;
+        }
+      },
+    );
+    while (!turn.isOver) {
+      final before = turn.state;
+      turn.step();
+      if (p == 0 && identical(before, turn.state)) refused++;
+    }
+    slowest = max2(slowest, watch.elapsedMilliseconds);
+    final old = s.units.keys.toSet();
+    s = turn.state;
+    for (final u in s.units.values) {
+      if (u.owner == 0 && !old.contains(u.id)) built[u.type.index]++;
+    }
+    if (p == 0) {
+      routes += s.cities.values.where((c) => c.airRoute != null).length;
+    }
+  }
+  return (
+    winner: s.winner ?? -1,
+    turns: s.turn,
+    built: built,
+    refused: refused,
+    crashed: crashed,
+    routes: routes,
+    raids: raids,
+    slowest: slowest,
+  );
+}
+
+int max2(int a, int b) => a > b ? a : b;
+
+Future<void> main(List<String> args) async {
+  String arg(int i, String or) => args.length > i ? args[i] : or;
+  final names = [arg(0, 'hard'), arg(1, 'hard')];
+  final maps = int.parse(arg(2, '40'));
+  final [w, h] = arg(3, '44x32').split('x').map(int.parse).toList();
+  final land = int.parse(arg(4, '35')), cores = int.parse(arg(5, '4'));
+  final first = int.parse(arg(6, '0')), maxTurns = int.parse(arg(7, '400'));
+  final watch = Stopwatch()..start();
+  var next = first;
+  var wins = 0, losses = 0, draws = 0, turns = 0;
+  var refused = 0, crashed = 0, routes = 0, raids = 0, slowest = 0;
+  final built = List.filled(UnitType.values.length, 0);
+  // Per map +1, 0 or -1 for each of both games: they are not independent.
+  final scores = <double>[];
+  Future<void> worker() async {
+    while (next < first + maps) {
+      final seed = next++;
+      final results = await Isolate.run(() {
+        final a = _variant(names[0]), b = _variant(names[1]);
+        final one = _play(seed, [a, b], names, w, h, land, maxTurns);
+        final two = _play(
+          seed,
+          [b, a],
+          [names[1], names[0]],
+          w,
+          h,
+          land,
+          maxTurns,
+        );
+        return (one, two);
+      });
+      final (one, two) = results;
+      double score(int winner, int me) =>
+          winner < 0 ? 0.5 : (winner == me ? 1 : 0);
+      final s1 = score(one.winner, 0), s2 = score(two.winner, 1);
+      scores.add((s1 + s2) / 2);
+      for (final s in [s1, s2]) {
+        s == 1 ? wins++ : (s == 0 ? losses++ : draws++);
+      }
+      turns += one.turns + two.turns;
+      refused += one.refused;
+      crashed += one.crashed;
+      routes += one.routes;
+      raids += one.raids;
+      slowest = max2(slowest, one.slowest);
+      for (var i = 0; i < built.length; i++) {
+        built[i] += one.built[i];
+      }
+    }
+  }
+
+  await Future.wait([for (var i = 0; i < cores; i++) worker()]);
+  final n = scores.length;
+  final mean = scores.reduce((a, b) => a + b) / n;
+  final sd = sqrt(
+    scores.map((s) => pow(s - mean, 2)).reduce((a, b) => a + b) / (n - 1),
+  );
+  final error = 196 * sd / sqrt(n);
+  stdout.writeln(
+    '${names[0]} vs ${names[1]} $w x $h land $land: '
+    '${(mean * 100).toStringAsFixed(1)} % ± ${error.toStringAsFixed(1)} '
+    '($wins:$losses, $draws open, ${2 * n} games, ${turns ~/ (2 * n)} turns) '
+    'per game: raids ${(raids / n).toStringAsFixed(1)} '
+    'crashed ${(crashed / n).toStringAsFixed(2)} '
+    'refused ${(refused / n).toStringAsFixed(1)} '
+    'built ${[for (final t in UnitType.values) '${t.name} ${(built[t.index] / n).toStringAsFixed(1)}'].join(' ')}'
+    ' routes ${(routes / n).toStringAsFixed(0)} slowest $slowest ms, '
+    '${watch.elapsed.inSeconds} s',
+  );
+}

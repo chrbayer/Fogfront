@@ -56,8 +56,10 @@ viewFor(Zustand, Spieler) -> Spielersicht
 - Die Unterschiede der Stufen stehen in `strategy.dart`. Zum Vergleich, was entscheidet: Eine Seite, die die Karte von Anfang an kennt, gewinnt 83 %, eine mit 20 % mehr Produktion 80 %.
 - Ohne messbaren Nutzen und deshalb nicht enthalten: mehr Kriegsschiffe, Hafenblockaden, geplante Rundflüge, frühe Zerstörer zum Erkunden, Warten vor statt in den Städten, festes Verhältnis von Armeen zu Transportern.
 - Hat sie keine Stadt mehr und keine Aussicht auf eine, gibt sie auf.
-- Träger, Flugrouten und Patrouillen benutzt keine Stufe.
-- `packages/empire_ai/tool/arena.dart` lässt Stufen gegeneinander antreten.
+- Seit 0.20.0 setzt *Schwer* Flugrouten von hinten zur Front und baut je 12 Städte einen Träger mit vier Jägern. Stärker wird sie davon nicht: 49,5 % (± 2,2) gegen sich selbst ohne beides auf 44 x 32 (520 Partien), 50,8 % (± 3,5) auf 60 x 40 (260).
+- Warum Träger sich nicht lohnen: Mehr davon schadet (ein Träger je 5 Städte: 43 %). Ein geschenkter Träger mit vier Jägern bringt 57 %, die vier Jäger allein 61 %, 16 Armeen vom gleichen Bauwert 58 %, zwei Kreuzer und ein Jäger 69 % (je 160 Partien, ± 5). Städte fallen zu 50 %, egal wer darin steht, deshalb hilft Bombardieren kaum beim Erobern. Flugrouten nützen der KI nichts, weil sie Jäger ohnehin von Hand nach vorn verlegt.
+- Patrouillen benutzt keine Stufe.
+- `packages/empire_ai/tool/arena.dart` lässt Stufen gegeneinander antreten, `tool/compare.dart` Varianten von *Schwer* auf mehreren Kernen und mit vertauschten Seiten.
 
 ## Spielmodi
 
