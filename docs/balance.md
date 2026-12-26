@@ -61,4 +61,26 @@ Städte fallen immer mit 50 %, egal wer darin steht. Schiffe und Flugzeuge helfe
 
 ## Empfehlung
 
-Die Standardregeln bleiben, wie sie sind: Sie sind das Original, und beide Seiten haben dieselben Möglichkeiten. Änderungen gehören in einen eigenen, wählbaren Regelsatz. Am meisten versprechen dort Regeln, die der Besatzung einer Stadt Gewicht geben, denn dann lohnt es sich, sie vorher zu bombardieren oder zu beschießen. Vor dem Einbau mit `compare.dart` prüfen.
+Die Standardregeln bleiben, wie sie sind: Sie sind das Original, und beide Seiten haben dieselben Möglichkeiten. Änderungen gehören in einen eigenen, wählbaren Regelsatz. Panzer sind dafür geeignet: Sie kippen das Spiel nicht. Eine Regel für Besatzungen hat den erhofften Nutzen nicht gezeigt, siehe unten. Vor dem Einbau mit `compare.dart` prüfen.
+
+## Probe: Panzer und Besatzung
+
+Beides nur simuliert, nicht im Spiel. 44 x 32, 35 % Land, je 160 Partien, rund ± 4 bis 5. Die KI setzt Panzer nur auf der eigenen Landmasse ein und verschifft sie nicht.
+
+| Panzer (Bauzeit, Bewegung, Trefferpunkte, Schaden) | Siege gegen eine KI ohne Panzer |
+|---|---:|
+| 10, 2, 2, 1; bis 2 je Landmasse | 51 % |
+| 10, 2, 2, 1; bis 4 | 49 % |
+| 10, 2, 2, 1; bis 3, Karte 60 x 40 (100 Partien) | 48 % |
+| 7, 2, 2, 1 | 50 % |
+| 10, 3, 3, 1 | 51 % |
+| Gegenprobe, absichtlich zu stark: 4, 4, 4, 2 | 62 % |
+
+| Besatzung | Siege gegen eine KI ohne Besatzungen |
+|---|---:|
+| Eroberungschance sinkt mit 1 / 2 / 3 Armeen auf 40 / 33 / 29 %; die KI hält 1 / 2 / 3 zurück | 50 / 46 / 42 % |
+| sinkt auf 33 / 25 / 20 % | 50 / 49 / 42 % |
+| Besatzung muss zuerst einzeln besiegt werden | 49 / 49 / 49 % |
+| dasselbe mit Panzern gegen dasselbe ohne | 54 % |
+
+Auch wenn Kreuzer und Schlachtschiffe die Besatzung beschießen dürfen, bleiben reine Schlachtschiff-Flotten schwach (42 %) und Träger ohne Gewinn (50 %). Wer in Zug 100 führt, gewinnt weiter rund 90 %.
