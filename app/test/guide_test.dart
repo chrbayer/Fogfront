@@ -2,6 +2,7 @@ import 'package:empire_ai/empire_ai.dart';
 import 'package:empire_app/coach.dart';
 import 'package:empire_app/game_controller.dart';
 import 'package:empire_app/main.dart';
+import 'package:empire_app/map/camera.dart';
 import 'package:empire_app/map/map_view.dart';
 import 'package:empire_app/online/online_store.dart';
 import 'package:empire_app/screens/lesson_card.dart';
@@ -112,6 +113,18 @@ void main() {
     other.dispose();
   });
 
+  test('nothing over the map hides its first row', () {
+    final grid = Grid(36, 28);
+    final camera = MapCamera(grid)
+      ..coveredTop = (() => 220)
+      ..resize(const Size(320, 400));
+    for (final pos in [grid.at(5, 0), grid.at(5, 14), grid.at(5, 27)]) {
+      camera.moveTo(camera.focusOf(pos));
+      final y = camera.toScreen(0, grid.y(pos) + 0.5).dy;
+      expect(y, inInclusiveRange(220 + camera.tile / 2, 400));
+    }
+  });
+
   test('a game without a guide stays without', () {
     final json = newSession().toJson();
     expect(json.containsKey('guide'), isFalse);
@@ -156,10 +169,14 @@ void main() {
       final card = tester.getRect(find.byType(LessonCard));
       final map = tester.getRect(find.byType(MapView));
       expect(card.overlaps(map), !wide);
-      final hidden = wide ? 0.0 : card.height;
-      await tester.tapAt(
-        map.center + Offset(0, hidden + 32 > map.height / 2 ? hidden / 2 : 0),
-      );
+      final view = tester.widget<MapView>(find.byType(MapView));
+      final grid = view.controller.view.grid;
+      final city = view.controller.view.ownCities.keys.first;
+      final at =
+          map.topLeft +
+          view.camera.toScreen(grid.x(city) + 0.5, grid.y(city) + 0.5);
+      expect(card.contains(at), isFalse);
+      await tester.tapAt(at);
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.text('Armee'));
       await tester.tap(find.text('Armee'));

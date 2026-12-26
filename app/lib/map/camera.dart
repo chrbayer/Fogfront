@@ -80,9 +80,11 @@ class MapCamera extends ChangeNotifier {
   Offset centerOf(int pos) => Offset(grid.x(pos) + 0.5, grid.y(pos) + 0.5);
 
   void moveTo(Offset center) {
+    // What lies over the upper edge must not hide the first rows for good.
+    final above = (coveredTop?.call() ?? 0) / 2 / _tile;
     _center = Offset(
       center.dx.clamp(0, grid.width.toDouble()),
-      center.dy.clamp(0, grid.height.toDouble()),
+      center.dy.clamp(-above, grid.height.toDouble()),
     );
     notifyListeners();
   }
