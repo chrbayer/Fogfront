@@ -305,7 +305,7 @@ class ComputerPlayer {
     final ports = _w.landAt(u.pos)!.ports;
     if (ports.contains(u.pos)) return null;
     bool shore(int pos) =>
-        _w.isLand(pos) &&
+        _w.isWalkable(pos) &&
         !_v.knownCities.containsKey(pos) &&
         _w.near[pos].any((n) => _v.terrain[n] == Terrain.sea);
     if (ports.isEmpty) {
@@ -549,7 +549,7 @@ class ComputerPlayer {
   int _value(UnitType t) => t == UnitType.transport ? 45 : _rules[t].buildTime;
 
   /// What an attack brings on average; negative if it costs more.
-  double _gain(Unit u, Sighting enemy) {
+  double _gain(Unit u, Sighting enemy, int pos) {
     final p = winChance(
       _rules,
       u.type,
@@ -557,6 +557,7 @@ class ComputerPlayer {
       enemy.type,
       attack: _v.efficiency.combat,
       defense: _v.efficiencies[enemy.owner].combat,
+      ground: _v.groundAt(pos),
     );
     return p * _value(enemy.type) - (1 - p) * _value(u.type) * 0.8;
   }
@@ -577,7 +578,7 @@ class ComputerPlayer {
         if (reach[n] >= 0 && (steps < 0 || reach[n] < steps)) steps = reach[n];
       }
       if (steps < 0 || steps > (_isEscorting(u) ? 2 : 10)) continue;
-      final worth = _gain(u, _v.sightings[pos]!) / (steps + 2);
+      final worth = _gain(u, _v.sightings[pos]!, pos) / (steps + 2);
       if (worth > bestWorth) {
         bestWorth = worth;
         prey = pos;
@@ -813,7 +814,7 @@ class ComputerPlayer {
       final danger =
           type == UnitType.army &&
           _v.ownCities.keys.any((c) => _grid.distance(c, pos) <= 3);
-      final gain = _gain(u, _v.sightings[pos]!) + (danger ? 12 : 0);
+      final gain = _gain(u, _v.sightings[pos]!, pos) + (danger ? 12 : 0);
       final worth = gain / (d + 2);
       if (worth > bestWorth) {
         bestWorth = worth;

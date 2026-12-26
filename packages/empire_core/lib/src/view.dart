@@ -1,4 +1,5 @@
 import 'grid.dart';
+import 'ground.dart';
 import 'odds.dart';
 import 'route.dart';
 import 'ruleset.dart';
@@ -18,6 +19,7 @@ class PlayerView {
     required this.alive,
     required this.efficiencies,
     required this.terrain,
+    required this.ground,
     required this.visible,
     required this.units,
     required this.ownCities,
@@ -46,6 +48,13 @@ class PlayerView {
 
   /// Null for unexplored fields.
   final List<Terrain?> terrain;
+
+  /// What the land is like, clear for the sea and null for unexplored fields.
+  /// Empty if it does not matter in these rules.
+  final List<Ground?> ground;
+
+  Ground groundAt(int pos) =>
+      ground.isEmpty ? Ground.clear : ground[pos] ?? Ground.clear;
 
   /// Fields in sight right now.
   final Set<int> visible;
@@ -100,6 +109,7 @@ class PlayerView {
       enemy.type,
       attack: efficiency.combat,
       defense: efficiencies[enemy.owner].combat,
+      ground: groundAt(pos),
     );
   }
 
@@ -108,6 +118,7 @@ class PlayerView {
     grid: grid,
     player: player,
     terrainAt: (pos) => terrain[pos],
+    groundAt: groundAt,
     knownCities: knownCities,
     contacts: contacts,
     units: units.values.toList(),
@@ -145,6 +156,10 @@ class PlayerView {
             2 || 4 => Terrain.land,
             _ => throw const FormatException('Unknown field'),
           },
+      ],
+      ground: [
+        for (final c in (j['ground'] as String? ?? '').codeUnits)
+          c == 0x2E ? null : Ground.fromCode(c),
       ],
       visible: {
         for (var i = 0; i < fields.length; i++)
@@ -192,6 +207,7 @@ class PlayerView {
           Terrain.land => visible.contains(i) ? 4 : 2,
         },
     ].join(),
+    if (ground.isNotEmpty) 'ground': groundToText(ground),
     'units': [for (final u in units.values) u.toJson()],
     'ownCities': [for (final c in ownCities.values) c.toJson()],
     'cities': [
@@ -229,6 +245,10 @@ PlayerView viewFor(GameState state, int player) {
     terrain: [
       for (var i = 0; i < state.grid.size; i++)
         me.explored[i] == 1 ? state.terrain[i] : null,
+    ],
+    ground: [
+      for (var i = 0; i < state.ground.length; i++)
+        me.explored[i] == 1 ? state.ground[i] : null,
     ],
     visible: {
       for (var i = 0; i < vision.length; i++)

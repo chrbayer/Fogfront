@@ -18,6 +18,7 @@ import '../online/players_sheet.dart';
 import '../online/request.dart';
 import '../session/game_session.dart';
 import '../session/save_store.dart';
+import '../sound/landscape.dart';
 import '../sound/music.dart';
 import '../sound/sounds.dart';
 import '../sound/vibration.dart';
@@ -252,11 +253,8 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     if (_sceneTimer?.isActive ?? false) return;
     _sceneTimer = Timer(const Duration(milliseconds: 400), () {
       // While the device is passed on, nothing may be heard of the map.
-      if (_session.locked) return music.showScene();
-      final (:sea, :land, :fog) = _camera.shares(
-        (pos) => _session.view.terrain[pos],
-      );
-      music.showScene(sea: sea, land: land, fog: fog);
+      if (_session.locked) return music.showScene(const {});
+      music.showScene(landscape(_camera, _session.view));
     });
   }
 
@@ -310,6 +308,9 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       _hint(l.seenInTurn(l.unitName(s.type), names[s.owner], s.turn));
     } else if (view.knownCities.containsKey(pos)) {
       _hint(l.cityInfo(view, pos, names));
+    } else if (view.ground.isNotEmpty && view.terrain[pos] == Terrain.land) {
+      final ground = view.groundAt(pos);
+      _hint('${l.groundName(ground)}: ${l.groundEffect(ground, view.rules)}');
     }
   }
 

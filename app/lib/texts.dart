@@ -117,18 +117,44 @@ extension GameTexts on AppLocalizations {
     Lesson.fastForward => lessonFastForward,
     Lesson.units => lessonUnits,
     Lesson.graduate => lessonGraduate(
-      rulesName(RuleSet.all[RuleSet.all.indexOf(rules) + 1]),
+      rulesName(RuleSet.finished[RuleSet.finished.indexOf(rules) + 1]),
     ),
   };
 
-  String rulesName(RuleSet rules) =>
-      rules == RuleSet.basic ? rulesBasic : rulesOriginal;
+  String rulesName(RuleSet rules) => switch (rules) {
+    RuleSet.basic => rulesBasic,
+    RuleSet.advanced => rulesAdvanced,
+    _ => rulesOriginal,
+  };
 
-  String rulesHint(RuleSet rules) =>
-      rules == RuleSet.basic ? rulesBasicHint : rulesOriginalHint;
+  String rulesHint(RuleSet rules) => switch (rules) {
+    RuleSet.basic => rulesBasicHint,
+    RuleSet.advanced => rulesAdvancedHint,
+    _ => rulesOriginalHint,
+  };
 
   String guidedHint(RuleSet rules) =>
       rules == RuleSet.basic ? guidedBasicHint : guidedOriginalHint;
+
+  String groundName(Ground ground) => switch (ground) {
+    Ground.clear => groundClear,
+    Ground.forest => groundForest,
+    Ground.hills => groundHills,
+    Ground.river => groundRiver,
+    Ground.swamp => groundSwamp,
+    Ground.desert => groundDesert,
+    Ground.mountain => groundMountain,
+    Ground.peak => groundPeak,
+  };
+
+  /// What [ground] does to armies, according to the rules.
+  String groundEffect(Ground ground, RuleSet rules) {
+    final effects = [
+      if (rules.moveCost(UnitType.army, ground) == null) groundBlocked,
+      if (rules.hasCover(UnitType.fighter, UnitType.army, ground)) groundCover,
+    ];
+    return effects.isEmpty ? groundPlain : effects.join(' ');
+  }
 
   String sightName(Sight sight) => switch (sight) {
     Sight.fog => sightFog,

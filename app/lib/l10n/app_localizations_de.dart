@@ -1580,4 +1580,52 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get lessonRepeat =>
       'Baut eine Stadt dasselbe noch einmal, geht es ein Sechstel schneller. Wechsle also nicht ohne Grund.';
+
+  @override
+  String get rulesAdvanced => 'Erweitert';
+
+  @override
+  String get rulesAdvancedHint =>
+      'In Arbeit: Bisher unterscheidet sich nur das Gelände. Neue Einheiten und Städte folgen, und Regeln können sich noch ändern.';
+
+  @override
+  String get manualGround => 'Gelände';
+
+  @override
+  String get manualGroundText =>
+      'Land ist nicht überall gleich. Tippe in der Partie auf ein leeres Feld, um zu sehen, was dort gilt. Ist gerade eine Einheit gewählt, halte das Feld gedrückt.\n\nDeckung zählt für den, der angegriffen wird. Städte liegen immer auf Ebenen.';
+
+  @override
+  String get groundClear => 'Ebene';
+
+  @override
+  String get groundForest => 'Wald';
+
+  @override
+  String get groundHills => 'Hügel';
+
+  @override
+  String get groundRiver => 'Fluss';
+
+  @override
+  String get groundSwamp => 'Sumpf';
+
+  @override
+  String get groundDesert => 'Wüste';
+
+  @override
+  String get groundMountain => 'Gebirge';
+
+  @override
+  String get groundPeak => 'Gipfel';
+
+  @override
+  String get groundPlain => 'Keine Besonderheiten für Armeen.';
+
+  @override
+  String get groundBlocked => 'Für Armeen unpassierbar.';
+
+  @override
+  String get groundCover =>
+      'Deckung gegen Flugzeuge: Sie treffen Landeinheiten hier nur zu 33 statt 50 %.';
 }

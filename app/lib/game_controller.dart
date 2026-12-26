@@ -750,11 +750,7 @@ class GameController extends ChangeNotifier {
       view.contacts.contains(pos) ||
       (view.knownCities.containsKey(pos) && !view.ownCities.containsKey(pos));
 
-  int _turnsFor(Unit u, List<int> path) {
-    final speed = view.rules.speed(u.type, u.hp);
-    final rest = path.length - u.movesLeft;
-    return rest <= 0 ? 0 : (rest + speed - 1) ~/ speed;
-  }
+  int _turnsFor(Unit u, List<int> path) => view.routes.turnsFor(u, path);
 
   List<Unit> _unitsAt(int pos) => [
     for (final u in view.units.values)

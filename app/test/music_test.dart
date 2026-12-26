@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:empire_app/map/camera.dart';
 import 'package:empire_app/settings.dart';
+import 'package:empire_app/sound/landscape.dart';
 import 'package:empire_app/sound/music.dart';
 import 'package:empire_app/sound/sounds.dart';
 import 'package:empire_core/empire_core.dart';
@@ -78,7 +79,7 @@ void main() {
     music.start(out);
     await fade(t);
     music.enterGame();
-    music.showScene(sea: 0.5, land: 0.5);
+    music.showScene({Track.sea: 0.5, Track.land: 0.5});
     for (var i = 0; i < 70; i++) {
       await t.pump(const Duration(milliseconds: 40));
       // As loud as before all the time, and without a jump.
@@ -88,10 +89,10 @@ void main() {
     expect(out.volumes[Track.sea], closeTo(0.707, 0.001));
     // Small movements of the map change nothing.
     final before = out.log.length;
-    music.showScene(sea: 0.49, land: 0.51);
+    music.showScene({Track.sea: 0.49, Track.land: 0.51});
     await fade(t);
     expect(out.log, hasLength(before));
-    music.showScene(sea: 0.2, fog: 0.8);
+    music.showScene({Track.sea: 0.2, Track.fog: 0.8});
     await t.pump();
     for (var i = 0; i < 70; i++) {
       final before = {...out.volumes};
@@ -101,11 +102,11 @@ void main() {
         expect((value * value - _square(before[key])).abs(), lessThan(0.021));
       }
     }
-    music.showScene(fog: 1);
+    music.showScene({Track.fog: 1});
     await fade(t);
     expect(out.volumes, {Track.fog: 1});
     // The device is passed on.
-    music.showScene();
+    music.showScene(const {});
     await fade(t);
     expect(out.volumes, isEmpty);
     music.leaveGame();
@@ -154,7 +155,7 @@ void main() {
     await fade(t);
 
     music.enterGame();
-    music.showScene(land: 1);
+    music.showScene({Track.land: 1});
     await fade(t);
     settings.toggle(Setting.ambience);
     await t.pump();
@@ -172,7 +173,7 @@ void main() {
     await fade(t);
     await t.pump(const Duration(seconds: 4));
     music.enterGame();
-    music.showScene(sea: 1);
+    music.showScene({Track.sea: 1});
     await fade(t);
     await t.pump(const Duration(seconds: 4));
     expect(out.log, isEmpty);
@@ -200,10 +201,55 @@ void main() {
         : null;
     camera.zoom(0.01, Offset.zero);
     camera.moveTo(const Offset(10, 10));
-    expect(camera.shares(at), (sea: 0.5, land: 0.25, fog: 0.25));
+    expect(camera.shares(at), {
+      Terrain.sea: 0.5,
+      Terrain.land: 0.25,
+      null: 0.25,
+    });
     camera
       ..zoom(4, const Offset(200, 200))
       ..moveTo(const Offset(4, 4));
-    expect(camera.shares(at).sea, 1);
+    expect(camera.shares(at), {Terrain.sea: 1});
+  });
+
+  test('every kind of ground has its sound, rivers above all', () {
+    final state = newGame(
+      const GameConfig(
+        seed: 12,
+        width: 40,
+        height: 30,
+        landPercent: 50,
+        rules: RuleSet.advanced,
+        sight: Sight.map,
+      ),
+    );
+    final view = viewFor(state, 0);
+    final camera = MapCamera(view.grid)..resize(const Size(400, 300));
+    camera
+      ..zoom(0.01, Offset.zero)
+      ..moveTo(const Offset(20, 15));
+    final heard = landscape(camera, view);
+    expect(heard.keys.toSet(), {
+      for (final t in Track.values)
+        if (t != Track.title && t != Track.fog) t,
+    });
+    expect(heard.values.fold(0.0, (a, b) => a + b), closeTo(1, 1e-9));
+    int count(Ground g) => state.ground.where((x) => x == g).length;
+    expect(
+      heard[Track.river]! / heard[Track.swamp]!,
+      closeTo(3 * count(Ground.river) / count(Ground.swamp), 1e-6),
+    );
+    // Without ground there is only one kind of land.
+    final plain = viewFor(
+      newGame(const GameConfig(seed: 12, width: 40, height: 30)),
+      0,
+    );
+    expect(
+      landscape(
+        camera,
+        plain,
+      ).keys.toSet().difference({Track.sea, Track.land, Track.fog}),
+      isEmpty,
+    );
   });
 }

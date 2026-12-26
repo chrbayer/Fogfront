@@ -16,6 +16,13 @@ Kennzeichnung:
 
 Dieses Dokument beschreibt den Satz, der in der App **Original** heißt. Daneben gibt es seit 0.25.0 **Basis** nach dem *Basic Set* des Handbuchs [H]: nur Armee, Zerstörer, Transporter, Kreuzer und Schlachtschiff mit denselben Werten, kein schnellerer Folgebau, und vorgegeben ist die Sicht „Alles“. Dass halb zerstörte Schiffe langsamer fahren, gilt auch dort. [A]
 
+**Erweitert** ist seit 0.26.0 wählbar und in Arbeit. Bisher gelten dort die Regeln von *Original* mit Gelände:
+
+- Ebene, Wald, Hügel, Fluss, Sumpf, Wüste, Gebirge und Gipfel. Auf Gipfel kommt keine Landeinheit. [H]
+- Flugzeuge treffen Landeinheiten in Wald, Hügeln, Gebirge und auf Gipfeln nur zu 33 statt 50 %. [H]
+- Städte liegen auf Ebenen, und Gipfel versperren keiner Armee den Weg zu einer Stadt. Verteilung etwa: 3 % Gipfel, 8 % Gebirge, 13 % Hügel, 22 % Wald, 5 % Sumpf, 9 % Wüste, dazu Flüsse. [A]
+- Vorbereitet für Panzer: 1 Bewegung auf Ebene, sonst 2; Sumpf, Gebirge und Gipfel gesperrt. [H] Reicht die Bewegung nicht mehr, wartet die Einheit bis zum nächsten Zug. [A]
+
 ## Ziel und Ablauf
 
 - 2 bis 4 Spieler, Menschen und KI beliebig gemischt. [A]

@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'engine.dart';
 import 'grid.dart';
+import 'ground.dart';
 import 'history.dart';
 import 'rng.dart';
 import 'ruleset.dart';
@@ -91,6 +92,17 @@ GameState newGame(GameConfig config) {
       rng: rng,
       skipIdle: config.skipIdle,
       sight: config.sight,
+      // From other dice, so that the rest is as it would be without.
+      ground: config.rules.usesGround
+          ? List.unmodifiable(
+              createGround(
+                grid,
+                terrain,
+                cities.toSet(),
+                Rng(config.seed ^ 0x5EED + attempt),
+              ),
+            )
+          : const [],
     );
     for (var i = 0; i < starts.length; i++) {
       state.cities[starts[i]]!.owner = i;

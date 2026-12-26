@@ -1,4 +1,5 @@
 import 'grid.dart';
+import 'ground.dart';
 import 'pathfinding.dart';
 import 'ruleset.dart';
 import 'state.dart';
@@ -28,7 +29,10 @@ class RoutePlanner {
     required this.knownCities,
     required this.contacts,
     required this.units,
+    this.groundAt = _clear,
   });
+
+  static Ground _clear(int pos) => Ground.clear;
 
   final RuleSet rules;
   final Grid grid;
@@ -36,6 +40,9 @@ class RoutePlanner {
 
   /// Null for unexplored fields.
   final Terrain? Function(int pos) terrainAt;
+
+  /// Only asked for fields whose terrain is known.
+  final Ground Function(int pos) groundAt;
   final Map<int, int?> knownCities;
 
   /// Fields where an enemy is in sight right now. Outdated sightings do not
@@ -62,9 +69,34 @@ class RoutePlanner {
   bool _terrainAllows(Unit unit, int pos, Terrain terrain) =>
       switch (rules[unit.type].domain) {
         Domain.air => true,
-        Domain.land => terrain == Terrain.land,
+        Domain.land =>
+          terrain == Terrain.land &&
+              rules.moveCost(unit.type, groundAt(pos)) != null,
         Domain.sea => terrain == Terrain.sea,
       };
+
+  /// Null if every step takes one move, which is much faster to search.
+  int Function(int)? _cost(Unit unit) =>
+      rules.usesGround && rules[unit.type].wheels
+      ? (pos) => terrainAt(pos) == Terrain.land
+            ? rules.moveCost(unit.type, groundAt(pos)) ?? 1
+            : 1
+      : null;
+
+  /// Turns after the present one until [unit] is at the end of [path].
+  int turnsFor(Unit unit, List<int> path) {
+    final speed = rules.speed(unit.type, unit.hp), cost = _cost(unit);
+    var turns = 0, left = unit.movesLeft;
+    for (final pos in path) {
+      final needed = cost?.call(pos) ?? 1;
+      if (left <= 0 || needed > left && left < speed) {
+        turns++;
+        left = speed;
+      }
+      left -= needed;
+    }
+    return turns;
+  }
 
   bool Function(int) _passable(Unit unit, {required bool avoidOwn}) {
     final occupied = {
@@ -92,6 +124,7 @@ class RoutePlanner {
         unit.pos,
         target,
         (pos) => (boards && pos == target) || passable(pos),
+        cost: _cost(unit),
       );
       if (path != null) return path;
     }
@@ -146,6 +179,7 @@ class RoutePlanner {
           (terrainAt(pos) != null || flies) && passable(pos),
       // On board the journey is over.
       through: (pos) => flies || !ships.contains(pos),
+      cost: _cost(unit),
     )..remove(unit.pos);
     final now = {
       for (final e in steps.entries)
@@ -197,6 +231,7 @@ class RoutePlanner {
         unit.pos,
         _passable(unit, avoidOwn: avoidOwn),
         near,
+        cost: _cost(unit),
       );
       if (path != null) return path;
     }
@@ -211,6 +246,7 @@ class RoutePlanner {
       unit.pos,
       (pos) => terrainAt(pos) != null && passable(pos),
       (pos) => grid.neighbors(pos).any((n) => terrainAt(n) == null),
+      cost: _cost(unit),
     );
   }
 }

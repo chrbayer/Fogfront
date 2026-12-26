@@ -305,8 +305,13 @@ class _Engine {
         if (!overflight) _reject(Violation.occupied);
       }
     }
+    final cost = host == null ? _costOf(u, to) : 1;
+    // Whoever is rested gets anywhere, however hard it is.
+    if (cost > u.movesLeft && u.movesLeft < s.speedOf(u)) {
+      _reject(Violation.noMovesLeft);
+    }
     if (s.cities.containsKey(u.pos) && _loadsAlone(u)) _loadAll(u);
-    u.movesLeft--;
+    u.movesLeft = u.movesLeft > cost ? u.movesLeft - cost : 0;
     _relocate(u, to, host);
     if (city != null && _loadsAlone(u) && _staysAt(u, to)) {
       // Ashore they ask for new orders, whatever they had on board.
@@ -346,10 +351,16 @@ class _Engine {
 
   bool _terrainAllows(Unit u, int pos) => switch (rules[u.type].domain) {
     Domain.air => true,
-    Domain.land => s.terrain[pos] == Terrain.land,
+    Domain.land =>
+      s.terrain[pos] == Terrain.land &&
+          rules.moveCost(u.type, s.groundAt(pos)) != null,
     Domain.sea =>
       s.terrain[pos] == Terrain.sea || s.cities[pos]?.owner == u.owner,
   };
+
+  int _costOf(Unit u, int to) => rules[u.type].domain == Domain.land
+      ? rules.moveCost(u.type, s.groundAt(to)) ?? 1
+      : 1;
 
   void _relocate(Unit u, int to, Unit? host) {
     final from = u.pos;
@@ -400,6 +411,7 @@ class _Engine {
       def.type,
       attack: _combat(att),
       defense: _combat(def),
+      ground: s.groundAt(def.pos),
     );
     final attHp = att.hp, defHp = def.hp;
     while (att.hp > 0 && def.hp > 0) {
@@ -662,6 +674,7 @@ class _Engine {
       grid: s.grid,
       player: u.owner,
       terrainAt: (pos) => me.explored[pos] == 1 ? s.terrain[pos] : null,
+      groundAt: s.groundAt,
       knownCities: me.knownCities,
       contacts: s.contactsOf(u.owner),
       units: s.unitsOf(u.owner).toList(),

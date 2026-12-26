@@ -167,7 +167,7 @@ class Coach extends ChangeNotifier {
         );
       case Lesson.graduate:
         // After the last one there is nothing to go on with.
-        return (_conquered && rules != RuleSet.all.last, null);
+        return (_conquered && rules != RuleSet.finished.last, null);
       case Lesson.fighter:
         return at(unit((u) => u.type == UnitType.fighter));
       case Lesson.scout:

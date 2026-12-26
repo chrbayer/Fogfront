@@ -1,3 +1,5 @@
+import 'ground.dart';
+
 enum Terrain { sea, land }
 
 enum Domain { land, sea, air }
@@ -54,6 +56,7 @@ class UnitStats {
     this.capturesCities = false,
     this.bombsCities = false,
     this.scoutsCities = false,
+    this.wheels = false,
   });
 
   final Domain domain;
@@ -91,6 +94,9 @@ class UnitStats {
   /// Whether it sees what a foreign city next to it builds.
   final bool scoutsCities;
 
+  /// Whether it is slow or stuck anywhere but on clear ground.
+  final bool wheels;
+
   /// Fields an aircraft can fly with a full tank.
   int? get range => fuel == null ? null : fuel! * speed;
 }
@@ -109,6 +115,9 @@ class RuleSet {
     this.repairPerTurn = 1,
     this.fasterRepeats = true,
     this.explores = true,
+    this.usesGround = false,
+    this.coverHitChance = 33,
+    this.inProgress = false,
   });
 
   /// Stored in saved games. Change it whenever a rule changes.
@@ -132,6 +141,15 @@ class RuleSet {
 
   /// Whether the map is meant to be explored. Only a suggestion, see `Sight`.
   final bool explores;
+
+  /// Whether it matters what land is like.
+  final bool usesGround;
+
+  /// Chance to hit somebody who finds cover, in percent.
+  final int coverHitChance;
+
+  /// Whether something is still missing. Such rules may change any time.
+  final bool inProgress;
 
   /// All types that exist in these rules.
   Iterable<UnitType> get types => UnitType.values.where(units.containsKey);
@@ -185,18 +203,45 @@ class RuleSet {
 
   /// Chance that the attacker and not the defender scores the next hit.
   /// [attack] and [defense] are the combat efficiencies of the two players.
+  /// [ground] is what the defender stands on.
   int hitChanceFor(
     UnitType attacker,
     UnitType defender, {
     int attack = Efficiency.normal,
     int defense = Efficiency.normal,
+    Ground ground = Ground.clear,
   }) => _weigh(
     this[attacker].domain == Domain.sea && this[defender].domain == Domain.air
         ? shipVersusAirHitChance
+        : hasCover(attacker, defender, ground)
+        ? coverHitChance
         : hitChance,
     attack * this[attacker].attack,
     defense * _defense(attacker, defender),
   );
+
+  /// Moves it takes [type] to enter land of this kind, null if it cannot.
+  int? moveCost(UnitType type, Ground ground) {
+    final stats = this[type];
+    if (!usesGround || stats.domain != Domain.land) return 1;
+    if (ground == Ground.peak) return null;
+    if (!stats.wheels || ground == Ground.clear) return 1;
+    return ground == Ground.swamp || ground == Ground.mountain ? null : 2;
+  }
+
+  /// Whether [ground] protects [defender] from [attacker].
+  bool hasCover(UnitType attacker, UnitType defender, Ground ground) {
+    if (!usesGround || this[defender].domain != Domain.land) return false;
+    final high =
+        ground == Ground.forest ||
+        ground == Ground.mountain ||
+        ground == Ground.peak;
+    if (this[attacker].domain == Domain.air) {
+      return high || ground == Ground.hills;
+    }
+    return this[attacker].wheels &&
+        (high || ground == Ground.river || ground == Ground.swamp);
+  }
 
   int _defense(UnitType attacker, UnitType defender) {
     final stats = this[defender];
@@ -214,11 +259,15 @@ class RuleSet {
   static RuleSet byId(String id) => switch (id) {
     'standard-2' || 'standard-1' => standard,
     'basic-1' => basic,
+    'advanced-0' => advanced,
     _ => throw FormatException('Unknown rule set "$id"'),
   };
 
   /// From the simplest to the richest.
-  static const all = [basic, standard];
+  static const all = [basic, standard, advanced];
+
+  /// Those that will not change any more.
+  static final finished = [...all.where((r) => !r.inProgress)];
 
   static const _army = UnitStats(
     domain: Domain.land,
@@ -313,6 +362,23 @@ class RuleSet {
   /// Called "Original" in the app.
   static const standard = RuleSet(
     id: 'standard-2',
+    units: {
+      UnitType.army: _army,
+      UnitType.fighter: _fighter,
+      UnitType.destroyer: _destroyer,
+      UnitType.submarine: _submarine,
+      UnitType.transport: _transport,
+      UnitType.cruiser: _cruiser,
+      UnitType.carrier: _carrier,
+      UnitType.battleship: _battleship,
+    },
+  );
+
+  /// Land is no longer all alike. Units and cities of their own will follow.
+  static const advanced = RuleSet(
+    id: 'advanced-0',
+    usesGround: true,
+    inProgress: true,
     units: {
       UnitType.army: _army,
       UnitType.fighter: _fighter,

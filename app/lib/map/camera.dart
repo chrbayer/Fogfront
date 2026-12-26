@@ -29,12 +29,11 @@ class MapCamera extends ChangeNotifier {
     height: _size.height / _tile,
   );
 
-  /// How much of the map on screen is sea, land and unknown, together 1.
-  ({double sea, double land, double fog}) shares(
-    Terrain? Function(int pos) terrainAt,
-  ) {
+  /// How much of the map on screen is of which kind, together 1.
+  Map<T, double> shares<T>(T Function(int pos) kindOf) {
     final v = visible;
-    var sea = 0, land = 0, fog = 0;
+    final counts = <T, int>{};
+    var all = 0;
     for (
       var y = math.max(0, v.top.floor());
       y < math.min(grid.height, v.bottom.ceil());
@@ -45,18 +44,11 @@ class MapCamera extends ChangeNotifier {
         x < math.min(grid.width, v.right.ceil());
         x++
       ) {
-        switch (terrainAt(grid.at(x, y))) {
-          case Terrain.sea:
-            sea++;
-          case Terrain.land:
-            land++;
-          case null:
-            fog++;
-        }
+        counts.update(kindOf(grid.at(x, y)), (n) => n + 1, ifAbsent: () => 1);
+        all++;
       }
     }
-    final all = math.max(1, sea + land + fog);
-    return (sea: sea / all, land: land / all, fog: fog / all);
+    return {for (final e in counts.entries) e.key: e.value / all};
   }
 
   bool get showsAll {

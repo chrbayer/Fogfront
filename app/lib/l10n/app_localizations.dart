@@ -2590,6 +2590,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'If a city builds the same again, it takes a sixth less time. So do not switch without a reason.'**
   String get lessonRepeat;
+
+  /// No description provided for @rulesAdvanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced'**
+  String get rulesAdvanced;
+
+  /// No description provided for @rulesAdvancedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'In progress: so far only the ground is different. New units and cities will follow, and rules may still change.'**
+  String get rulesAdvancedHint;
+
+  /// No description provided for @manualGround.
+  ///
+  /// In en, this message translates to:
+  /// **'Ground'**
+  String get manualGround;
+
+  /// No description provided for @manualGroundText.
+  ///
+  /// In en, this message translates to:
+  /// **'Land is not alike everywhere. During a game, tap an empty field to see what applies there. If a unit is selected, touch and hold the field.\n\nCover counts for whoever is attacked. Cities always lie on plains.'**
+  String get manualGroundText;
+
+  /// No description provided for @groundClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Plain'**
+  String get groundClear;
+
+  /// No description provided for @groundForest.
+  ///
+  /// In en, this message translates to:
+  /// **'Forest'**
+  String get groundForest;
+
+  /// No description provided for @groundHills.
+  ///
+  /// In en, this message translates to:
+  /// **'Hills'**
+  String get groundHills;
+
+  /// No description provided for @groundRiver.
+  ///
+  /// In en, this message translates to:
+  /// **'River'**
+  String get groundRiver;
+
+  /// No description provided for @groundSwamp.
+  ///
+  /// In en, this message translates to:
+  /// **'Swamp'**
+  String get groundSwamp;
+
+  /// No description provided for @groundDesert.
+  ///
+  /// In en, this message translates to:
+  /// **'Desert'**
+  String get groundDesert;
+
+  /// No description provided for @groundMountain.
+  ///
+  /// In en, this message translates to:
+  /// **'Mountains'**
+  String get groundMountain;
+
+  /// No description provided for @groundPeak.
+  ///
+  /// In en, this message translates to:
+  /// **'Peak'**
+  String get groundPeak;
+
+  /// No description provided for @groundPlain.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing special for armies.'**
+  String get groundPlain;
+
+  /// No description provided for @groundBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Impassable for armies.'**
+  String get groundBlocked;
+
+  /// No description provided for @groundCover.
+  ///
+  /// In en, this message translates to:
+  /// **'Cover against aircraft: they hit land units here with only 33% instead of 50%.'**
+  String get groundCover;
 }
 
 class _AppLocalizationsDelegate

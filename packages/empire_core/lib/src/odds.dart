@@ -1,8 +1,10 @@
+import 'ground.dart';
 import 'ruleset.dart';
 
 /// Chance from 0 to 1 that [attacker] with [hp] beats a [defender], which is
 /// assumed to be undamaged unless [defenderHp] says otherwise. [attack] and
-/// [defense] are the combat efficiencies of the players.
+/// [defense] are the combat efficiencies of the players, [ground] is what the
+/// defender stands on.
 double winChance(
   RuleSet rules,
   UnitType attacker,
@@ -11,12 +13,19 @@ double winChance(
   int? defenderHp,
   int attack = Efficiency.normal,
   int defense = Efficiency.normal,
+  Ground ground = Ground.clear,
 }) {
   int hits(int points, int damage) => (points + damage - 1) ~/ damage;
   final toWin = hits(defenderHp ?? rules[defender].hp, rules[attacker].damage);
   final toLose = hits(hp, rules[defender].damage);
   final p =
-      rules.hitChanceFor(attacker, defender, attack: attack, defense: defense) /
+      rules.hitChanceFor(
+        attacker,
+        defender,
+        attack: attack,
+        defense: defense,
+        ground: ground,
+      ) /
       100;
   // row[l]: chance to win with l hits left to lose and w left to win.
   var row = [0.0, for (var l = 1; l <= toLose; l++) 1.0];

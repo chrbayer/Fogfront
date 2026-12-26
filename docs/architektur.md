@@ -147,9 +147,17 @@ Nur in der Android-App (`scanner.dart`, `Scanner.kt`): Sie liest den QR-Code aus
 
 Für einen neuen Satz sind nötig: Eintrag in `RuleSet.all`, Name und Texte in `texts.dart` (`rulesName`, `rulesHint`, `guidedHint`), eigene Kapitel in der Anleitung und neue `Lesson`s für das geführte Spiel.
 
+## Gelände
+
+Nur in Sätzen mit `usesGround` (bisher *Erweitert*, `advanced-0`, als `inProgress` gekennzeichnet). `Terrain` bleibt Land oder Meer, `Ground` ist eine eigene Schicht darunter (`GameState.ground`, sonst leer). `createGround` würfelt mit eigenen Würfeln, deshalb haben alle Sätze zum selben Startwert dieselbe Küste und dieselben Städte. Gipfel, die Armeen von etwas abschneiden würden, werden zu Gebirge.
+
+`RuleSet.moveCost` sagt, was ein Feld kostet, `hasCover`, ob es Deckung gibt. Für Einheiten mit `wheels` sucht `findNearest` nach Kosten statt nach Schritten. Bisher gibt es solche Einheiten nur im Test, Panzer folgen in Etappe 3.
+
+Gezeichnet wird in `terrain_art.dart` (`_GroundArt`), jede Art mit eigener Form. `landscape.dart` mischt die Hintergrundklänge danach, was im Bild ist; Flüsse zählen dreifach.
+
 ## Anleitung
 
-`manual_screen.dart` zeigt Kapitel passend zum Regelsatz. `ManualButton` gehört in jede Titelleiste, während der Partie steht sie im Menü. Was nur in manchen Sätzen gilt, steht in eigenen Texten.
+`manual_screen.dart` zeigt Kapitel passend zum Regelsatz. `ManualButton` gehört in jede Titelleiste, während der Partie steht sie im Menü. Was nur in manchen Sätzen gilt, steht in eigenen Texten. Die Bilder (`MapFigure`) zeichnet die App aus kleinen Karten mit denselben Grafiken wie im Spiel.
 
 ## Geführte Spiele
 
@@ -236,9 +244,10 @@ Alles außer der Titelmusik ist selbst gemacht, damit eine Veröffentlichung auf
   und schweigt, wenn auf Android schon eine andere App Musik spielt. Auf
   Android übernimmt das `Music.kt` mit `AudioTrack`, denn `MediaPlayer`
   (`audioplayers`) macht bei jeder Wiederholung eine hörbare Pause.
-- **Landschaft:** `tool/art/make_ambience.py` berechnet Wellen, Wind mit Vögeln
-  und ein dumpfes Rauschen für Unbekanntes als nahtlose Schleifen.
-  `MapCamera.shares` misst, was im Bild ist, und `music.dart` mischt danach.
+- **Landschaft:** `tool/art/make_ambience.py` berechnet Wellen, Wind mit Vögeln,
+  Wald, Gebirge, Wüste, Fluss, Sumpf und ein dumpfes Rauschen für Unbekanntes
+  als nahtlose Schleifen.
+  `landscape.dart` misst, was im Bild ist, und `music.dart` mischt danach.
   Beim Überblenden bleibt die Summe der Leistungen gleich, damit weder Stufen
   noch Löcher zu hören sind. Bei der Übergabe des Geräts ist es still.
 - **Schrift:** Oswald für Überschriften, SIL Open Font License, Text in

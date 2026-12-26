@@ -1576,4 +1576,52 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get lessonRepeat =>
       'If a city builds the same again, it takes a sixth less time. So do not switch without a reason.';
+
+  @override
+  String get rulesAdvanced => 'Advanced';
+
+  @override
+  String get rulesAdvancedHint =>
+      'In progress: so far only the ground is different. New units and cities will follow, and rules may still change.';
+
+  @override
+  String get manualGround => 'Ground';
+
+  @override
+  String get manualGroundText =>
+      'Land is not alike everywhere. During a game, tap an empty field to see what applies there. If a unit is selected, touch and hold the field.\n\nCover counts for whoever is attacked. Cities always lie on plains.';
+
+  @override
+  String get groundClear => 'Plain';
+
+  @override
+  String get groundForest => 'Forest';
+
+  @override
+  String get groundHills => 'Hills';
+
+  @override
+  String get groundRiver => 'River';
+
+  @override
+  String get groundSwamp => 'Swamp';
+
+  @override
+  String get groundDesert => 'Desert';
+
+  @override
+  String get groundMountain => 'Mountains';
+
+  @override
+  String get groundPeak => 'Peak';
+
+  @override
+  String get groundPlain => 'Nothing special for armies.';
+
+  @override
+  String get groundBlocked => 'Impassable for armies.';
+
+  @override
+  String get groundCover =>
+      'Cover against aircraft: they hit land units here with only 33% instead of 50%.';
 }

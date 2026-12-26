@@ -415,5 +415,20 @@
   "lessonCarrier": "Auf einem Träger landen und tanken bis zu 8 Jäger. So kommen sie auch weit weg von deinen Städten zum Einsatz.",
   "lessonFog": "Dunkle Felder kennst du noch nicht. Mit jeder Bewegung deckst du ein Stück der Karte auf.",
   "lessonExplore": "„Erkunden“ lässt eine Einheit selbst auf die Suche gehen, bis sie etwas findet.",
-  "lessonRepeat": "Baut eine Stadt dasselbe noch einmal, geht es ein Sechstel schneller. Wechsle also nicht ohne Grund."
+  "lessonRepeat": "Baut eine Stadt dasselbe noch einmal, geht es ein Sechstel schneller. Wechsle also nicht ohne Grund.",
+  "rulesAdvanced": "Erweitert",
+  "rulesAdvancedHint": "In Arbeit: Bisher unterscheidet sich nur das Gelände. Neue Einheiten und Städte folgen, und Regeln können sich noch ändern.",
+  "manualGround": "Gelände",
+  "manualGroundText": "Land ist nicht überall gleich. Tippe in der Partie auf ein leeres Feld, um zu sehen, was dort gilt. Ist gerade eine Einheit gewählt, halte das Feld gedrückt.\n\nDeckung zählt für den, der angegriffen wird. Städte liegen immer auf Ebenen.",
+  "groundClear": "Ebene",
+  "groundForest": "Wald",
+  "groundHills": "Hügel",
+  "groundRiver": "Fluss",
+  "groundSwamp": "Sumpf",
+  "groundDesert": "Wüste",
+  "groundMountain": "Gebirge",
+  "groundPeak": "Gipfel",
+  "groundPlain": "Keine Besonderheiten für Armeen.",
+  "groundBlocked": "Für Armeen unpassierbar.",
+  "groundCover": "Deckung gegen Flugzeuge: Sie treffen Landeinheiten hier nur zu 33 statt 50 %."
 }

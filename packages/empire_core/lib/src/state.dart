@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'grid.dart';
+import 'ground.dart';
 import 'history.dart';
 import 'order.dart';
 import 'rng.dart';
@@ -400,6 +401,7 @@ class GameState {
     this.winner,
     this.skipIdle = false,
     this.sight = Sight.fog,
+    this.ground = const [],
     this.history = const [],
   });
 
@@ -433,6 +435,10 @@ class GameState {
       winner: j['winner'] as int?,
       skipIdle: j['skipIdle'] as bool? ?? true,
       sight: Sight.values.byName(j['sight'] as String? ?? Sight.fog.name),
+      ground: [
+        for (final c in (j['ground'] as String? ?? '').codeUnits)
+          Ground.fromCode(c),
+      ],
       // Missing in games from before 0.17.0.
       history: [
         for (final f in j['history'] as List? ?? const [])
@@ -463,6 +469,11 @@ class GameState {
   /// Whether turns are skipped while a player has no units to command.
   final bool skipIdle;
   final Sight sight;
+
+  /// What the land is like, for every field. Empty if it does not matter.
+  final List<Ground> ground;
+
+  Ground groundAt(int pos) => ground.isEmpty ? Ground.clear : ground[pos];
   int turn;
   int currentPlayer;
   int? winner;
@@ -483,6 +494,7 @@ class GameState {
     winner: winner,
     skipIdle: skipIdle,
     sight: sight,
+    ground: ground,
     history: history,
   );
 
@@ -502,6 +514,7 @@ class GameState {
     'winner': winner,
     'skipIdle': skipIdle,
     if (sight != Sight.fog) 'sight': sight.name,
+    if (ground.isNotEmpty) 'ground': groundToText(ground),
     if (withHistory && history.isNotEmpty)
       'history': [for (final f in history) f.toJson()],
   };

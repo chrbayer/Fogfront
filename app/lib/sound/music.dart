@@ -12,7 +12,7 @@ import 'ogg.dart';
 import 'sounds.dart';
 
 /// What goes on and on; the files in assets/music have the same names.
-enum Track { title, sea, land, fog }
+enum Track { title, sea, land, fog, forest, mountain, desert, river, swamp }
 
 /// What plays the tracks; replaced in tests.
 abstract interface class MusicOutput {
@@ -111,14 +111,10 @@ class Music with WidgetsBindingObserver {
   }
 
   /// What the map shows, as shares from 0 to 1. Nothing at all is silent.
-  void showScene({double sea = 0, double land = 0, double fog = 0}) {
+  void showScene(Map<Track, double> shares) {
     // In coarse steps, so that small movements change nothing.
     final scene = {
-      for (final (track, share) in [
-        (Track.sea, sea),
-        (Track.land, land),
-        (Track.fog, fog),
-      ])
+      for (final MapEntry(key: track, value: share) in shares.entries)
         if (share > 0.03) track: math.max(1, (20 * share).round()) / 20,
     };
     if (mapEquals(scene, _scene)) return;

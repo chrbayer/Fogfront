@@ -3,6 +3,8 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
+import '../map/figure.dart';
+import '../texts.dart';
 import '../theme.dart';
 import 'rules_form.dart';
 import 'unit_guide.dart';
@@ -46,31 +48,126 @@ class _ManualScreenState extends State<ManualScreen> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final air = _rules.has(UnitType.fighter);
+    final sample = RuleSet.standard;
+    String chance(UnitType a, UnitType d) =>
+        l.percent(winChance(sample, a, sample[a].hp, d));
     final chapters = [
-      (Icons.flag_outlined, l.manualGoal, [l.manualGoalText]),
+      (
+        Icons.flag_outlined,
+        l.manualGoal,
+        const MapFigure(
+          ['0###..1#', '##*#..##', '.##...*#'],
+          marks: [UnitMark(1, 0, UnitType.army), ArrowMark(1, 0, 2, 1)],
+        ),
+        [l.manualGoalText],
+      ),
       (
         Icons.location_city,
         l.manualCities,
+        const MapFigure(
+          ['##..###', '#0..#0#', '###..##'],
+          marks: [
+            UnitMark(2, 1, UnitType.destroyer),
+            UnitMark(4, 0, UnitType.army),
+            ArrowMark(5, 1, 4, 0),
+          ],
+        ),
         [l.manualCitiesText, if (_rules.fasterRepeats) l.manualRepeat],
       ),
-      (Icons.route, l.helpOrders, [l.helpOrdersText, if (air) l.manualHome]),
-      (Icons.gps_fixed, l.manualFights, [l.manualFightsText]),
+      (
+        Icons.route,
+        l.helpOrders,
+        const MapFigure(
+          ['0######', '##..###', '#######'],
+          marks: [
+            UnitMark(1, 1, UnitType.army),
+            ArrowMark(1, 1, 2, 2),
+            ArrowMark(2, 2, 5, 2, dashed: true),
+          ],
+        ),
+        [l.helpOrdersText, if (air) l.manualHome],
+      ),
+      (
+        Icons.gps_fixed,
+        l.manualFights,
+        MapFigure(
+          const ['###*##.', '#######', '######.'],
+          marks: [
+            const UnitMark(2, 1, UnitType.army),
+            const ArrowMark(2, 1, 3, 0),
+            LabelMark(3, 0, l.percent(sample.captureChance / 100)),
+            const UnitMark(3, 2, UnitType.army, player: 1),
+            const ArrowMark(2, 1, 3, 2),
+            LabelMark(3, 2, chance(UnitType.army, UnitType.army)),
+            const UnitMark(6, 2, UnitType.cruiser),
+            const UnitMark(5, 1, UnitType.army, player: 1),
+            const ArrowMark(6, 2, 5, 1),
+            LabelMark(5, 1, chance(UnitType.cruiser, UnitType.army)),
+          ],
+        ),
+        [l.manualFightsText],
+      ),
       (
         Icons.directions_boat_outlined,
         l.helpShips,
+        const MapFigure(
+          ['##.....#', '#0....##', '##...##*'],
+          marks: [
+            UnitMark(5, 0, UnitType.transport),
+            LabelMark(5, 0, '6/6'),
+            ArrowMark(1, 1, 5, 0, dashed: true),
+            ArrowMark(5, 0, 6, 1),
+          ],
+        ),
         [
           l.helpShipsText,
           if (_rules.has(UnitType.submarine)) l.manualSubmarines,
         ],
       ),
-      if (air) (Icons.flight, l.helpFighters, [l.helpFightersText]),
-      (Icons.visibility_outlined, l.sight, [l.manualSightText]),
-      (Icons.map_outlined, l.helpMap, [l.helpMapText, if (air) l.manualReach]),
-      (Icons.smart_toy_outlined, l.manualComputers, [l.manualComputersText]),
-      (Icons.group_outlined, l.manualOthers, [l.manualOthersText]),
-      (Icons.history, l.manualAfter, [l.manualAfterText]),
+      if (air)
+        (
+          Icons.flight,
+          l.helpFighters,
+          const MapFigure(
+            ['##....##', '0#....#1', '##....##'],
+            marks: [
+              UnitMark(4, 0, UnitType.fighter),
+              ArrowMark(0, 1, 4, 0, dashed: true),
+              ArrowMark(4, 0, 7, 1),
+              UnitMark(3, 2, UnitType.carrier),
+              ArrowMark(7, 1, 3, 2, dashed: true),
+            ],
+          ),
+          [l.helpFightersText],
+        ),
+      (
+        Icons.visibility_outlined,
+        l.sight,
+        const MapFigure(
+          ['##..????', '0##.????', '###..???'],
+          marks: [
+            UnitMark(2, 1, UnitType.army),
+            UnitMark(3, 0, UnitType.transport, player: 1, faint: true),
+          ],
+        ),
+        [l.manualSightText],
+      ),
+      (
+        Icons.map_outlined,
+        l.helpMap,
+        null,
+        [l.helpMapText, if (air) l.manualReach],
+      ),
+      (
+        Icons.smart_toy_outlined,
+        l.manualComputers,
+        null,
+        [l.manualComputersText],
+      ),
+      (Icons.group_outlined, l.manualOthers, null, [l.manualOthersText]),
+      (Icons.history, l.manualAfter, null, [l.manualAfterText]),
       if (_hasKeyboard)
-        (Icons.keyboard_outlined, l.manualKeys, [l.manualKeysText]),
+        (Icons.keyboard_outlined, l.manualKeys, null, [l.manualKeysText]),
     ];
     return Scaffold(
       appBar: AppBar(title: Text(l.manual)),
@@ -89,14 +186,25 @@ class _ManualScreenState extends State<ManualScreen> {
                     onChanged: (r) => setState(() => _rules = r),
                   ),
                 ),
-                for (final (i, (icon, title, texts)) in chapters.indexed) ...[
+                for (final (i, (icon, title, figure, texts))
+                    in chapters.indexed) ...[
                   ExpansionTile(
                     key: ValueKey(title),
                     leading: Icon(icon),
                     title: Text(title),
                     childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                     expandedCrossAxisAlignment: CrossAxisAlignment.start,
-                    children: [Text(texts.join('\n\n'))],
+                    children: [
+                      if (figure != null)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 16),
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 440),
+                            child: figure,
+                          ),
+                        ),
+                      Text(texts.join('\n\n')),
+                    ],
                   ),
                   // Right after the cities, which build them.
                   if (i == 1)
@@ -106,12 +214,69 @@ class _ManualScreenState extends State<ManualScreen> {
                       trailing: const Icon(Icons.chevron_right),
                       onTap: _openUnits,
                     ),
+                  if (i == 2 && _rules.usesGround) _GroundChapter(_rules),
                 ],
               ],
             ),
           ),
         ),
       ),
+    );
+  }
+}
+
+/// All kinds of ground with a picture and what they do.
+class _GroundChapter extends StatelessWidget {
+  const _GroundChapter(this.rules);
+  final RuleSet rules;
+
+  static const _signs = {
+    Ground.clear: '#',
+    Ground.forest: 'f',
+    Ground.hills: 'h',
+    Ground.river: 'r',
+    Ground.swamp: 's',
+    Ground.desert: 'd',
+    Ground.mountain: 'm',
+    Ground.peak: '^',
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return ExpansionTile(
+      leading: const Icon(Icons.terrain),
+      title: Text(l.manualGround),
+      childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+      expandedCrossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(l.manualGroundText),
+        for (final MapEntry(key: ground, value: sign) in _signs.entries)
+          Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: Row(
+              children: [
+                SizedBox(
+                  width: 128,
+                  child: MapFigure([sign * 2], usesGround: true),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l.groundName(ground),
+                        style: Theme.of(context).textTheme.titleSmall,
+                      ),
+                      Text(l.groundEffect(ground, rules)),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
     );
   }
 }

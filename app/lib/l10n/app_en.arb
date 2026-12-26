@@ -1036,5 +1036,20 @@
         "type": "String"
       }
     }
-  }
+  },
+  "rulesAdvanced": "Advanced",
+  "rulesAdvancedHint": "In progress: so far only the ground is different. New units and cities will follow, and rules may still change.",
+  "manualGround": "Ground",
+  "manualGroundText": "Land is not alike everywhere. During a game, tap an empty field to see what applies there. If a unit is selected, touch and hold the field.\n\nCover counts for whoever is attacked. Cities always lie on plains.",
+  "groundClear": "Plain",
+  "groundForest": "Forest",
+  "groundHills": "Hills",
+  "groundRiver": "River",
+  "groundSwamp": "Swamp",
+  "groundDesert": "Desert",
+  "groundMountain": "Mountains",
+  "groundPeak": "Peak",
+  "groundPlain": "Nothing special for armies.",
+  "groundBlocked": "Impassable for armies.",
+  "groundCover": "Cover against aircraft: they hit land units here with only 33% instead of 50%."
 }

@@ -65,11 +65,16 @@ class World {
   late final List<int> toForeignCity = distances([
     for (final c in view.knownCities.keys)
       if (isForeignCity(c)) c,
-  ], (pos) => isLand(pos) && !isForeignCity(pos));
+  ], (pos) => isWalkable(pos) && !isForeignCity(pos));
 
   Grid get grid => view.grid;
 
   bool isLand(int pos) => view.terrain[pos] == Terrain.land;
+
+  /// Whether armies can go there, as far as the ground is concerned.
+  bool isWalkable(int pos) =>
+      isLand(pos) &&
+      view.rules.moveCost(UnitType.army, view.groundAt(pos)) != null;
   bool isUnknown(int pos) => view.terrain[pos] == null;
   bool isForeignCity(int pos) =>
       view.knownCities.containsKey(pos) && !view.ownCities.containsKey(pos);
@@ -94,7 +99,7 @@ class World {
         final pos = queue[head];
         if (isForeignCity(pos)) {
           land.foreignCities++;
-        } else if (!land.unexplored && bordersUnknown(pos)) {
+        } else if (!land.unexplored && isWalkable(pos) && bordersUnknown(pos)) {
           land.unexplored = true;
         }
         if (view.ownCities.containsKey(pos) && view.isCoastal(pos)) {
@@ -139,7 +144,7 @@ class World {
     }
     return switch (domain) {
       Domain.air => true,
-      Domain.land => terrain == Terrain.land,
+      Domain.land => isWalkable(pos),
       Domain.sea => terrain == Terrain.sea,
     };
   }

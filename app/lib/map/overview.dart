@@ -74,8 +74,9 @@ void paintLand(
   Canvas canvas,
   Size size,
   Grid grid,
-  Terrain? Function(int pos) terrainAt,
-) {
+  Terrain? Function(int pos) terrainAt, [
+  Ground Function(int pos)? groundAt,
+]) {
   final t = size.width / grid.width;
   canvas
     ..clipRect(Offset.zero & size)
@@ -98,7 +99,28 @@ void paintLand(
   canvas
     ..drawPath(sea, Paint()..color = _sea)
     ..drawPath(land, Paint()..color = _land);
+  if (groundAt == null) return;
+  for (var pos = 0; pos < grid.size; pos++) {
+    if (terrainAt(pos) != Terrain.land) continue;
+    final color = groundColors[groundAt(pos)];
+    if (color == null) continue;
+    canvas.drawRect(
+      Rect.fromLTWH(grid.x(pos) * t, grid.y(pos) * t, t + 0.3, t + 0.3),
+      Paint()..color = color,
+    );
+  }
 }
+
+/// Everything that is not just green, on small maps.
+const groundColors = {
+  Ground.forest: Color(0xFF4F7A3A),
+  Ground.hills: Color(0xFFA3A65E),
+  Ground.river: Color(0xFF4F93B0),
+  Ground.swamp: Color(0xFF5D8377),
+  Ground.desert: Color(0xFFDCC381),
+  Ground.mountain: Color(0xFF8D8778),
+  Ground.peak: Color(0xFFDDE3E8),
+};
 
 /// Draws what is on a small map: dots for units and squares for cities.
 class OverviewPen {
@@ -148,7 +170,13 @@ class OverviewPainter extends CustomPainter {
     if (controller.session.locked) return;
     final view = controller.view;
     final grid = view.grid;
-    paintLand(canvas, size, grid, (pos) => view.terrain[pos]);
+    paintLand(
+      canvas,
+      size,
+      grid,
+      (pos) => view.terrain[pos],
+      view.ground.isEmpty ? null : view.groundAt,
+    );
     final pen = OverviewPen(canvas, grid, size.width);
     for (final u in view.units.values) {
       if (u.host == null && !view.ownCities.containsKey(u.pos)) {

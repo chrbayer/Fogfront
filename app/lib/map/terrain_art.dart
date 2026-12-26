@@ -167,9 +167,15 @@ class TerrainArt {
     final code = StringBuffer();
     for (var y = by * _block - 2; y < (by + 1) * _block + 2; y++) {
       for (var x = bx * _block - 2; x < (bx + 1) * _block + 2; x++) {
+        if (view.ground.isNotEmpty &&
+            _terrain(view, x, y) != null &&
+            view.knownCities.containsKey(view.grid.at(x, y))) {
+          code.write('c');
+        }
         code.write(switch (_terrain(view, x, y)) {
           null => '?',
-          Terrain.land => '#',
+          Terrain.land =>
+            view.ground.isEmpty ? '#' : view.groundAt(view.grid.at(x, y)).index,
           Terrain.sea => '.',
         });
       }
@@ -273,8 +279,58 @@ class _Ground {
       23,
       BlendMode.srcATop,
     );
+    if (view.ground.isNotEmpty) _patches(canvas);
     canvas.restore();
-    if (detailed) _plants(canvas);
+    if (view.ground.isNotEmpty) {
+      _GroundArt(this).paint(canvas);
+    } else if (detailed) {
+      _plants(canvas);
+    }
+  }
+
+  Ground? _groundAt(int x, int y) =>
+      _isLand(x, y) ? view.groundAt(view.grid.at(x, y)) : null;
+
+  static const _tones = {
+    Ground.forest: Color(0xFF5F8A40),
+    Ground.hills: Color(0xFF9AA65C),
+    Ground.swamp: Color(0xFF6F8C62),
+    Ground.desert: Color(0xFFDCC381),
+    Ground.mountain: Color(0xFF9A9583),
+    Ground.peak: Color(0xFFA9A79E),
+  };
+
+  /// The colour of the ground below everything that stands on it, with soft
+  /// edges between different kinds.
+  void _patches(Canvas canvas) {
+    canvas.saveLayer(
+      null,
+      Paint()
+        ..blendMode = BlendMode.srcATop
+        ..imageFilter = ui.ImageFilter.blur(
+          sigmaX: 0.17,
+          sigmaY: 0.17,
+          tileMode: TileMode.decal,
+        ),
+    );
+    for (var y = top - 1; y <= top + count; y++) {
+      for (var x = left - 1; x <= left + count; x++) {
+        final tone = _tones[_groundAt(x, y)];
+        if (tone == null) continue;
+        canvas.drawPath(
+          _bent([
+            // Uneven corners, so that the fields do not show.
+            for (final (cx, cy) in const [(0, 0), (1, 0), (1, 1), (0, 1)])
+              Offset(
+                x + cx + 0.3 * (_random(x + cx, y + cy, 191) - 0.5),
+                y + cy + 0.3 * (_random(x + cx, y + cy, 192) - 0.5),
+              ),
+          ]),
+          Paint()..color = tone,
+        );
+      }
+    }
+    canvas.restore();
   }
 
   /// All land, larger by [grow] towards the sea, as one connected shape.
@@ -491,6 +547,323 @@ class _Ground {
           }
         }
       }
+    }
+  }
+}
+
+/// Woods, hills, rivers and the like. Every kind has a shape of its own, so
+/// that nobody has to tell them apart by colour.
+class _GroundArt {
+  _GroundArt(this.base);
+  final _Ground base;
+
+  static double _random(int x, int y, int salt) => _Ground._random(x, y, salt);
+
+  void paint(Canvas canvas) {
+    _rivers(canvas);
+    // From back to front, as high things reach into the field behind.
+    for (var y = base.top - 1; y <= base.top + base.count; y++) {
+      for (var x = base.left - 1; x <= base.left + base.count; x++) {
+        // Cities are drawn above and need room.
+        if (base.view.knownCities.containsKey(
+          _inside(x, y) ? base.view.grid.at(x, y) : -1,
+        )) {
+          continue;
+        }
+        switch (base._groundAt(x, y)) {
+          case Ground.forest:
+            _forest(canvas, x, y);
+          case Ground.hills:
+            _hills(canvas, x, y);
+          case Ground.swamp:
+            _swamp(canvas, x, y);
+          case Ground.desert:
+            _desert(canvas, x, y);
+          case Ground.mountain:
+            _mountain(canvas, x, y, snow: false);
+          case Ground.peak:
+            _mountain(canvas, x, y, snow: true);
+          case Ground.clear:
+            _grass(canvas, x, y);
+          case Ground.river || null:
+        }
+      }
+    }
+  }
+
+  bool _inside(int x, int y) =>
+      x >= 0 && y >= 0 && x < base.view.grid.width && y < base.view.grid.height;
+
+  /// One continuous stream through all neighbouring fields, down to the sea.
+  void _rivers(Canvas canvas) {
+    bool river(int x, int y) => base._groundAt(x, y) == Ground.river;
+    Offset middle(int x, int y) => Offset(
+      x + 0.5 + 0.16 * (_random(x, y, 101) - 0.5),
+      y + 0.5 + 0.16 * (_random(x, y, 102) - 0.5),
+    );
+    final course = Path();
+    for (var y = base.top - 2; y <= base.top + base.count + 1; y++) {
+      for (var x = base.left - 2; x <= base.left + base.count + 1; x++) {
+        if (!river(x, y)) continue;
+        final from = middle(x, y);
+        var mouth = false;
+        for (final (dx, dy) in const [
+          (1, 0), (0, 1), (-1, 0), (0, -1), //
+          (1, 1), (-1, 1), (1, -1), (-1, -1),
+        ]) {
+          final nx = x + dx, ny = y + dy;
+          // Diagonals only where there is no way around the corner.
+          final straight = dx == 0 || dy == 0;
+          if (river(nx, ny)) {
+            if (!straight && (river(x + dx, y) || river(x, y + dy))) continue;
+            // Every stretch only once, not also on the way back.
+            if (dy < 0 || dy == 0 && dx < 0) continue;
+            final to = middle(nx, ny);
+            final bend =
+                Offset(to.dy - from.dy, from.dx - to.dx) *
+                (0.7 * (_random(x + nx, y + ny, 103) - 0.5));
+            final half = Offset.lerp(from, to, 0.5)! + bend;
+            course
+              ..moveTo(from.dx, from.dy)
+              ..quadraticBezierTo(half.dx, half.dy, to.dx, to.dy);
+          } else if (base._isSea(nx, ny) && !mouth) {
+            mouth = true;
+            course
+              ..moveTo(from.dx, from.dy)
+              ..lineTo(nx + 0.5 - dx * 0.35, ny + 0.5 - dy * 0.35);
+          }
+        }
+        course.addOval(Rect.fromCircle(center: from, radius: 0.01));
+      }
+    }
+    Paint line(double width, Color color) => Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = width
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round
+      ..color = color;
+    canvas
+      ..drawPath(course, line(0.36, const Color(0xFFA9B06A)))
+      ..drawPath(course, line(0.27, const Color(0xFF3E8CB0)))
+      ..drawPath(course, line(0.13, const Color(0xFF62ABC4)));
+  }
+
+  void _forest(Canvas canvas, int x, int y) {
+    final shade = Paint()..color = const Color(0x40182810);
+    final trunk = Paint()..color = const Color(0xFF5A4630);
+    for (var i = 0; i < 6; i++) {
+      final c = Offset(
+        x + 0.18 + (i % 3) * 0.32 + 0.12 * (_random(x, y, 110 + i) - 0.5),
+        y + 0.36 + (i ~/ 3) * 0.42 + 0.14 * (_random(x, y, 120 + i) - 0.5),
+      );
+      final h = 0.34 + 0.1 * _random(x, y, 130 + i);
+      final w = h * 0.62;
+      final tone = Color.lerp(
+        const Color(0xFF2F5C2C),
+        const Color(0xFF47793A),
+        _random(x, y, 140 + i),
+      )!;
+      canvas
+        ..drawOval(
+          Rect.fromCenter(
+            center: c + Offset(w * 0.2, h * 0.32),
+            width: w * 1.2,
+            height: h * 0.32,
+          ),
+          shade,
+        )
+        ..drawRect(
+          Rect.fromLTWH(c.dx - 0.018, c.dy + h * 0.2, 0.036, h * 0.16),
+          trunk,
+        );
+      for (final (up, wide) in const [(0.0, 1.0), (0.26, 0.76)]) {
+        final foot = c.dy + h * (0.24 - up);
+        canvas.drawPath(
+          Path()
+            ..moveTo(c.dx, foot - h * 0.56)
+            ..lineTo(c.dx + w * 0.5 * wide, foot)
+            ..lineTo(c.dx - w * 0.5 * wide, foot)
+            ..close(),
+          Paint()..color = up == 0 ? tone : Color.lerp(tone, paperLight, 0.12)!,
+        );
+      }
+    }
+  }
+
+  static const paperLight = Color(0xFFF7F0DC);
+
+  void _hills(Canvas canvas, int x, int y) {
+    for (final (dx, dy, w) in const [
+      (0.32, 0.42, 0.5),
+      (0.7, 0.54, 0.52),
+      (0.42, 0.82, 0.62),
+    ]) {
+      final c = Offset(
+        x + dx + 0.08 * (_random(x, y, 150 + (dx * 10).round()) - 0.5),
+        y + dy,
+      );
+      final h = w * 0.42;
+      Path arch(double from, double to) => Path()
+        ..moveTo(c.dx + from * w, c.dy)
+        ..quadraticBezierTo(
+          c.dx + (from + to) / 2 * w,
+          c.dy - h * 2,
+          c.dx + to * w,
+          c.dy,
+        )
+        ..close();
+      canvas
+        ..drawPath(arch(-0.5, 0.5), Paint()..color = const Color(0xFF7F8B45))
+        ..drawPath(arch(-0.5, 0.22), Paint()..color = const Color(0xFFB0B86C));
+    }
+  }
+
+  void _mountain(Canvas canvas, int x, int y, {required bool snow}) {
+    final shapes = snow
+        ? const [(0.5, 0.94, 0.98, 1.0)]
+        : const [(0.3, 0.72, 0.62, 0.56), (0.62, 0.93, 0.76, 0.66)];
+    for (final (dx, dy, w, h) in shapes) {
+      final foot = Offset(
+        x + dx + 0.06 * (_random(x, y, 160 + (dx * 10).round()) - 0.5),
+        y + dy,
+      );
+      final top = foot - Offset(w * 0.06, h);
+      final ridge = Offset(foot.dx + w * 0.1, foot.dy - h * 0.42);
+      Path face(List<Offset> points) => Path()..addPolygon(points, true);
+      final l = foot - Offset(w / 2, 0), r = foot + Offset(w / 2, 0);
+      final low = foot + Offset(w * 0.04, 0);
+      canvas
+        ..drawPath(
+          face([top, l, low, ridge]),
+          Paint()
+            ..color = snow ? const Color(0xFFA5A6A8) : const Color(0xFFA39B87),
+        )
+        ..drawPath(
+          face([top, ridge, low, r]),
+          Paint()
+            ..color = snow ? const Color(0xFF6C7078) : const Color(0xFF756E60),
+        );
+      if (!snow) continue;
+      Offset on(Offset a, Offset b, double t) => Offset.lerp(a, b, t)!;
+      canvas
+        ..drawPath(
+          face([
+            top,
+            on(top, l, 0.46),
+            on(top, low, 0.34) - Offset(w * 0.1, 0),
+            on(top, low, 0.5) - Offset(w * 0.03, 0),
+            on(top, ridge, 0.7),
+          ]),
+          Paint()..color = const Color(0xFFFFFFFF),
+        )
+        ..drawPath(
+          face([
+            top,
+            on(top, ridge, 0.7),
+            on(top, r, 0.32) - Offset(0, h * 0.02),
+            on(top, r, 0.44),
+          ]),
+          Paint()..color = const Color(0xFFD3DEEA),
+        );
+    }
+  }
+
+  void _swamp(Canvas canvas, int x, int y) {
+    for (final (dx, dy, w) in const [
+      (0.3, 0.34, 0.42),
+      (0.7, 0.62, 0.46),
+      (0.3, 0.82, 0.32),
+    ]) {
+      canvas.drawOval(
+        Rect.fromCenter(
+          center: Offset(x + dx, y + dy),
+          width: w,
+          height: w * 0.42,
+        ),
+        Paint()..color = const Color(0xFF4E7F86),
+      );
+    }
+    final reed = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 0.03
+      ..strokeCap = StrokeCap.round
+      ..color = const Color(0xFF3F5A30);
+    final head = Paint()..color = const Color(0xFF6B4A2B);
+    for (var i = 0; i < 4; i++) {
+      final c = Offset(
+        x + 0.2 + 0.21 * i,
+        y + 0.45 + 0.4 * _random(x, y, 170 + i),
+      );
+      canvas
+        ..drawLine(c, c - const Offset(0.02, 0.25), reed)
+        ..drawLine(c, c + const Offset(0.07, -0.16), reed)
+        ..drawOval(
+          Rect.fromCenter(
+            center: c - const Offset(0.02, 0.25),
+            width: 0.045,
+            height: 0.11,
+          ),
+          head,
+        );
+    }
+  }
+
+  void _desert(Canvas canvas, int x, int y) {
+    final dune = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 0.03
+      ..strokeCap = StrokeCap.round
+      ..color = const Color(0xFFB99B58);
+    for (var i = 0; i < 3; i++) {
+      final a = Offset(
+        x + 0.12 + 0.3 * _random(x, y, 180 + i),
+        y + 0.26 + 0.27 * i,
+      );
+      canvas.drawPath(
+        Path()
+          ..moveTo(a.dx, a.dy)
+          ..quadraticBezierTo(a.dx + 0.14, a.dy - 0.1, a.dx + 0.26, a.dy)
+          ..quadraticBezierTo(a.dx + 0.36, a.dy + 0.06, a.dx + 0.46, a.dy),
+        dune,
+      );
+    }
+    if (_random(x, y, 185) < 0.4) {
+      final c = Offset(x + 0.72, y + 0.76);
+      final cactus = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 0.055
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round
+        ..color = const Color(0xFF56803F);
+      canvas
+        ..drawLine(c, c - const Offset(0, 0.3), cactus)
+        ..drawPath(
+          Path()
+            ..moveTo(c.dx, c.dy - 0.1)
+            ..lineTo(c.dx + 0.1, c.dy - 0.1)
+            ..lineTo(c.dx + 0.1, c.dy - 0.2),
+          cactus,
+        );
+    }
+  }
+
+  void _grass(Canvas canvas, int x, int y) {
+    if (!base.detailed || _random(x, y, 62) > 0.4) return;
+    final blade = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 0.022
+      ..strokeCap = StrokeCap.round
+      ..color = const Color(0x5046682C);
+    final c = Offset(
+      x + 0.25 + 0.5 * _random(x, y, 63),
+      y + 0.3 + 0.5 * _random(x, y, 64),
+    );
+    for (final d in const [-0.05, 0.0, 0.05]) {
+      canvas.drawLine(
+        c + Offset(d * 0.8, 0),
+        c + Offset(d * 1.5, -0.1 + d.abs()),
+        blade,
+      );
     }
   }
 }

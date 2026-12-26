@@ -1,8 +1,10 @@
 import 'package:empire_app/main.dart';
+import 'package:empire_app/map/figure.dart';
 import 'package:empire_app/map/map_view.dart';
 import 'package:empire_app/online/online_store.dart';
 import 'package:empire_app/screens/manual_screen.dart';
 import 'package:empire_app/screens/unit_guide.dart';
+import 'package:empire_app/session/game_session.dart';
 import 'package:empire_app/session/save_store.dart';
 import 'package:empire_core/empire_core.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -84,6 +86,18 @@ void main() {
       expect(basic, isNot(contains(german ? 'Sechstel' : 'a sixth')));
       expect(basic, isNot(contains(german ? 'Jäger' : 'ighter')));
       expect(basic, isNot(contains(german ? 'Träger' : 'arrier')));
+      expect(basic, isNot(contains(german ? 'Sumpf' : 'Swamp')));
+      expect(find.byType(MapFigure), findsNothing);
+      await tester.tap(find.text(german ? 'Erweitert' : 'Advanced'));
+      await tester.pumpAndSettle();
+      final advanced = await read(tester);
+      expect(advanced, contains(german ? 'Sumpf' : 'Swamp'));
+      expect(
+        advanced,
+        contains(german ? 'unpassierbar' : 'Impassable for armies'),
+      );
+      await tester.tap(find.text(german ? 'Basis' : 'Basic'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text(german ? 'Einheitenkunde' : 'Unit guide'));
       await tester.pumpAndSettle();
       final guide = tester.widget<UnitGuide>(find.byType(UnitGuide));
@@ -92,6 +106,59 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('chapters have pictures, one for each kind of ground', (
+    tester,
+  ) async {
+    await start(tester, size: const Size(400, 6000));
+    await tester.tap(find.byTooltip('Anleitung'));
+    await tester.pumpAndSettle();
+    for (final chapter in ['Kampf', 'Schiffe', 'Jäger']) {
+      await tester.tap(find.text(chapter));
+      await tester.pumpAndSettle();
+    }
+    expect(find.byType(MapFigure), findsNWidgets(3));
+    await tester.tap(find.text('Erweitert'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Gelände'));
+    await tester.pumpAndSettle();
+    expect(find.byType(MapFigure), findsNWidgets(3 + Ground.values.length));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a field tells what its ground is like', (tester) async {
+    final store = SaveStore(MemoryStorage());
+    final state = newGame(
+      const GameConfig(
+        seed: 12,
+        width: 30,
+        height: 24,
+        landPercent: 50,
+        rules: RuleSet.advanced,
+        sight: Sight.map,
+      ),
+    );
+    await store.save(
+      LocalSession.start(id: 'x', names: const ['Anna', 'Ben'], state: state),
+    );
+    await start(tester, store: store);
+    await tester.ensureVisible(find.text('Anna, Ben'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Anna, Ben'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Zug beginnen'));
+    await tester.pumpAndSettle();
+    final c = tester.widget<MapView>(find.byType(MapView)).controller;
+    c.open(state.ground.indexOf(Ground.peak));
+    await tester.pump();
+    expect(find.textContaining('Gipfel: Für Armeen'), findsOneWidget);
+    c.open(state.ground.indexOf(Ground.forest));
+    await tester.pump();
+    expect(find.textContaining('Wald: Deckung'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 10));
+  });
 
   testWidgets('the manual opens from everywhere', (tester) async {
     final store = SaveStore(MemoryStorage());
