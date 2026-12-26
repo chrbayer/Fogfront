@@ -1,10 +1,15 @@
 #!/usr/bin/env bash
-# Makes app/assets/music/title.mp3 from the original in tool/art/music.
-#   Quieter than the original, so it does not startle and leaves room for the
-#   other sounds. The end fades into a short silence, because the piece begins
-#   softly: this way it can start over without a jolt.
+# Makes the files in app/assets/music from the original in tool/art/music,
+# a loop whose end leads straight into its beginning.
+#   Only quieter, so it does not startle and leaves room for the other sounds.
+#   The length must stay exactly the same.
+#   Ogg loops without a gap. MP3 is only for Windows and old versions of
+#   Safari, which cannot play Ogg.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
-ffmpeg -v error -y -i tool/art/music/title.flac \
-  -af "volume=-6dB,afade=t=out:st=56.5:d=3.5:curve=qsin,apad=pad_dur=1.5" \
-  -map_metadata -1 -c:a libmp3lame -q:a 4 app/assets/music/title.mp3
+make() {
+  ffmpeg -v error -y -i tool/art/music/title.flac -af volume=-6dB \
+    -map_metadata -1 -fflags +bitexact -flags:a +bitexact "$@"
+}
+make -c:a libvorbis -q:a 4 app/assets/music/title.ogg
+make -c:a libmp3lame -q:a 4 app/assets/music/title.mp3

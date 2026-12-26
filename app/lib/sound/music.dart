@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../settings.dart';
+import 'ogg.dart';
 import 'sounds.dart';
 
 /// What plays the piece; replaced in tests.
@@ -30,6 +31,7 @@ enum _State { stopped, playing, paused }
 
 class Music with WidgetsBindingObserver {
   static const _fadeSteps = 15;
+  static const _fadeStep = Duration(milliseconds: 100);
 
   /// Own sounds may still ring out, so others are asked for twice.
   static const _patience = Duration(seconds: 3);
@@ -108,9 +110,14 @@ class Music with WidgetsBindingObserver {
         // Until the next time the app or this page comes back.
         if (await out.othersPlay()) return false;
       }
-      await out.setVolume(1);
+      await out.setVolume(0);
       _state == _State.paused ? await out.resume() : await out.play();
       _state = _State.playing;
+      // The loop has no soft beginning of its own.
+      for (var i = 1; i <= _fadeSteps && _wanted; i++) {
+        await out.setVolume(i / _fadeSteps);
+        await Future<void>.delayed(_fadeStep);
+      }
       return true;
     }
     switch (_state) {
@@ -124,7 +131,7 @@ class Music with WidgetsBindingObserver {
       case _State.playing when _games > 0:
         for (var i = _fadeSteps - 1; i >= 0 && _visible; i--) {
           await out.setVolume(i / _fadeSteps);
-          await Future<void>.delayed(const Duration(milliseconds: 100));
+          await Future<void>.delayed(_fadeStep);
           if (_wanted) {
             await out.setVolume(1);
             return true;
@@ -162,7 +169,9 @@ class _AssetOutput implements MusicOutput {
     if (_player case final player?) return player;
     final player = AudioPlayer();
     await player.setReleaseMode(ReleaseMode.loop);
-    await player.setSource(AssetSource('music/title.mp3'));
+    await player.setSource(
+      AssetSource('music/title.${playsOgg ? 'ogg' : 'mp3'}'),
+    );
     return _player = player;
   }
 

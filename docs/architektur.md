@@ -206,7 +206,8 @@ Alles außer der Titelmusik ist selbst gemacht, damit eine Veröffentlichung auf
 - **Titelmusik:** mit Stable Audio 3 Medium erzeugt (Stability AI Community
   License, keine freie Lizenz). Vor einer Veröffentlichung auf F-Droid klären
   oder ersetzen. `tool/art/make_music.sh` macht aus dem Original in
-  `tool/art/music` die Datei in `app/assets/music`. `app/lib/sound/music.dart`
+  `tool/art/music`, einer nahtlosen Schleife, die Dateien in
+  `app/assets/music`: Ogg, dazu MP3 für Windows und ältere Safari-Versionen. `app/lib/sound/music.dart`
   spielt sie auf dem Startbildschirm, blendet sie zu Beginn einer Partie aus
   und schweigt, wenn auf Android schon eine andere App Musik spielt.
 - **Schrift:** Oswald für Überschriften, SIL Open Font License, Text in
