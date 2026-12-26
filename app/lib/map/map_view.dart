@@ -136,7 +136,7 @@ class _MapViewState extends State<MapView>
     final end = _travel.isAnimating ? _to : _camera.center;
     if (!center && _camera.shows(pos, center: end)) return;
     _from = _camera.center;
-    _to = _camera.centerOf(pos);
+    _to = _camera.focusOf(pos);
     _travel.forward(from: 0);
   }
 

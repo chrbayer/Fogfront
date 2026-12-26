@@ -135,6 +135,10 @@ Reines Dart (`server/`), ein Prozess, eine SQLite-Datei. Betrieb: [server.md](se
 
 Nur in der Android-App (`scanner.dart`, `Scanner.kt`): Sie liest den QR-Code aus der Lobby mit ZXing auf dem Gerät selbst, ohne Google-Dienste. Ist der Name schon bekannt, tritt man sofort bei. Ein Code für einen vergebenen Platz (Ticket) fragt vorher nach. Ohne die App öffnet derselbe Code mit jeder Kamera die Web-Version.
 
+## Geführtes erstes Spiel
+
+`guidedGame` (`app/lib/session/guide.dart`) sucht eine kleine Karte mit freien Städten auf der eigenen Insel und dem Gegner jenseits des Meeres. `Coach` (`app/lib/coach.dart`) wählt daraus, was gerade geschieht, den dringendsten Hinweis (`Lesson`). Was der Spieler schon von selbst getan hat, wird nie erklärt. Der Fortschritt (`Guide`) liegt im Spielstand; gewöhnliche Partien haben keinen. Die Hilfe im Menü ist nach Themen geordnet (`help_sheet.dart`).
+
 ## Rückblick
 
 `GameState.history` enthält pro Runde einen `Frame` (`packages/empire_core/lib/src/history.dart`): Besitzer aller Städte, Einheiten auf der Karte und je Spieler Städte, Einheiten und Verluste. Er verrät alles, steht deshalb in keiner `PlayerView` und wird erst nach dem Ende herausgegeben (`LocalSession.review`, online `api/review`). Der Server legt die Bilder in der Tabelle `frames` ab, damit nicht jeder Befehl den ganzen Verlauf neu schreibt. Partien von vor 0.17.0 zeichnen ab der ersten Runde nach dem Update auf.

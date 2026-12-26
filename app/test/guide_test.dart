@@ -1,0 +1,197 @@
+import 'package:empire_ai/empire_ai.dart';
+import 'package:empire_app/coach.dart';
+import 'package:empire_app/game_controller.dart';
+import 'package:empire_app/main.dart';
+import 'package:empire_app/map/map_view.dart';
+import 'package:empire_app/online/online_store.dart';
+import 'package:empire_app/screens/lesson_card.dart';
+import 'package:empire_app/session/game_session.dart';
+import 'package:empire_app/session/guide.dart';
+import 'package:empire_app/session/save_store.dart';
+import 'package:empire_core/empire_core.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'helpers.dart';
+
+LocalSession guided({int seed = 1, Guide? guide}) => LocalSession.start(
+  id: 'test',
+  names: ['Anna', 'Computer'],
+  computers: const [null, ComputerLevel.easy],
+  state: guidedGame(seed),
+  guide: guide ?? Guide(),
+);
+
+void main() {
+  test('the map leaves room to learn', () {
+    for (var seed = 0; seed < 20; seed++) {
+      final state = guidedGame(seed * 1000003);
+      expect(state.players, hasLength(2));
+      expect(state.cities.values.where((c) => c.owner == 0), hasLength(1));
+    }
+  });
+
+  test('hints follow what the player does', () async {
+    final session = guided();
+    final controller = GameController(session, advanceDelay: Duration.zero);
+    final coach = Coach(controller, session, session.guide!);
+    expect(coach.lesson, isNull);
+    await controller.startTurn(newMap: true);
+    expect(coach.lesson, Lesson.production);
+
+    await controller.send(
+      SetProduction(session.view.ownCities.keys.first, UnitType.army),
+    );
+    expect(coach.lesson, Lesson.endTurn);
+    await controller.endTurn();
+    await controller.startTurn();
+    expect(session.guide!.done, contains(Lesson.endTurn));
+    // Free cities in sight come before moving in general.
+    expect(coach.lesson, anyOf(Lesson.move, Lesson.capture));
+    final before = coach.lesson;
+    coach.dismiss();
+    expect(coach.lesson, isNot(before));
+    coach.toggle();
+    expect(coach.lesson, isNull);
+    final army = controller.selected!;
+    final to = session.view.grid
+        .neighbors(army.pos)
+        .firstWhere(
+          (n) =>
+              session.view.terrain[n] == Terrain.land &&
+              !session.view.knownCities.containsKey(n),
+        );
+    await controller.move(to);
+    expect(session.guide!.done, contains(Lesson.move));
+
+    final again = LocalSession.fromJson(session.toJson()).guide!;
+    expect(again.on, isFalse);
+    expect(again.done, session.guide!.done);
+    coach.dispose();
+    controller.dispose();
+  });
+
+  test('fast forward and ships are explained when they help', () async {
+    final session = guided();
+    final controller = GameController(session, advanceDelay: Duration.zero);
+    final coach = Coach(controller, session, session.guide!);
+    await controller.startTurn(newMap: true);
+    final home = session.view.ownCities.keys.first;
+    await controller.send(SetProduction(home, UnitType.army));
+    await controller.endTurn();
+    await controller.startTurn();
+    session.guide!.done.addAll({Lesson.move, Lesson.capture});
+    await controller.order(const Explore());
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+    expect(session.guide!.done, contains(Lesson.journey));
+    expect(coach.lesson, Lesson.fastForward);
+    coach.dispose();
+    controller.dispose();
+
+    final json = session.toJson();
+    final state = GameState.fromJson(json['state'] as Map<String, dynamic>);
+    for (final c in state.cities.values.where((c) => c.owner == null).take(2)) {
+      c
+        ..owner = 0
+        ..production = UnitType.army;
+    }
+    final rich = LocalSession.start(
+      id: 'test',
+      names: session.names,
+      computers: session.computers,
+      state: state,
+      guide: session.guide,
+    );
+    final other = GameController(rich, advanceDelay: Duration.zero);
+    final guide = Coach(other, rich, rich.guide!);
+    await other.startTurn();
+    expect(guide.lesson, Lesson.ship);
+    await other.send(SetProduction(guide.place!, UnitType.transport));
+    expect(guide.lesson, isNot(Lesson.ship));
+    guide.dispose();
+    other.dispose();
+  });
+
+  test('a game without a guide stays without', () {
+    final json = newSession().toJson();
+    expect(json.containsKey('guide'), isFalse);
+    expect(LocalSession.fromJson(json).guide, isNull);
+  });
+
+  for (final (size, scale) in [
+    (const Size(400, 860), 1.0),
+    (const Size(320, 568), 1.3),
+    (const Size(740, 360), 1.0),
+  ]) {
+    testWidgets('the guided first game at $size', (tester) async {
+      tester.view
+        ..physicalSize = size
+        ..devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearAllTestValues);
+      final store = SaveStore(MemoryStorage());
+      await tester.pumpWidget(
+        EmpireApp(
+          store: store,
+          online: OnlineStore(MemoryStorage()),
+          locale: const Locale('de'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Geführtes erstes Spiel'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Geführtes erstes Spiel'));
+      for (var i = 0; i < 100 && find.byType(MapView).evaluate().isEmpty; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 50)),
+        );
+        await tester.pump(const Duration(milliseconds: 400));
+      }
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Das ist deine erste Stadt'), findsOneWidget);
+
+      // The city is in the middle of the map and not covered.
+      final wide = size.width > size.height;
+      final card = tester.getRect(find.byType(LessonCard));
+      final map = tester.getRect(find.byType(MapView));
+      expect(card.overlaps(map), !wide);
+      final hidden = wide ? 0.0 : card.height;
+      await tester.tapAt(
+        map.center + Offset(0, hidden + 32 > map.height / 2 ? hidden / 2 : 0),
+      );
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Armee'));
+      await tester.tap(find.text('Armee'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Die Stadt baut jetzt'), findsOneWidget);
+
+      await tester.tap(find.text('Keine Hinweise'));
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: find.byType(LessonCard),
+          matching: find.byType(Card),
+        ),
+        findsNothing,
+      );
+      await tester.tap(find.byType(PopupMenuButton<VoidCallback>));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Hinweise'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Hinweise'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Die Stadt baut jetzt'), findsOneWidget);
+
+      await tester.tap(find.byType(PopupMenuButton<VoidCallback>));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Bedienung'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Bedienung'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Karte'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('zoome mit zweien'), findsOneWidget);
+    });
+  }
+}

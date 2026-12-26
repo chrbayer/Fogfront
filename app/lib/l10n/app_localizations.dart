@@ -713,11 +713,191 @@ abstract class AppLocalizations {
   /// **'How to play'**
   String get help;
 
-  /// No description provided for @helpText.
+  /// No description provided for @helpMap.
   ///
   /// In en, this message translates to:
-  /// **'Tap a field next to the unit to move or attack.\n\nTap a field further away to see the route, tap it again to go.\n\nTouch and hold a city or unit to open it.\n\nDrag to move the map, pinch to zoom.\n\n“Next” leads in turn to all units without an order, then to cities that build nothing.\n\nIf enemies or foreign cities are next to the selected unit, the map shows the chance of winning. It assumes an undamaged enemy and can be switched off in the settings.\n\nBright fields are within reach of the selected unit this turn. From red ones a fighter cannot return; the yellow line shows how far it can fly and still get back.\n\nThe overview in the lower right corner shows the whole map. Tap or drag on it to move the view.\n\n“Escort” lets a ship follow another one.\n\nThe “Unit guide” in the menu tells what every unit can do.\n\nThe medal at the top opens the list of all units. Tap one to select it, even while it carries out an order.\n\n“Fast forward” ends the turn and keeps carrying out standing orders until something happens or a unit needs an order.\n\nArmies capture cities and are used up doing so. Fighters must land in a city or on a carrier in time.\n\nTransports leaving a city take armies without orders along and put them ashore in own cities. Off a coast, “Unload” sends the armies ashore one by one.\n\n“Go home” sends ships and fighters to your nearest city, fighters also to a carrier. “Wait for cargo” lets a ship take aboard units without orders next to it until it is full.\n\nA fighter next to an enemy city sees what it builds.\n\nShips that are half destroyed only move 1 field per turn until repaired in a city. Transports are weak in combat, carriers when attacking and submarines when defending.\n\nFighters can bomb cities but not capture them.'**
-  String get helpText;
+  /// **'Map'**
+  String get helpMap;
+
+  /// No description provided for @helpMapText.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to move the map, pinch to zoom.\n\nThe overview in the lower right corner shows the whole map. Tap or drag on it to move the view.\n\nTouch and hold a city or unit to open it.\n\nBright fields are within reach of the selected unit this turn. From red ones a fighter cannot return; the yellow line shows how far it can fly and still get back.'**
+  String get helpMapText;
+
+  /// No description provided for @helpOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'Moving and orders'**
+  String get helpOrders;
+
+  /// No description provided for @helpOrdersText.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a field next to the unit to move or attack.\n\nTap a field further away to see the route, tap it again to go.\n\n“Next” leads in turn to all units without an order, then to cities that build nothing.\n\nThe medal at the top opens the list of all units. Tap one to select it, even while it carries out an order.\n\n“Fast forward” ends the turn and keeps carrying out standing orders until something happens or a unit needs an order.\n\n“Go home” sends ships and fighters to your nearest city, fighters also to a carrier. “Wait for cargo” lets a ship take aboard units without orders next to it until it is full.'**
+  String get helpOrdersText;
+
+  /// No description provided for @helpFights.
+  ///
+  /// In en, this message translates to:
+  /// **'Combat and cities'**
+  String get helpFights;
+
+  /// No description provided for @helpFightsText.
+  ///
+  /// In en, this message translates to:
+  /// **'Armies capture cities and are used up doing so.\n\nIf enemies or foreign cities are next to the selected unit, the map shows the chance of winning. It assumes an undamaged enemy and can be switched off in the settings.\n\nThe “Unit guide” in the menu tells what every unit can do.'**
+  String get helpFightsText;
+
+  /// No description provided for @helpShips.
+  ///
+  /// In en, this message translates to:
+  /// **'Ships'**
+  String get helpShips;
+
+  /// No description provided for @helpShipsText.
+  ///
+  /// In en, this message translates to:
+  /// **'Transports leaving a city take armies without orders along and put them ashore in own cities. Off a coast, “Unload” sends the armies ashore one by one.\n\n“Escort” lets a ship follow another one.\n\nShips that are half destroyed only move 1 field per turn until repaired in a city. Transports are weak in combat, carriers when attacking and submarines when defending.'**
+  String get helpShipsText;
+
+  /// No description provided for @helpFighters.
+  ///
+  /// In en, this message translates to:
+  /// **'Fighters'**
+  String get helpFighters;
+
+  /// No description provided for @helpFightersText.
+  ///
+  /// In en, this message translates to:
+  /// **'Fighters must land in a city or on a carrier in time.\n\nA fighter next to an enemy city sees what it builds.\n\nFighters can bomb cities but not capture them.'**
+  String get helpFightersText;
+
+  /// No description provided for @guidedGame.
+  ///
+  /// In en, this message translates to:
+  /// **'Guided first game'**
+  String get guidedGame;
+
+  /// No description provided for @guidedGameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Small map, easy opponent, short hints while you play'**
+  String get guidedGameHint;
+
+  /// No description provided for @hints.
+  ///
+  /// In en, this message translates to:
+  /// **'Hints'**
+  String get hints;
+
+  /// No description provided for @hintsOff.
+  ///
+  /// In en, this message translates to:
+  /// **'No hints'**
+  String get hintsOff;
+
+  /// No description provided for @gotIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get gotIt;
+
+  /// No description provided for @lessonProduction.
+  ///
+  /// In en, this message translates to:
+  /// **'This is your first city. Tap it and choose what to build. An army is the best start.'**
+  String get lessonProduction;
+
+  /// No description provided for @lessonEndTurn.
+  ///
+  /// In en, this message translates to:
+  /// **'The city is building now. Tap “End turn”. Turns in which you cannot do anything are skipped.'**
+  String get lessonEndTurn;
+
+  /// No description provided for @lessonMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Your unit is waiting for you. Tap a field next to it to move. This is how you uncover the map.'**
+  String get lessonMove;
+
+  /// No description provided for @lessonJourney.
+  ///
+  /// In en, this message translates to:
+  /// **'Long ways are easier: tap a field further away, then “Go”. “Explore” lets the unit search on its own.'**
+  String get lessonJourney;
+
+  /// No description provided for @lessonCapture.
+  ///
+  /// In en, this message translates to:
+  /// **'A free city! Put an army next to it and tap the city. The number shows the chance. The army is used up either way.'**
+  String get lessonCapture;
+
+  /// No description provided for @lessonFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'This time the city held out. That happens: just send the next army, or better several at once.'**
+  String get lessonFailed;
+
+  /// No description provided for @lessonCaptured.
+  ///
+  /// In en, this message translates to:
+  /// **'The city is yours! Tap it and let it build something too. More cities mean more units.'**
+  String get lessonCaptured;
+
+  /// No description provided for @lessonNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Several units are waiting. “Next” leads you from one to the other. “Sentry” lets a unit stay without asking every turn.'**
+  String get lessonNext;
+
+  /// No description provided for @lessonFastForward.
+  ///
+  /// In en, this message translates to:
+  /// **'Everybody is busy. “Fast forward” lets the turns pass until something happens or a unit needs an order.'**
+  String get lessonFastForward;
+
+  /// No description provided for @lessonShip.
+  ///
+  /// In en, this message translates to:
+  /// **'More cities lie across the sea. Let a coastal city build a transport and another one more armies.'**
+  String get lessonShip;
+
+  /// No description provided for @lessonSail.
+  ///
+  /// In en, this message translates to:
+  /// **'A transport leaving a city takes along armies that have no order. Send it to a foreign coast.'**
+  String get lessonSail;
+
+  /// No description provided for @lessonLand.
+  ///
+  /// In en, this message translates to:
+  /// **'Land in sight! “Unload” sends the armies ashore one by one. Tap a land field for each.'**
+  String get lessonLand;
+
+  /// No description provided for @lessonFighter.
+  ///
+  /// In en, this message translates to:
+  /// **'Fighters are fast but must land in a city or on a carrier in time. They cannot return from red fields.'**
+  String get lessonFighter;
+
+  /// No description provided for @lessonEnemy.
+  ///
+  /// In en, this message translates to:
+  /// **'You have found the enemy! If your unit is next to them, the map shows its chance of winning. Tap to attack.'**
+  String get lessonEnemy;
+
+  /// No description provided for @lessonDamaged.
+  ///
+  /// In en, this message translates to:
+  /// **'This ship is damaged. It is repaired in your own cities. “Go home” takes it to the nearest one.'**
+  String get lessonDamaged;
+
+  /// No description provided for @lessonUnits.
+  ///
+  /// In en, this message translates to:
+  /// **'Your forces are growing. The medal at the top opens a list of all units and what each is doing.'**
+  String get lessonUnits;
 
   /// No description provided for @seenInTurn.
   ///

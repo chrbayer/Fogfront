@@ -411,8 +411,119 @@ class AppLocalizationsEn extends AppLocalizations {
   String get help => 'How to play';
 
   @override
-  String get helpText =>
-      'Tap a field next to the unit to move or attack.\n\nTap a field further away to see the route, tap it again to go.\n\nTouch and hold a city or unit to open it.\n\nDrag to move the map, pinch to zoom.\n\n“Next” leads in turn to all units without an order, then to cities that build nothing.\n\nIf enemies or foreign cities are next to the selected unit, the map shows the chance of winning. It assumes an undamaged enemy and can be switched off in the settings.\n\nBright fields are within reach of the selected unit this turn. From red ones a fighter cannot return; the yellow line shows how far it can fly and still get back.\n\nThe overview in the lower right corner shows the whole map. Tap or drag on it to move the view.\n\n“Escort” lets a ship follow another one.\n\nThe “Unit guide” in the menu tells what every unit can do.\n\nThe medal at the top opens the list of all units. Tap one to select it, even while it carries out an order.\n\n“Fast forward” ends the turn and keeps carrying out standing orders until something happens or a unit needs an order.\n\nArmies capture cities and are used up doing so. Fighters must land in a city or on a carrier in time.\n\nTransports leaving a city take armies without orders along and put them ashore in own cities. Off a coast, “Unload” sends the armies ashore one by one.\n\n“Go home” sends ships and fighters to your nearest city, fighters also to a carrier. “Wait for cargo” lets a ship take aboard units without orders next to it until it is full.\n\nA fighter next to an enemy city sees what it builds.\n\nShips that are half destroyed only move 1 field per turn until repaired in a city. Transports are weak in combat, carriers when attacking and submarines when defending.\n\nFighters can bomb cities but not capture them.';
+  String get helpMap => 'Map';
+
+  @override
+  String get helpMapText =>
+      'Drag to move the map, pinch to zoom.\n\nThe overview in the lower right corner shows the whole map. Tap or drag on it to move the view.\n\nTouch and hold a city or unit to open it.\n\nBright fields are within reach of the selected unit this turn. From red ones a fighter cannot return; the yellow line shows how far it can fly and still get back.';
+
+  @override
+  String get helpOrders => 'Moving and orders';
+
+  @override
+  String get helpOrdersText =>
+      'Tap a field next to the unit to move or attack.\n\nTap a field further away to see the route, tap it again to go.\n\n“Next” leads in turn to all units without an order, then to cities that build nothing.\n\nThe medal at the top opens the list of all units. Tap one to select it, even while it carries out an order.\n\n“Fast forward” ends the turn and keeps carrying out standing orders until something happens or a unit needs an order.\n\n“Go home” sends ships and fighters to your nearest city, fighters also to a carrier. “Wait for cargo” lets a ship take aboard units without orders next to it until it is full.';
+
+  @override
+  String get helpFights => 'Combat and cities';
+
+  @override
+  String get helpFightsText =>
+      'Armies capture cities and are used up doing so.\n\nIf enemies or foreign cities are next to the selected unit, the map shows the chance of winning. It assumes an undamaged enemy and can be switched off in the settings.\n\nThe “Unit guide” in the menu tells what every unit can do.';
+
+  @override
+  String get helpShips => 'Ships';
+
+  @override
+  String get helpShipsText =>
+      'Transports leaving a city take armies without orders along and put them ashore in own cities. Off a coast, “Unload” sends the armies ashore one by one.\n\n“Escort” lets a ship follow another one.\n\nShips that are half destroyed only move 1 field per turn until repaired in a city. Transports are weak in combat, carriers when attacking and submarines when defending.';
+
+  @override
+  String get helpFighters => 'Fighters';
+
+  @override
+  String get helpFightersText =>
+      'Fighters must land in a city or on a carrier in time.\n\nA fighter next to an enemy city sees what it builds.\n\nFighters can bomb cities but not capture them.';
+
+  @override
+  String get guidedGame => 'Guided first game';
+
+  @override
+  String get guidedGameHint =>
+      'Small map, easy opponent, short hints while you play';
+
+  @override
+  String get hints => 'Hints';
+
+  @override
+  String get hintsOff => 'No hints';
+
+  @override
+  String get gotIt => 'Got it';
+
+  @override
+  String get lessonProduction =>
+      'This is your first city. Tap it and choose what to build. An army is the best start.';
+
+  @override
+  String get lessonEndTurn =>
+      'The city is building now. Tap “End turn”. Turns in which you cannot do anything are skipped.';
+
+  @override
+  String get lessonMove =>
+      'Your unit is waiting for you. Tap a field next to it to move. This is how you uncover the map.';
+
+  @override
+  String get lessonJourney =>
+      'Long ways are easier: tap a field further away, then “Go”. “Explore” lets the unit search on its own.';
+
+  @override
+  String get lessonCapture =>
+      'A free city! Put an army next to it and tap the city. The number shows the chance. The army is used up either way.';
+
+  @override
+  String get lessonFailed =>
+      'This time the city held out. That happens: just send the next army, or better several at once.';
+
+  @override
+  String get lessonCaptured =>
+      'The city is yours! Tap it and let it build something too. More cities mean more units.';
+
+  @override
+  String get lessonNext =>
+      'Several units are waiting. “Next” leads you from one to the other. “Sentry” lets a unit stay without asking every turn.';
+
+  @override
+  String get lessonFastForward =>
+      'Everybody is busy. “Fast forward” lets the turns pass until something happens or a unit needs an order.';
+
+  @override
+  String get lessonShip =>
+      'More cities lie across the sea. Let a coastal city build a transport and another one more armies.';
+
+  @override
+  String get lessonSail =>
+      'A transport leaving a city takes along armies that have no order. Send it to a foreign coast.';
+
+  @override
+  String get lessonLand =>
+      'Land in sight! “Unload” sends the armies ashore one by one. Tap a land field for each.';
+
+  @override
+  String get lessonFighter =>
+      'Fighters are fast but must land in a city or on a carrier in time. They cannot return from red fields.';
+
+  @override
+  String get lessonEnemy =>
+      'You have found the enemy! If your unit is next to them, the map shows its chance of winning. Tap to attack.';
+
+  @override
+  String get lessonDamaged =>
+      'This ship is damaged. It is repaired in your own cities. “Go home” takes it to the nearest one.';
+
+  @override
+  String get lessonUnits =>
+      'Your forces are growing. The medal at the top opens a list of all units and what each is doing.';
 
   @override
   String seenInTurn(String unit, String name, int n) {

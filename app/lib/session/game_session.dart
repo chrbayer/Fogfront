@@ -6,6 +6,7 @@ import 'package:empire_protocol/empire_protocol.dart';
 import 'package:flutter/foundation.dart';
 
 import 'computers.dart';
+import 'guide.dart';
 
 /// A running game as the interface sees it, no matter where it is played.
 ///
@@ -60,6 +61,7 @@ class LocalSession extends GameSession {
     required this.names,
     required this._state,
     List<ComputerLevel?>? computers,
+    this.guide,
   }) : computers = computers ?? List.filled(names.length, null),
        _pending = [for (final _ in names) []] {
     _viewer = _nextHuman();
@@ -76,6 +78,10 @@ class LocalSession extends GameSession {
           level == null ? null : ComputerLevel.values.byName(level as String),
       ],
       _state = GameState.fromJson(j['state'] as Map<String, dynamic>),
+      guide = switch (j['guide']) {
+        final Map<String, dynamic> g => Guide.fromJson(g),
+        _ => null,
+      },
       _pending = [
         for (final list in j['pending'] as List)
           [
@@ -93,6 +99,12 @@ class LocalSession extends GameSession {
 
   /// Null for every human.
   final List<ComputerLevel?> computers;
+
+  /// Only in a guided game.
+  final Guide? guide;
+
+  /// Has the progress shown and saved.
+  void guideChanged() => notifyListeners();
 
   GameState _state;
 
@@ -132,6 +144,7 @@ class LocalSession extends GameSession {
     'names': names,
     'computers': [for (final c in computers) c?.name],
     'state': _state.toJson(),
+    'guide': ?guide?.toJson(),
     'pending': [
       for (final (p, list) in _pending.indexed)
         [

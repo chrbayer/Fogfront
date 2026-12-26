@@ -412,8 +412,119 @@ class AppLocalizationsDe extends AppLocalizations {
   String get help => 'Bedienung';
 
   @override
-  String get helpText =>
-      'Tippe auf ein Feld neben der Einheit, um zu ziehen oder anzugreifen.\n\nTippe auf ein entferntes Feld, um den Weg zu sehen, und noch einmal, um loszugehen.\n\nHalte eine Stadt oder Einheit gedrückt, um sie zu öffnen.\n\nVerschiebe die Karte mit einem Finger, zoome mit zweien.\n\n„Nächste“ führt reihum zu allen Einheiten ohne Befehl und danach zu Städten, die nichts bauen.\n\nStehen Gegner oder fremde Städte neben der gewählten Einheit, zeigt die Karte die Siegchance. Sie gilt gegen einen unbeschädigten Gegner und lässt sich in den Einstellungen abschalten.\n\nHelle Felder erreicht die gewählte Einheit noch in diesem Zug. Von roten kommt ein Jäger nicht mehr zurück, die gelbe Linie zeigt, wie weit er mit Rückweg fliegen kann.\n\nDie Übersichtskarte unten rechts zeigt die ganze Karte. Tippe oder ziehe darauf, um den Ausschnitt zu verschieben.\n\n„Geleitschutz“ lässt ein Schiff einem anderen folgen.\n\nWas jede Einheit kann, steht im Menü unter „Einheitenkunde“.\n\nDie Medaille oben öffnet die Liste aller Einheiten. Ein Tipp wählt eine aus, auch wenn sie gerade einen Befehl ausführt.\n\n„Vorspulen“ beendet den Zug und führt Dauerbefehle weiter aus, bis etwas passiert oder eine Einheit einen Befehl braucht.\n\nArmeen erobern Städte und werden dabei verbraucht. Jäger müssen rechtzeitig in einer Stadt oder auf einem Träger landen.\n\nTransporter nehmen beim Auslaufen Armeen ohne Befehl mit und setzen sie in eigenen Städten ab. Vor einer Küste schickt „Ausladen“ die Armeen nacheinander an Land.\n\n„Heimkehren“ schickt Schiffe und Jäger zur nächsten eigenen Stadt, Jäger auch zu einem Träger. „Auf Ladung warten“ lässt ein Schiff Einheiten ohne Befehl aufnehmen, die neben ihm stehen, bis es voll ist.\n\nEin Jäger neben einer feindlichen Stadt sieht, was sie baut.\n\nHalb zerstörte Schiffe fahren nur noch 1 Feld pro Zug, bis sie in einer Stadt repariert sind. Transporter sind im Kampf schwach, Träger im Angriff und U-Boote in der Verteidigung.\n\nJäger können Städte bombardieren, aber nicht erobern.';
+  String get helpMap => 'Karte';
+
+  @override
+  String get helpMapText =>
+      'Verschiebe die Karte mit einem Finger, zoome mit zweien.\n\nDie Übersichtskarte unten rechts zeigt die ganze Karte. Tippe oder ziehe darauf, um den Ausschnitt zu verschieben.\n\nHalte eine Stadt oder Einheit gedrückt, um sie zu öffnen.\n\nHelle Felder erreicht die gewählte Einheit noch in diesem Zug. Von roten kommt ein Jäger nicht mehr zurück, die gelbe Linie zeigt, wie weit er mit Rückweg fliegen kann.';
+
+  @override
+  String get helpOrders => 'Ziehen und Befehle';
+
+  @override
+  String get helpOrdersText =>
+      'Tippe auf ein Feld neben der Einheit, um zu ziehen oder anzugreifen.\n\nTippe auf ein entferntes Feld, um den Weg zu sehen, und noch einmal, um loszugehen.\n\n„Nächste“ führt reihum zu allen Einheiten ohne Befehl und danach zu Städten, die nichts bauen.\n\nDie Medaille oben öffnet die Liste aller Einheiten. Ein Tipp wählt eine aus, auch wenn sie gerade einen Befehl ausführt.\n\n„Vorspulen“ beendet den Zug und führt Dauerbefehle weiter aus, bis etwas passiert oder eine Einheit einen Befehl braucht.\n\n„Heimkehren“ schickt Schiffe und Jäger zur nächsten eigenen Stadt, Jäger auch zu einem Träger. „Auf Ladung warten“ lässt ein Schiff Einheiten ohne Befehl aufnehmen, die neben ihm stehen, bis es voll ist.';
+
+  @override
+  String get helpFights => 'Kampf und Städte';
+
+  @override
+  String get helpFightsText =>
+      'Armeen erobern Städte und werden dabei verbraucht.\n\nStehen Gegner oder fremde Städte neben der gewählten Einheit, zeigt die Karte die Siegchance. Sie gilt gegen einen unbeschädigten Gegner und lässt sich in den Einstellungen abschalten.\n\nWas jede Einheit kann, steht im Menü unter „Einheitenkunde“.';
+
+  @override
+  String get helpShips => 'Schiffe';
+
+  @override
+  String get helpShipsText =>
+      'Transporter nehmen beim Auslaufen Armeen ohne Befehl mit und setzen sie in eigenen Städten ab. Vor einer Küste schickt „Ausladen“ die Armeen nacheinander an Land.\n\n„Geleitschutz“ lässt ein Schiff einem anderen folgen.\n\nHalb zerstörte Schiffe fahren nur noch 1 Feld pro Zug, bis sie in einer Stadt repariert sind. Transporter sind im Kampf schwach, Träger im Angriff und U-Boote in der Verteidigung.';
+
+  @override
+  String get helpFighters => 'Jäger';
+
+  @override
+  String get helpFightersText =>
+      'Jäger müssen rechtzeitig in einer Stadt oder auf einem Träger landen.\n\nEin Jäger neben einer feindlichen Stadt sieht, was sie baut.\n\nJäger können Städte bombardieren, aber nicht erobern.';
+
+  @override
+  String get guidedGame => 'Geführtes erstes Spiel';
+
+  @override
+  String get guidedGameHint =>
+      'Kleine Karte, leichter Gegner, kurze Hinweise beim Spielen';
+
+  @override
+  String get hints => 'Hinweise';
+
+  @override
+  String get hintsOff => 'Keine Hinweise';
+
+  @override
+  String get gotIt => 'Verstanden';
+
+  @override
+  String get lessonProduction =>
+      'Das ist deine erste Stadt. Tippe sie an und wähle, was sie bauen soll. Für den Anfang ist eine Armee am besten.';
+
+  @override
+  String get lessonEndTurn =>
+      'Die Stadt baut jetzt. Tippe auf „Zug beenden“. Runden, in denen du nichts tun kannst, werden übersprungen.';
+
+  @override
+  String get lessonMove =>
+      'Deine Einheit wartet auf dich. Tippe auf ein Feld daneben, um zu ziehen. So deckst du die Karte auf.';
+
+  @override
+  String get lessonJourney =>
+      'Weite Wege gehen einfacher: Tippe auf ein entferntes Feld und dann auf „Los“. „Erkunden“ lässt die Einheit selbst auf die Suche gehen.';
+
+  @override
+  String get lessonCapture =>
+      'Eine freie Stadt! Stell eine Armee daneben und tippe auf die Stadt. Die Zahl zeigt die Chance. Die Armee wird dabei in jedem Fall verbraucht.';
+
+  @override
+  String get lessonFailed =>
+      'Diesmal hat die Stadt standgehalten. Das gehört dazu: Schick einfach die nächste Armee, am besten gleich mehrere.';
+
+  @override
+  String get lessonCaptured =>
+      'Die Stadt gehört dir! Tippe sie an und lass sie auch etwas bauen. Mehr Städte bedeuten mehr Einheiten.';
+
+  @override
+  String get lessonNext =>
+      'Mehrere Einheiten warten. „Nächste“ führt dich von einer zur anderen. „Wache“ lässt eine Einheit stehen, ohne jeden Zug zu fragen.';
+
+  @override
+  String get lessonFastForward =>
+      'Alle sind beschäftigt. „Vorspulen“ lässt die Runden laufen, bis etwas passiert oder jemand einen Befehl braucht.';
+
+  @override
+  String get lessonShip =>
+      'Weitere Städte liegen jenseits des Meeres. Lass eine Küstenstadt einen Transporter bauen und eine andere weiter Armeen.';
+
+  @override
+  String get lessonSail =>
+      'Ein Transporter nimmt beim Auslaufen Armeen aus der Stadt mit, die keinen Befehl haben. Schick ihn an eine fremde Küste.';
+
+  @override
+  String get lessonLand =>
+      'Land in Sicht! „Ausladen“ schickt die Armeen nacheinander von Bord. Tippe für jede auf ein Landfeld.';
+
+  @override
+  String get lessonFighter =>
+      'Jäger sind schnell, müssen aber rechtzeitig in einer Stadt oder auf einem Träger landen. Von roten Feldern kommen sie nicht mehr zurück.';
+
+  @override
+  String get lessonEnemy =>
+      'Du hast den Gegner gefunden! Steht deine Einheit daneben, zeigt die Karte ihre Siegchance. Ein Tipp greift an.';
+
+  @override
+  String get lessonDamaged =>
+      'Dieses Schiff ist beschädigt. In einer eigenen Stadt wird es repariert. „Heimkehren“ bringt es zur nächsten.';
+
+  @override
+  String get lessonUnits =>
+      'Deine Truppe wächst. Die Medaille oben öffnet eine Liste aller Einheiten und zeigt, was jede gerade tut.';
 
   @override
   String seenInTurn(String unit, String name, int n) {

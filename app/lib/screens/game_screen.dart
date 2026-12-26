@@ -5,6 +5,7 @@ import 'package:empire_protocol/empire_protocol.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../coach.dart';
 import '../game_controller.dart';
 import '../l10n/app_localizations.dart';
 import '../map/camera.dart';
@@ -25,6 +26,8 @@ import 'city_list.dart';
 import 'city_sheet.dart';
 import 'dialogs.dart';
 import 'fight_replay.dart';
+import 'help_sheet.dart';
+import 'lesson_card.dart';
 import 'scenery.dart';
 import 'report_sheet.dart';
 import 'review_screen.dart';
@@ -53,6 +56,9 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     ..onRallySet = _rallySet
     ..onAirRouteSet = _airRouteSet
     ..onChooseShip = _chooseShip;
+
+  /// Null unless this is a guided game.
+  Coach? _coach;
   final _replay = FightReplay();
   late final MapCamera _camera = MapCamera(widget.session.view.grid)
     ..coveredTop = (() => _newsKey.currentContext?.size?.height ?? 0)
@@ -94,6 +100,9 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    if (_session case final LocalSession s when s.guide != null) {
+      _coach = Coach(_controller, s, s.guide!);
+    }
     _session.addListener(_changed);
     _heard = _online?.info.said.lastOrNull?.nr ?? 0;
     _events = _session.events.listen(_showNews);
@@ -163,6 +172,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     }
     _events.cancel();
     _replay.dispose();
+    _coach?.dispose();
     _controller.dispose();
     super.dispose();
   }
@@ -441,23 +451,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     return mounted && !_session.isOver && !accept;
   }
 
-  void _help() {
-    final l = AppLocalizations.of(context);
-    showDialog<void>(
-      context: context,
-      builder: (context) => AlertDialog(
-        scrollable: true,
-        title: Text(l.help),
-        content: Text(l.helpText),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(l.close),
-          ),
-        ],
-      ),
-    );
-  }
+  void _help() => _sheet((_) => const HelpSheet());
 
   // ------------------------------------------------------------------- Turns
 
@@ -473,7 +467,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       if (!mounted || _session.locked) return;
       if (pos != null) {
         newMap
-            ? _camera.moveTo(_camera.centerOf(pos))
+            ? _camera.moveTo(_camera.focusOf(pos))
             : _controller.onFocus?.call(pos);
       }
       if (!await _answerSurrender() || _report().isEmpty) return;
@@ -635,7 +629,12 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
           bottom: 8,
           child: Overview(controller: _controller, camera: _camera),
         ),
-        Positioned(left: 8, right: 8, top: 8, child: _newsList()),
+        Positioned(
+          left: 8,
+          right: 8,
+          top: 8,
+          child: _newsList(wide ? null : _lessons()),
+        ),
         if (!(_online?.online ?? true))
           Positioned(
             left: 0,
@@ -705,7 +704,14 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                               color: Theme.of(context)
                                   .colorScheme
                                   .surfaceContainer,
-                              child: SingleChildScrollView(child: panel),
+                              child: SingleChildScrollView(
+                                // Next to the map there is room for the hints.
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [?_lessons(), panel],
+                                ),
+                              ),
                             ),
                           ],
                         )
@@ -793,6 +799,12 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
               child: Text(l.unitGuide),
             ),
             PopupMenuItem(value: _help, child: Text(l.help)),
+            if (_coach case final coach? when !_session.isOver)
+              CheckedPopupMenuItem(
+                value: coach.toggle,
+                checked: coach.on,
+                child: Text(l.hints),
+              ),
             PopupMenuItem(value: _openSettings, child: Text(l.settings)),
             if (view.isMyTurn)
               CheckedPopupMenuItem(
@@ -808,9 +820,18 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     );
   }
 
-  Widget _newsList() => Column(
+  Widget? _lessons() => switch (_coach) {
+    null => null,
+    final coach => LessonCard(
+      coach,
+      onShow: (pos) => _controller.onFocus?.call(pos, center: true),
+    ),
+  };
+
+  Widget _newsList(Widget? lessons) => Column(
     key: _newsKey,
     children: [
+      ?lessons,
       for (final line in _news)
         Padding(
           padding: const EdgeInsets.only(bottom: 4),

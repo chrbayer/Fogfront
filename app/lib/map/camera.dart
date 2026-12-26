@@ -40,6 +40,14 @@ class MapCamera extends ChangeNotifier {
   Offset get center => _center;
   double get tile => _tile;
 
+  /// Where to look so that [pos] is in the middle of what is not covered.
+  Offset focusOf(int pos) {
+    final top = coveredTop?.call() ?? 0;
+    // As long as the middle is free, it stays the middle.
+    final hidden = top + _tile > _size.height / 2;
+    return centerOf(pos) - Offset(0, hidden ? top / 2 / _tile : 0);
+  }
+
   /// Small enough to see the whole map, but never tiny.
   double get _minTile => _size.isEmpty
       ? 8

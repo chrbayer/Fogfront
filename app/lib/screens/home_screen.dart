@@ -1,3 +1,7 @@
+import 'dart:math';
+
+import 'package:empire_ai/empire_ai.dart';
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
@@ -6,6 +10,7 @@ import '../online/online_store.dart';
 import '../session/backup.dart';
 import '../session/files.dart';
 import '../session/game_session.dart';
+import '../session/guide.dart';
 import '../session/save_store.dart';
 import '../sound/sounds.dart';
 import '../theme.dart';
@@ -54,6 +59,29 @@ class _HomeScreenState extends State<HomeScreen> {
       MaterialPageRoute<LocalSession>(builder: (_) => const NewGameScreen()),
     );
     if (session != null && mounted) await _play(session);
+  }
+
+  bool _preparing = false;
+
+  Future<void> _guidedGame() async {
+    if (_preparing) return;
+    final l = AppLocalizations.of(context);
+    _preparing = true;
+    try {
+      final state = await compute(guidedGame, Random().nextInt(0x7FFFFFFF));
+      if (!mounted) return;
+      await _play(
+        LocalSession.start(
+          id: '${DateTime.now().microsecondsSinceEpoch}',
+          names: [l.playerN(1), l.computerN(2)],
+          computers: const [null, ComputerLevel.easy],
+          state: state,
+          guide: Guide(),
+        ),
+      );
+    } finally {
+      _preparing = false;
+    }
   }
 
   Future<void> _load(SaveInfo info) async {
@@ -157,8 +185,15 @@ class _HomeScreenState extends State<HomeScreen> {
                           minimumSize: const Size.fromHeight(56),
                         ),
                       ),
+                      // Later it is found further down.
+                      if (saves != null && saves.isEmpty)
+                        _FirstGame(onStart: _guidedGame),
                       const SizedBox(height: 12),
-                      OnlineGames(store: widget.online),
+                      OnlineGames(
+                        // Keeps its state when the entry above goes.
+                        key: const ValueKey('online'),
+                        store: widget.online,
+                      ),
                       const SizedBox(height: 32),
                       Text(l.savedGames, style: text.titleMedium),
                       const SizedBox(height: 8),
@@ -186,6 +221,12 @@ class _HomeScreenState extends State<HomeScreen> {
                       Wrap(
                         spacing: 8,
                         children: [
+                          if (saves != null && saves.isNotEmpty)
+                            TextButton.icon(
+                              icon: const Icon(Icons.lightbulb_outline),
+                              label: Text(l.guidedGame),
+                              onPressed: _guidedGame,
+                            ),
                           TextButton.icon(
                             icon: const Icon(Icons.save_alt),
                             label: Text(l.backUp),
@@ -206,6 +247,35 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Invites whoever has not played yet.
+class _FirstGame extends StatelessWidget {
+  const _FirstGame({required this.onStart});
+  final VoidCallback onStart;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: 12),
+        FilledButton.tonalIcon(
+          onPressed: onStart,
+          icon: const Icon(Icons.lightbulb_outline),
+          label: Text(l.guidedGame),
+          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          l.guidedGameHint,
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+      ],
     );
   }
 }

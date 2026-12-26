@@ -3,6 +3,7 @@ import 'package:empire_protocol/empire_protocol.dart';
 
 import 'game_controller.dart';
 import 'l10n/app_localizations.dart';
+import 'session/guide.dart';
 
 extension GameTexts on AppLocalizations {
   String unitName(UnitType type) => switch (type) {
@@ -91,6 +92,25 @@ extension GameTexts on AppLocalizations {
       NoticeKind.said => saidBy(name, phrase(notice.phrase!)),
     };
   }
+
+  String lesson(Lesson lesson) => switch (lesson) {
+    Lesson.production => lessonProduction,
+    Lesson.endTurn => lessonEndTurn,
+    Lesson.failed => lessonFailed,
+    Lesson.land => lessonLand,
+    Lesson.fighter => lessonFighter,
+    Lesson.enemy => lessonEnemy,
+    Lesson.damaged => lessonDamaged,
+    Lesson.captured => lessonCaptured,
+    Lesson.capture => lessonCapture,
+    Lesson.sail => lessonSail,
+    Lesson.ship => lessonShip,
+    Lesson.move => lessonMove,
+    Lesson.journey => lessonJourney,
+    Lesson.next => lessonNext,
+    Lesson.fastForward => lessonFastForward,
+    Lesson.units => lessonUnits,
+  };
 
   String phrase(Phrase phrase) => switch (phrase) {
     Phrase.hello => phraseHello,
