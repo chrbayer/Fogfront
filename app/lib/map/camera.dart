@@ -17,6 +17,26 @@ class MapCamera extends ChangeNotifier {
   /// Height of what lies over the upper edge of the map; set by the screen.
   double Function()? coveredTop;
 
+  /// Room taken in the lower right corner of the map; set by the screen.
+  Size Function()? coveredCorner;
+
+  Size get size => _size;
+
+  /// The part of the map on screen in fields, possibly beyond its edges.
+  Rect get visible => Rect.fromCenter(
+    center: _center,
+    width: _size.width / _tile,
+    height: _size.height / _tile,
+  );
+
+  bool get showsAll {
+    final v = visible;
+    return v.left <= 0 &&
+        v.top <= 0 &&
+        v.right >= grid.width &&
+        v.bottom >= grid.height;
+  }
+
   Offset get center => _center;
   double get tile => _tile;
 
@@ -76,6 +96,12 @@ class MapCamera extends ChangeNotifier {
         _size.center(Offset.zero);
     final margin = math.min(_tile * 1.5, _size.shortestSide / 4);
     final top = math.max(margin, (coveredTop?.call() ?? 0) + _tile / 2);
+    final corner = coveredCorner?.call() ?? Size.zero;
+    if (!corner.isEmpty &&
+        s.dx > _size.width - corner.width - _tile / 2 &&
+        s.dy > _size.height - corner.height - _tile / 2) {
+      return false;
+    }
     return Rect.fromLTRB(
       margin,
       top,

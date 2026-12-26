@@ -9,11 +9,11 @@ import '../l10n/app_localizations.dart';
 import '../map/camera.dart';
 import '../map/glyphs.dart';
 import '../map/map_view.dart';
+import '../map/overview.dart';
 import '../online/online_session.dart';
 import '../online/players_sheet.dart';
 import '../session/game_session.dart';
 import '../session/save_store.dart';
-import '../settings.dart';
 import '../sound/sounds.dart';
 import '../texts.dart';
 import '../theme.dart';
@@ -21,6 +21,7 @@ import 'city_sheet.dart';
 import 'dialogs.dart';
 import 'fight_replay.dart';
 import 'scenery.dart';
+import 'settings_sheet.dart';
 import 'unit_guide.dart';
 import 'unit_list.dart';
 import 'unit_panel.dart';
@@ -47,7 +48,8 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     ..onChooseShip = _chooseShip;
   final _replay = FightReplay();
   late final MapCamera _camera = MapCamera(widget.session.view.grid)
-    ..coveredTop = () => _newsKey.currentContext?.size?.height ?? 0;
+    ..coveredTop = (() => _newsKey.currentContext?.size?.height ?? 0)
+    ..coveredCorner = _coveredCorner;
   final _newsKey = GlobalKey();
   late final StreamSubscription<List<GameEvent>> _events;
 
@@ -67,6 +69,12 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   bool _hasMap = false;
 
   GameSession get _session => widget.session;
+
+  Size _coveredCorner() {
+    final size = overviewSize(_camera);
+    return size.isEmpty ? size : size + const Offset(8, 8);
+  }
+
   OnlineSession? get _online => switch (_session) {
     final OnlineSession s => s,
     _ => null,
@@ -255,6 +263,8 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       ..._describe(_session.report),
     ];
   }
+
+  void _openSettings() => _sheet((_) => const SettingsSheet());
 
   void _openPlayers() => _sheet((_) => PlayersSheet(session: _online!));
 
@@ -599,7 +609,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       if (_session.isSolo) return const Scaffold();
       return _HandoverScreen(
         name: _session.names[_session.view.player],
-        color: colorOf(_session.view.player),
+        player: _session.view.player,
         turn: _session.view.turn,
         onStart: _startTurn,
       );
@@ -619,6 +629,11 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       children: [
         Positioned.fill(
           child: MapView(controller: _controller, camera: _camera),
+        ),
+        Positioned(
+          right: 8,
+          bottom: 8,
+          child: Overview(controller: _controller, camera: _camera),
         ),
         Positioned(left: 8, right: 8, top: 8, child: _newsList()),
         if (!(_online?.online ?? true))
@@ -721,11 +736,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       titleSpacing: 0,
       title: Row(
         children: [
-          Icon(
-            Icons.flag,
-            // Lighter, as the bar is dark.
-            color: Color.lerp(colorOf(view.player), Colors.white, 0.3),
-          ),
+          PlayerFlag(view.player, onDark: true),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
@@ -776,16 +787,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
               child: Text(l.unitGuide),
             ),
             PopupMenuItem(value: _help, child: Text(l.help)),
-            CheckedPopupMenuItem(
-              value: settings.toggleOdds,
-              checked: settings.showOdds,
-              child: Text(l.showOdds),
-            ),
-            CheckedPopupMenuItem(
-              value: sounds.toggle,
-              checked: sounds.on,
-              child: Text(l.sound),
-            ),
+            PopupMenuItem(value: _openSettings, child: Text(l.settings)),
             if (view.isMyTurn)
               CheckedPopupMenuItem(
                 value: () => _controller.send(SetAutoCargo(!view.autoCargo)),
@@ -848,13 +850,13 @@ class _ThinkingScreen extends StatelessWidget {
 class _HandoverScreen extends StatelessWidget {
   const _HandoverScreen({
     required this.name,
-    required this.color,
+    required this.player,
     required this.turn,
     required this.onStart,
   });
 
   final String name;
-  final Color color;
+  final int player;
   final int turn;
   final VoidCallback onStart;
 
@@ -864,7 +866,7 @@ class _HandoverScreen extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     return Scaffold(
       body: _Centered([
-        Icon(Icons.flag, size: 72, color: color),
+        PlayerFlag(player, size: 72),
         const SizedBox(height: 24),
         Text(l.passDevice, style: text.titleMedium),
         Text(name, style: text.displaySmall, textAlign: TextAlign.center),

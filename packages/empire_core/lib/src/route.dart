@@ -3,6 +3,18 @@ import 'pathfinding.dart';
 import 'ruleset.dart';
 import 'state.dart';
 
+/// Where a unit can get to, as far as its owner knows.
+typedef Reach = ({
+  /// Fields on which it can end this turn.
+  Set<int> now,
+
+  /// Those of them from which an aircraft cannot return.
+  Set<int> stranded,
+
+  /// Further fields an aircraft can fly to in later turns and still return.
+  Set<int> later,
+});
+
 /// Plans routes using only what the owner of the units knows.
 ///
 /// The engine and the interface share this code, so a previewed route is the
@@ -110,6 +122,69 @@ class RoutePlanner {
       return inReach ? path : null;
     }
     return null;
+  }
+
+  /// Where [unit] can get to without fighting. Unexplored fields only count
+  /// for aircraft, which can cross anything.
+  Reach reach(Unit unit) {
+    final flies = rules[unit.type].domain == Domain.air;
+    final passable = _passable(unit, avoidOwn: true);
+    final ships = {
+      for (final h in units)
+        if (hostAt(unit, h.pos) != null) h.pos,
+    };
+    final fuel = unit.fuel;
+    final range = fuel == null
+        ? unit.movesLeft
+        : unit.movesLeft + (fuel - 1) * rules[unit.type].speed;
+    final steps = distances(
+      grid,
+      [unit.pos],
+      range,
+      (pos) =>
+          ships.contains(pos) ||
+          (terrainAt(pos) != null || flies) && passable(pos),
+      // On board the journey is over.
+      through: (pos) => flies || !ships.contains(pos),
+    )..remove(unit.pos);
+    final now = {
+      for (final e in steps.entries)
+        if (e.value <= unit.movesLeft) e.key,
+    };
+    if (flies) {
+      // Aircraft fly over own units, but cannot stay there.
+      for (final o in units) {
+        if (!knownCities.containsKey(o.pos) && !ships.contains(o.pos)) {
+          now.remove(o.pos);
+        }
+      }
+    }
+    if (fuel == null) return (now: now, stranded: const {}, later: const {});
+    final home = distances(
+      grid,
+      [
+        for (final c in knownCities.entries)
+          if (c.value == player) c.key,
+        ...ships,
+        // It may also go back to where it is now.
+        if (unit.host != null) unit.pos,
+      ],
+      range,
+      passable,
+    );
+    bool returns(int pos) {
+      final back = home[pos];
+      return back != null && steps[pos]! + back <= range;
+    }
+
+    return (
+      now: now,
+      stranded: {...now.where((pos) => !returns(pos))},
+      later: {
+        for (final e in steps.entries)
+          if (e.value > unit.movesLeft && returns(e.key)) e.key,
+      },
+    );
   }
 
   /// The route to a field next to [ship]. Empty if [unit] is there already.

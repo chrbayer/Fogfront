@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/app_localizations.dart';
 import '../screens/dialogs.dart';
 import '../texts.dart';
-import '../theme.dart';
+import '../map/glyphs.dart';
 import 'online_session.dart';
 import 'online_store.dart';
 import 'qr_view.dart';
@@ -90,7 +90,7 @@ class _LobbyState extends State<Lobby> {
                 for (final (i, seat) in info.seats.indexed)
                   ListTile(
                     contentPadding: EdgeInsets.zero,
-                    leading: Icon(Icons.flag, color: colorOf(i)),
+                    leading: PlayerFlag(i),
                     title: Text(
                       seat.kind == SeatKind.open ? l.seatOpen : seat.name,
                     ),

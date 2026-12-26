@@ -2,7 +2,7 @@ import 'package:empire_core/empire_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
-import '../theme.dart';
+import '../map/glyphs.dart';
 
 /// How well each player builds and fights. Closed at first, as it is only for
 /// uneven games.
@@ -58,7 +58,7 @@ class EfficiencyForm extends StatelessWidget {
             const SizedBox(height: 12),
             Row(
               children: [
-                Icon(Icons.flag, color: playerColors[i]),
+                PlayerFlag(i),
                 const SizedBox(width: 8),
                 Expanded(child: Text(name, style: theme.textTheme.titleSmall)),
               ],

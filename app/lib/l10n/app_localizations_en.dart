@@ -412,7 +412,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpText =>
-      'Tap a field next to the unit to move or attack.\n\nTap a field further away to see the route, tap it again to go.\n\nTouch and hold a city or unit to open it.\n\nDrag to move the map, pinch to zoom.\n\n“Next” leads in turn to all units without an order, then to cities that build nothing.\n\nIf enemies or foreign cities are next to the selected unit, the map shows the chance of winning. It assumes an undamaged enemy and can be switched off in the menu.\n\n“Escort” lets a ship follow another one.\n\nThe “Unit guide” in the menu tells what every unit can do.\n\nThe medal at the top opens the list of all units. Tap one to select it, even while it carries out an order.\n\n“Fast forward” ends the turn and keeps carrying out standing orders until something happens or a unit needs an order.\n\nArmies capture cities and are used up doing so. Fighters must land in a city or on a carrier in time.\n\nTransports leaving a city take armies without orders along and put them ashore in own cities. Off a coast, “Unload” sends the armies ashore one by one.\n\n“Go home” sends ships and fighters to your nearest city, fighters also to a carrier. “Wait for cargo” lets a ship take aboard units without orders next to it until it is full.\n\nA fighter next to an enemy city sees what it builds.\n\nShips that are half destroyed only move 1 field per turn until repaired in a city. Transports are weak in combat, carriers when attacking and submarines when defending.\n\nFighters can bomb cities but not capture them.';
+      'Tap a field next to the unit to move or attack.\n\nTap a field further away to see the route, tap it again to go.\n\nTouch and hold a city or unit to open it.\n\nDrag to move the map, pinch to zoom.\n\n“Next” leads in turn to all units without an order, then to cities that build nothing.\n\nIf enemies or foreign cities are next to the selected unit, the map shows the chance of winning. It assumes an undamaged enemy and can be switched off in the settings.\n\nBright fields are within reach of the selected unit this turn. From red ones a fighter cannot return; the yellow line shows how far it can fly and still get back.\n\nThe overview in the lower right corner shows the whole map. Tap or drag on it to move the view.\n\n“Escort” lets a ship follow another one.\n\nThe “Unit guide” in the menu tells what every unit can do.\n\nThe medal at the top opens the list of all units. Tap one to select it, even while it carries out an order.\n\n“Fast forward” ends the turn and keeps carrying out standing orders until something happens or a unit needs an order.\n\nArmies capture cities and are used up doing so. Fighters must land in a city or on a carrier in time.\n\nTransports leaving a city take armies without orders along and put them ashore in own cities. Off a coast, “Unload” sends the armies ashore one by one.\n\n“Go home” sends ships and fighters to your nearest city, fighters also to a carrier. “Wait for cargo” lets a ship take aboard units without orders next to it until it is full.\n\nA fighter next to an enemy city sees what it builds.\n\nShips that are half destroyed only move 1 field per turn until repaired in a city. Transports are weak in combat, carriers when attacking and submarines when defending.\n\nFighters can bomb cities but not capture them.';
 
   @override
   String seenInTurn(String unit, String name, int n) {
@@ -984,6 +984,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get unitGuide => 'Unit guide';
+
+  @override
+  String get settings => 'Settings';
+
+  @override
+  String get showOverview => 'Overview map';
+
+  @override
+  String get showOverviewHint =>
+      'Shows the whole map in the lower right corner. Tap it to go there.';
+
+  @override
+  String get showReach => 'Reach';
+
+  @override
+  String get showReachHint =>
+      'Bright: within reach this turn. Red: no way back from there for the fighter. Yellow line: how far it can still fly and return.';
+
+  @override
+  String get showSigns => 'Tell players apart more easily';
+
+  @override
+  String get showSignsHint =>
+      'Signs and strong colours, also clear with colour blindness';
 
   @override
   String get showOdds => 'Show chances of winning';

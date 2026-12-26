@@ -7,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
 import '../session/game_session.dart';
-import '../theme.dart';
+import '../map/glyphs.dart';
 import 'dialogs.dart';
 import 'efficiency_form.dart';
 import 'map_form.dart';
@@ -109,7 +109,11 @@ class _NewGameScreenState extends State<NewGameScreen> {
             counterText: '',
             border: const OutlineInputBorder(),
             hintText: _defaultName(l, i),
-            prefixIcon: Icon(Icons.flag, color: playerColors[i]),
+            prefixIcon: Center(
+              widthFactor: 1,
+              heightFactor: 1,
+              child: PlayerFlag(i),
+            ),
           ),
         ),
       ),

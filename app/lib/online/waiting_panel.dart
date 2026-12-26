@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
 import '../texts.dart';
-import '../theme.dart';
+import '../map/glyphs.dart';
 import 'online_session.dart';
 
 /// Takes the place of the unit panel while others move.
@@ -37,7 +37,7 @@ class WaitingPanel extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.flag, color: colorOf(view.currentPlayer)),
+                  PlayerFlag(view.currentPlayer),
                   const SizedBox(width: 8),
                   Flexible(
                     child: Text(

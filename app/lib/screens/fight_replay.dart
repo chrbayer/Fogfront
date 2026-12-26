@@ -154,13 +154,14 @@ class ReplayOverlay extends StatelessWidget {
       if (fight
           case Combat(attacker: final type, attackerOwner: final owner) ||
               CityAttacked(attacker: final type, attackerOwner: final owner))
-        UnitBadge(type, colorOf(owner), size: 32),
+        UnitBadge(type, colorOf(owner), size: 32, player: owner),
       const Icon(Icons.chevron_right, color: paper),
       switch (fight) {
         Combat(:final defender, :final defenderOwner) => UnitBadge(
           defender,
           colorOf(defenderOwner),
           size: 32,
+          player: defenderOwner,
         ),
         _ => const Icon(Icons.location_city, color: paper, size: 32),
       },

@@ -7,7 +7,7 @@ import '../screens/dialogs.dart';
 import '../screens/efficiency_form.dart';
 import '../screens/map_form.dart';
 import '../texts.dart';
-import '../theme.dart';
+import '../map/glyphs.dart';
 import 'form.dart';
 import 'online_game_screen.dart';
 import 'online_store.dart';
@@ -146,7 +146,11 @@ class _CreateScreenState extends State<CreateScreen> {
               isExpanded: true,
               decoration: InputDecoration(
                 border: const OutlineInputBorder(),
-                prefixIcon: Icon(Icons.flag, color: playerColors[i + 1]),
+                prefixIcon: Center(
+                  widthFactor: 1,
+                  heightFactor: 1,
+                  child: PlayerFlag(i + 1),
+                ),
               ),
               items: [
                 for (final (kind, text) in [

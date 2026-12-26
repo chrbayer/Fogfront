@@ -147,6 +147,27 @@ class GameController extends ChangeNotifier {
     return route;
   }
 
+  (PlayerView, int, Reach)? _reach;
+
+  /// Where the active unit can get to right now.
+  Reach? get reach {
+    final u = selected;
+    if (u == null ||
+        !view.isMyTurn ||
+        u.movesLeft < 1 ||
+        mode != TapMode.normal ||
+        replayed != null) {
+      return null;
+    }
+    if (_reach case (final v, final id, final reach)
+        when identical(v, view) && id == u.id) {
+      return reach;
+    }
+    final reach = view.routes.reach(u);
+    _reach = (view, u.id, reach);
+    return reach;
+  }
+
   /// Where the order of [u] leads, null if it stays where it is.
   PlannedRoute? planOf(Unit u) {
     final routes = view.routes;

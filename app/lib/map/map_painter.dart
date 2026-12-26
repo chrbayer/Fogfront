@@ -111,6 +111,10 @@ class MapPainter extends CustomPainter {
     canvas.restore();
     if (t > 24) _grid(canvas, view, origin, (x0, y0, x1, y1));
 
+    if (settings[Setting.reach]) {
+      if (controller.reach case final reach?) _reach(canvas, rectOf, reach);
+    }
+
     final selected = controller.selected;
     final garrison = <int, int>{};
     final top = <int, Unit>{};
@@ -129,7 +133,7 @@ class MapPainter extends CustomPainter {
     for (final e in view.knownCities.entries) {
       if (!onScreen(e.key)) continue;
       final own = view.ownCities[e.key];
-      paintCity(canvas, colorOf(e.value), rectOf(e.key));
+      paintCity(canvas, colorOf(e.value), rectOf(e.key), player: e.value);
       if (t < 20) continue;
       if (own != null && own.production == null) {
         _badge(canvas, rectOf(e.key).topLeft, '!', const Color(0xFFC62828));
@@ -167,6 +171,7 @@ class MapPainter extends CustomPainter {
         colorOf(e.value.owner),
         rectOf(e.key).deflate(t * 0.12),
         opacity: view.contacts.contains(e.key) ? 1 : 0.45,
+        player: e.value.owner,
       );
     }
 
@@ -182,6 +187,7 @@ class MapPainter extends CustomPainter {
         u.type,
         Color.lerp(colorOf(u.owner), Colors.black, tired ? 0.35 : 0)!,
         area.deflate(t * 0.12),
+        player: u.owner,
       );
       if (t < 20) continue;
       _health(canvas, area, u.hp / view.rules[u.type].hp);
@@ -216,6 +222,7 @@ class MapPainter extends CustomPainter {
         selected.type,
         colorOf(selected.owner),
         placeOf(selected).deflate(t * 0.2),
+        player: selected.owner,
       );
     }
     if (selected != null) {
@@ -258,6 +265,7 @@ class MapPainter extends CustomPainter {
         won ? attacker : defender,
         colorOf(won ? attackerOwner : defenderOwner),
         rectOf(pos).deflate(t * 0.12),
+        player: won ? attackerOwner : defenderOwner,
       );
     }
 
@@ -272,7 +280,7 @@ class MapPainter extends CustomPainter {
   /// The chances of all attacks [unit] could make with its next step.
   void _chances(Canvas canvas, Rect Function(int) rectOf, Unit unit) {
     final view = controller.view;
-    if (!settings.showOdds ||
+    if (!settings[Setting.odds] ||
         !view.isMyTurn ||
         unit.movesLeft < 1 ||
         controller.mode != TapMode.normal ||
@@ -291,6 +299,71 @@ class MapPainter extends CustomPainter {
         chanceColor(chance, Brightness.light),
       );
     }
+  }
+
+  /// Where the active unit can get to. Red means no way back for aircraft.
+  void _reach(Canvas canvas, Rect Function(int) rectOf, Reach reach) {
+    void fill(Iterable<int> fields, Color color) {
+      final path = Path();
+      for (final pos in fields) {
+        path.addRect(rectOf(pos));
+      }
+      canvas.drawPath(path, Paint()..color = color);
+    }
+
+    /// Lines around [fields], where the neighbours are not part of it.
+    void border(Set<int> fields, Color color) {
+      final grid = controller.view.grid;
+      bool inside(int x, int y) =>
+          x >= 0 &&
+          y >= 0 &&
+          x < grid.width &&
+          y < grid.height &&
+          fields.contains(grid.at(x, y));
+      final path = Path();
+      for (final pos in fields) {
+        final x = grid.x(pos), y = grid.y(pos), r = rectOf(pos);
+        for (final (free, a, b) in [
+          (!inside(x, y - 1), r.topLeft, r.topRight),
+          (!inside(x + 1, y), r.topRight, r.bottomRight),
+          (!inside(x, y + 1), r.bottomLeft, r.bottomRight),
+          (!inside(x - 1, y), r.topLeft, r.bottomLeft),
+        ]) {
+          if (!free) continue;
+          path
+            ..moveTo(a.dx, a.dy)
+            ..lineTo(b.dx, b.dy);
+        }
+      }
+      final w = math.max(1.5, camera.tile * 0.05);
+      final paint = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeCap = StrokeCap.square;
+      canvas
+        ..drawPath(
+          path,
+          paint
+            ..strokeWidth = w * 2
+            ..color = const Color(0x55000000),
+        )
+        ..drawPath(
+          path,
+          paint
+            ..strokeWidth = w
+            ..color = color,
+        );
+    }
+
+    fill(reach.now.difference(reach.stranded), const Color(0x38FFFFFF));
+    fill(reach.stranded, const Color(0x66D32F2F));
+    if (reach.later.isNotEmpty) {
+      border({
+        ...reach.later,
+        ...reach.now.difference(reach.stranded),
+        ?controller.selected?.pos,
+      }, _orderColor.withValues(alpha: 0.8));
+    }
+    border({...reach.now, ?controller.selected?.pos}, const Color(0xCCFFFFFF));
   }
 
   /// Faint lines between the known fields.

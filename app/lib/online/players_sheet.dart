@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/app_localizations.dart';
 import '../screens/dialogs.dart';
 import '../texts.dart';
-import '../theme.dart';
+import '../map/glyphs.dart';
 import 'online_session.dart';
 import 'request.dart';
 import 'share.dart';
@@ -53,7 +53,7 @@ class PlayersSheet extends StatelessWidget {
             ),
             for (final (i, seat) in info.seats.indexed)
               ListTile(
-                leading: Icon(Icons.flag, color: colorOf(i)),
+                leading: PlayerFlag(i),
                 title: Text(seat.name),
                 subtitle: Text(_status(l, i, seat)),
                 trailing:

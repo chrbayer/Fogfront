@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:empire_core/empire_core.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../settings.dart';
 import '../theme.dart';
 
 /// A drawing on a 24 x 24 grid: the shape itself and lines that are cut into
@@ -163,6 +164,7 @@ void paintUnitBadge(
   Color color,
   Rect area, {
   double opacity = 1,
+  int? player,
 }) {
   final w = area.width;
   final radius = Radius.circular(w * 0.2);
@@ -216,14 +218,15 @@ void paintUnitBadge(
     canvas,
     type,
     inner,
-    paper,
+    onPlayer(color),
     lines: _darker(color, 0.25).withValues(alpha: 0.8),
   );
+  _cornerSign(canvas, player, area);
   if (faint) canvas.restore();
 }
 
 /// A walled town on ground in the colour of its owner.
-void paintCity(Canvas canvas, Color color, Rect field) {
+void paintCity(Canvas canvas, Color color, Rect field, {int? player}) {
   final w = field.width;
   final area = field.deflate(w * 0.05);
   final shape = RRect.fromRectAndRadius(area, Radius.circular(w * 0.14));
@@ -296,24 +299,134 @@ void paintCity(Canvas canvas, Color color, Rect field) {
     }
   }
   canvas.restore();
+  _cornerSign(canvas, player, area);
+}
+
+/// The sign of a player: circle, triangle, square or diamond.
+void paintPlayerSign(Canvas canvas, int player, Rect area, Color color) {
+  final path = switch (player % 4) {
+    0 => Path()..addOval(area.deflate(area.width * 0.04)),
+    1 =>
+      Path()
+        ..moveTo(area.center.dx, area.top)
+        ..lineTo(area.right, area.bottom - area.height * 0.06)
+        ..lineTo(area.left, area.bottom - area.height * 0.06)
+        ..close(),
+    2 => Path()..addRect(area.deflate(area.width * 0.09)),
+    _ =>
+      Path()
+        ..moveTo(area.center.dx, area.top - area.height * 0.06)
+        ..lineTo(area.right + area.width * 0.06, area.center.dy)
+        ..lineTo(area.center.dx, area.bottom + area.height * 0.06)
+        ..lineTo(area.left - area.width * 0.06, area.center.dy)
+        ..close(),
+  };
+  canvas.drawPath(path, Paint()..color = color);
+}
+
+/// Marks a unit or city with the sign of its owner, if the player likes that.
+void _cornerSign(Canvas canvas, int? player, Rect area) {
+  if (player == null || !settings[Setting.signs] || area.width < 12) return;
+  final w = area.width;
+  final center = area.bottomLeft + Offset(w * 0.17, -w * 0.17);
+  canvas
+    ..drawCircle(center, w * 0.21, Paint()..color = Colors.black)
+    ..drawCircle(center, w * 0.18, Paint()..color = Colors.white);
+  paintPlayerSign(
+    canvas,
+    player,
+    Rect.fromCircle(center: center, radius: w * 0.11),
+    Colors.black,
+  );
+}
+
+/// The flag of a player, or their sign if the player likes that.
+class PlayerFlag extends StatelessWidget {
+  const PlayerFlag(
+    this.player, {
+    super.key,
+    this.size = 24,
+    this.onDark = false,
+  });
+
+  final int player;
+  final double size;
+
+  /// Whether what is behind it is always dark.
+  final bool onDark;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: settings,
+    builder: (_, _) {
+      final color = colorOf(player);
+      return settings[Setting.signs]
+          ? CustomPaint(size: Size.square(size), painter: _SignPainter(player))
+          : Icon(
+              Icons.flag,
+              size: size,
+              color: onDark ? Color.lerp(color, Colors.white, 0.3) : color,
+            );
+    },
+  );
+}
+
+class _SignPainter extends CustomPainter {
+  const _SignPainter(this.player);
+  final int player;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final area = (Offset.zero & size).deflate(size.width * 0.06);
+    final shape = RRect.fromRectAndRadius(
+      area,
+      Radius.circular(size.width * 0.2),
+    );
+    final color = colorOf(player);
+    canvas
+      ..drawRRect(shape, Paint()..color = Colors.black)
+      ..drawRRect(shape.deflate(size.width * 0.04), Paint()..color = paper)
+      ..drawRRect(shape.deflate(size.width * 0.1), Paint()..color = color);
+    paintPlayerSign(
+      canvas,
+      player,
+      Rect.fromCircle(center: area.center, radius: size.width * 0.2),
+      onPlayer(color),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_SignPainter old) => old.player != player;
 }
 
 class UnitBadge extends StatelessWidget {
-  const UnitBadge(this.type, this.color, {super.key, this.size = 36});
+  const UnitBadge(
+    this.type,
+    this.color, {
+    super.key,
+    this.size = 36,
+    this.player,
+  });
 
   final UnitType type;
   final Color color;
   final double size;
 
+  /// Whose sign to show, if it is not obvious.
+  final int? player;
+
   @override
-  Widget build(BuildContext context) =>
-      CustomPaint(size: Size.square(size), painter: _BadgePainter(type, color));
+  Widget build(BuildContext context) => CustomPaint(
+    size: Size.square(size),
+    painter: _BadgePainter(type, color, player),
+  );
 }
 
 class _BadgePainter extends CustomPainter {
-  const _BadgePainter(this.type, this.color);
+  const _BadgePainter(this.type, this.color, this.player);
   final UnitType type;
   final Color color;
+  final int? player;
 
   @override
   void paint(Canvas canvas, Size size) => paintUnitBadge(
@@ -321,9 +434,10 @@ class _BadgePainter extends CustomPainter {
     type,
     color,
     (Offset.zero & size).deflate(size.width * 0.05),
+    player: player,
   );
 
   @override
   bool shouldRepaint(_BadgePainter old) =>
-      old.type != type || old.color != color;
+      old.type != type || old.color != color || old.player != player;
 }

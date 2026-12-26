@@ -175,6 +175,9 @@ Alles ist selbst gemacht, damit eine Veröffentlichung auf F-Droid offen bleibt.
   Nebel aus dem, was der Spieler kennt, und verrät deshalb nichts. Je 8 x 8
   Felder werden als Bild aufbewahrt und nur bei Änderungen neu gezeichnet.
   Wald und Gras sind nur Schmuck, für die Regeln ist alles Land gleich.
+- **Übersichtskarte:** `app/lib/map/overview.dart`, zeigt nur, was der Spieler kennt.
+- **Reichweite:** `RoutePlanner.reach` im Regelkern, mit demselben Wissen wie die Wegsuche. Bei Jägern zählt der Rückweg zur nächsten Stadt oder zum Träger mit.
+- **Spieler unterscheiden:** Auf Wunsch Zeichen und eine zweite Palette (`theme.dart`), deren Farben auch bei Protan-, Deutan- und Tritanopie deutlich auseinanderliegen. In der normalen Palette sind sich Spieler 2 und 3 bei Deuteranopie sehr ähnlich.
 - **Einheiten und Städte:** Formen in `app/lib/map/glyphs.dart`.
 - **Titelbild:** `app/lib/screens/scenery.dart`.
 - **Icon:** `tool/art/make_icons.py` erzeugt alle Größen für Android, Web,

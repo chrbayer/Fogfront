@@ -1,12 +1,25 @@
 import 'package:material_ui/material_ui.dart';
 
-/// One colour per player, distinguishable with common colour blindness.
-const playerColors = [
+import 'settings.dart';
+
+/// One colour per player.
+const _colors = [
   Color(0xFF2B6FD6),
   Color(0xFFD9541E),
   Color(0xFFB8860B),
   Color(0xFF8E3FA8),
 ];
+
+/// Clearly apart for all common kinds of colour blindness, also from neutral.
+const _strongColors = [
+  Color(0xFF123F8C),
+  Color(0xFFE0600F),
+  Color(0xFFE3B200),
+  Color(0xFF300A3A),
+];
+
+List<Color> get playerColors =>
+    settings[Setting.signs] ? _strongColors : _colors;
 
 const neutralColor = Color(0xFF6B7280);
 
@@ -17,6 +30,9 @@ const brass = Color(0xFFE2B04A);
 
 Color colorOf(int? player) =>
     player == null ? neutralColor : playerColors[player];
+
+/// What is legible on the colour of a player.
+Color onPlayer(Color color) => color.computeLuminance() > 0.4 ? navy : paper;
 
 /// How promising an attack is, always shown together with the number.
 Color chanceColor(double chance, Brightness background) {
