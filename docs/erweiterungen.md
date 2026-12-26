@@ -1,0 +1,62 @@
+# Vorschlag: weitere Regelsätze
+
+Stand Dezember 2026, noch nichts davon umgesetzt. Grundlage ist das Handbuch der *Empire Deluxe Combined Edition* und die mitgelieferten Vorgaben der vier Spielarten. Dort bauen die Sätze aufeinander auf: Basic, Standard, Advanced, Enhanced.
+
+## Was die Sätze unterscheidet
+
+| Regel | Einfach (Basic) | Standard (heute) | Erweitert (Advanced) | Experte (Enhanced) |
+|---|---|---|---|---|
+| Erkunden | nein | ja | ja | ja |
+| Folgebau schneller | nein | ja | ja | ja |
+| Gelände wirkt | nein | nein | ja | ja |
+| Stadteffizienz, Spezialisierung | nein | nein | ja | ja |
+| Produktionsbremse bei vielen Einheiten | nein | nein | ja | ja |
+| Beschädigte kämpfen schlechter | nein | nein (nur langsamer) | ja | ja |
+| Fernkampf, Eingraben, Erfahrung | nein | nein | nein | ja |
+| Straßen, Minen, Rohstoffe, Nachschub | nein | nein | nein | ja |
+| Atomwaffen | nein | nein | nein | ja |
+| Einheiten | ohne Jäger, U-Boot, Träger | 8 | 11 | rund 30 |
+
+## Erweitert (Advanced)
+
+Schiffe bleiben, wie sie sind.
+
+| Einheit | Bauzeit | Bewegung | Trefferpunkte | Schaden | Besonderheit |
+|---|---:|---:|---:|---:|---|
+| Infanterie | 6 | 1 | 1 | 1 | wie die Armee, kann zum Fliegerhorst werden |
+| Panzer | 12 | 2 | 2 | 1 | erobert Städte, belegt 2 Plätze; bleibt er beim Sieg unbeschädigt, steht danach eine Infanterie in der Stadt; kann zum Fliegerhorst werden |
+| Jäger | 12 | 6 | 1 | 1 | nur 3 Züge in der Luft, im Vorteil gegen Bomber |
+| Bomber | 12 | 4 | 1 | 2 | 6 Züge in der Luft, senkt die Effizienz von Städten |
+| Fliegerhorst | – | 0 | 1 | 1 | entsteht nur aus Infanterie oder Panzer, auf Ebene und Wüste; nimmt beliebig viele Flugzeuge auf |
+
+Gelände:
+
+- Ebene kostet Panzer 1 Bewegung, anderes erlaubtes Gelände 2. Sumpf, Gebirge und Gipfel sind für Panzer gesperrt, Gipfel auch für Infanterie.
+- Die Trefferchance sinkt von 50 auf 33 %, wenn Panzer eine Landeinheit in Wald, Fluss, Sumpf oder Gebirge angreifen und wenn Flugzeuge eine in Wald, Hügeln oder Gebirge angreifen.
+
+Städte:
+
+- Effizienz: Sie wächst um etwa 1 % je Zug ohne Produktion und sinkt bei Eroberung um ein Zehntel.
+- Spezialisierung: Manche Städte bauen eine Einheit schneller und alle anderen langsamer.
+- Produktionsbremse: grob 2 Einheiten je bauender und 4 je ruhender Stadt sind frei, darüber dauert der Bau länger.
+
+Nicht im Handbuch, müssen wir festlegen: Verteilung und Höhe von Effizienz und Spezialisierung, genaue Formel der Bremse, Vorteil der Jäger gegen Bomber, Dauer der Umwandlung in einen Fliegerhorst, Nachteil beschädigter Einheiten im Kampf.
+
+## Experte (Enhanced)
+
+Zusätzlich zu allem aus *Erweitert*:
+
+- **Fernkampf:** leichte und schwere Artillerie, Flugabwehr; Kreuzer und Schlachtschiffe schießen 2 Felder weit; Eingraben, Bereitschaft und Erfahrung
+- **Bauen:** Pioniere und Seepioniere, Straßen, Minen, Häfen, Forts
+- **Transport und See:** Lastwagen, Hubschrauber, Lufttransporter, Patrouillenboot, U-Boote mit drei Tauchtiefen
+- **Wirtschaft:** Rohstofffelder, Ölfelder, Nachschub und Nachschubwege
+- **Umlaufbahn:** Satelliten, Raketen, Atomraketen
+
+## Etappen
+
+1. **Regelsatz wählbar**, dazu *Einfach* als erster kleiner Satz. Neue Partien merken sich ihren Satz, laufende bleiben beim Standard. Alle Mitspieler brauchen danach das Update.
+2. **Gelände:** Karten mit Wald, Hügeln, Sumpf, Wüste und Gebirge, Bewegung, Wegsuche, Kampf, Grafik.
+3. **Einheiten:** Infanterie, Panzer, Jäger, Bomber, Fliegerhorst mit Symbolen und Einheitenkunde.
+4. **Städte:** Effizienz, Spezialisierung, Produktionsbremse mit Anzeige in Stadt und Städteliste.
+5. **KI und Balance** für *Erweitert*, geprüft mit `compare.dart`.
+6. Erst danach entscheiden, welche Teile von *Experte* kommen. Jeder der fünf Blöcke ist etwa so groß wie eine Etappe, und die KI muss jeden lernen.

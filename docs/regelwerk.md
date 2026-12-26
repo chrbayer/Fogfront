@@ -150,7 +150,7 @@ Beschlossene Reihenfolge:
 1. Vorerst gelten nur die Originalregeln des Standard Set.
 2. Als Nächstes das Advanced Set nach Handbuch, mit Gelände. Dort erobern Panzer Städte (Bauzeit 12, Bewegung 2, Trefferpunkte 2, Schaden 1, Platzbedarf 2); war der Panzer beim Sieg unbeschädigt, bleibt eine Infanterie in der Stadt.
 
-Erweiterungen richten sich nach dem Handbuch. Eine eigene Panzer-Option für das Standard Set war geplant und ist gestrichen, weil sie in der Simulation kaum etwas änderte (siehe `balance.md`).
+Der Vorschlag mit allen Sätzen und Etappen steht in [erweiterungen.md](erweiterungen.md). Erweiterungen richten sich nach dem Handbuch. Eine eigene Panzer-Option für das Standard Set war geplant und ist gestrichen, weil sie in der Simulation kaum etwas änderte (siehe `balance.md`).
 
 Weitere Kandidaten:
 
