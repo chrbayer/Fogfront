@@ -4,7 +4,6 @@ import android.Manifest
 import android.app.NotificationManager
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.media.AudioManager
 import android.os.Build
 import android.os.Bundle
 import io.flutter.embedding.android.FlutterActivity
@@ -17,6 +16,7 @@ class MainActivity : FlutterActivity() {
     private var asking: MethodChannel.Result? = null
     private val scanner = Scanner(this)
     private val files = Files(this)
+    private var music: Music? = null
 
     /** A link that arrived while the app was starting and may have been missed. */
     private var link: String? = null
@@ -49,18 +49,13 @@ class MainActivity : FlutterActivity() {
                 }
             }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "fogfront/audio")
-            .setMethodCallHandler { call, result ->
-                if (call.method == "busy") {
-                    result.success((getSystemService(AUDIO_SERVICE) as AudioManager).isMusicActive)
-                } else {
-                    result.notImplemented()
-                }
-            }
+            .setMethodCallHandler(Music(applicationContext).also { music = it })
         Alerts.onChange = { channel.invokeMethod("changed", state()) }
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
         Alerts.onChange = null
+        music?.release()
         super.cleanUpFlutterEngine(flutterEngine)
     }
 

@@ -209,6 +209,8 @@ Alles außer der Titelmusik ist selbst gemacht, damit eine Veröffentlichung auf
   `tool/art/music`, einer nahtlosen Schleife, die Dateien in
   `app/assets/music`: Ogg, dazu MP3 für Windows und ältere Safari-Versionen. `app/lib/sound/music.dart`
   spielt sie auf dem Startbildschirm, blendet sie zu Beginn einer Partie aus
-  und schweigt, wenn auf Android schon eine andere App Musik spielt.
+  und schweigt, wenn auf Android schon eine andere App Musik spielt. Auf
+  Android übernimmt das `Music.kt` mit `AudioTrack`, denn `MediaPlayer`
+  (`audioplayers`) macht bei jeder Wiederholung eine hörbare Pause.
 - **Schrift:** Oswald für Überschriften, SIL Open Font License, Text in
   `app/assets/fonts/OFL.txt`.

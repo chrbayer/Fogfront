@@ -48,7 +48,11 @@ class Music with WidgetsBindingObserver {
 
   /// Call it once the settings are known, or it is heard although it is off.
   void start([MusicOutput? output]) {
-    _output = output ?? _AssetOutput();
+    _output =
+        output ??
+        (!kIsWeb && defaultTargetPlatform == TargetPlatform.android
+            ? _AndroidOutput()
+            : _AssetOutput());
     WidgetsBinding.instance.addObserver(this);
     sounds.addListener(_settle);
     settings.addListener(_settle);
@@ -161,8 +165,28 @@ class Music with WidgetsBindingObserver {
   }
 }
 
-class _AssetOutput implements MusicOutput {
+/// Has Android go round without a gap, which its usual player cannot do.
+class _AndroidOutput implements MusicOutput {
   static const _channel = MethodChannel('fogfront/audio');
+
+  @override
+  Future<void> play() =>
+      _channel.invokeMethod('play', 'assets/music/title.ogg');
+  @override
+  Future<void> pause() => _channel.invokeMethod('pause');
+  @override
+  Future<void> resume() => _channel.invokeMethod('resume');
+  @override
+  Future<void> stop() => _channel.invokeMethod('stop');
+  @override
+  Future<void> setVolume(double volume) =>
+      _channel.invokeMethod('volume', volume);
+  @override
+  Future<bool> othersPlay() async =>
+      await _channel.invokeMethod<bool>('busy') ?? false;
+}
+
+class _AssetOutput implements MusicOutput {
   AudioPlayer? _player;
 
   Future<AudioPlayer> _open() async {
@@ -193,8 +217,5 @@ class _AssetOutput implements MusicOutput {
       (await _open()).setVolume(volume);
 
   @override
-  Future<bool> othersPlay() async =>
-      !kIsWeb &&
-      defaultTargetPlatform == TargetPlatform.android &&
-      (await _channel.invokeMethod<bool>('busy') ?? false);
+  Future<bool> othersPlay() async => false;
 }
