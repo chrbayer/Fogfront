@@ -39,6 +39,19 @@ Future<ComputerResult> playComputersInSteps(ComputerTask task) async {
   return run.result;
 }
 
+/// A game that goes on without humans for some [rounds], everybody playing at
+/// the same [level].
+typedef PlayOnTask = ({GameState state, ComputerLevel level, int rounds});
+
+GameState playOn(PlayOnTask task) {
+  var state = task.state;
+  final end = state.turn + task.rounds;
+  while (state.winner == null && state.turn < end) {
+    state = playComputerTurn(state, task.level);
+  }
+  return state;
+}
+
 class _Run {
   _Run(ComputerTask task)
     : _state = task.state,

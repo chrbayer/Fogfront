@@ -147,14 +147,14 @@ Der Regelkern liest Einheitenwerte und Regelschalter aus einem Regelsatz.
 Beschlossene Reihenfolge:
 
 1. Vorerst gelten nur die Originalregeln des Standard Set.
-2. Später als Option zum Standard Set, vorgegeben ist aus: Panzer, die schnell und stark gegen Einheiten sind, aber keine Städte erobern. Eigene Regel, Werte noch offen.
-3. Noch später das Advanced Set nach Handbuch, mit Gelände. Dort erobern Panzer Städte (Bauzeit 12, Bewegung 2, Trefferpunkte 2, Schaden 1, Platzbedarf 2); war der Panzer beim Sieg unbeschädigt, bleibt eine Infanterie in der Stadt.
+2. Als Nächstes das Advanced Set nach Handbuch, mit Gelände. Dort erobern Panzer Städte (Bauzeit 12, Bewegung 2, Trefferpunkte 2, Schaden 1, Platzbedarf 2); war der Panzer beim Sieg unbeschädigt, bleibt eine Infanterie in der Stadt.
 
-Erweiterungen richten sich nach dem Handbuch, Punkt 2 ist die Ausnahme.
+Erweiterungen richten sich nach dem Handbuch. Eine eigene Panzer-Option für das Standard Set war geplant und ist gestrichen, weil sie in der Simulation kaum etwas änderte (siehe `balance.md`).
 
 Weitere Kandidaten:
 
 - Schiffsliste mit Namen, Ort und Schaden, Befehle für Gruppen (Amiga-Version)
+- beim Anlegen wählbar: normal, Karte bekannt, alles sichtbar
 - weitere Siegbedingungen (Hauptstadt, Prozentsatz der Städte)
 - Geländearten mit Kampf- und Bewegungseffekten
 - Stadteffizienz und Produktionsbremse

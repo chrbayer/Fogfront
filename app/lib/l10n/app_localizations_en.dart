@@ -411,6 +411,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String get resign => 'Resign';
 
   @override
+  String get playOut => 'Let the computer go on';
+
+  @override
+  String get playOutHint =>
+      'The computer can also take over your side and play to the end. Then you see in time lapse how it would have gone.';
+
+  @override
+  String get playingOut => 'The computer plays to the end …';
+
+  @override
+  String get playedOutWon => 'The computer would still have won for you';
+
+  @override
+  String get playedOutOpen => 'No decision';
+
+  @override
+  String playedOutDetail(int from, int to) {
+    return 'You gave up in turn $from, the computer went on until turn $to.';
+  }
+
+  @override
+  String playedOutSince(int n, String name) {
+    return 'From turn $n on, the computer plays for $name.';
+  }
+
+  @override
   String get resignQuestion =>
       'Give up? Your units disappear and your cities become neutral.';
 

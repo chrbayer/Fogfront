@@ -78,6 +78,7 @@ class LocalSession extends GameSession {
           level == null ? null : ComputerLevel.values.byName(level as String),
       ],
       _state = GameState.fromJson(j['state'] as Map<String, dynamic>),
+      _gaveUp = j['gaveUp'] as int?,
       guide = switch (j['guide']) {
         final Map<String, dynamic> g => Guide.fromJson(g),
         _ => null,
@@ -108,6 +109,10 @@ class LocalSession extends GameSession {
 
   GameState _state;
 
+  /// The turn in which the player gave up and had the game played to its end.
+  int? get gaveUp => _gaveUp;
+  int? _gaveUp;
+
   /// Per player: what they have not been told yet.
   final List<List<GameEvent>> _pending;
   late int _viewer;
@@ -123,7 +128,8 @@ class LocalSession extends GameSession {
 
   /// Whether somebody won or no human is left.
   @override
-  bool get isOver => _state.winner != null || !hasHumans(_state, computers);
+  bool get isOver =>
+      _state.winner != null || !hasHumans(_state, computers) || gaveUp != null;
 
   @override
   bool get isSolo => computers.where((c) => c == null).length == 1;
@@ -145,6 +151,7 @@ class LocalSession extends GameSession {
     'computers': [for (final c in computers) c?.name],
     'state': _state.toJson(),
     'guide': ?guide?.toJson(),
+    'gaveUp': ?_gaveUp,
     'pending': [
       for (final (p, list) in _pending.indexed)
         [
@@ -208,6 +215,43 @@ class LocalSession extends GameSession {
         }
         return null;
     }
+  }
+
+  /// Rounds after which even computers will hardly come to a decision.
+  static const _maxRounds = 400;
+
+  /// Gives up, and computers play the game to its end: how would it have gone
+  /// on? Calls [onTurn] now and then. Until the end nothing changes, so it can
+  /// be called off as long as [cancelled] says so. Returns whether it ended.
+  Future<bool> playOut({
+    required void Function(int turn) onTurn,
+    required bool Function() cancelled,
+  }) async {
+    if (_busy || isOver) return false;
+    final from = _state.turn;
+    // The player is replaced by one as good as the best opponent.
+    final level =
+        ComputerLevel.values[computers.nonNulls
+            .map((c) => c.index)
+            .fold(ComputerLevel.normal.index, (a, b) => a > b ? a : b)];
+    final before = _state;
+    var state = _state;
+    while (state.winner == null && state.turn < from + _maxRounds) {
+      state = await runWithoutHumans((
+        state: state,
+        level: level,
+        rounds: kIsWeb ? 1 : 5,
+      ));
+      if (_disposed || cancelled() || !identical(before, _state)) return false;
+      onTurn(state.turn);
+    }
+    _state = state;
+    _gaveUp = from;
+    _view = null;
+    _locked = false;
+    _report = const [];
+    notifyListeners();
+    return true;
   }
 
   void _remember(int player, List<GameEvent> events) {

@@ -32,6 +32,28 @@ def swell(times, sharp=1.0, shift=0.0):
     return (0.5 - 0.5 * np.cos(2 * np.pi * (times * t / SECONDS + shift))) ** sharp
 
 
+def wander(fastest):
+    """Goes up and down irregularly between 0 and 1, never faster than
+    [fastest] times per round."""
+    x = sum(
+        rng.random() ** 0.5 / k**0.6 * np.cos(2 * np.pi * (k * t / SECONDS + rng.random()))
+        for k in range(1, fastest + 1)
+    )
+    return (x - x.min()) / (x.max() - x.min())
+
+
+def howl(pitch, range_, width, where):
+    """Noise in a narrow band around a pitch that follows [where]."""
+    f = np.fft.fftfreq(N, 1 / RATE)
+    spectrum = np.exp(2j * np.pi * rng.random(N)) * np.exp(-0.5 * (f / width) ** 2)
+    slow = np.fft.ifft(spectrum)
+    phase = np.cumsum(pitch + range_ * (2 * where - 1)) / RATE
+    # Whole turns only, so that the end meets the beginning.
+    phase *= round(phase[-1]) / phase[-1]
+    x = (slow * np.exp(2j * np.pi * phase)).real
+    return x / x.std()
+
+
 def chirp(start, notes, volume):
     """A distant bird."""
     out = np.zeros(N)
@@ -66,9 +88,16 @@ for times, shift in ((5, 0.0), (4, 0.3), (3, 0.65)):
     sea += 0.16 * noise(1500, 5000, 3) * swell(times, 4, shift - 0.06)
 save("sea", sea, -30)
 
-# Wind in the trees, and now and then a bird.
-land = 0.6 * noise(120, 500) * (0.45 + 0.55 * swell(3, 1.3))
-land += 0.3 * noise(900, 3200, 3) * (0.2 + 0.8 * swell(4, 2, 0.4))
+# Wind that howls softly around a corner: a narrow band whose pitch wanders. No
+# broad hiss that comes and goes, or it would sound like waves.
+gusts = wander(7)
+land = (
+    1.0 * howl(330, 130, 45, gusts) * (0.5 + 0.5 * gusts) ** 1.2
+    + 0.55 * howl(610, 210, 70, gusts) * (0.35 + 0.65 * gusts) ** 2
+    + 0.3 * howl(240, 50, 35, wander(5)) * (0.4 + 0.6 * wander(6))
+    + 0.22 * noise(60, 220)
+    + 0.035 * noise(2500, 6000, 3)
+)
 for start, notes, volume in (
     (5.2, [(2900, 3500, 0.13), (3100, 3900, 0.11), (2900, 3400, 0.15)], 0.55),
     (13.6, [(4100, 3600, 0.08)] * 4, 0.35),

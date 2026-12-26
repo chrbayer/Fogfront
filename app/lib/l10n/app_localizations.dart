@@ -713,6 +713,48 @@ abstract class AppLocalizations {
   /// **'Resign'**
   String get resign;
 
+  /// No description provided for @playOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Let the computer go on'**
+  String get playOut;
+
+  /// No description provided for @playOutHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The computer can also take over your side and play to the end. Then you see in time lapse how it would have gone.'**
+  String get playOutHint;
+
+  /// No description provided for @playingOut.
+  ///
+  /// In en, this message translates to:
+  /// **'The computer plays to the end …'**
+  String get playingOut;
+
+  /// No description provided for @playedOutWon.
+  ///
+  /// In en, this message translates to:
+  /// **'The computer would still have won for you'**
+  String get playedOutWon;
+
+  /// No description provided for @playedOutOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'No decision'**
+  String get playedOutOpen;
+
+  /// No description provided for @playedOutDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'You gave up in turn {from}, the computer went on until turn {to}.'**
+  String playedOutDetail(int from, int to);
+
+  /// No description provided for @playedOutSince.
+  ///
+  /// In en, this message translates to:
+  /// **'From turn {n} on, the computer plays for {name}.'**
+  String playedOutSince(int n, String name);
+
   /// No description provided for @resignQuestion.
   ///
   /// In en, this message translates to:

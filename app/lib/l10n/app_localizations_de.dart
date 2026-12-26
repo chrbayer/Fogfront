@@ -412,6 +412,32 @@ class AppLocalizationsDe extends AppLocalizations {
   String get resign => 'Aufgeben';
 
   @override
+  String get playOut => 'KI weiterspielen lassen';
+
+  @override
+  String get playOutHint =>
+      'Die KI kann deine Seite auch übernehmen und zu Ende spielen. Danach siehst du im Zeitraffer, wie es ausgegangen wäre.';
+
+  @override
+  String get playingOut => 'Die KI spielt zu Ende …';
+
+  @override
+  String get playedOutWon => 'Die KI hätte noch gewonnen';
+
+  @override
+  String get playedOutOpen => 'Keine Entscheidung';
+
+  @override
+  String playedOutDetail(int from, int to) {
+    return 'Du hast in Zug $from aufgegeben, die KI hat bis Zug $to weitergespielt.';
+  }
+
+  @override
+  String playedOutSince(int n, String name) {
+    return 'Ab Zug $n spielt die KI für $name.';
+  }
+
+  @override
   String get resignQuestion =>
       'Wirklich aufgeben? Deine Einheiten verschwinden, deine Städte werden neutral.';
 

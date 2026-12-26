@@ -1,6 +1,11 @@
 import 'package:empire_app/l10n/app_localizations.dart';
+import 'package:empire_app/main.dart';
+import 'package:empire_app/map/map_view.dart';
+import 'package:empire_app/online/online_store.dart';
 import 'package:empire_app/screens/review_screen.dart';
+import 'package:empire_app/session/computers.dart';
 import 'package:empire_app/session/game_session.dart';
+import 'package:empire_app/session/save_store.dart';
 import 'package:empire_app/theme.dart';
 import 'package:empire_ai/empire_ai.dart';
 import 'package:empire_core/empire_core.dart';
@@ -37,6 +42,114 @@ void main() {
     expect(frames.length, copy.turn + 1);
     expect(frames.first.turn, 1);
   });
+
+  LocalSession solo() =>
+      newSession(computers: const [null, ComputerLevel.normal]);
+
+  test('computers can play a given-up game to its end', () async {
+    runWithoutHumans = (task) async => playOn(task);
+    final s = solo();
+    await playUntilArmy(s);
+    final before = s.turn;
+    final units = {...s.view.units.keys};
+
+    // Called off: nothing has happened.
+    expect(await s.playOut(onTurn: (_) {}, cancelled: () => true), isFalse);
+    expect(s.isOver, isFalse);
+    expect(s.turn, before);
+    expect(s.view.units.keys, units);
+    expect(await s.send(const EndTurn()), isNull);
+
+    final from = s.turn;
+    final turns = <int>[];
+    expect(await s.playOut(onTurn: turns.add, cancelled: () => false), isTrue);
+    expect(s.isOver, isTrue);
+    expect(s.gaveUp, from);
+    expect(turns, isNotEmpty);
+    expect(turns.last, s.turn);
+    expect(s.view.winner, isNotNull);
+    expect(s.review!.frames.last.turn, s.turn);
+    expect(s.review!.frames.any((f) => f.turn == from), isTrue);
+
+    final again = LocalSession.fromJson(s.toJson());
+    expect(again.isOver, isTrue);
+    expect(again.gaveUp, from);
+    expect(again.view.winner, s.view.winner);
+    expect(await again.playOut(onTurn: (_) {}, cancelled: () => false), false);
+  });
+
+  for (final size in const [Size(400, 860), Size(320, 568), Size(740, 360)]) {
+    testWidgets('giving up can go on in time lapse at $size', (tester) async {
+      runWithoutHumans = (task) async {
+        await Future<void>.delayed(const Duration(milliseconds: 200));
+        return playOn(task);
+      };
+      tester.view
+        ..physicalSize = size
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final s = solo();
+      await tester.runAsync(() => playUntilArmy(s));
+      final store = SaveStore(MemoryStorage());
+      await store.save(s);
+      await tester.pumpWidget(
+        EmpireApp(
+          store: store,
+          online: OnlineStore(MemoryStorage()),
+          locale: const Locale('de'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Anna, Ben'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Anna, Ben'));
+      await tester.pumpAndSettle();
+      if (find.byType(BottomSheet).evaluate().isNotEmpty) {
+        await tester.tapAt(const Offset(5, 60));
+        await tester.pumpAndSettle();
+      }
+      Future<void> resign() async {
+        await tester.tap(find.byType(PopupMenuButton<VoidCallback>));
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(find.text('Aufgeben'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Aufgeben'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('KI weiterspielen lassen'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+      }
+
+      await resign();
+      expect(find.text('Die KI spielt zu Ende …'), findsOneWidget);
+      await tester.tap(find.text('Abbrechen'));
+      await tester.pumpAndSettle();
+      expect(find.byType(MapView), findsOneWidget);
+      expect(find.byType(ReviewScreen), findsNothing);
+
+      await resign();
+      for (
+        var i = 0;
+        i < 400 && find.byType(ReviewScreen).evaluate().isEmpty;
+        i++
+      ) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(find.byType(ReviewScreen), findsOneWidget);
+      // Starts where the player gave up and runs by itself.
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.textContaining('spielt die KI für Anna'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byTooltip('Anhalten'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 60));
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('Abspielen'), findsOneWidget);
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('aufgegeben, die KI hat bis'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   test('scales have whole steps', () {
     expect([1, 4, 5, 9, 40, 41, 81, 500].map(ReviewCurves.step), [

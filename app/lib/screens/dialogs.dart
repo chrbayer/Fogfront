@@ -26,6 +26,8 @@ Future<Answer> ask(
   final answer = await showDialog<Answer>(
     context: context,
     builder: (context) => AlertDialog(
+      // Long texts must stay legible on small phones.
+      scrollable: true,
       title: Text(title),
       content: text == null ? null : Text(text),
       actions: [

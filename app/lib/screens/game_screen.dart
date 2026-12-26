@@ -355,6 +355,11 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   VoidCallback? get _messages =>
       _online?.hasCompany ?? false ? _openMessages : null;
 
+  int? get _gaveUp => switch (_session) {
+    LocalSession(:final gaveUp) => gaveUp,
+    _ => null,
+  };
+
   /// Null while the game goes on, also if only this player is out.
   VoidCallback? get _review => switch (_session) {
     OnlineSession(:final info) =>
@@ -362,7 +367,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     _ => _session.isOver ? _openReview : null,
   };
 
-  Future<void> _openReview() async {
+  Future<void> _openReview({bool autoplay = false}) async {
     final review = switch (_session) {
       LocalSession(:final review) => review,
       OnlineSession(:final server, :final ticket) => await request(
@@ -373,7 +378,16 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       _ => null,
     };
     if (review == null || !mounted) return;
-    await ReviewScreen.open(context, review, _session.names);
+    await ReviewScreen.open(
+      context,
+      review,
+      _session.names,
+      gaveUp: switch (_gaveUp) {
+        final turn? => (turn: turn, player: _session.view.player),
+        null => null,
+      },
+      autoplay: autoplay,
+    );
   }
 
   void _openReport() {
@@ -393,13 +407,63 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
 
   Future<void> _resign() async {
     final l = AppLocalizations.of(context);
-    final sure = await confirm(
+    // Whoever plays with others leaves the game to them.
+    final alone = switch (_session) {
+      final LocalSession s when s.isSolo => s,
+      _ => null,
+    };
+    final answer = await ask(
       context,
       title: l.resign,
-      text: l.resignQuestion,
+      text: alone == null
+          ? l.resignQuestion
+          : '${l.resignQuestion}\n\n${l.playOutHint}',
+      other: alone == null ? null : l.playOut,
       action: l.resign,
     );
-    if (sure) await _controller.send(const Resign());
+    if (answer == Answer.action) await _controller.send(const Resign());
+    if (answer == Answer.other && mounted) await _playOut(alone!);
+  }
+
+  /// Computers play the rest, then the player sees how it went.
+  Future<void> _playOut(LocalSession session) async {
+    final turn = ValueNotifier(session.turn);
+    var open = true;
+    final dialog = showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) {
+        final l = AppLocalizations.of(context);
+        return AlertDialog(
+          title: Text(l.playingOut),
+          content: Row(
+            children: [
+              const CircularProgressIndicator(),
+              const SizedBox(width: 24),
+              ValueListenableBuilder(
+                valueListenable: turn,
+                builder: (_, n, _) => Text(l.turnN(n)),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(l.cancel),
+            ),
+          ],
+        );
+      },
+    ).whenComplete(() => open = false);
+    final navigator = Navigator.of(context);
+    final done = await session.playOut(
+      onTurn: (n) => turn.value = n,
+      cancelled: () => !open,
+    );
+    if (open && mounted) navigator.pop();
+    await dialog;
+    turn.dispose();
+    if (done && mounted) await _openReview(autoplay: true);
   }
 
   Future<int?> _chooseShip(List<Unit> ships) {
@@ -638,7 +702,19 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     }
     if (_session.isOver && !_resultClosed) {
       final winner = _session.victor;
+      final l = AppLocalizations.of(context);
+      final view = _session.view;
       return _ResultScreen(
+        title: switch (_gaveUp) {
+          null => null,
+          _ when view.winner == null => l.playedOutOpen,
+          _ when view.winner == view.player => l.playedOutWon,
+          _ => l.gameWon(_session.names[view.winner!]),
+        },
+        detail: switch (_gaveUp) {
+          null => null,
+          final from => l.playedOutDetail(from, view.turn),
+        },
         name: winner == null ? null : _session.names[winner],
         color: colorOf(winner ?? _session.view.player),
         turn: _session.view.turn,
@@ -947,6 +1023,8 @@ class _HandoverScreen extends StatelessWidget {
 
 class _ResultScreen extends StatelessWidget {
   const _ResultScreen({
+    this.title,
+    this.detail,
     required this.name,
     required this.color,
     required this.turn,
@@ -955,6 +1033,10 @@ class _ResultScreen extends StatelessWidget {
     this.onReview,
     this.onMessages,
   });
+
+  /// Shown instead of the usual texts.
+  final String? title;
+  final String? detail;
 
   /// Whether a defeat concerns only this player, not all humans.
   final bool eliminated;
@@ -980,13 +1062,15 @@ class _ResultScreen extends StatelessWidget {
         ),
         const SizedBox(height: 24),
         Text(
-          name == null ? l.defeat : l.gameWon(name!),
+          title ?? (name == null ? l.defeat : l.gameWon(name!)),
           style: text.displaySmall,
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 8),
         Text(
-          name != null
+          detail != null
+              ? detail!
+              : name != null
               ? l.gameWonDetail(turn)
               : eliminated
               ? l.eliminatedDetail

@@ -25,19 +25,38 @@ enum Metric {
 /// Looks back at a finished game: the whole map in time lapse and how the
 /// players did.
 class ReviewScreen extends StatefulWidget {
-  const ReviewScreen({super.key, required this.review, required this.names});
+  const ReviewScreen({
+    super.key,
+    required this.review,
+    required this.names,
+    this.gaveUp,
+    this.autoplay = false,
+  });
 
   final Review review;
   final List<String> names;
 
+  /// Who gave up and in which turn, if computers went on from there.
+  final ({int turn, int player})? gaveUp;
+
+  /// Whether it plays at once, from where the player gave up.
+  final bool autoplay;
+
   static Future<void> open(
     BuildContext context,
     Review review,
-    List<String> names,
-  ) => Navigator.push(
+    List<String> names, {
+    ({int turn, int player})? gaveUp,
+    bool autoplay = false,
+  }) => Navigator.push(
     context,
     MaterialPageRoute<void>(
-      builder: (_) => ReviewScreen(review: review, names: names),
+      builder: (_) => ReviewScreen(
+        review: review,
+        names: names,
+        gaveUp: gaveUp,
+        autoplay: autoplay,
+      ),
     ),
   );
 
@@ -52,6 +71,27 @@ class _ReviewScreenState extends State<ReviewScreen> {
 
   List<Frame> get _frames => widget.review.frames;
   int get _last => _frames.length - 1;
+
+  /// The frame in which the player gave up.
+  late final int? _handover = switch (widget.gaveUp) {
+    null => null,
+    (:final turn, player: _) => math.max(
+      0,
+      _frames.indexWhere((f) => f.turn >= turn),
+    ),
+  };
+
+  @override
+  void initState() {
+    super.initState();
+    if (!widget.autoplay || _last == 0) return;
+    _at = _handover ?? 0;
+    // Once the screen has arrived.
+    _timer = Timer(const Duration(milliseconds: 900), () {
+      _timer = null;
+      _play();
+    });
+  }
 
   @override
   void dispose() {
@@ -71,7 +111,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
       if (_timer != null) return _stop();
       if (_at == _last) _at = 0;
       // Long games run faster, none takes much longer than 30 seconds.
-      final pace = (24000 ~/ _frames.length).clamp(50, 400);
+      final pace = (24000 ~/ (_last - _at)).clamp(50, 400);
       _timer = Timer.periodic(Duration(milliseconds: pace), (_) {
         if (_at + 1 >= _last) _stop();
         _go(_at + 1);
@@ -204,10 +244,19 @@ class _ReviewScreenState extends State<ReviewScreen> {
                       _at,
                       scaler,
                       DefaultTextStyle.of(context).style,
+                      mark: _handover,
                     ),
                   ),
                 );
               },
+            ),
+          ),
+        if (widget.gaveUp case (:final turn, :final player))
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            child: Text(
+              l.playedOutSince(turn, widget.names[player]),
+              style: Theme.of(context).textTheme.bodySmall,
             ),
           ),
         if (_frames.first.turn > 1)
@@ -322,14 +371,18 @@ class ReviewCurves extends CustomPainter {
     this.metric,
     this.current,
     this.scaler,
-    this.style,
-  );
+    this.style, {
+    this.mark,
+  });
 
   final List<Frame> frames;
   final Metric metric;
   final int current;
   final TextScaler scaler;
   final TextStyle style;
+
+  /// A frame after which something was different.
+  final int? mark;
 
   static const _right = 14.0;
 
@@ -396,6 +449,12 @@ class ReviewCurves extends CustomPainter {
       text.paint(
         canvas,
         Offset(area.left - 6 - text.width, y(v) - text.height / 2),
+      );
+    }
+    if (mark case final mark?) {
+      canvas.drawRect(
+        Rect.fromLTRB(x(mark), area.top - 6, area.right, area.bottom),
+        Paint()..color = brass.withValues(alpha: 0.22),
       );
     }
     first.paint(canvas, Offset(area.left, area.bottom + 4));

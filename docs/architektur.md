@@ -148,6 +148,10 @@ Nur in der Android-App (`scanner.dart`, `Scanner.kt`): Sie liest den QR-Code aus
 
 `GameState.history` enthält pro Runde einen `Frame` (`packages/empire_core/lib/src/history.dart`): Besitzer aller Städte, Einheiten auf der Karte und je Spieler Städte, Einheiten und Verluste. Er verrät alles, steht deshalb in keiner `PlayerView` und wird erst nach dem Ende herausgegeben (`LocalSession.review`, online `api/review`). Der Server legt die Bilder in der Tabelle `frames` ab, damit nicht jeder Befehl den ganzen Verlauf neu schreibt. Partien von vor 0.17.0 zeichnen ab der ersten Runde nach dem Update auf.
 
+### Aufgeben und zuschauen
+
+Wer allein gegen Computer spielt, kann beim Aufgeben die KI weiterspielen lassen (`LocalSession.playOut`, höchstens 400 Runden). Sie übernimmt auf der Stufe des stärksten Gegners, mindestens *Normal*. Bis zum Ende ändert sich an der Partie nichts, Abbrechen führt also zurück ins Spiel. Danach startet der Rückblick beim Zug der Aufgabe.
+
 ## Nachrichten
 
 Spieler können sich nur feste Sätze schicken (`Phrase`), freien Text gibt es absichtlich nicht. Der Server hebt die letzten 20 auf. Wer nicht da ist, liest sie im Bericht des nächsten Zuges.
