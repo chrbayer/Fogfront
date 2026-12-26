@@ -92,6 +92,8 @@
   "computerEasy": "Leicht",
   "computerNormal": "Normal",
   "computerHard": "Schwer",
+  "computerVeryHard": "Sehr schwer",
+  "computerVeryHardHint": "„Sehr schwer“ spielt wie „Schwer“, baut aber ein Fünftel schneller als du.",
   "computerN": "Computer {n}",
   "needsHuman": "Mindestens ein Mensch muss mitspielen.",
   "computerThinking": "Der Computer ist am Zug …",

@@ -647,6 +647,18 @@ abstract class AppLocalizations {
   /// **'Hard'**
   String get computerHard;
 
+  /// No description provided for @computerVeryHard.
+  ///
+  /// In en, this message translates to:
+  /// **'Very hard'**
+  String get computerVeryHard;
+
+  /// No description provided for @computerVeryHardHint.
+  ///
+  /// In en, this message translates to:
+  /// **'“Very hard” plays like “Hard” but builds a fifth faster than you.'**
+  String get computerVeryHardHint;
+
   /// No description provided for @computerN.
   ///
   /// In en, this message translates to:

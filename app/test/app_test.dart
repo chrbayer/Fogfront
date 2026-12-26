@@ -3,6 +3,7 @@ import 'package:empire_app/main.dart';
 import 'package:empire_app/map/map_view.dart';
 import 'package:empire_app/online/online_store.dart';
 import 'package:empire_app/screens/game_screen.dart';
+import 'package:empire_app/screens/opponent.dart';
 import 'package:empire_app/session/computers.dart';
 import 'package:empire_app/session/save_store.dart';
 import 'package:empire_core/empire_core.dart';
@@ -443,7 +444,7 @@ void main() {
     expect(find.byType(TextField), findsNWidgets(3));
     await tester.enterText(find.byType(TextField).first, 'Kim');
     // The second player becomes a human, the third stays a computer.
-    await tester.tap(find.byKey(const ValueKey('kind1')));
+    await tester.tap(find.byKey(const ValueKey(('kind', 1, Opponent.normal))));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Mensch').last);
     await tester.pumpAndSettle();

@@ -6,6 +6,7 @@ import '../l10n/app_localizations.dart';
 import '../screens/dialogs.dart';
 import '../screens/efficiency_form.dart';
 import '../screens/map_form.dart';
+import '../screens/opponent.dart';
 import '../texts.dart';
 import '../map/glyphs.dart';
 import 'form.dart';
@@ -27,7 +28,7 @@ class _CreateScreenState extends State<CreateScreen> {
   final _server = TextEditingController();
   final _name = TextEditingController();
   final _password = TextEditingController();
-  final List<SeatKind> _others = List.filled(3, SeatKind.open);
+  final List<Opponent> _others = List.filled(3, Opponent.human);
   final List<Efficiency> _efficiencies = List.filled(
     GameState.maxPlayers,
     const Efficiency(),
@@ -78,7 +79,7 @@ class _CreateScreenState extends State<CreateScreen> {
       return api.create(
         GameRequest(
           name: name,
-          others: _others.take(_players - 1).toList(),
+          others: [for (final o in _others.take(_players - 1)) o.seat],
           width: _map.size.width,
           height: _map.size.height,
           landPercent: _map.land,
@@ -140,8 +141,9 @@ class _CreateScreenState extends State<CreateScreen> {
         for (var i = 0; i < _players - 1; i++)
           Padding(
             padding: const EdgeInsets.only(top: 12),
-            child: DropdownButtonFormField<SeatKind>(
-              key: ValueKey('seat$i'),
+            child: DropdownButtonFormField<Opponent>(
+              // Changing the efficiency may change the level.
+              key: ValueKey(('seat', i, _others[i])),
               initialValue: _others[i],
               isExpanded: true,
               decoration: InputDecoration(
@@ -153,33 +155,40 @@ class _CreateScreenState extends State<CreateScreen> {
                 ),
               ),
               items: [
-                for (final (kind, text) in [
-                  (SeatKind.open, l.seatOpen),
-                  (SeatKind.easy, '${l.computerN(i + 2)} · ${l.computerEasy}'),
-                  (
-                    SeatKind.normal,
-                    '${l.computerN(i + 2)} · ${l.computerNormal}',
-                  ),
-                  (SeatKind.hard, '${l.computerN(i + 2)} · ${l.computerHard}'),
-                ])
+                for (final o in Opponent.values)
                   DropdownMenuItem(
-                    value: kind,
-                    child: Text(text, overflow: TextOverflow.ellipsis),
+                    value: o,
+                    child: Text(
+                      o == Opponent.human
+                          ? l.seatOpen
+                          : '${l.computerN(i + 2)} · ${o.label(l)}',
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
               ],
-              onChanged: (kind) => setState(() => _others[i] = kind!),
+              onChanged: (next) => setState(() {
+                _efficiencies[i + 1] = _others[i].efficiencyFor(
+                  next!,
+                  _efficiencies[i + 1],
+                );
+                _others[i] = next;
+              }),
             ),
           ),
+        VeryHardHint(_others.take(_players - 1)),
         EfficiencyForm(
           names: [
             _name.text.trim().isEmpty ? l.seatYou : _name.text.trim(),
             for (var i = 1; i < _players; i++)
-              _others[i - 1] == SeatKind.open
+              _others[i - 1] == Opponent.human
                   ? l.playerN(i + 1)
                   : l.computerN(i + 1),
           ],
           values: _efficiencies,
-          onChanged: (i, value) => setState(() => _efficiencies[i] = value),
+          onChanged: (i, value) => setState(() {
+            _efficiencies[i] = value;
+            if (i > 0) _others[i - 1] = _others[i - 1].withEfficiency(value);
+          }),
         ),
         FormHeading(l.timeForTurn),
         DropdownButtonFormField<int?>(

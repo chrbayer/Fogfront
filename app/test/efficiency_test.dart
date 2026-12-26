@@ -3,7 +3,9 @@ import 'dart:convert';
 import 'package:empire_app/main.dart';
 import 'package:empire_app/online/online_store.dart';
 import 'package:empire_app/screens/efficiency_form.dart';
+import 'package:empire_app/screens/opponent.dart';
 import 'package:empire_app/session/save_store.dart';
+import 'package:empire_core/empire_core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -68,4 +70,51 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 10));
   });
+
+  for (final online in [false, true]) {
+    testWidgets('very hard shows its advantage, online: $online', (t) async {
+      t.view
+        ..physicalSize = const Size(400, 2000)
+        ..devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+      await t.pumpWidget(
+        EmpireApp(
+          store: SaveStore(MemoryStorage()),
+          online: OnlineStore(MemoryStorage()),
+          locale: const Locale('de'),
+        ),
+      );
+      await t.pumpAndSettle();
+      await t.tap(
+        find.text(online ? 'Online-Partie erstellen' : 'Neues Spiel'),
+      );
+      await t.pumpAndSettle();
+      Efficiency second() =>
+          t.widget<EfficiencyForm>(find.byType(EfficiencyForm)).values[1];
+      Future<void> choose(String name) async {
+        await t.tap(
+          find.byType(DropdownButtonFormField<Opponent>).at(online ? 0 : 1),
+        );
+        await t.pumpAndSettle();
+        await t.tap(find.textContaining(name).last);
+        await t.pumpAndSettle();
+      }
+
+      await choose('Sehr schwer');
+      expect(second().production, 60);
+      expect(find.textContaining('ein Fünftel schneller'), findsOneWidget);
+      expect(find.textContaining('Produktion 60 %'), findsOneWidget);
+      // Another efficiency is no longer that level.
+      await t.tap(find.text('Effizienz'));
+      await t.pumpAndSettle();
+      await t.drag(find.byType(Slider).at(2), const Offset(400, 0));
+      await t.pumpAndSettle();
+      expect(second().production, 100);
+      expect(find.textContaining('ein Fünftel schneller'), findsNothing);
+      expect(find.textContaining('Schwer'), findsOneWidget);
+      await choose('Sehr schwer');
+      await choose('Normal');
+      expect(second().isNormal, isTrue);
+    });
+  }
 }

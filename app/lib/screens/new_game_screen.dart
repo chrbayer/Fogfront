@@ -1,6 +1,5 @@
 import 'dart:math';
 
-import 'package:empire_ai/empire_ai.dart';
 import 'package:empire_core/empire_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
@@ -11,6 +10,7 @@ import '../map/glyphs.dart';
 import 'dialogs.dart';
 import 'efficiency_form.dart';
 import 'map_form.dart';
+import 'opponent.dart';
 
 /// Returns null if no map fits the configuration.
 GameState? _create(GameConfig config) {
@@ -33,10 +33,9 @@ class _NewGameScreenState extends State<NewGameScreen> {
     for (var i = 0; i < GameState.maxPlayers; i++) TextEditingController(),
   ];
 
-  /// Null for a human.
-  final List<ComputerLevel?> _computers = [
-    null,
-    for (var i = 1; i < GameState.maxPlayers; i++) ComputerLevel.normal,
+  final List<Opponent> _opponents = [
+    Opponent.human,
+    for (var i = 1; i < GameState.maxPlayers; i++) Opponent.normal,
   ];
   final List<Efficiency> _efficiencies = List.filled(
     GameState.maxPlayers,
@@ -79,7 +78,7 @@ class _NewGameScreenState extends State<NewGameScreen> {
       LocalSession.start(
         id: '${DateTime.now().microsecondsSinceEpoch}',
         names: [for (var i = 0; i < _players; i++) _name(l, i)],
-        computers: _computers.take(_players).toList(),
+        computers: [for (final o in _opponents.take(_players)) o.level],
         state: state,
       ),
     );
@@ -91,14 +90,14 @@ class _NewGameScreenState extends State<NewGameScreen> {
   }
 
   String _defaultName(AppLocalizations l, int player) =>
-      _computers[player] == null
+      _opponents[player] == Opponent.human
       ? l.playerN(player + 1)
       : l.computerN(player + 1);
 
   Widget _player(AppLocalizations l, int i) => Row(
     children: [
       Expanded(
-        flex: 3,
+        flex: 4,
         child: TextField(
           controller: _names[i],
           // The efficiencies further down show the name.
@@ -119,25 +118,27 @@ class _NewGameScreenState extends State<NewGameScreen> {
       ),
       const SizedBox(width: 8),
       Expanded(
-        flex: 2,
-        child: DropdownButtonFormField<ComputerLevel?>(
-          key: ValueKey('kind$i'),
-          initialValue: _computers[i],
+        flex: 3,
+        child: DropdownButtonFormField<Opponent>(
+          // Changing the efficiency may change the level.
+          key: ValueKey(('kind', i, _opponents[i])),
+          initialValue: _opponents[i],
           isExpanded: true,
           decoration: const InputDecoration(border: OutlineInputBorder()),
           items: [
-            for (final (level, text) in [
-              (null, l.human),
-              (ComputerLevel.easy, l.computerEasy),
-              (ComputerLevel.normal, l.computerNormal),
-              (ComputerLevel.hard, l.computerHard),
-            ])
+            for (final o in Opponent.values)
               DropdownMenuItem(
-                value: level,
-                child: Text(text, overflow: TextOverflow.ellipsis),
+                value: o,
+                child: Text(o.label(l), overflow: TextOverflow.ellipsis),
               ),
           ],
-          onChanged: (level) => setState(() => _computers[i] = level),
+          onChanged: (next) => setState(() {
+            _efficiencies[i] = _opponents[i].efficiencyFor(
+              next!,
+              _efficiencies[i],
+            );
+            _opponents[i] = next;
+          }),
         ),
       ),
     ],
@@ -146,7 +147,7 @@ class _NewGameScreenState extends State<NewGameScreen> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final hasHuman = _computers.take(_players).contains(null);
+    final hasHuman = _opponents.take(_players).contains(Opponent.human);
     return Scaffold(
       appBar: AppBar(title: Text(l.newGame)),
       body: SafeArea(
@@ -181,11 +182,14 @@ class _NewGameScreenState extends State<NewGameScreen> {
                       ),
                     ),
                   ),
+                VeryHardHint(_opponents.take(_players)),
                 EfficiencyForm(
                   names: [for (var i = 0; i < _players; i++) _name(l, i)],
                   values: _efficiencies,
-                  onChanged: (i, value) =>
-                      setState(() => _efficiencies[i] = value),
+                  onChanged: (i, value) => setState(() {
+                    _efficiencies[i] = value;
+                    _opponents[i] = _opponents[i].withEfficiency(value);
+                  }),
                 ),
                 MapForm(
                   options: _map,

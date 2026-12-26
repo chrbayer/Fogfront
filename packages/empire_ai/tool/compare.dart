@@ -4,7 +4,7 @@
 // [first seed] [maxTurns]
 // Variants: "normal", "hard" or names joined by "+": "plain" is hard without
 // carriers and air routes, "carrier8" adds one carrier for every 8 cities,
-// "wing6" gives it 6 fighters, "routes" adds air routes. Those in [_gifts] and
+// "wing6" gives it 6 fighters, "production60" builds faster. Those in [_gifts] and
 // "giftarmies" get units for free in turn 80, to see what they are worth.
 import 'dart:io';
 import 'dart:isolate';
@@ -16,19 +16,18 @@ import 'package:empire_core/empire_core.dart';
 
 const _hard = Strategy.hard;
 
+int _number(List<String> parts, String key, int or) {
+  for (final p in parts) {
+    if (p.startsWith(key)) return int.parse(p.substring(key.length));
+  }
+  return or;
+}
+
 Strategy _variant(String name) {
   if (name == 'normal') return Strategy.normal;
   if (name == 'hard') return _hard;
   final parts = name.split('+');
-  int number(String key, int or) {
-    for (final p in parts) {
-      if (p.startsWith(key)) {
-        return int.parse(p.substring(key.length));
-      }
-    }
-    return or;
-  }
-
+  int number(String key, int or) => _number(parts, key, or);
   return Strategy(
     fleet: _hard.fleet,
     explorers: _hard.explorers,
@@ -41,9 +40,12 @@ Strategy _variant(String name) {
     smartRaids: _hard.smartRaids,
     coastGuard: _hard.coastGuard,
     emergencies: _hard.emergencies,
-    citiesPerCarrier: number('carrier', 0),
+    citiesPerCarrier: number(
+      'carrier',
+      parts.contains('plain') ? 0 : _hard.citiesPerCarrier,
+    ),
     airWing: number('wing', 4),
-    airRoutes: parts.contains('routes'),
+    airRoutes: !parts.contains('plain'),
   );
 }
 
@@ -109,7 +111,16 @@ _Result _play(
   int max,
 ) {
   var s = newGame(
-    GameConfig(seed: seed, width: w, height: h, landPercent: land),
+    GameConfig(
+      seed: seed,
+      width: w,
+      height: h,
+      landPercent: land,
+      efficiencies: [
+        for (final n in names)
+          Efficiency(production: _number(n.split('+'), 'production', 50)),
+      ],
+    ),
   );
   var refused = 0, crashed = 0, routes = 0, raids = 0, slowest = 0;
   final given = [false, false];

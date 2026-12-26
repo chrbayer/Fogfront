@@ -374,6 +374,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get computerHard => 'Schwer';
 
   @override
+  String get computerVeryHard => 'Sehr schwer';
+
+  @override
+  String get computerVeryHardHint =>
+      '„Sehr schwer“ spielt wie „Schwer“, baut aber ein Fünftel schneller als du.';
+
+  @override
   String computerN(int n) {
     return 'Computer $n';
   }

@@ -227,6 +227,8 @@
   "computerEasy": "Easy",
   "computerNormal": "Normal",
   "computerHard": "Hard",
+  "computerVeryHard": "Very hard",
+  "computerVeryHardHint": "“Very hard” plays like “Hard” but builds a fifth faster than you.",
   "computerN": "Computer {n}",
   "@computerN": {
     "placeholders": {
