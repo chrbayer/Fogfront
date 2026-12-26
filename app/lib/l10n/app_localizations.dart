@@ -1667,6 +1667,132 @@ abstract class AppLocalizations {
   /// **'Signs and strong colours, also clear with colour blindness'**
   String get showSignsHint;
 
+  /// No description provided for @sortByTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready soon'**
+  String get sortByTime;
+
+  /// No description provided for @sortByType.
+  ///
+  /// In en, this message translates to:
+  /// **'By type'**
+  String get sortByType;
+
+  /// No description provided for @chooseSeveral.
+  ///
+  /// In en, this message translates to:
+  /// **'Several'**
+  String get chooseSeveral;
+
+  /// No description provided for @chooseAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get chooseAll;
+
+  /// No description provided for @changeProduction.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =0{Change production} =1{Change 1 city} other{Change {n} cities}}'**
+  String changeProduction(int n);
+
+  /// No description provided for @coastal.
+  ///
+  /// In en, this message translates to:
+  /// **'by the sea'**
+  String get coastal;
+
+  /// No description provided for @shipsNeedCoast.
+  ///
+  /// In en, this message translates to:
+  /// **'Ships are only offered if all chosen cities are by the sea.'**
+  String get shipsNeedCoast;
+
+  /// No description provided for @reportImportant.
+  ///
+  /// In en, this message translates to:
+  /// **'Important'**
+  String get reportImportant;
+
+  /// No description provided for @reportHalted.
+  ///
+  /// In en, this message translates to:
+  /// **'Halted'**
+  String get reportHalted;
+
+  /// No description provided for @reportSeen.
+  ///
+  /// In en, this message translates to:
+  /// **'Seen'**
+  String get reportSeen;
+
+  /// No description provided for @reportBuilt.
+  ///
+  /// In en, this message translates to:
+  /// **'Built'**
+  String get reportBuilt;
+
+  /// No description provided for @evBuiltMany.
+  ///
+  /// In en, this message translates to:
+  /// **'Built: {n} × {unit}'**
+  String evBuiltMany(int n, String unit);
+
+  /// No description provided for @vibration.
+  ///
+  /// In en, this message translates to:
+  /// **'Vibration'**
+  String get vibration;
+
+  /// No description provided for @vibrationHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For fights, losses and when your turn begins'**
+  String get vibrationHint;
+
+  /// No description provided for @backUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Back up games'**
+  String get backUp;
+
+  /// No description provided for @backUpWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'The file contains your saved games and the tickets of your online games. Whoever has it can play in your seats. Do not share it.'**
+  String get backUpWarning;
+
+  /// No description provided for @backUpDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Backed up.'**
+  String get backUpDone;
+
+  /// No description provided for @backUpFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup could not be saved.'**
+  String get backUpFailed;
+
+  /// No description provided for @restore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore backup'**
+  String get restore;
+
+  /// No description provided for @restored.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =0{Everything was here already.} =1{1 game taken over.} other{{n} games taken over.}}'**
+  String restored(int n);
+
+  /// No description provided for @restoreFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not a readable backup.'**
+  String get restoreFailed;
+
   /// No description provided for @showOdds.
   ///
   /// In en, this message translates to:

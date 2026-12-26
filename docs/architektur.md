@@ -135,6 +135,10 @@ Reines Dart (`server/`), ein Prozess, eine SQLite-Datei. Betrieb: [server.md](se
 
 Nur in der Android-App (`scanner.dart`, `Scanner.kt`): Sie liest den QR-Code aus der Lobby mit ZXing auf dem Gerät selbst, ohne Google-Dienste. Ist der Name schon bekannt, tritt man sofort bei. Ein Code für einen vergebenen Platz (Ticket) fragt vorher nach. Ohne die App öffnet derselbe Code mit jeder Kamera die Web-Version.
 
+## Partien sichern
+
+`app/lib/session/backup.dart` schreibt alle gespeicherten Spiele und die Tickets der Online-Partien in eine JSON-Datei. Beim Einlesen geht nichts verloren: Von demselben Spiel bleibt der neuere Stand, vorhandene Tickets bleiben. Auf Android wählt man den Ort über das System (`Files.kt`), sonst über `file_selector`.
+
 ## Benachrichtigungen
 
 Nur auf Android, und dort ganz in Kotlin (`Alerts.kt`), damit im Hintergrund keine Flutter-Umgebung starten muss. Dart übergibt nur die Liste der Tickets und die Wünsche des Spielers (`turn_alerts.dart`).

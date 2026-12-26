@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/app_localizations.dart';
 import '../online/online_games.dart';
 import '../online/online_store.dart';
+import '../session/backup.dart';
+import '../session/files.dart';
 import '../session/game_session.dart';
 import '../session/save_store.dart';
 import '../sound/sounds.dart';
@@ -77,6 +79,43 @@ class _HomeScreenState extends State<HomeScreen> {
     await _refresh();
   }
 
+  Future<void> _backUp() async {
+    final l = AppLocalizations.of(context);
+    if ((await widget.online.tickets()).isNotEmpty) {
+      if (!mounted) return;
+      final sure = await confirm(
+        context,
+        title: l.backUp,
+        text: l.backUpWarning,
+        action: l.backUp,
+      );
+      if (!sure) return;
+    }
+    try {
+      final text = await writeBackup(widget.store, widget.online);
+      final day = DateTime.now().toIso8601String().substring(0, 10);
+      final saved = await saveTextFile('fogfront-$day.json', text);
+      if (saved && mounted) showMessage(context, l.backUpDone);
+    } on Object catch (e) {
+      debugPrint('Backup: $e');
+      if (mounted) showMessage(context, l.backUpFailed);
+    }
+  }
+
+  Future<void> _restore() async {
+    final l = AppLocalizations.of(context);
+    try {
+      final text = await openTextFile();
+      if (text == null) return;
+      final count = await readBackup(text, widget.store, widget.online);
+      await _refresh();
+      if (mounted) showMessage(context, l.restored(count));
+    } on Object catch (e) {
+      debugPrint('Backup: $e');
+      if (mounted) showMessage(context, l.restoreFailed);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
@@ -143,6 +182,22 @@ class _HomeScreenState extends State<HomeScreen> {
                             ),
                           ),
                         ),
+                      const SizedBox(height: 16),
+                      Wrap(
+                        spacing: 8,
+                        children: [
+                          TextButton.icon(
+                            icon: const Icon(Icons.save_alt),
+                            label: Text(l.backUp),
+                            onPressed: _backUp,
+                          ),
+                          TextButton.icon(
+                            icon: const Icon(Icons.settings_backup_restore),
+                            label: Text(l.restore),
+                            onPressed: _restore,
+                          ),
+                        ],
+                      ),
                     ],
                   ),
                 ),

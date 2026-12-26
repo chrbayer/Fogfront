@@ -70,6 +70,37 @@ class OnlineStore extends ChangeNotifier {
     (list) => [ticket, ...list.where((t) => t.ticket != ticket.ticket)],
   );
 
+  /// Adds the tickets of a backup that are not here yet. Returns how many.
+  Future<int> import(List<Map<String, dynamic>> tickets) async {
+    final read = <OnlineTicket>[];
+    for (final j in tickets) {
+      try {
+        final t = OnlineTicket.fromJson(j);
+        if (serverAddress('${t.server}') == t.server) read.add(t);
+      } on Object {
+        continue;
+      }
+    }
+    var count = 0;
+    await _change((list) {
+      final known = {for (final t in list) t.ticket};
+      final added = [
+        for (final t in read)
+          if (known.add(t.ticket)) t,
+      ];
+      count = added.length;
+      return [...list, ...added];
+    });
+    return count;
+  }
+
+  /// Fills in the name for the forms if there is none.
+  Future<void> suggestName(String name) async {
+    if (name.isNotEmpty && (await lastName()).isEmpty) {
+      await _storage.write('online.name', name);
+    }
+  }
+
   Future<void> remove(String ticket) =>
       _change((list) => [...list.where((t) => t.ticket != ticket)]);
 

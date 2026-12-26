@@ -18,7 +18,10 @@ enum Setting {
   overview(true),
 
   /// Signs and stronger colours to tell the players apart.
-  signs(false);
+  signs(false),
+
+  /// Vibration for fights, losses and the begin of a turn.
+  vibration(true);
 
   const Setting(this.initially);
   final bool initially;

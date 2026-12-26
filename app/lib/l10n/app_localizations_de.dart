@@ -1012,6 +1012,92 @@ class AppLocalizationsDe extends AppLocalizations {
       'Zeichen und kräftige Farben, auch bei Farbfehlsichtigkeit gut zu erkennen';
 
   @override
+  String get sortByTime => 'Bald fertig';
+
+  @override
+  String get sortByType => 'Nach Art';
+
+  @override
+  String get chooseSeveral => 'Mehrere';
+
+  @override
+  String get chooseAll => 'Alle';
+
+  @override
+  String changeProduction(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n Städte umstellen',
+      one: '1 Stadt umstellen',
+      zero: 'Produktion ändern',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get coastal => 'am Meer';
+
+  @override
+  String get shipsNeedCoast =>
+      'Schiffe gibt es nur zur Wahl, wenn alle gewählten Städte am Meer liegen.';
+
+  @override
+  String get reportImportant => 'Wichtig';
+
+  @override
+  String get reportHalted => 'Angehalten';
+
+  @override
+  String get reportSeen => 'Gesehen';
+
+  @override
+  String get reportBuilt => 'Gebaut';
+
+  @override
+  String evBuiltMany(int n, String unit) {
+    return 'Gebaut: $n × $unit';
+  }
+
+  @override
+  String get vibration => 'Vibration';
+
+  @override
+  String get vibrationHint =>
+      'Bei Kämpfen, Verlusten und wenn dein Zug beginnt';
+
+  @override
+  String get backUp => 'Partien sichern';
+
+  @override
+  String get backUpWarning =>
+      'Die Datei enthält deine gespeicherten Spiele und die Tickets deiner Online-Partien. Wer sie hat, kann auf deinen Plätzen spielen. Gib sie nicht weiter.';
+
+  @override
+  String get backUpDone => 'Gesichert.';
+
+  @override
+  String get backUpFailed => 'Die Sicherung konnte nicht gespeichert werden.';
+
+  @override
+  String get restore => 'Sicherung einlesen';
+
+  @override
+  String restored(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n Partien übernommen.',
+      one: '1 Partie übernommen.',
+      zero: 'Alles war schon da.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get restoreFailed => 'Das ist keine lesbare Sicherung.';
+
+  @override
   String get showOdds => 'Siegchancen anzeigen';
 
   @override

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/app_localizations.dart';
 import '../settings.dart';
 import '../sound/sounds.dart';
+import '../sound/vibration.dart';
 
 /// What the player likes to see and hear on this device.
 class SettingsSheet extends StatelessWidget {
@@ -38,6 +39,8 @@ class SettingsSheet extends StatelessWidget {
               value: sounds.on,
               onChanged: (_) => sounds.toggle(),
             ),
+            if (canVibrate)
+              option(Setting.vibration, l.vibration, l.vibrationHint),
           ],
         ),
       ),

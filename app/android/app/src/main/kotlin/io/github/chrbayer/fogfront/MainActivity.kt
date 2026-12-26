@@ -15,6 +15,7 @@ import org.unifiedpush.android.connector.UnifiedPush
 class MainActivity : FlutterActivity() {
     private var asking: MethodChannel.Result? = null
     private val scanner = Scanner(this)
+    private val files = Files(this)
 
     /** A link that arrived while the app was starting and may have been missed. */
     private var link: String? = null
@@ -37,6 +38,14 @@ class MainActivity : FlutterActivity() {
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "fogfront/scanner")
             .setMethodCallHandler { call, result ->
                 if (call.method == "scan") scanner.scan(call.arguments as String, result) else result.notImplemented()
+            }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "fogfront/files")
+            .setMethodCallHandler { call, result ->
+                if (call.method == "save") {
+                    files.save(call.argument("name")!!, call.argument("data")!!, result)
+                } else {
+                    result.notImplemented()
+                }
             }
         Alerts.onChange = { channel.invokeMethod("changed", state()) }
     }
@@ -91,6 +100,7 @@ class MainActivity : FlutterActivity() {
         @Suppress("DEPRECATION")
         super.onActivityResult(code, resultCode, data)
         if (code == Scanner.CODE) scanner.onResult(resultCode, data)
+        if (code == Files.CODE) files.onResult(resultCode, data)
     }
 
     private val permitted

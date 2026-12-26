@@ -1010,6 +1010,91 @@ class AppLocalizationsEn extends AppLocalizations {
       'Signs and strong colours, also clear with colour blindness';
 
   @override
+  String get sortByTime => 'Ready soon';
+
+  @override
+  String get sortByType => 'By type';
+
+  @override
+  String get chooseSeveral => 'Several';
+
+  @override
+  String get chooseAll => 'All';
+
+  @override
+  String changeProduction(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Change $n cities',
+      one: 'Change 1 city',
+      zero: 'Change production',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get coastal => 'by the sea';
+
+  @override
+  String get shipsNeedCoast =>
+      'Ships are only offered if all chosen cities are by the sea.';
+
+  @override
+  String get reportImportant => 'Important';
+
+  @override
+  String get reportHalted => 'Halted';
+
+  @override
+  String get reportSeen => 'Seen';
+
+  @override
+  String get reportBuilt => 'Built';
+
+  @override
+  String evBuiltMany(int n, String unit) {
+    return 'Built: $n × $unit';
+  }
+
+  @override
+  String get vibration => 'Vibration';
+
+  @override
+  String get vibrationHint => 'For fights, losses and when your turn begins';
+
+  @override
+  String get backUp => 'Back up games';
+
+  @override
+  String get backUpWarning =>
+      'The file contains your saved games and the tickets of your online games. Whoever has it can play in your seats. Do not share it.';
+
+  @override
+  String get backUpDone => 'Backed up.';
+
+  @override
+  String get backUpFailed => 'The backup could not be saved.';
+
+  @override
+  String get restore => 'Restore backup';
+
+  @override
+  String restored(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n games taken over.',
+      one: '1 game taken over.',
+      zero: 'Everything was here already.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get restoreFailed => 'This is not a readable backup.';
+
+  @override
   String get showOdds => 'Show chances of winning';
 
   @override

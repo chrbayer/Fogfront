@@ -104,6 +104,39 @@ class SaveStore {
     return done;
   }
 
+  /// All readable games, for a backup.
+  Future<List<Map<String, dynamic>>> export() async => [
+    for (final info in await list())
+      if (await _storage.read('game.${info.id}') case final game?)
+        {'info': info.toJson(), 'game': jsonDecode(game)},
+  ];
+
+  /// Takes over games from a backup, unless the state here is newer. Returns
+  /// how many. Unreadable ones are left out.
+  Future<int> import(List<Map<String, dynamic>> games) async {
+    await _last;
+    final known = {for (final i in await list()) i.id: i.savedAt};
+    var count = 0;
+    for (final g in games) {
+      final SaveInfo info;
+      final LocalSession session;
+      try {
+        info = SaveInfo.fromJson(g['info'] as Map<String, dynamic>);
+        session = LocalSession.fromJson(g['game'] as Map<String, dynamic>);
+      } on Object {
+        continue;
+      }
+      if (session.id != info.id) continue;
+      if (known[info.id] case final here? when !info.savedAt.isAfter(here)) {
+        continue;
+      }
+      await _storage.write('game.${info.id}', jsonEncode(session.toJson()));
+      await _storage.write('info.${info.id}', jsonEncode(info.toJson()));
+      count++;
+    }
+    return count;
+  }
+
   Future<void> delete(String id) async {
     await _last;
     await _storage.remove('info.$id');

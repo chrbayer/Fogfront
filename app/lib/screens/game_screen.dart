@@ -15,12 +15,15 @@ import '../online/players_sheet.dart';
 import '../session/game_session.dart';
 import '../session/save_store.dart';
 import '../sound/sounds.dart';
+import '../sound/vibration.dart';
 import '../texts.dart';
 import '../theme.dart';
+import 'city_list.dart';
 import 'city_sheet.dart';
 import 'dialogs.dart';
 import 'fight_replay.dart';
 import 'scenery.dart';
+import 'report_sheet.dart';
 import 'settings_sheet.dart';
 import 'unit_guide.dart';
 import 'unit_list.dart';
@@ -191,6 +194,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
 
   void _showNews(List<GameEvent> events) {
     sounds.playEvents(events, _session.view.player);
+    vibrate(vibrationFor(events, _session.view.player));
     _addNews(_describe(events));
   }
 
@@ -255,12 +259,23 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     builder: builder,
   );
 
-  List<ReportLine> _report() {
+  List<ReportEntry> _report() {
     final l = AppLocalizations.of(context);
+    final me = _session.view.player;
     return [
       for (final n in _session.notices)
-        (text: l.notice(n, _session.names), pos: null, unit: null),
-      ..._describe(_session.report),
+        (
+          group: ReportGroup.important,
+          line: (text: l.notice(n, _session.names), pos: null, unit: null),
+          built: null,
+        ),
+      for (final e in _session.report)
+        for (final line in _describe([e]))
+          (
+            group: groupOf(e, me),
+            line: line,
+            built: e is UnitBuilt ? e.type : null,
+          ),
     ];
   }
 
@@ -269,98 +284,19 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   void _openPlayers() => _sheet((_) => PlayersSheet(session: _online!));
 
   void _openReport() {
-    final l = AppLocalizations.of(context);
-    final lines = _report();
     final fights = attacksOn(_session.view.player, _session.report);
     _sheet(
-      (context) => SafeArea(
-        child: ListView(
-          shrinkWrap: true,
-          children: [
-            ListTile(
-              title: Text(
-                l.report,
-                style: Theme.of(context).textTheme.headlineSmall,
-              ),
-              trailing: fights.isEmpty
-                  ? null
-                  : TextButton.icon(
-                      icon: const Icon(Icons.replay),
-                      label: Text(l.replayFights),
-                      onPressed: () {
-                        Navigator.pop(context);
-                        _showFights(fights);
-                      },
-                    ),
-            ),
-            if (lines.isEmpty) ListTile(title: Text(l.reportEmpty)),
-            for (final line in lines)
-              ListTile(
-                title: Text(line.text),
-                trailing: line.pos == null
-                    ? null
-                    : const Icon(Icons.my_location),
-                onTap: line.pos == null
-                    ? null
-                    : () {
-                        Navigator.pop(context);
-                        _controller.show(line.pos!, unit: line.unit);
-                      },
-              ),
-          ],
-        ),
+      (_) => ReportSheet(
+        entries: _report(),
+        onShow: (line) => _controller.show(line.pos!, unit: line.unit),
+        onReplay: fights.isEmpty ? null : () => _showFights(fights),
       ),
     );
   }
 
   void _openUnits() => _sheet((_) => UnitList(_controller));
 
-  void _openCities() {
-    final l = AppLocalizations.of(context);
-    final view = _session.view;
-    // Idle cities first.
-    final cities = view.ownCities.values.toList()
-      ..sort((a, b) {
-        final idle =
-            (a.production == null ? 0 : 1) - (b.production == null ? 0 : 1);
-        return idle != 0 ? idle : a.pos - b.pos;
-      });
-    _sheet(
-      (context) => SafeArea(
-        child: ListView(
-          shrinkWrap: true,
-          children: [
-            ListTile(
-              title: Text(
-                l.cities,
-                style: Theme.of(context).textTheme.headlineSmall,
-              ),
-            ),
-            for (final c in cities)
-              ListTile(
-                leading: c.production == null
-                    ? const SizedBox.square(
-                        dimension: 36,
-                        child: Icon(Icons.error_outline),
-                      )
-                    : UnitBadge(c.production!, colorOf(view.player)),
-                title: Text(
-                  c.production == null ? l.nothing : l.unitName(c.production!),
-                ),
-                subtitle: c.production == null
-                    ? null
-                    : Text(l.buildStatus(c, c.production!, view)),
-                onTap: () {
-                  Navigator.pop(context);
-                  _controller.show(c.pos);
-                  _openCity(c.pos);
-                },
-              ),
-          ],
-        ),
-      ),
-    );
-  }
+  void _openCities() => _sheet((_) => CityList(_controller));
 
   Future<void> _resign() async {
     final l = AppLocalizations.of(context);
@@ -407,6 +343,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       strike: (fight) {
         _controller.onStrike?.call(fight);
         sounds.playEvents([fight], _session.view.player);
+        vibrate(vibrationFor([fight], _session.view.player));
       },
     );
     if (mounted) _controller.endReplay();
@@ -471,6 +408,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     _hasMap = true;
     final pos = await _controller.startTurn(newMap: newMap);
     sounds.play(_turnSound());
+    vibrate(Vibration.turn);
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted || _session.locked) return;
       if (pos != null) {
