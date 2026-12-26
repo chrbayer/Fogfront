@@ -5,6 +5,7 @@ import 'package:empire_app/main.dart';
 import 'package:empire_app/map/map_view.dart';
 import 'package:empire_app/online/lobby.dart';
 import 'package:empire_app/online/online_store.dart';
+import 'package:empire_app/screens/review_screen.dart';
 import 'package:empire_app/session/save_store.dart';
 import 'package:empire_core/empire_core.dart';
 import 'package:empire_protocol/client.dart';
@@ -36,9 +37,16 @@ class FakeConnection implements GameConnection {
   int backs = 0;
   bool away = false;
   int? limit = 24 * 3600;
+  List<Said> said = [];
+  bool finished = false;
 
   GameInfo get info => GameInfo(
-    status: state == null ? GameStatus.lobby : GameStatus.running,
+    status: state == null
+        ? GameStatus.lobby
+        : finished
+        ? GameStatus.finished
+        : GameStatus.running,
+    said: [...said],
     seat: 0,
     seats: [
       SeatInfo(name: 'Anna', kind: SeatKind.human, connected: true, away: away),
@@ -84,6 +92,19 @@ class FakeConnection implements GameConnection {
     }
     apply(0, command);
     return null;
+  }
+
+  /// Adds what [seat] says, as the server would.
+  void hear(int seat, Phrase phrase) {
+    said.add(Said(said.length + 1, seat, phrase, state!.turn));
+    if (seat != 0) notices.add(Notice(NoticeKind.said, seat, phrase: phrase));
+    push();
+  }
+
+  @override
+  bool say(Phrase phrase) {
+    hear(0, phrase);
+    return true;
   }
 
   @override
@@ -254,6 +275,62 @@ void main() {
     expect((await store.tickets()).single.names, ['Anna', 'Ben']);
     await tester.pumpWidget(const SizedBox());
   });
+
+  online('players greet each other', (tester) async {
+    await play(tester);
+    connection.hear(1, Phrase.goodMove);
+    await tester.pump();
+    expect(find.text('Ben: „Guter Zug!“'), findsOneWidget);
+    await tester.pumpAndSettle(const Duration(seconds: 6));
+    expect(find.text('Ben: „Guter Zug!“'), findsNothing);
+    // Once is enough, but the report still tells it.
+    connection.push();
+    await tester.pumpAndSettle();
+    expect(find.text('Ben: „Guter Zug!“'), findsNothing);
+    await tester.tap(find.byTooltip('Bericht'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ben: „Guter Zug!“'), findsOneWidget);
+    await tester.tapAt(const Offset(5, 5));
+    await tester.pumpAndSettle();
+
+    connection.apply(0, const EndTurn());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Nachrichten'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ben · Zug 1'), findsOneWidget);
+    await tester.tap(find.text('Danke!'));
+    await tester.pumpAndSettle();
+    expect(connection.said.last.phrase, Phrase.thanks);
+    // The title of the game reads the same.
+    expect(find.text('Anna · Zug 1'), findsNWidgets(2));
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  for (final (size, scale) in [
+    (const Size(320, 568), 1.6),
+    (const Size(740, 360), 1.6),
+  ]) {
+    online('the review comes with the end, on $size', (tester) async {
+      final over = map();
+      final frames = Review.of(over).toJson();
+      await play(tester, size: size, textScale: scale);
+      connection.apply(0, const Resign());
+      await tester.pumpAndSettle();
+      // Others may still be playing.
+      expect(find.text('Rückblick'), findsNothing);
+      connection.finished = true;
+      connection.push();
+      await tester.pumpAndSettle();
+      answer = (action) => {'review': frames};
+      await tester.ensureVisible(find.text('Rückblick'));
+      await tester.tap(find.text('Rückblick'));
+      await tester.pumpAndSettle();
+      expect(requests.last.$1, 'review');
+      expect(find.byType(ReviewScreen), findsOneWidget);
+      expect(find.text('Ben'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
 
   online('a pasted link is enough to join', (tester) async {
     await open(tester);

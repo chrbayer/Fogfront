@@ -18,6 +18,8 @@ class UnitPanel extends StatelessWidget {
     required this.onEndTurn,
     required this.onFastForward,
     this.wide = false,
+    this.onMessages,
+    this.onReview,
   });
 
   final GameController controller;
@@ -28,6 +30,12 @@ class UnitPanel extends StatelessWidget {
 
   /// Whether there is room for several rows of actions.
   final bool wide;
+
+  /// Null if there is nobody to talk to.
+  final VoidCallback? onMessages;
+
+  /// Null while the game goes on.
+  final VoidCallback? onReview;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -46,7 +54,7 @@ class UnitPanel extends StatelessWidget {
       }
       if (controller.session case final OnlineSession online
           when !controller.view.isMyTurn) {
-        return WaitingPanel(online);
+        return WaitingPanel(online, onMessages: onMessages, onReview: onReview);
       }
       final unit = controller.selected;
       final waiting = controller.openIssues;

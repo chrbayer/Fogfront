@@ -1,5 +1,6 @@
 import 'command.dart';
 import 'event.dart';
+import 'history.dart';
 import 'order.dart';
 import 'route.dart';
 import 'ruleset.dart';
@@ -83,6 +84,7 @@ class _Engine {
 
   void _tell(int player, GameEvent event) {
     events[player].add(event);
+    if (_isLoss(event, player)) s.players[player].losses++;
     // A new unit asks for an order itself unless the city gave it one.
     if (event is! UnitMoved &&
         event is! UnitBuilt &&
@@ -91,6 +93,16 @@ class _Engine {
       s.players[player].news = true;
     }
   }
+
+  /// Whether [event] tells [player] about the end of one of their units.
+  static bool _isLoss(GameEvent event, int player) => switch (event) {
+    Combat() =>
+      (event.attackerWon ? event.defenderOwner : event.attackerOwner) == player,
+    CityAttacked(:final attackerOwner, :final result) =>
+      attackerOwner == player && result == CityAttackResult.repelled,
+    UnitLost(:final reason) => reason != LossReason.disbanded,
+    _ => false,
+  };
 
   void _tellAll(GameEvent event) {
     for (var p = 0; p < s.players.length; p++) {
@@ -854,6 +866,7 @@ class _Engine {
         if (s.currentPlayer == s.players.length) {
           s.currentPlayer = 0;
           s.turn++;
+          s.history = [...s.history, Frame.of(s)];
         }
       } while (!s.players[s.currentPlayer].alive);
       _tellAll(TurnStarted(s.currentPlayer, s.turn));

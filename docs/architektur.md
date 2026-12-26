@@ -135,6 +135,14 @@ Reines Dart (`server/`), ein Prozess, eine SQLite-Datei. Betrieb: [server.md](se
 
 Nur in der Android-App (`scanner.dart`, `Scanner.kt`): Sie liest den QR-Code aus der Lobby mit ZXing auf dem Gerät selbst, ohne Google-Dienste. Ist der Name schon bekannt, tritt man sofort bei. Ein Code für einen vergebenen Platz (Ticket) fragt vorher nach. Ohne die App öffnet derselbe Code mit jeder Kamera die Web-Version.
 
+## Rückblick
+
+`GameState.history` enthält pro Runde einen `Frame` (`packages/empire_core/lib/src/history.dart`): Besitzer aller Städte, Einheiten auf der Karte und je Spieler Städte, Einheiten und Verluste. Er verrät alles, steht deshalb in keiner `PlayerView` und wird erst nach dem Ende herausgegeben (`LocalSession.review`, online `api/review`). Der Server legt die Bilder in der Tabelle `frames` ab, damit nicht jeder Befehl den ganzen Verlauf neu schreibt. Partien von vor 0.17.0 zeichnen ab der ersten Runde nach dem Update auf.
+
+## Nachrichten
+
+Spieler können sich nur feste Sätze schicken (`Phrase`), freien Text gibt es absichtlich nicht. Der Server hebt die letzten 20 auf. Wer nicht da ist, liest sie im Bericht des nächsten Zuges.
+
 ## Partien sichern
 
 `app/lib/session/backup.dart` schreibt alle gespeicherten Spiele und die Tickets der Online-Partien in eine JSON-Datei. Beim Einlesen geht nichts verloren: Von demselben Spiel bleibt der neuere Stand, vorhandene Tickets bleiben. Auf Android wählt man den Ort über das System (`Files.kt`), sonst über `file_selector`.

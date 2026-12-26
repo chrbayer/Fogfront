@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:empire_core/empire_core.dart';
 import 'package:http/http.dart' as http;
 
 import 'messages.dart';
@@ -58,6 +59,12 @@ class ServerApi {
   Future<String> replaceTicket(String ticket, int seat) async =>
       (await _post('replace', {'ticket': ticket, 'seat': seat}))['ticket']
           as String;
+
+  /// The whole story of a finished game.
+  Future<Review> review(String ticket) async => Review.fromJson(
+    (await _post('review', {'ticket': ticket}))['review']
+        as Map<String, dynamic>,
+  );
 
   void close() => _client.close();
 

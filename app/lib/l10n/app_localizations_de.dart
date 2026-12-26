@@ -1098,6 +1098,61 @@ class AppLocalizationsDe extends AppLocalizations {
   String get restoreFailed => 'Das ist keine lesbare Sicherung.';
 
   @override
+  String get review => 'Rückblick';
+
+  @override
+  String get losses => 'Verluste';
+
+  @override
+  String get play => 'Abspielen';
+
+  @override
+  String get pause => 'Anhalten';
+
+  @override
+  String reviewSince(int n) {
+    return 'Aufgezeichnet seit Zug $n';
+  }
+
+  @override
+  String get messages => 'Nachrichten';
+
+  @override
+  String get messagesHint => 'Kurze Grüße an die anderen';
+
+  @override
+  String saidBy(String name, String text) {
+    return '$name: „$text“';
+  }
+
+  @override
+  String get phraseHello => 'Hallo zusammen!';
+
+  @override
+  String get phraseGoodMove => 'Guter Zug!';
+
+  @override
+  String get phraseOuch => 'Autsch!';
+
+  @override
+  String get phraseThanks => 'Danke!';
+
+  @override
+  String get phraseSorry => 'Tut mir leid.';
+
+  @override
+  String get phraseComeOn => 'Weiter geht’s!';
+
+  @override
+  String get phraseSoon => 'Bin gleich wieder da.';
+
+  @override
+  String get phraseTomorrow => 'Bin erst morgen wieder da.';
+
+  @override
+  String get phraseGoodGame => 'Gutes Spiel!';
+
+  @override
   String get showOdds => 'Siegchancen anzeigen';
 
   @override

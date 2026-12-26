@@ -1793,6 +1793,108 @@ abstract class AppLocalizations {
   /// **'This is not a readable backup.'**
   String get restoreFailed;
 
+  /// No description provided for @review.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get review;
+
+  /// No description provided for @losses.
+  ///
+  /// In en, this message translates to:
+  /// **'Losses'**
+  String get losses;
+
+  /// No description provided for @play.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get play;
+
+  /// No description provided for @pause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get pause;
+
+  /// No description provided for @reviewSince.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded since turn {n}'**
+  String reviewSince(int n);
+
+  /// No description provided for @messages.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages'**
+  String get messages;
+
+  /// No description provided for @messagesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Short greetings to the others'**
+  String get messagesHint;
+
+  /// No description provided for @saidBy.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: “{text}”'**
+  String saidBy(String name, String text);
+
+  /// No description provided for @phraseHello.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello everyone!'**
+  String get phraseHello;
+
+  /// No description provided for @phraseGoodMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Good move!'**
+  String get phraseGoodMove;
+
+  /// No description provided for @phraseOuch.
+  ///
+  /// In en, this message translates to:
+  /// **'Ouch!'**
+  String get phraseOuch;
+
+  /// No description provided for @phraseThanks.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you!'**
+  String get phraseThanks;
+
+  /// No description provided for @phraseSorry.
+  ///
+  /// In en, this message translates to:
+  /// **'Sorry.'**
+  String get phraseSorry;
+
+  /// No description provided for @phraseComeOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Let’s go on!'**
+  String get phraseComeOn;
+
+  /// No description provided for @phraseSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Back in a moment.'**
+  String get phraseSoon;
+
+  /// No description provided for @phraseTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not back before tomorrow.'**
+  String get phraseTomorrow;
+
+  /// No description provided for @phraseGoodGame.
+  ///
+  /// In en, this message translates to:
+  /// **'Good game!'**
+  String get phraseGoodGame;
+
   /// No description provided for @showOdds.
   ///
   /// In en, this message translates to:

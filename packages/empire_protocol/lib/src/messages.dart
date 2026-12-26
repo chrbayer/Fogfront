@@ -2,7 +2,7 @@ import 'package:empire_core/empire_core.dart';
 
 /// Increased whenever app and server of different versions would no longer
 /// understand each other. This includes changes to the rules.
-const protocolVersion = 7;
+const protocolVersion = 8;
 
 /// Characters of game codes, without those that look alike.
 const codeAlphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -100,6 +100,7 @@ class GameInfo {
     this.currentPlayer = 0,
     this.winner,
     this.remainingSeconds,
+    this.said = const [],
   });
 
   GameInfo.fromJson(Map<String, dynamic> j)
@@ -114,7 +115,11 @@ class GameInfo {
       turn = j['turn'] as int,
       currentPlayer = j['current'] as int,
       winner = j['winner'] as int?,
-      remainingSeconds = j['remaining'] as int?;
+      remainingSeconds = j['remaining'] as int?,
+      said = [
+        for (final s in j['said'] as List)
+          Said.fromJson(s as Map<String, dynamic>),
+      ];
 
   final GameStatus status;
 
@@ -134,6 +139,9 @@ class GameInfo {
   /// Until the current turn runs out. Relative, as clocks may differ.
   final int? remainingSeconds;
 
+  /// The latest messages between the players, the oldest first.
+  final List<Said> said;
+
   bool get isCreator => seat == 0;
   bool get isMyTurn => status == GameStatus.running && currentPlayer == seat;
   List<String> get names => [for (final s in seats) s.name];
@@ -148,6 +156,45 @@ class GameInfo {
     'current': currentPlayer,
     'winner': winner,
     'remaining': remainingSeconds,
+    'said': [for (final s in said) s.toJson()],
+  };
+}
+
+/// All that players can tell each other. There is no free text on purpose:
+/// nobody has to be protected from it.
+enum Phrase {
+  hello,
+  goodMove,
+  ouch,
+  thanks,
+  sorry,
+  comeOn,
+  soon,
+  tomorrow,
+  goodGame,
+}
+
+/// A message from [seat] to all others.
+class Said {
+  const Said(this.nr, this.seat, this.phrase, this.turn);
+
+  Said.fromJson(Map<String, dynamic> j)
+    : nr = j['nr'] as int,
+      seat = j['seat'] as int,
+      phrase = Phrase.values.byName(j['phrase'] as String),
+      turn = j['turn'] as int;
+
+  /// Counts up within a game.
+  final int nr;
+  final int seat;
+  final Phrase phrase;
+  final int turn;
+
+  Map<String, dynamic> toJson() => {
+    'nr': nr,
+    'seat': seat,
+    'phrase': phrase.name,
+    'turn': turn,
   };
 }
 
@@ -161,20 +208,34 @@ enum NoticeKind {
   /// The computer took over.
   away,
   returned,
+
+  /// A message to the others.
+  said,
 }
 
 /// Something about a player, not about the game itself.
 class Notice {
-  const Notice(this.kind, this.seat);
+  const Notice(this.kind, this.seat, {this.phrase});
 
   Notice.fromJson(Map<String, dynamic> j)
     : kind = NoticeKind.values.byName(j['kind'] as String),
-      seat = j['seat'] as int;
+      seat = j['seat'] as int,
+      phrase = switch (j['phrase']) {
+        null => null,
+        final p => Phrase.values.byName(p as String),
+      };
 
   final NoticeKind kind;
   final int seat;
 
-  Map<String, dynamic> toJson() => {'kind': kind.name, 'seat': seat};
+  /// Only for [NoticeKind.said].
+  final Phrase? phrase;
+
+  Map<String, dynamic> toJson() => {
+    'kind': kind.name,
+    'seat': seat,
+    'phrase': ?phrase?.name,
+  };
 }
 
 /// The wish for a new game. The creator takes the first seat.
@@ -278,6 +339,7 @@ sealed class ClientMessage {
       Command.fromJson(j['command'] as Map<String, dynamic>),
     ),
     'back' => const BackMessage(),
+    'say' => SayMessage(Phrase.values.byName(j['phrase'] as String)),
     'ping' => const PingMessage(),
     final other => throw FormatException('Unknown message "$other"'),
   };
@@ -317,6 +379,13 @@ class BackMessage extends ClientMessage {
   const BackMessage();
   @override
   Map<String, dynamic> toJson() => {'t': 'back'};
+}
+
+class SayMessage extends ClientMessage {
+  const SayMessage(this.phrase);
+  final Phrase phrase;
+  @override
+  Map<String, dynamic> toJson() => {'t': 'say', 'phrase': phrase.name};
 }
 
 /// Answered at once, to notice dead connections.

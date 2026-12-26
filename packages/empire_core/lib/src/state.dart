@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'grid.dart';
+import 'history.dart';
 import 'order.dart';
 import 'rng.dart';
 import 'ruleset.dart';
@@ -254,6 +255,7 @@ class PlayerState {
     this.untilEvent = false,
     this.news = false,
     this.skipped = 0,
+    this.losses = 0,
     this.autoCargo = true,
     this.surrender = Surrender.none,
     this.efficiency = const Efficiency(),
@@ -284,6 +286,7 @@ class PlayerState {
       untilEvent: j['untilEvent'] as bool? ?? false,
       news: j['news'] as bool? ?? false,
       skipped: j['skipped'] as int? ?? 0,
+      losses: j['losses'] as int? ?? 0,
       autoCargo: j['autoCargo'] as bool? ?? true,
       surrender: Surrender.values.byName(j['surrender'] as String? ?? 'none'),
       efficiency: switch (j['efficiency']) {
@@ -315,6 +318,9 @@ class PlayerState {
   /// Turns in a row that were played without the player.
   int skipped;
 
+  /// Units lost so far, without those disbanded or used up for a city.
+  int losses;
+
   /// Whether transports load and unload by themselves in own cities.
   bool autoCargo;
 
@@ -332,6 +338,7 @@ class PlayerState {
     untilEvent: untilEvent,
     news: news,
     skipped: skipped,
+    losses: losses,
     autoCargo: autoCargo,
     surrender: surrender,
     efficiency: efficiency,
@@ -356,6 +363,7 @@ class PlayerState {
     'untilEvent': untilEvent,
     'news': news,
     'skipped': skipped,
+    'losses': losses,
     if (!autoCargo) 'autoCargo': false,
     if (surrender != Surrender.none) 'surrender': surrender.name,
     if (!efficiency.isNormal) 'efficiency': efficiency.toJson(),
@@ -379,6 +387,7 @@ class GameState {
     this.currentPlayer = 0,
     this.winner,
     this.skipIdle = false,
+    this.history = const [],
   });
 
   factory GameState.fromJson(Map<String, dynamic> j) {
@@ -410,6 +419,11 @@ class GameState {
       currentPlayer: j['current'] as int,
       winner: j['winner'] as int?,
       skipIdle: j['skipIdle'] as bool? ?? true,
+      // Missing in games from before 0.17.0.
+      history: [
+        for (final f in j['history'] as List? ?? const [])
+          Frame.fromJson(f as Map<String, dynamic>),
+      ],
     );
     if (j['rules'] != state.rules.id) {
       // Damage did not slow ships down before.
@@ -438,6 +452,9 @@ class GameState {
   int currentPlayer;
   int? winner;
 
+  /// One frame per round so far. Replaced as a whole, so clones can share it.
+  List<Frame> history;
+
   GameState clone() => GameState(
     rules: rules,
     grid: grid,
@@ -450,9 +467,11 @@ class GameState {
     currentPlayer: currentPlayer,
     winner: winner,
     skipIdle: skipIdle,
+    history: history,
   );
 
-  Map<String, dynamic> toJson() => {
+  /// Servers keep the history apart from the rest.
+  Map<String, dynamic> toJson({bool withHistory = true}) => {
     'format': formatVersion,
     'rules': rules.id,
     'width': grid.width,
@@ -466,6 +485,8 @@ class GameState {
     'current': currentPlayer,
     'winner': winner,
     'skipIdle': skipIdle,
+    if (withHistory && history.isNotEmpty)
+      'history': [for (final f in history) f.toJson()],
   };
 
   UnitStats statsOf(Unit unit) => rules[unit.type];

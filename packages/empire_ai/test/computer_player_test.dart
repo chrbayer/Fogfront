@@ -164,9 +164,12 @@ void main() {
       b = playComputerTurn(b, ComputerLevel.normal);
     }
     expect(jsonEncode(b.toJson()), jsonEncode(a.toJson()));
+    // What is only recorded for the review does not count.
     // The same number on every platform. Changes with the strategy.
     expect(
-      jsonEncode(a.toJson()).codeUnits
+      jsonEncode(a.toJson(withHistory: false))
+          .replaceAll(RegExp(r',"losses":\d+'), '')
+          .codeUnits
           .fold<int>(7, (h, c) => (h * 31 + c) % 1000003),
       679565,
     );

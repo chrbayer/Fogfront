@@ -61,6 +61,13 @@ class OnlineSession extends GameSession {
   /// Plays again instead of the computer.
   void takeOver() => _connection.back();
 
+  /// Whether another human takes part who could read a message.
+  bool get hasCompany => info.seats.indexed.any(
+    (s) => s.$1 != info.seat && s.$2.kind == SeatKind.human,
+  );
+
+  void say(Phrase phrase) => _connection.say(phrase);
+
   void retry() => _connection.retry();
 
   /// To be called when the app returns to the foreground.

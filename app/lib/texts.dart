@@ -88,8 +88,21 @@ extension GameTexts on AppLocalizations {
       NoticeKind.missedTurn => noticeMissed(name),
       NoticeKind.away => noticeAway(name),
       NoticeKind.returned => noticeReturned(name),
+      NoticeKind.said => saidBy(name, phrase(notice.phrase!)),
     };
   }
+
+  String phrase(Phrase phrase) => switch (phrase) {
+    Phrase.hello => phraseHello,
+    Phrase.goodMove => phraseGoodMove,
+    Phrase.ouch => phraseOuch,
+    Phrase.thanks => phraseThanks,
+    Phrase.sorry => phraseSorry,
+    Phrase.comeOn => phraseComeOn,
+    Phrase.soon => phraseSoon,
+    Phrase.tomorrow => phraseTomorrow,
+    Phrase.goodGame => phraseGoodGame,
+  };
 
   String serverError(ServerError error) => switch (error) {
     ServerError.version => srvVersion,

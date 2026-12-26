@@ -7,9 +7,13 @@ import 'online_session.dart';
 
 /// Takes the place of the unit panel while others move.
 class WaitingPanel extends StatelessWidget {
-  const WaitingPanel(this.session, {super.key});
+  const WaitingPanel(this.session, {super.key, this.onMessages, this.onReview});
 
   final OnlineSession session;
+  final VoidCallback? onMessages;
+
+  /// Null while the game goes on.
+  final VoidCallback? onReview;
 
   @override
   Widget build(BuildContext context) {
@@ -47,6 +51,25 @@ class WaitingPanel extends StatelessWidget {
                       ].join(' · '),
                     ),
                   ),
+                ],
+              ),
+            if (onMessages != null || onReview != null)
+              Wrap(
+                alignment: WrapAlignment.center,
+                spacing: 8,
+                children: [
+                  if (onReview != null)
+                    TextButton.icon(
+                      icon: const Icon(Icons.history),
+                      label: Text(l.review),
+                      onPressed: onReview,
+                    ),
+                  if (onMessages != null)
+                    TextButton.icon(
+                      icon: const Icon(Icons.chat_bubble_outline),
+                      label: Text(l.messages),
+                      onPressed: onMessages,
+                    ),
                 ],
               ),
           ],

@@ -17,7 +17,8 @@ class GameRecord {
     required this.seats,
     this.state,
     this.deadline,
-  });
+    List<Said>? said,
+  }) : said = said ?? [];
 
   final int id;
   GameStatus status;
@@ -30,6 +31,12 @@ class GameRecord {
   final List<Seat> seats;
   GameState? state;
   DateTime? deadline;
+
+  /// The latest messages between the players.
+  final List<Said> said;
+
+  /// How many frames of the history are stored already.
+  int _frames = 0;
 }
 
 /// All games in one SQLite file.
@@ -38,7 +45,7 @@ class Store {
     _db.execute('PRAGMA journal_mode = WAL');
     _db.execute('PRAGMA foreign_keys = ON');
     final version = _db.userVersion;
-    if (version > 2) {
+    if (version > 3) {
       throw StateError('$path was written by a newer version of the server');
     }
     if (version == 0) {
@@ -69,6 +76,20 @@ class Store {
         PRAGMA user_version = 2;
       ''');
     }
+    if (version < 3) {
+      // The history only ever grows, so it is not written again with every
+      // command like the rest of the state.
+      _db.execute('''
+        ALTER TABLE games ADD COLUMN said TEXT;
+        CREATE TABLE frames (
+          game INTEGER NOT NULL REFERENCES games (id) ON DELETE CASCADE,
+          nr INTEGER NOT NULL,
+          frame TEXT NOT NULL,
+          PRIMARY KEY (game, nr)
+        );
+        PRAGMA user_version = 3;
+      ''');
+    }
   }
 
   final Database _db;
@@ -96,6 +117,13 @@ class Store {
     final row = rows.first;
     Map<String, dynamic> map(Object? text) =>
         jsonDecode(text as String) as Map<String, dynamic>;
+    final frames = [
+      for (final row in _db.select(
+        'SELECT frame FROM frames WHERE game = ? ORDER BY nr',
+        [id],
+      ))
+        map(row['frame']),
+    ];
     return GameRecord(
       id: id,
       status: GameStatus.values.byName(row['status'] as String),
@@ -107,27 +135,51 @@ class Store {
       ],
       state: row['state'] == null
           ? null
-          : GameState.fromJson(map(row['state'])),
+          : GameState.fromJson({...map(row['state']), 'history': frames}),
       deadline: switch (row['deadline']) {
         null => null,
         final ms => DateTime.fromMillisecondsSinceEpoch(ms as int),
       },
-    );
+      said: [
+        for (final s in jsonDecode(row['said'] as String? ?? '[]') as List)
+          Said.fromJson(s as Map<String, dynamic>),
+      ],
+    ).._frames = frames.length;
   }
 
-  void save(GameRecord game) => _db.execute(
-    'UPDATE games SET status = ?, code = ?, seats = ?, state = ?, '
-    'deadline = ?, updated = ? WHERE id = ?',
-    [
-      game.status.name,
-      game.code,
-      _seats(game.seats),
-      game.state == null ? null : jsonEncode(game.state!.toJson()),
-      game.deadline?.millisecondsSinceEpoch,
-      _now,
-      game.id,
-    ],
-  );
+  void save(GameRecord game) {
+    final state = game.state;
+    _db.execute('BEGIN');
+    try {
+      _db.execute(
+        'UPDATE games SET status = ?, code = ?, seats = ?, state = ?, '
+        'deadline = ?, said = ?, updated = ? WHERE id = ?',
+        [
+          game.status.name,
+          game.code,
+          _seats(game.seats),
+          state == null ? null : jsonEncode(state.toJson(withHistory: false)),
+          game.deadline?.millisecondsSinceEpoch,
+          jsonEncode([for (final s in game.said) s.toJson()]),
+          _now,
+          game.id,
+        ],
+      );
+      final history = state?.history ?? const [];
+      for (var i = game._frames; i < history.length; i++) {
+        _db.execute('INSERT INTO frames (game, nr, frame) VALUES (?, ?, ?)', [
+          game.id,
+          i,
+          jsonEncode(history[i].toJson()),
+        ]);
+      }
+      _db.execute('COMMIT');
+      game._frames = history.length;
+    } on Object {
+      _db.execute('ROLLBACK');
+      rethrow;
+    }
+  }
 
   void delete(int id) => _db.execute('DELETE FROM games WHERE id = ?', [id]);
 

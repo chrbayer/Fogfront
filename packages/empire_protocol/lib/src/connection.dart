@@ -79,6 +79,12 @@ class GameConnection {
     if (_online) _write(const BackMessage());
   }
 
+  /// Tells the others something. False without a connection.
+  bool say(Phrase phrase) {
+    if (_online) _write(SayMessage(phrase));
+    return _online;
+  }
+
   /// Connects at once, for example after the app returned to the foreground.
   void retry() {
     if (_closed || _online) return;

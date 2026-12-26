@@ -25,6 +25,9 @@ class Room {
   /// Missed turns in a row after which the computer takes over.
   static const maxMissed = 3;
 
+  /// How many messages are kept.
+  static const maxSaid = 20;
+
   /// Called when the turn of a human has begun, unless it was their own
   /// command that led to it.
   final void Function(int seat)? onTurn;
@@ -74,6 +77,7 @@ class Room {
         null => null,
         final d => max(0, d.difference(DateTime.now()).inSeconds),
       },
+      said: _game.said,
     );
   }
 
@@ -274,6 +278,27 @@ class Room {
     }
     await _advance();
   });
+
+  /// Passes a message on to the other humans, also after the game.
+  Future<void> say(int seat, Client client, Phrase phrase) => _run(() {
+    if (_clients[seat] != client || _state == null) return;
+    final said = _game.said;
+    said.add(Said((said.lastOrNull?.nr ?? 0) + 1, seat, phrase, _state!.turn));
+    if (said.length > maxSaid) said.removeAt(0);
+    for (final (i, s) in _seats.indexed) {
+      if (i == seat || s.kind != SeatKind.human) continue;
+      s.notices.add(Notice(NoticeKind.said, seat, phrase: phrase));
+      final messages = s.notices.where((n) => n.kind == NoticeKind.said);
+      if (messages.length > maxSaid) s.notices.remove(messages.first);
+    }
+    _store.save(_game);
+    _sendStates();
+  });
+
+  /// Null as long as there is something to hide.
+  Future<Review?> review() => _run(
+    () => _game.status == GameStatus.finished ? Review.of(_state!) : null,
+  );
 
   /// Ends the current turn if its time is up.
   Future<void> checkDeadline() => _run(() async {

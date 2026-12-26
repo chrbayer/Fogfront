@@ -1095,6 +1095,61 @@ class AppLocalizationsEn extends AppLocalizations {
   String get restoreFailed => 'This is not a readable backup.';
 
   @override
+  String get review => 'Review';
+
+  @override
+  String get losses => 'Losses';
+
+  @override
+  String get play => 'Play';
+
+  @override
+  String get pause => 'Pause';
+
+  @override
+  String reviewSince(int n) {
+    return 'Recorded since turn $n';
+  }
+
+  @override
+  String get messages => 'Messages';
+
+  @override
+  String get messagesHint => 'Short greetings to the others';
+
+  @override
+  String saidBy(String name, String text) {
+    return '$name: “$text”';
+  }
+
+  @override
+  String get phraseHello => 'Hello everyone!';
+
+  @override
+  String get phraseGoodMove => 'Good move!';
+
+  @override
+  String get phraseOuch => 'Ouch!';
+
+  @override
+  String get phraseThanks => 'Thank you!';
+
+  @override
+  String get phraseSorry => 'Sorry.';
+
+  @override
+  String get phraseComeOn => 'Let’s go on!';
+
+  @override
+  String get phraseSoon => 'Back in a moment.';
+
+  @override
+  String get phraseTomorrow => 'Not back before tomorrow.';
+
+  @override
+  String get phraseGoodGame => 'Good game!';
+
+  @override
   String get showOdds => 'Show chances of winning';
 
   @override

@@ -233,6 +233,7 @@ class EmpireServer {
           (room, seat) => room.leave(seat),
         ),
         'replace' => await _replace(client, body),
+        'review' => await _review(client, body),
         _ => throw const _Refused(ServerError.badRequest),
       };
     } on _Refused catch (e) {
@@ -371,6 +372,18 @@ class EmpireServer {
     return {'ticket': ticket};
   }
 
+  Future<Map<String, dynamic>> _review(
+    String client,
+    Map<String, dynamic> body,
+  ) async {
+    _checkAttempts(client);
+    final found = _store.findTicket(body['ticket'] as String);
+    if (found == null) _failed(client, ServerError.unknownTicket);
+    final review = await _withRoom(found.game, (r) => r.review());
+    if (review == null) throw const _Refused(ServerError.notAllowed);
+    return {'review': review.toJson()};
+  }
+
   void _check(ServerError? error) {
     if (error != null) throw _Refused(error);
   }
@@ -476,6 +489,7 @@ class _Connection implements Client {
       (r) => switch (message) {
         CommandMessage() => r.command(place.seat, this, message),
         BackMessage() => r.back(place.seat, this),
+        SayMessage(:final phrase) => r.say(place.seat, this, phrase),
         Hello() || PingMessage() => Future<void>.value(),
       },
     );

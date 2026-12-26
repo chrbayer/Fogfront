@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:empire_core/empire_core.dart';
+import 'package:empire_protocol/empire_protocol.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -10,8 +11,10 @@ import '../map/camera.dart';
 import '../map/glyphs.dart';
 import '../map/map_view.dart';
 import '../map/overview.dart';
+import '../online/messages_sheet.dart';
 import '../online/online_session.dart';
 import '../online/players_sheet.dart';
+import '../online/request.dart';
 import '../session/game_session.dart';
 import '../session/save_store.dart';
 import '../sound/sounds.dart';
@@ -24,6 +27,7 @@ import 'dialogs.dart';
 import 'fight_replay.dart';
 import 'scenery.dart';
 import 'report_sheet.dart';
+import 'review_screen.dart';
 import 'settings_sheet.dart';
 import 'unit_guide.dart';
 import 'unit_list.dart';
@@ -69,6 +73,9 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   /// The last turn that was opened on this screen, for games in which the
   /// turn begins without the player doing anything.
   int _openedTurn = 0;
+
+  /// The last message from another player that was shown.
+  int _heard = 0;
   bool _hasMap = false;
 
   GameSession get _session => widget.session;
@@ -88,6 +95,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _session.addListener(_changed);
+    _heard = _online?.info.said.lastOrNull?.nr ?? 0;
     _events = _session.events.listen(_showNews);
     unawaited(_save());
     if (_online?.info.limitSeconds != null) {
@@ -116,7 +124,31 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       final pos =
           view.units.values.firstOrNull?.pos ?? view.ownCities.keys.firstOrNull;
       if (pos != null) _camera.moveTo(_camera.centerOf(pos));
+      // Otherwise the report tells them when the turn begins.
+      final l = AppLocalizations.of(context);
+      _addNews([
+        for (final n in _session.notices)
+          if (n.kind == NoticeKind.said)
+            (text: l.notice(n, _session.names), pos: null, unit: null),
+      ]);
     }
+  }
+
+  /// Shows what the others have just said.
+  void _listen(OnlineSession online) {
+    final l = AppLocalizations.of(context);
+    final fresh = online.info.said.where((s) => s.nr > _heard).toList();
+    if (fresh.isEmpty) return;
+    _heard = fresh.last.nr;
+    _addNews([
+      for (final s in fresh)
+        if (s.seat != online.info.seat)
+          (
+            text: l.saidBy(online.names[s.seat], l.phrase(s.phrase)),
+            pos: null,
+            unit: null,
+          ),
+    ]);
   }
 
   @override
@@ -154,8 +186,9 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
           winner != null && (_online == null || winner == _session.view.player);
       sounds.play(won ? Sound.victory : Sound.defeat);
     }
-    if (_online != null) {
+    if (_online case final online?) {
       setState(() {});
+      _listen(online);
       return _openOnline();
     }
     _saveTimer?.cancel();
@@ -282,6 +315,33 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   void _openSettings() => _sheet((_) => const SettingsSheet());
 
   void _openPlayers() => _sheet((_) => PlayersSheet(session: _online!));
+
+  void _openMessages() => _sheet((_) => MessagesSheet(session: _online!));
+
+  /// Null unless there is somebody to talk to.
+  VoidCallback? get _messages =>
+      _online?.hasCompany ?? false ? _openMessages : null;
+
+  /// Null while the game goes on, also if only this player is out.
+  VoidCallback? get _review => switch (_session) {
+    OnlineSession(:final info) =>
+      info.status == GameStatus.finished ? _openReview : null,
+    _ => _session.isOver ? _openReview : null,
+  };
+
+  Future<void> _openReview() async {
+    final review = switch (_session) {
+      LocalSession(:final review) => review,
+      OnlineSession(:final server, :final ticket) => await request(
+        context,
+        server,
+        (api) => api.review(ticket),
+      ),
+      _ => null,
+    };
+    if (review == null || !mounted) return;
+    await ReviewScreen.open(context, review, _session.names);
+  }
 
   void _openReport() {
     final fights = attacksOn(_session.view.player, _session.report);
@@ -560,6 +620,8 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
         turn: _session.view.turn,
         eliminated: _online != null,
         onShowMap: () => setState(() => _resultClosed = true),
+        onReview: _review,
+        onMessages: _messages,
       );
     }
     final wide = MediaQuery.orientationOf(context) == Orientation.landscape;
@@ -604,6 +666,8 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       onEndTurn: _endTurn,
       onFastForward: () => _endTurn(untilEvent: true),
       wide: wide,
+      onMessages: _messages,
+      onReview: _review,
     );
     return ListenableBuilder(
       listenable: Listenable.merge([_controller, _replay]),
@@ -716,6 +780,10 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
           itemBuilder: (_) => [
             if (_online != null)
               PopupMenuItem(value: _openPlayers, child: Text(l.players)),
+            if (_messages case final open?)
+              PopupMenuItem(value: open, child: Text(l.messages)),
+            if (_review case final open?)
+              PopupMenuItem(value: open, child: Text(l.review)),
             PopupMenuItem(
               value: () => UnitGuide.open(
                 context,
@@ -833,6 +901,8 @@ class _ResultScreen extends StatelessWidget {
     required this.turn,
     required this.eliminated,
     required this.onShowMap,
+    this.onReview,
+    this.onMessages,
   });
 
   /// Whether a defeat concerns only this player, not all humans.
@@ -843,6 +913,8 @@ class _ResultScreen extends StatelessWidget {
   final Color color;
   final int turn;
   final VoidCallback onShowMap;
+  final VoidCallback? onReview;
+  final VoidCallback? onMessages;
 
   @override
   Widget build(BuildContext context) {
@@ -877,7 +949,11 @@ class _ResultScreen extends StatelessWidget {
           child: Text(l.backToMenu),
         ),
         const SizedBox(height: 12),
+        if (onReview != null)
+          TextButton(onPressed: onReview, child: Text(l.review)),
         TextButton(onPressed: onShowMap, child: Text(l.showMap)),
+        if (onMessages != null)
+          TextButton(onPressed: onMessages, child: Text(l.messages)),
       ]),
     );
   }

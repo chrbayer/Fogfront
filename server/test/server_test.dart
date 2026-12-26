@@ -292,6 +292,89 @@ void main() {
     expect(anna.view.ownCities[city]!.production, UnitType.fighter);
   });
 
+  test('the review is only for finished games and survives restarts', () async {
+    var (server, api) = await start();
+    final (anna, ben) = await pair(api);
+    await expectLater(api.review(anna.ticket), refuses(ServerError.notAllowed));
+    for (var i = 0; i < 2; i++) {
+      await anna.playTurn();
+      await ben.playTurn();
+    }
+    await anna.untilMyTurn();
+    final port = server.port;
+    await server.stop();
+    (server, api) = await start(port: port);
+    await anna.until(() => anna.connection.online);
+    await anna.playTurn();
+    await ben.playTurn();
+    await anna.untilMyTurn();
+    expect(jsonEncode(anna.state!.toJson()), isNot(contains('history')));
+    expect(await anna.connection.send(const Resign()), isNull);
+    await ben.until(() => ben.info!.status == GameStatus.finished);
+    final review = await api.review(ben.ticket);
+    expect([for (final f in review.frames) f.turn], [1, 2, 3, 4, 4]);
+    expect(review.frames.last.tallies.first.cities, 0);
+    await expectLater(api.review('x' * 32), refuses(ServerError.unknownTicket));
+  });
+
+  test('messages reach the others at once and wait for them', () async {
+    final (_, api) = await start();
+    final (anna, ben) = await pair(api);
+    expect(anna.connection.say(Phrase.hello), isTrue);
+    await ben.until(() => ben.info!.said.isNotEmpty);
+    expect(ben.info!.said.single.toJson(), {
+      'nr': 1,
+      'seat': 0,
+      'phrase': 'hello',
+      'turn': 1,
+    });
+    expect(ben.state!.notices.single.phrase, Phrase.hello);
+    await anna.until(() => anna.info!.said.isNotEmpty);
+    expect(anna.state!.notices, isEmpty);
+    // It stays in the report until the end of the next own turn.
+    await anna.playTurn();
+    await ben.untilMyTurn();
+    expect(ben.state!.notices, hasLength(1));
+    await ben.playTurn();
+    expect(ben.state!.notices, isEmpty);
+    // Nobody can fill the database, and it works after the game as well.
+    await anna.untilMyTurn();
+    await anna.connection.send(const Resign());
+    for (var i = 0; i < 30; i++) {
+      anna.connection.say(Phrase.goodGame);
+    }
+    await ben.until(() => ben.info!.said.last.nr == 31);
+    expect(ben.info!.said, hasLength(20));
+    expect(
+      ben.state!.notices.where((n) => n.kind == NoticeKind.said),
+      hasLength(20),
+    );
+  });
+
+  test('a database from before the history is converted', () async {
+    var (server, api) = await start();
+    final (anna, ben) = await pair(api);
+    await anna.playTurn();
+    await ben.playTurn();
+    await anna.untilMyTurn();
+    final port = server.port;
+    await server.stop();
+    final db = sqlite3.open('${folder.path}/empire.db')
+      ..execute('DROP TABLE frames')
+      ..execute('ALTER TABLE games DROP COLUMN said')
+      ..execute('PRAGMA user_version = 2');
+    db.close();
+    (server, api) = await start(port: port);
+    await anna.until(() => anna.connection.online);
+    await anna.playTurn();
+    await ben.playTurn();
+    await anna.untilMyTurn();
+    await anna.connection.send(const Resign());
+    await ben.until(() => ben.info!.status == GameStatus.finished);
+    final review = await api.review(ben.ticket);
+    expect([for (final f in review.frames) f.turn], [3, 3]);
+  });
+
   test('a repeated command is carried out only once', () async {
     final (_, api) = await start();
     final (anna, ben) = await pair(api);

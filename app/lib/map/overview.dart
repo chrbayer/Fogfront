@@ -65,78 +65,106 @@ class Overview extends StatelessWidget {
   );
 }
 
+const _sea = Color(0xFF2F739B);
+const _land = Color(0xFF86A860);
+const _unknown = Color(0xFF0D1822);
+
+/// Draws the ground of a small map; unknown fields have no terrain.
+void paintLand(
+  Canvas canvas,
+  Size size,
+  Grid grid,
+  Terrain? Function(int pos) terrainAt,
+) {
+  final t = size.width / grid.width;
+  canvas
+    ..clipRect(Offset.zero & size)
+    ..drawRect(Offset.zero & size, Paint()..color = _unknown);
+  // Slightly too large, so no seams are left between the fields.
+  final sea = Path(), land = Path();
+  for (var y = 0; y < grid.height; y++) {
+    for (var x = 0, end = 0; x < grid.width; x = end) {
+      final terrain = terrainAt(grid.at(x, y));
+      end = x + 1;
+      while (end < grid.width && terrainAt(grid.at(end, y)) == terrain) {
+        end++;
+      }
+      if (terrain == null) continue;
+      (terrain == Terrain.sea ? sea : land).addRect(
+        Rect.fromLTRB(x * t, y * t, end * t + 0.3, (y + 1) * t + 0.3),
+      );
+    }
+  }
+  canvas
+    ..drawPath(sea, Paint()..color = _sea)
+    ..drawPath(land, Paint()..color = _land);
+}
+
+/// Draws what is on a small map: dots for units and squares for cities.
+class OverviewPen {
+  OverviewPen(this._canvas, this._grid, double width, {this.largest = 3})
+    : _t = width / _grid.width;
+
+  final Canvas _canvas;
+  final Grid _grid;
+  final double _t;
+
+  final double largest;
+
+  /// The radius of a unit.
+  double get small => (_t * 0.5).clamp(1.3, largest);
+
+  Offset at(int pos) =>
+      Offset((_grid.x(pos) + 0.5) * _t, (_grid.y(pos) + 0.5) * _t);
+
+  void unit(int pos, Color color, {double opacity = 1}) => _canvas
+    ..drawCircle(
+      at(pos),
+      small + 0.8,
+      Paint()..color = Colors.white.withValues(alpha: opacity),
+    )
+    ..drawCircle(
+      at(pos),
+      small,
+      Paint()..color = color.withValues(alpha: opacity),
+    );
+
+  void city(int pos, Color color) {
+    final area = Rect.fromCircle(center: at(pos), radius: small + 0.7);
+    _canvas
+      ..drawRect(area.inflate(0.9), Paint()..color = Colors.white)
+      ..drawRect(area, Paint()..color = color);
+  }
+}
+
 class OverviewPainter extends CustomPainter {
   OverviewPainter(this.controller)
     : super(repaint: Listenable.merge([controller, settings]));
 
   final GameController controller;
 
-  static const _sea = Color(0xFF2F739B);
-  static const _land = Color(0xFF86A860);
-  static const _unknown = Color(0xFF0D1822);
-
   @override
   void paint(Canvas canvas, Size size) {
     if (controller.session.locked) return;
     final view = controller.view;
     final grid = view.grid;
-    final t = size.width / grid.width;
-    canvas
-      ..clipRect(Offset.zero & size)
-      ..drawRect(Offset.zero & size, Paint()..color = _unknown);
-    // Slightly too large, so no seams are left between the fields.
-    final sea = Path(), land = Path();
-    for (var y = 0; y < grid.height; y++) {
-      for (var x = 0, end = 0; x < grid.width; x = end) {
-        final terrain = view.terrain[grid.at(x, y)];
-        end = x + 1;
-        while (end < grid.width && view.terrain[grid.at(end, y)] == terrain) {
-          end++;
-        }
-        if (terrain == null) continue;
-        (terrain == Terrain.sea ? sea : land).addRect(
-          Rect.fromLTRB(x * t, y * t, end * t + 0.3, (y + 1) * t + 0.3),
-        );
-      }
-    }
-    canvas
-      ..drawPath(sea, Paint()..color = _sea)
-      ..drawPath(land, Paint()..color = _land);
-
-    Offset at(int pos) =>
-        Offset((grid.x(pos) + 0.5) * t, (grid.y(pos) + 0.5) * t);
-    void dot(int pos, Color color, double radius, {double opacity = 1}) =>
-        canvas
-          ..drawCircle(
-            at(pos),
-            radius + 0.8,
-            Paint()..color = Colors.white.withValues(alpha: opacity),
-          )
-          ..drawCircle(
-            at(pos),
-            radius,
-            Paint()..color = color.withValues(alpha: opacity),
-          );
-    final small = (t * 0.5).clamp(1.3, 3.0).toDouble();
+    paintLand(canvas, size, grid, (pos) => view.terrain[pos]);
+    final pen = OverviewPen(canvas, grid, size.width);
     for (final u in view.units.values) {
       if (u.host == null && !view.ownCities.containsKey(u.pos)) {
-        dot(u.pos, colorOf(u.owner), small);
+        pen.unit(u.pos, colorOf(u.owner));
       }
     }
     // Old sightings are fainter, as on the big map.
     for (final MapEntry(key: pos, value: seen) in view.sightings.entries) {
-      dot(
+      pen.unit(
         pos,
         colorOf(seen.owner),
-        small,
         opacity: view.contacts.contains(pos) ? 1 : 0.4,
       );
     }
     for (final MapEntry(key: pos, value: owner) in view.knownCities.entries) {
-      final area = Rect.fromCircle(center: at(pos), radius: small + 0.7);
-      canvas
-        ..drawRect(area.inflate(0.9), Paint()..color = Colors.white)
-        ..drawRect(area, Paint()..color = colorOf(owner));
+      pen.city(pos, colorOf(owner));
     }
   }
 

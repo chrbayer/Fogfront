@@ -124,6 +124,9 @@ class LocalSession extends GameSession {
   @override
   int? get victor => humanWon ?? false ? _state.winner : null;
 
+  /// The whole story. Null while there is something to hide.
+  Review? get review => isOver ? Review.of(_state) : null;
+
   Map<String, dynamic> toJson() => {
     'id': id,
     'names': names,

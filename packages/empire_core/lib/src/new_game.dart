@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'engine.dart';
 import 'grid.dart';
+import 'history.dart';
 import 'rng.dart';
 import 'ruleset.dart';
 import 'state.dart';
@@ -92,6 +93,7 @@ GameState newGame(GameConfig config) {
       state.cities[starts[i]]!.owner = i;
     }
     updateKnowledge(state);
+    state.history = [Frame.of(state)];
     return state;
   }
   throw ArgumentError('No suitable map found for this configuration');
