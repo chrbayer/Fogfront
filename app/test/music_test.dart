@@ -1,33 +1,41 @@
 import 'dart:io';
 
+import 'package:empire_app/map/camera.dart';
 import 'package:empire_app/settings.dart';
 import 'package:empire_app/sound/music.dart';
 import 'package:empire_app/sound/sounds.dart';
+import 'package:empire_core/empire_core.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _Output implements MusicOutput {
   final log = <String>[];
-  double volume = 1;
+  final volumes = <Track, double>{};
   bool others = false, fails = false;
 
   @override
-  Future<void> play() async {
+  Future<void> play(Track track) async {
     if (fails) throw StateError('no sound card');
-    log.add('play');
+    log.add('play ${track.name}');
   }
 
+  @override
+  Future<void> stop(Track track) async {
+    log.add('stop ${track.name} ${volumes.remove(track)}');
+  }
+
+  @override
+  Future<void> setVolume(Track track, double volume) async =>
+      volumes[track] = volume;
   @override
   Future<void> pause() async => log.add('pause');
   @override
   Future<void> resume() async => log.add('resume');
   @override
-  Future<void> stop() async => log.add('stop $volume');
-  @override
-  Future<void> setVolume(double v) async => volume = v;
-  @override
   Future<bool> othersPlay() async => others;
 }
+
+double _square(double? v) => (v ?? 0) * (v ?? 0);
 
 void main() {
   late Music music;
@@ -39,50 +47,82 @@ void main() {
   tearDown(() => music.dispose());
 
   Future<void> fade(WidgetTester t) async {
-    for (var i = 0; i < 20; i++) {
-      await t.pump(const Duration(milliseconds: 100));
+    for (var i = 0; i < 80; i++) {
+      await t.pump(const Duration(milliseconds: 40));
     }
   }
 
-  test('the piece is there', () {
-    for (final type in ['ogg', 'mp3']) {
-      expect(File('assets/music/title.$type').existsSync(), isTrue);
+  double power() => out.volumes.values.fold(0, (sum, v) => sum + v * v);
+
+  test('every track has its files', () {
+    for (final track in Track.values) {
+      for (final type in ['ogg', 'mp3']) {
+        final path = 'assets/music/${track.name}.$type';
+        expect(File(path).existsSync(), isTrue, reason: path);
+        expect(File('pubspec.yaml').readAsStringSync(), contains(path));
+      }
     }
   });
 
   testWidgets('begins softly', (t) async {
     music.start(out);
-    await t.pump(const Duration(milliseconds: 500));
-    expect(out.log, ['play']);
-    expect(out.volume, inExclusiveRange(0, 1));
+    await t.pump(const Duration(milliseconds: 40));
+    await t.pump(const Duration(milliseconds: 40));
+    expect(out.log, ['play title']);
+    expect(out.volumes[Track.title], lessThan(0.3));
     await fade(t);
-    expect(out.volume, 1);
+    expect(out.volumes, {Track.title: 1});
   });
 
-  testWidgets('fades out for a game and starts over afterwards', (t) async {
-    music.start(out);
-    await fade(t);
-    expect(out.log, ['play']);
-    music.enterGame();
-    await t.pump(const Duration(milliseconds: 500));
-    expect(out.volume, inExclusiveRange(0, 1));
-    await fade(t);
-    expect(out.log, ['play', 'stop 0.0']);
-    music.leaveGame();
-    await fade(t);
-    expect(out.log.last, 'play');
-    expect(out.volume, 1);
-  });
-
-  testWidgets('a game left at once does not end it', (t) async {
+  testWidgets('the title gives way to what the map shows', (t) async {
     music.start(out);
     await fade(t);
     music.enterGame();
-    await t.pump(const Duration(milliseconds: 100));
+    music.showScene(sea: 0.5, land: 0.5);
+    for (var i = 0; i < 70; i++) {
+      await t.pump(const Duration(milliseconds: 40));
+      // As loud as before all the time, and without a jump.
+      expect(power(), closeTo(1, 1e-6));
+    }
+    expect(out.volumes.keys, {Track.sea, Track.land});
+    expect(out.volumes[Track.sea], closeTo(0.707, 0.001));
+    // Small movements of the map change nothing.
+    final before = out.log.length;
+    music.showScene(sea: 0.49, land: 0.51);
+    await fade(t);
+    expect(out.log, hasLength(before));
+    music.showScene(sea: 0.2, fog: 0.8);
+    await t.pump();
+    for (var i = 0; i < 70; i++) {
+      final before = {...out.volumes};
+      await t.pump(const Duration(milliseconds: 40));
+      expect(power(), closeTo(1, 1e-6));
+      for (final MapEntry(:key, :value) in out.volumes.entries) {
+        expect((value * value - _square(before[key])).abs(), lessThan(0.021));
+      }
+    }
+    music.showScene(fog: 1);
+    await fade(t);
+    expect(out.volumes, {Track.fog: 1});
+    // The device is passed on.
+    music.showScene();
+    await fade(t);
+    expect(out.volumes, isEmpty);
     music.leaveGame();
     await fade(t);
-    expect(out.log, ['play']);
-    expect(out.volume, 1);
+    expect(out.volumes, {Track.title: 1});
+    expect(out.log.last, 'play title');
+  });
+
+  testWidgets('a game left at once does not end the title', (t) async {
+    music.start(out);
+    await fade(t);
+    music.enterGame();
+    await t.pump(const Duration(milliseconds: 300));
+    music.leaveGame();
+    await fade(t);
+    expect(out.log, ['play title']);
+    expect(out.volumes, {Track.title: 1});
   });
 
   testWidgets('pauses in the background', (t) async {
@@ -90,27 +130,40 @@ void main() {
     await fade(t);
     music.didChangeAppLifecycleState(AppLifecycleState.inactive);
     await fade(t);
-    expect(out.log, ['play']);
+    expect(out.log, ['play title']);
     music.didChangeAppLifecycleState(AppLifecycleState.hidden);
     await fade(t);
     music.didChangeAppLifecycleState(AppLifecycleState.resumed);
     await fade(t);
-    expect(out.log, ['play', 'pause', 'resume']);
+    expect(out.log, ['play title', 'pause', 'resume']);
+    expect(out.volumes, {Track.title: 1});
   });
 
-  testWidgets('both switches end it at once', (t) async {
+  testWidgets('the switches end it at once', (t) async {
     music.start(out);
     await fade(t);
     settings.toggle(Setting.music);
-    await fade(t);
-    expect(out.log, ['play', 'stop 1.0']);
+    await t.pump();
+    expect(out.log, ['play title', 'stop title 1.0']);
     settings.toggle(Setting.music);
     await fade(t);
     sounds.toggle();
-    await fade(t);
-    expect(out.log, ['play', 'stop 1.0', 'play', 'stop 1.0']);
+    await t.pump();
+    expect(out.log.last, 'stop title 1.0');
     sounds.toggle();
     await fade(t);
+
+    music.enterGame();
+    music.showScene(land: 1);
+    await fade(t);
+    settings.toggle(Setting.ambience);
+    await t.pump();
+    expect(out.log.last, 'stop land 1.0');
+    await fade(t);
+    expect(out.volumes, isEmpty);
+    settings.toggle(Setting.ambience);
+    await fade(t);
+    expect(out.volumes, {Track.land: 1});
   });
 
   testWidgets('stays silent while another app plays', (t) async {
@@ -118,18 +171,39 @@ void main() {
     music.start(out);
     await fade(t);
     await t.pump(const Duration(seconds: 4));
+    music.enterGame();
+    music.showScene(sea: 1);
+    await fade(t);
+    await t.pump(const Duration(seconds: 4));
     expect(out.log, isEmpty);
     out.others = false;
     music.didChangeAppLifecycleState(AppLifecycleState.resumed);
     await fade(t);
-    expect(out.log, ['play']);
+    expect(out.log, ['play sea']);
   });
 
   testWidgets('a device without sound disturbs nothing', (t) async {
     out.fails = true;
     music.start(out);
-    await fade(t);
+    await t.pump();
     expect(out.log, isEmpty);
     expect(t.takeException(), isNull);
+  });
+
+  test('the camera knows what it shows', () {
+    const grid = Grid(20, 20);
+    final camera = MapCamera(grid)..resize(const Size(400, 400));
+    Terrain? at(int pos) => grid.x(pos) < 10
+        ? Terrain.sea
+        : grid.y(pos) < 10
+        ? Terrain.land
+        : null;
+    camera.zoom(0.01, Offset.zero);
+    camera.moveTo(const Offset(10, 10));
+    expect(camera.shares(at), (sea: 0.5, land: 0.25, fog: 0.25));
+    camera
+      ..zoom(4, const Offset(200, 200))
+      ..moveTo(const Offset(4, 4));
+    expect(camera.shares(at).sea, 1);
   });
 }

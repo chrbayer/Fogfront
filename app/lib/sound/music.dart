@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
@@ -10,41 +11,70 @@ import '../settings.dart';
 import 'ogg.dart';
 import 'sounds.dart';
 
-/// What plays the piece; replaced in tests.
+/// What goes on and on; the files in assets/music have the same names.
+enum Track { title, sea, land, fog }
+
+/// What plays the tracks; replaced in tests.
 abstract interface class MusicOutput {
   /// From the beginning, over and over.
-  Future<void> play();
+  Future<void> play(Track track);
+  Future<void> stop(Track track);
+  Future<void> setVolume(Track track, double volume);
+
+  /// Everything that plays right now.
   Future<void> pause();
   Future<void> resume();
-  Future<void> stop();
-  Future<void> setVolume(double volume);
 
   /// Whether another app plays music.
   Future<bool> othersPlay();
 }
 
-/// Music for the start page and everything before a game. Silent until
-/// [start] was called.
+/// Music before a game and quiet sounds of the landscape during it. Silent
+/// until [Music.start] was called.
 final music = Music();
 
-enum _State { stopped, playing, paused }
-
 class Music with WidgetsBindingObserver {
-  static const _fadeSteps = 15;
-  static const _fadeStep = Duration(milliseconds: 100);
+  /// From silence to full takes two seconds, too fine to hear the steps.
+  static const _step = 1 / 50;
+  static const _stepTime = Duration(milliseconds: 40);
 
   /// Own sounds may still ring out, so others are asked for twice.
   static const _patience = Duration(seconds: 3);
 
   MusicOutput? _output;
-  _State _state = _State.stopped;
   int _games = 0;
+
+  /// Null in a game that has not shown its map yet.
+  Map<Track, double>? _scene;
+
+  /// Every track that plays or is paused, with its share of the sound. The
+  /// volume is the square root of it: then the loudness stays the same while
+  /// one goes over into the other.
+  final Map<Track, double> _levels = {};
+  bool _paused = false;
   bool _visible = true;
   bool _busy = false;
+
+  /// Whether something changed while [_run] may already have been finished.
+  bool _again = false;
   bool _waitsForTap = false;
 
-  bool get _wanted =>
-      _games == 0 && _visible && sounds.on && settings[Setting.music];
+  /// What should be heard, from 0 to 1.
+  Map<Track, double> get _wanted {
+    if (!_visible || !sounds.on) return const {};
+    final title = settings[Setting.music]
+        ? const {Track.title: 1.0}
+        : const <Track, double>{};
+    if (_games == 0) return title;
+    if (!settings[Setting.ambience]) return const {};
+    // The title goes on until there is something to go over into.
+    return _scene ?? (_levels.containsKey(Track.title) ? title : const {});
+  }
+
+  /// Whether the player has switched [track] off: then it ends at once.
+  bool _isOff(Track track) =>
+      !sounds.on ||
+      !settings[track == Track.title ? Setting.music : Setting.ambience];
 
   /// Call it once the settings are known, or it is heard although it is off.
   void start([MusicOutput? output]) {
@@ -67,14 +97,32 @@ class Music with WidgetsBindingObserver {
     settings.removeListener(_settle);
   }
 
-  /// A game is on screen: the music fades out.
+  /// A game is on screen: the title fades out.
   void enterGame() {
     _games++;
+    _scene = null;
     _settle();
   }
 
   void leaveGame() {
     _games--;
+    _scene = null;
+    _settle();
+  }
+
+  /// What the map shows, as shares from 0 to 1. Nothing at all is silent.
+  void showScene({double sea = 0, double land = 0, double fog = 0}) {
+    // In coarse steps, so that small movements change nothing.
+    final scene = {
+      for (final (track, share) in [
+        (Track.sea, sea),
+        (Track.land, land),
+        (Track.fog, fog),
+      ])
+        if (share > 0.03) track: math.max(1, (20 * share).round()) / 20,
+    };
+    if (mapEquals(scene, _scene)) return;
+    _scene = scene;
     _settle();
   }
 
@@ -87,67 +135,92 @@ class Music with WidgetsBindingObserver {
   }
 
   void _settle() {
+    if (_busy) _again = true;
     if (_busy || _waitsForTap || _output == null) return;
     _busy = true;
-    unawaited(_run().whenComplete(() => _busy = false));
+    unawaited(
+      _run().whenComplete(() {
+        _busy = false;
+        if (!_again) return;
+        _again = false;
+        _settle();
+      }),
+    );
   }
 
   /// Goes on until what is heard is what is wanted. A device without working
   /// sound must never disturb the game.
   Future<void> _run() async {
     try {
-      while (_output != null && await _step(_output!)) {}
+      while (_output != null && await _approach(_output!)) {}
     } on Object catch (e) {
       debugPrint('Music failed: $e');
-      _state = _State.stopped;
+      _levels.clear();
+      _paused = false;
       if (kIsWeb) _waitForTap();
     }
   }
 
-  /// False if there is nothing left to do.
-  Future<bool> _step(MusicOutput out) async {
-    if (_wanted) {
-      if (_state == _State.playing) return false;
-      if (await out.othersPlay()) {
-        await Future<void>.delayed(_patience);
-        if (!_wanted) return true;
-        // Until the next time the app or this page comes back.
-        if (await out.othersPlay()) return false;
-      }
-      await out.setVolume(0);
-      _state == _State.paused ? await out.resume() : await out.play();
-      _state = _State.playing;
-      // The loop has no soft beginning of its own.
-      for (var i = 1; i <= _fadeSteps && _wanted; i++) {
-        await out.setVolume(i / _fadeSteps);
-        await Future<void>.delayed(_fadeStep);
-      }
+  /// One step towards what is wanted. False if there is nothing left to do.
+  Future<bool> _approach(MusicOutput out) async {
+    if (!_visible) {
+      if (_paused || _levels.isEmpty) return false;
+      _paused = true;
+      await out.pause();
       return true;
     }
-    switch (_state) {
-      case _State.stopped:
-        return false;
-      case _State.paused when !_visible:
-        return false;
-      case _State.playing when !_visible:
-        await out.pause();
-        _state = _State.paused;
-      case _State.playing when _games > 0:
-        for (var i = _fadeSteps - 1; i >= 0 && _visible; i--) {
-          await out.setVolume(i / _fadeSteps);
-          await Future<void>.delayed(_fadeStep);
-          if (_wanted) {
-            await out.setVolume(1);
-            return true;
-          }
-        }
-        await out.stop();
-        _state = _State.stopped;
-      case _:
-        await out.stop();
-        _state = _State.stopped;
+    if (_levels.keys.where(_isOff).firstOrNull case final track?) {
+      _levels.remove(track);
+      await out.stop(track);
+      return true;
     }
-    return true;
+    final wanted = _wanted;
+    if (_levels.isEmpty) _paused = false;
+    if (wanted.isEmpty && _levels.isEmpty) return false;
+    if (wanted.isNotEmpty && (_paused || _levels.isEmpty)) {
+      if (await out.othersPlay()) {
+        await Future<void>.delayed(_patience);
+        if (!mapEquals(wanted, _wanted)) return true;
+        // Until the next time something changes.
+        if (await out.othersPlay()) return false;
+      }
+      if (!_visible) return true;
+    }
+    if (_paused) {
+      _paused = false;
+      await out.resume();
+      return true;
+    }
+    final goals = {
+      for (final t in Track.values)
+        if (wanted.containsKey(t) || _levels.containsKey(t))
+          t: wanted[t] ?? 0.0,
+    };
+    var steps = 0;
+    for (final MapEntry(key: track, value: goal) in goals.entries) {
+      if (!_levels.containsKey(track)) {
+        // None of them has a soft beginning of its own.
+        await out.setVolume(track, 0);
+        await out.play(track);
+        _levels[track] = 0;
+      }
+      final way = (goal - _levels[track]!).abs();
+      steps = math.max(steps, (way / _step - 1e-6).ceil());
+    }
+    for (final MapEntry(key: track, value: goal) in goals.entries) {
+      final now = _levels[track]!;
+      if (steps == 0 && goal == 0) {
+        _levels.remove(track);
+        await out.stop(track);
+      } else if (now != goal) {
+        // All of them arrive at the same time.
+        final next = steps <= 1 ? goal : now + (goal - now) / steps;
+        _levels[track] = next;
+        await out.setVolume(track, math.sqrt(next));
+      }
+    }
+    if (steps > 0) await Future<void>.delayed(_stepTime);
+    return steps > 0;
   }
 
   /// Browsers allow no sound before the first tap.
@@ -169,52 +242,72 @@ class Music with WidgetsBindingObserver {
 class _AndroidOutput implements MusicOutput {
   static const _channel = MethodChannel('fogfront/audio');
 
+  Map<String, Object> _of(Track track, [double? volume]) => {
+    'asset': 'assets/music/${track.name}.ogg',
+    'volume': ?volume,
+  };
+
   @override
-  Future<void> play() =>
-      _channel.invokeMethod('play', 'assets/music/title.ogg');
+  Future<void> play(Track track) => _channel.invokeMethod('play', _of(track));
+  @override
+  Future<void> stop(Track track) => _channel.invokeMethod('stop', _of(track));
+  @override
+  Future<void> setVolume(Track track, double volume) =>
+      _channel.invokeMethod('volume', _of(track, volume));
   @override
   Future<void> pause() => _channel.invokeMethod('pause');
   @override
   Future<void> resume() => _channel.invokeMethod('resume');
-  @override
-  Future<void> stop() => _channel.invokeMethod('stop');
-  @override
-  Future<void> setVolume(double volume) =>
-      _channel.invokeMethod('volume', volume);
   @override
   Future<bool> othersPlay() async =>
       await _channel.invokeMethod<bool>('busy') ?? false;
 }
 
 class _AssetOutput implements MusicOutput {
-  AudioPlayer? _player;
+  final Map<Track, AudioPlayer> _players = {};
+  final Set<Track> _playing = {};
 
-  Future<AudioPlayer> _open() async {
-    if (_player case final player?) return player;
+  Future<AudioPlayer> _open(Track track) async {
+    if (_players[track] case final player?) return player;
     final player = AudioPlayer();
     await player.setReleaseMode(ReleaseMode.loop);
     await player.setSource(
-      AssetSource('music/title.${playsOgg ? 'ogg' : 'mp3'}'),
+      AssetSource('music/${track.name}.${playsOgg ? 'ogg' : 'mp3'}'),
     );
-    return _player = player;
+    return _players[track] = player;
   }
 
   @override
-  Future<void> play() async {
-    final player = await _open();
+  Future<void> play(Track track) async {
+    final player = await _open(track);
     await player.seek(Duration.zero);
     await player.resume();
+    _playing.add(track);
   }
 
   @override
-  Future<void> pause() async => _player?.pause();
+  Future<void> stop(Track track) async {
+    _playing.remove(track);
+    await _players[track]?.stop();
+  }
+
   @override
-  Future<void> resume() async => (await _open()).resume();
+  Future<void> setVolume(Track track, double volume) async =>
+      (await _open(track)).setVolume(volume);
+
   @override
-  Future<void> stop() async => _player?.stop();
+  Future<void> pause() async {
+    for (final track in _playing) {
+      await _players[track]?.pause();
+    }
+  }
+
   @override
-  Future<void> setVolume(double volume) async =>
-      (await _open()).setVolume(volume);
+  Future<void> resume() async {
+    for (final track in _playing) {
+      await _players[track]?.resume();
+    }
+  }
 
   @override
   Future<bool> othersPlay() async => false;

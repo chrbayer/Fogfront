@@ -791,6 +791,8 @@
   "evBuiltMany": "Built: {n} × {unit}",
   "@evBuiltMany": {"placeholders": {"n": {"type": "int"}, "unit": {"type": "String"}}},
   "music": "Music",
+  "ambience": "Waves and wind",
+  "ambienceHint": "Quietly in the background, matching what the map shows",
   "musicHint": "On the start page, not during a game",
   "vibration": "Vibration",
   "vibrationHint": "For fights, losses and when your turn begins",

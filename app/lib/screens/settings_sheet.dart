@@ -39,14 +39,16 @@ class SettingsSheet extends StatelessWidget {
               value: sounds.on,
               onChanged: (_) => sounds.toggle(),
             ),
-            SwitchListTile(
-              title: Text(l.music),
-              subtitle: Text(l.musicHint),
-              value: sounds.on && settings[Setting.music],
-              onChanged: sounds.on
-                  ? (_) => settings.toggle(Setting.music)
-                  : null,
-            ),
+            for (final (setting, title, hint) in [
+              (Setting.music, l.music, l.musicHint),
+              (Setting.ambience, l.ambience, l.ambienceHint),
+            ])
+              SwitchListTile(
+                title: Text(title),
+                subtitle: Text(hint),
+                value: sounds.on && settings[setting],
+                onChanged: sounds.on ? (_) => settings.toggle(setting) : null,
+              ),
             if (canVibrate)
               option(Setting.vibration, l.vibration, l.vibrationHint),
           ],

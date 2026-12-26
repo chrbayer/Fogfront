@@ -29,6 +29,36 @@ class MapCamera extends ChangeNotifier {
     height: _size.height / _tile,
   );
 
+  /// How much of the map on screen is sea, land and unknown, together 1.
+  ({double sea, double land, double fog}) shares(
+    Terrain? Function(int pos) terrainAt,
+  ) {
+    final v = visible;
+    var sea = 0, land = 0, fog = 0;
+    for (
+      var y = math.max(0, v.top.floor());
+      y < math.min(grid.height, v.bottom.ceil());
+      y++
+    ) {
+      for (
+        var x = math.max(0, v.left.floor());
+        x < math.min(grid.width, v.right.ceil());
+        x++
+      ) {
+        switch (terrainAt(grid.at(x, y))) {
+          case Terrain.sea:
+            sea++;
+          case Terrain.land:
+            land++;
+          case null:
+            fog++;
+        }
+      }
+    }
+    final all = math.max(1, sea + land + fog);
+    return (sea: sea / all, land: land / all, fog: fog / all);
+  }
+
   bool get showsAll {
     final v = visible;
     return v.left <= 0 &&

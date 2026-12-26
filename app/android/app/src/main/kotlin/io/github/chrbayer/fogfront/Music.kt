@@ -18,13 +18,15 @@ import java.io.IOException
 import kotlin.concurrent.thread
 
 /**
- * Plays a piece over and over without the pause that MediaPlayer makes each time it starts over: the whole piece is
- * decoded into the memory of the audio system, which then goes round by itself.
+ * Plays pieces over and over without the pause that MediaPlayer makes each time it starts over: the whole piece is
+ * decoded into the memory of the audio system, which then goes round by itself. Several can be heard at once.
  */
 class Music(private val context: Context) : MethodChannel.MethodCallHandler {
-    private var track: AudioTrack? = null
-    private var frames = 0
-    private var volume = 1f
+    private class Loop(val track: AudioTrack, val frames: Int)
+
+    private val loops = HashMap<String, Loop>()
+    private val volumes = HashMap<String, Float>()
+    private val playing = HashSet<String>()
     private var released = false
 
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
@@ -33,13 +35,19 @@ class Music(private val context: Context) : MethodChannel.MethodCallHandler {
                 val audio = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
                 return result.success(audio.isMusicActive)
             }
-            "play" -> return play(call.arguments as String, result)
-            "pause" -> track?.pause()
-            "resume" -> track?.play()
-            "stop" -> track?.stop()
+            "play" -> return play(call.argument("asset")!!, result)
+            "pause" -> playing.forEach { loops[it]?.track?.pause() }
+            "resume" -> playing.forEach { loops[it]?.track?.play() }
+            "stop" -> {
+                val asset = call.argument<String>("asset")!!
+                playing.remove(asset)
+                loops[asset]?.track?.stop()
+            }
             "volume" -> {
-                volume = (call.arguments as Double).toFloat()
-                track?.setVolume(volume)
+                val asset = call.argument<String>("asset")!!
+                val volume = call.argument<Double>("volume")!!.toFloat()
+                volumes[asset] = volume
+                loops[asset]?.track?.setVolume(volume)
             }
             else -> return result.notImplemented()
         }
@@ -48,13 +56,14 @@ class Music(private val context: Context) : MethodChannel.MethodCallHandler {
 
     fun release() {
         released = true
-        track?.release()
-        track = null
+        loops.values.forEach { it.track.release() }
+        loops.clear()
+        playing.clear()
     }
 
-    /** Plays [asset] from the beginning. There is only ever one, so it is loaded once. */
+    /** Plays [asset] from the beginning. There are only a few, so each is loaded once and kept. */
     private fun play(asset: String, result: MethodChannel.Result) {
-        if (track != null) return start(result)
+        if (loops.containsKey(asset)) return start(asset, result)
         val main = Handler(Looper.getMainLooper())
         thread(name = "music") {
             try {
@@ -65,9 +74,8 @@ class Music(private val context: Context) : MethodChannel.MethodCallHandler {
                         loaded.release()
                         return@post result.success(null)
                     }
-                    track = loaded
-                    frames = sound.frames
-                    start(result)
+                    loops[asset] = Loop(loaded, sound.frames)
+                    start(asset, result)
                 }
             } catch (e: Exception) {
                 // Decoders and sound cards fail in many ways.
@@ -76,14 +84,15 @@ class Music(private val context: Context) : MethodChannel.MethodCallHandler {
         }
     }
 
-    private fun start(result: MethodChannel.Result) {
-        val track = track!!
+    private fun start(asset: String, result: MethodChannel.Result) {
+        val (track, frames) = loops[asset]!!.let { it.track to it.frames }
         try {
             track.stop()
             track.reloadStaticData()
             track.setLoopPoints(0, frames, -1)
-            track.setVolume(volume)
+            track.setVolume(volumes[asset] ?: 1f)
             track.play()
+            playing.add(asset)
             result.success(null)
         } catch (e: IllegalStateException) {
             result.error("music", e.toString(), null)

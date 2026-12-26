@@ -307,6 +307,8 @@
   "reportBuilt": "Gebaut",
   "evBuiltMany": "Gebaut: {n} × {unit}",
   "music": "Musik",
+  "ambience": "Wellen und Wind",
+  "ambienceHint": "Leise im Hintergrund, passend zum Kartenausschnitt",
   "musicHint": "Auf dem Startbildschirm, nicht während einer Partie",
   "vibration": "Vibration",
   "vibrationHint": "Bei Kämpfen, Verlusten und wenn dein Zug beginnt",

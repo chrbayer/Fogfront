@@ -1181,6 +1181,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get music => 'Musik';
 
   @override
+  String get ambience => 'Wellen und Wind';
+
+  @override
+  String get ambienceHint =>
+      'Leise im Hintergrund, passend zum Kartenausschnitt';
+
+  @override
   String get musicHint => 'Auf dem Startbildschirm, nicht während einer Partie';
 
   @override

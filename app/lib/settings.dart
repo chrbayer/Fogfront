@@ -24,7 +24,10 @@ enum Setting {
   vibration(true),
 
   /// Music on the start page. Never heard while all sounds are off.
-  music(true);
+  music(true),
+
+  /// Quiet waves and wind during a game, depending on what the map shows.
+  ambience(true);
 
   const Setting(this.initially);
   final bool initially;

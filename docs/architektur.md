@@ -217,5 +217,10 @@ Alles außer der Titelmusik ist selbst gemacht, damit eine Veröffentlichung auf
   und schweigt, wenn auf Android schon eine andere App Musik spielt. Auf
   Android übernimmt das `Music.kt` mit `AudioTrack`, denn `MediaPlayer`
   (`audioplayers`) macht bei jeder Wiederholung eine hörbare Pause.
+- **Landschaft:** `tool/art/make_ambience.py` berechnet Wellen, Wind mit Vögeln
+  und ein dumpfes Rauschen für Unbekanntes als nahtlose Schleifen.
+  `MapCamera.shares` misst, was im Bild ist, und `music.dart` mischt danach.
+  Beim Überblenden bleibt die Summe der Leistungen gleich, damit weder Stufen
+  noch Löcher zu hören sind. Bei der Übergabe des Geräts ist es still.
 - **Schrift:** Oswald für Überschriften, SIL Open Font License, Text in
   `app/assets/fonts/OFL.txt`.

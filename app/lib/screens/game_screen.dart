@@ -72,6 +72,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   Timer? _newsTimer;
   Timer? _saveTimer;
   Timer? _clock;
+  Timer? _sceneTimer;
   bool _resultClosed = false;
 
   /// Whether the end of the game was heard, or happened before.
@@ -101,6 +102,9 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     music.enterGame();
+    _camera.addListener(_listenSoon);
+    _controller.addListener(_listenSoon);
+    _listenSoon();
     WidgetsBinding.instance.addObserver(this);
     if (_session case final LocalSession s when s.guide != null) {
       _coach = Coach(_controller, s, s.guide!);
@@ -173,6 +177,9 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       unawaited(_store().catchError((_) {}));
     }
     _events.cancel();
+    _sceneTimer?.cancel();
+    _camera.removeListener(_listenSoon);
+    _controller.removeListener(_listenSoon);
     music.leaveGame();
     _replay.dispose();
     _coach?.dispose();
@@ -234,6 +241,19 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
         showMessage(context, AppLocalizations.of(context).saveFailed);
       }
     }
+  }
+
+  /// Lets the background sounds follow the map, but not with every frame.
+  void _listenSoon() {
+    if (_sceneTimer?.isActive ?? false) return;
+    _sceneTimer = Timer(const Duration(milliseconds: 400), () {
+      // While the device is passed on, nothing may be heard of the map.
+      if (_session.locked) return music.showScene();
+      final (:sea, :land, :fog) = _camera.shares(
+        (pos) => _session.view.terrain[pos],
+      );
+      music.showScene(sea: sea, land: land, fog: fog);
+    });
   }
 
   // ---------------------------------------------------------------- Messages

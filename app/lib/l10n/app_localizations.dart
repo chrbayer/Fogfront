@@ -1937,6 +1937,18 @@ abstract class AppLocalizations {
   /// **'Music'**
   String get music;
 
+  /// No description provided for @ambience.
+  ///
+  /// In en, this message translates to:
+  /// **'Waves and wind'**
+  String get ambience;
+
+  /// No description provided for @ambienceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Quietly in the background, matching what the map shows'**
+  String get ambienceHint;
+
   /// No description provided for @musicHint.
   ///
   /// In en, this message translates to:
