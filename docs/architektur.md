@@ -58,6 +58,7 @@ viewFor(Zustand, Spieler) -> Spielersicht
 - Hat sie keine Stadt mehr und keine Aussicht auf eine, gibt sie auf.
 - Seit 0.20.0 setzt *Schwer* Flugrouten von hinten zur Front und baut je 12 Städte einen Träger mit vier Jägern. Stärker wird sie davon nicht: 49,5 % (± 2,2) gegen sich selbst ohne beides auf 44 x 32 (520 Partien), 50,8 % (± 3,5) auf 60 x 40 (260).
 - Warum Träger sich nicht lohnen: Mehr davon schadet (ein Träger je 5 Städte: 43 %). Ein geschenkter Träger mit vier Jägern bringt 57 %, die vier Jäger allein 61 %, 16 Armeen vom gleichen Bauwert 58 %, zwei Kreuzer und ein Jäger 69 % (je 160 Partien, ± 5). Städte fallen zu 50 %, egal wer darin steht, deshalb hilft Bombardieren kaum beim Erobern. Flugrouten nützen der KI nichts, weil sie Jäger ohnehin von Hand nach vorn verlegt.
+- Mehr Kreuzer machen *Schwer* ebenfalls nicht stärker, obwohl geschenkte so viel bringen: Bei anderthalbfacher Flotte mit Vorrang vor Armeen und doppelter Jagdweite sind es 48,6 % (± 2,5) auf 44 x 32 und 50,2 % (± 2,9) auf 60 x 40 (je 520 Partien), bei dreifacher Flotte 45 %, bei halber 46 % (± 5). Auch Risikofreude, Reparaturschwelle, weiterer Geleitschutz und eine Flotte mit Zerstörern ändern nichts. Einzelne Varianten lagen im ersten Versuch bei 53 bis 55 %, das hielt auf neuen Karten nicht stand: Verbesserungen deshalb immer mit frischen Karten bestätigen.
 - Patrouillen benutzt keine Stufe.
 - `packages/empire_ai/tool/arena.dart` lässt Stufen gegeneinander antreten, `tool/compare.dart` Varianten von *Schwer* auf mehreren Kernen und mit vertauschten Seiten.
 
