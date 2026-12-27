@@ -36,13 +36,13 @@ docker run -d --name fogfront --restart unless-stopped \
   chrbayer/fogfront-server:latest
 ```
 
-Beispiel für Apache mit eigener Subdomain (Module `proxy`, `proxy_http`, `proxy_wstunnel`, `ssl`):
+Beispiel für Apache mit eigener Subdomain (ab 2.4.47, Module `proxy`, `proxy_http`, `ssl`):
 
 ```apache
 <VirtualHost *:443>
   ServerName fogfront.example.org
   # SSL-Einstellungen wie gewohnt
-  ProxyPass        /api/play ws://127.0.0.1:8080/api/play
+  ProxyPass        /api/play http://127.0.0.1:8080/api/play upgrade=websocket
   ProxyPass        /         http://127.0.0.1:8080/
   ProxyPassReverse /         http://127.0.0.1:8080/
 </VirtualHost>
