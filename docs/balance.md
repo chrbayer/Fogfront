@@ -232,3 +232,12 @@ Gründe:
 - Die neuen Einheiten kommen im Schnitt erst um Zug 160 bis 210 (Patrouillenboote um 60), wenn die Führung meist feststeht.
 - Sie verdrängen Kreuzer und Armeen: auf 60 x 40 3,8 statt 6,7 Kreuzer, 121 statt 145 Armeen. Der Wert des Kreuzers ist die Seeherrschaft, nicht der Beschuss: Ohne Fernkampf gewinnt die KI ebenso oft (49,2 % ± 2,0).
 - Bis 0.35.0 verglühte ein Teil der Raketen, weil eine andere im Weg war oder das Ziel weggezogen war. Seit 0.35.1 nicht mehr, und nur eine Stadt zugleich baut Satelliten oder Raketen. Auf 60 x 40 bleibt trotzdem ein Rückstand.
+
+Weniger U-Boote ändern daran nichts, es bleibt also bei jedem zweiten Kriegsschiff. Gegen *Schwer* aus 0.35.1, frische Karten:
+
+| U-Boote | Karte | Siege | Partien |
+|---|---|---:|---:|
+| jedes vierte Kriegsschiff | 60 x 40, 35 % Land | 50,5 % ± 1,9 | 400 |
+| jedes vierte Kriegsschiff | 44 x 32, 35 % Land | 50,2 % ± 1,2 | 600 |
+| jedes vierte Kriegsschiff | 44 x 32, 25 % Land | 51,2 % ± 1,7 | 400 |
+| keine | 60 x 40, 35 % Land | 51,1 % ± 2,1 | 220 |
