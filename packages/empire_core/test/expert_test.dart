@@ -566,7 +566,7 @@ void main() {
     old['ground'] = (old['ground'] as String).replaceAll('8', '0');
     final back = GameState.fromJson(old);
     expect(back.ground, s.ground);
-    expect(back.rules.id, RuleSet.fullExpert.id);
+    expect(back.rules, RuleSet.byId('expert-2'));
     // The land is the same as in other rules.
     final other = newGame(
       const GameConfig(seed: 3, landPercent: 30, rules: RuleSet.advanced),
@@ -597,7 +597,7 @@ void main() {
           for (final o in RuleOption.values)
             if (i & 1 << o.index != 0) o,
         },
-    ];
+    ].where((o) => o.every((e) => e.needs == null || o.contains(e.needs)));
 
     test('every choice is a rule set of its own', () {
       final ids = <String>{};
@@ -619,18 +619,31 @@ void main() {
         expect(rules.canDigIn(UnitType.army), isTrue);
         expect(rules.canAbandon(UnitType.tank), isTrue);
       }
-      expect(ids, hasLength(8));
+      expect(ids, hasLength(24));
       expect(RuleSet.advanced.isExpert, isFalse);
       expect(RuleSet.advanced.plain, same(RuleSet.advanced));
     });
 
     test('unknown options are refused, older games keep everything', () {
-      for (final id in ['expert-3+moon', 'expert-3+deepSea+deepSea', 'x']) {
+      for (final id in [
+        'expert-3+moon',
+        'expert-3+deepSea+deepSea',
+        'expert-3+nukes',
+        'x',
+      ]) {
         expect(() => RuleSet.byId(id), throwsFormatException);
       }
       for (final id in ['expert-0', 'expert-1', 'expert-2']) {
-        expect(RuleSet.byId(id), same(RuleSet.fullExpert));
+        expect(RuleSet.byId(id).options, {
+          RuleOption.airborne,
+          RuleOption.deepSea,
+          RuleOption.building,
+        });
       }
+      expect(
+        RuleSet.expertWith({RuleOption.nukes, RuleOption.building}).options,
+        {RuleOption.building},
+      );
       final full = RuleSet.fullExpert;
       expect(RuleSet.expertWith({...RuleOption.values}), same(full));
       expect(RuleSet.byId(full.id), same(full));

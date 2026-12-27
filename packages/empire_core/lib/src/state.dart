@@ -25,6 +25,7 @@ class Unit {
     this.xp = 0,
     this.work,
     this.worked = 0,
+    this.flight,
   });
 
   Unit.fromJson(Map<String, dynamic> j)
@@ -48,7 +49,11 @@ class Unit {
         null => null,
         final w => Work.values.byName(w as String),
       },
-      worked = j['worked'] as int? ?? 0;
+      worked = j['worked'] as int? ?? 0,
+      flight = switch (j['flight']) {
+        null => null,
+        final f => Flight.values.byName(f as String),
+      };
 
   final int id;
   final int owner;
@@ -82,6 +87,10 @@ class Unit {
   Work? work;
   int worked;
 
+  /// Null for everybody but satellites and missiles that were launched. They
+  /// are far above the map and meet nobody else there.
+  Flight? flight;
+
   bool get isDugIn => order is DigIn;
 
   /// The same unit after it has become a [type].
@@ -112,6 +121,7 @@ class Unit {
     xp: xp,
     work: work,
     worked: worked,
+    flight: flight,
   );
 
   Map<String, dynamic> toJson() => {
@@ -129,6 +139,7 @@ class Unit {
     if (readiness != RuleSet.startReadiness) 'readiness': readiness,
     if (xp > 0) 'xp': xp,
     if (work case final w?) ...{'work': w.name, 'worked': worked},
+    'flight': ?flight?.name,
   };
 }
 
@@ -324,6 +335,7 @@ class Sighting {
     this.turn, {
     this.unit,
     this.dugIn = false,
+    this.reentry = false,
   });
 
   Sighting.fromJson(Map<String, dynamic> j)
@@ -331,7 +343,8 @@ class Sighting {
       type = UnitType.values.byName(j['type'] as String),
       turn = j['turn'] as int,
       unit = j['unit'] as int?,
-      dugIn = j['dugIn'] as bool? ?? false;
+      dugIn = j['dugIn'] as bool? ?? false,
+      reentry = j['reentry'] as bool? ?? false;
 
   final int owner;
   final UnitType type;
@@ -344,7 +357,11 @@ class Sighting {
   /// Whether it was in a trench, which everybody can see.
   final bool dugIn;
 
-  Sighting get withoutUnit => Sighting(owner, type, turn, dugIn: dugIn);
+  /// Whether it is a missile on its way down.
+  final bool reentry;
+
+  Sighting get withoutUnit =>
+      Sighting(owner, type, turn, dugIn: dugIn, reentry: reentry);
 
   Map<String, dynamic> toJson() => {
     'owner': owner,
@@ -352,6 +369,7 @@ class Sighting {
     'turn': turn,
     if (unit != null) 'unit': unit,
     if (dugIn) 'dugIn': true,
+    if (reentry) 'reentry': true,
   };
 }
 
@@ -396,8 +414,10 @@ class PlayerState {
     this.efficiency = const Efficiency(),
     Set<int>? roads,
     Set<int>? mines,
+    Map<int, Sighting>? sky,
   }) : roads = roads ?? {},
        mines = mines ?? {},
+       sky = sky ?? {},
        sightings = sightings ?? {},
        knownCities = knownCities ?? {},
        scouted = scouted ?? {};
@@ -422,6 +442,10 @@ class PlayerState {
       },
       roads: {...(j['roads'] as List? ?? const []).cast<int>()},
       mines: {...(j['mines'] as List? ?? const []).cast<int>()},
+      sky: {
+        for (final e in j['sky'] as List? ?? const [])
+          (e as Map<String, dynamic>)['pos'] as int: Sighting.fromJson(e),
+      },
       alive: j['alive'] as bool,
       nextUnit: j['nextUnit'] as int,
       untilEvent: j['untilEvent'] as bool? ?? false,
@@ -451,6 +475,9 @@ class PlayerState {
   /// Roads and mines as far as they are known.
   final Set<int> roads;
   final Set<int> mines;
+
+  /// Enemy satellites and missiles in sight right now.
+  final Map<int, Sighting> sky;
   bool alive;
   int nextUnit;
 
@@ -480,6 +507,7 @@ class PlayerState {
     scouted: {...scouted},
     roads: {...roads},
     mines: {...mines},
+    sky: {...sky},
     alive: alive,
     nextUnit: nextUnit,
     untilEvent: untilEvent,
@@ -507,6 +535,10 @@ class PlayerState {
       ],
     if (roads.isNotEmpty) 'roads': [...roads],
     if (mines.isNotEmpty) 'mines': [...mines],
+    if (sky.isNotEmpty)
+      'sky': [
+        for (final e in sky.entries) {'pos': e.key, ...e.value.toJson()},
+      ],
     'alive': alive,
     'nextUnit': nextUnit,
     'untilEvent': untilEvent,
@@ -553,8 +585,10 @@ class GameState {
     this.history = const [],
     Set<int>? roads,
     Map<int, int>? mines,
+    Map<int, int>? ruins,
   }) : roads = roads ?? {},
-       mines = mines ?? {};
+       mines = mines ?? {},
+       ruins = ruins ?? {};
 
   factory GameState.fromJson(Map<String, dynamic> j) {
     if (j['format'] != formatVersion) {
@@ -600,6 +634,10 @@ class GameState {
         for (final m in j['mines'] as List? ?? const [])
           (m as List)[0] as int: m[1] as int,
       },
+      ruins: {
+        for (final m in j['ruins'] as List? ?? const [])
+          (m as List)[0] as int: m[1] as int,
+      },
       // Missing in games from before 0.17.0.
       history: [
         for (final f in j['history'] as List? ?? const [])
@@ -632,13 +670,27 @@ class GameState {
   final Sight sight;
 
   /// What the land is like, for every field. Empty if it does not matter.
-  final List<Ground> ground;
+  /// Replaced as a whole when it changes, so clones can share it.
+  List<Ground> ground;
 
   /// Fields with a road. Cities need none.
   final Set<int> roads;
 
   /// How often the mine on a field can still go off. Mines belong to nobody.
   final Map<int, int> mines;
+
+  /// Cities that no longer exist, with their place among [allCities].
+  final Map<int, int> ruins;
+
+  /// The positions of all cities there ever were, always in the same order.
+  List<int> get allCities {
+    final all = [...cities.keys];
+    final gone = ruins.entries.toList()..sort((a, b) => a.value - b.value);
+    for (final e in gone) {
+      all.insert(e.value, e.key);
+    }
+    return all;
+  }
 
   Ground groundAt(int pos) => ground.isEmpty ? Ground.clear : ground[pos];
   int turn;
@@ -665,6 +717,7 @@ class GameState {
     history: history,
     roads: {...roads},
     mines: {...mines},
+    ruins: {...ruins},
   );
 
   /// Servers keep the history apart from the rest.
@@ -689,6 +742,10 @@ class GameState {
       'mines': [
         for (final m in mines.entries) [m.key, m.value],
       ],
+    if (ruins.isNotEmpty)
+      'ruins': [
+        for (final m in ruins.entries) [m.key, m.value],
+      ],
     if (withHistory && history.isNotEmpty)
       'history': [for (final f in history) f.toJson()],
   };
@@ -710,9 +767,14 @@ class GameState {
       !cities.containsKey(u.pos) &&
       rules.canLandOn(u.type, terrain[u.pos], groundAt(u.pos));
 
-  /// Units on a field, without those carried by a ship.
-  Iterable<Unit> unitsAt(int pos) =>
-      units.values.where((u) => u.pos == pos && u.host == null);
+  /// Units on a field, without those carried by a ship or in orbit.
+  Iterable<Unit> unitsAt(int pos) => units.values.where(
+    (u) => u.pos == pos && u.host == null && u.flight == null,
+  );
+
+  /// Whoever is above a field in orbit or on the way down.
+  Unit? skyAt(int pos) =>
+      units.values.where((u) => u.pos == pos && u.flight != null).firstOrNull;
 
   Iterable<Unit> cargoOf(Unit host) =>
       units.values.where((u) => u.host == host.id);
@@ -733,12 +795,43 @@ class GameState {
 
   bool canHost(Unit host, Unit guest) =>
       host.owner == guest.owner &&
+      guest.flight == null &&
       rules.canCarry(host.type, guest.type) &&
       cargoOf(host).length < (statsOf(host).maxGuests ?? 1 << 30) &&
       loadOf(host) + statsOf(guest).weight + loadOf(guest) <= capacityOf(host);
 
   bool isCoastal(int pos) =>
       grid.neighbors(pos).any((n) => terrain[n] == Terrain.sea);
+
+  /// How far [u] sees. Satellites only see from above, missiles never.
+  int sightOf(Unit u) => statsOf(u).domain != Domain.orbit
+      ? statsOf(u).sight
+      : u.flight == Flight.orbit && !statsOf(u).explodes
+      ? statsOf(u).sight
+      : -1;
+
+  /// Whether [player] notices something in orbit above [pos].
+  bool seesOrbit(int player, int pos, {bool near = false}) {
+    if (sight == Sight.all && !near) return true;
+    return cities.values.any(
+          (c) =>
+              c.owner == player &&
+              grid.distance(c.pos, pos) <= RuleSet.cityOrbitSight,
+        ) ||
+        units.values.any(
+          (u) =>
+              u.owner == player &&
+              statsOf(u).orbitSight > 0 &&
+              (statsOf(u).domain != Domain.orbit || u.flight == Flight.orbit) &&
+              grid.distance(u.pos, pos) <= statsOf(u).orbitSight,
+        );
+  }
+
+  /// Whether [player] notices [u] when it is at [pos].
+  bool spots(int player, Unit u, int pos, {bool near = false}) =>
+      u.flight == Flight.orbit
+      ? seesOrbit(player, pos, near: near)
+      : notices(player, u.type, pos, near: near);
 
   /// Whether [player] currently sees [pos], or a stealthy unit there. With
   /// [near], own units or cities have to be there, whatever [sight] says.
@@ -754,7 +847,7 @@ class GameState {
       if (u.owner != player) continue;
       final stats = statsOf(u);
       if (stealth && !stats.detectsStealth) continue;
-      if (grid.distance(u.pos, pos) <= stats.sight) return true;
+      if (grid.distance(u.pos, pos) <= sightOf(u)) return true;
     }
     return false;
   }
@@ -783,7 +876,7 @@ class GameState {
     for (final u in units.values) {
       if (u.owner != player) continue;
       final stats = statsOf(u);
-      look(u.pos, stats.sight, stats.detectsStealth ? 3 : 1);
+      look(u.pos, sightOf(u), stats.detectsStealth ? 3 : 1);
     }
     return vision;
   }

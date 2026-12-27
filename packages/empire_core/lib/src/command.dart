@@ -19,6 +19,9 @@ sealed class Command {
       j['unit'] as int,
       UnitType.values.byName(j['to'] as String),
     ),
+    'launch' => Launch(j['unit'] as int),
+    'reenter' => Reenter(j['unit'] as int),
+    'detonate' => Detonate(j['unit'] as int, j['at'] as int),
     'raze' => RazeRoad(j['unit'] as int),
     'fire' => Fire(j['unit'] as int, j['at'] as int),
     'disband' => Disband(j['unit'] as int),
@@ -117,6 +120,31 @@ class ChangeDepth extends Command {
     'unit': unit,
     'to': to.name,
   };
+}
+
+/// Bring a satellite or missile into orbit from a city or an air base.
+class Launch extends Command {
+  const Launch(this.unit);
+  final int unit;
+  @override
+  Map<String, dynamic> toJson() => {'cmd': 'launch', 'unit': unit};
+}
+
+/// Bring a missile down from orbit. It can strike in the next turn.
+class Reenter extends Command {
+  const Reenter(this.unit);
+  final int unit;
+  @override
+  Map<String, dynamic> toJson() => {'cmd': 'reenter', 'unit': unit};
+}
+
+/// Let a missile strike a field within its reach.
+class Detonate extends Command {
+  const Detonate(this.unit, this.at);
+  final int unit;
+  final int at;
+  @override
+  Map<String, dynamic> toJson() => {'cmd': 'detonate', 'unit': unit, 'at': at};
 }
 
 /// Shell a field from a distance. Takes the whole turn of the unit.

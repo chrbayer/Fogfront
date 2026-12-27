@@ -37,6 +37,15 @@ Command randomCommand(GameState s, Rng rng) {
   }
   final u = units[rng.nextInt(units.length)];
   final near = s.grid.neighbors(u.pos).toList();
+  if (s.rules[u.type].domain == Domain.orbit && rng.chance(60)) {
+    if (u.flight == null) return Launch(u.id);
+    final far = s.grid.within(u.pos, 4).toList();
+    return u.flight == Flight.reentry
+        ? Detonate(u.id, far[rng.nextInt(far.length)])
+        : rng.chance(30)
+        ? Reenter(u.id)
+        : MoveUnit(u.id, near[rng.nextInt(near.length)]);
+  }
   if (s.rules.builds && rng.chance(20)) {
     if (s.rules[u.type].engineers) {
       return SetOrder(
@@ -73,13 +82,22 @@ Command randomCommand(GameState s, Rng rng) {
 }
 
 void checkInvariants(GameState s) {
-  final open = <int, int>{};
+  final open = <int, int>{}, above = <int>{};
   for (final u in s.units.values) {
     final stats = s.rules[u.type];
     expect(u.hp, inInclusiveRange(1, stats.hp));
     expect(u.movesLeft, inInclusiveRange(0, stats.speed));
     expect(s.players[u.owner].alive, isTrue);
     expect(u.readiness, inInclusiveRange(0, RuleSet.maxReadiness(u.xp)));
+    if (u.flight != null) {
+      expect(stats.domain, Domain.orbit);
+      expect(u.host, isNull);
+      expect(above.add(u.pos), isTrue);
+      continue;
+    }
+    if (stats.domain == Domain.orbit && u.host == null) {
+      expect(s.cities, contains(u.pos));
+    }
     if (u.isDugIn) {
       expect(stats.domain, Domain.land);
       expect(u.host, isNull);
@@ -127,6 +145,13 @@ GameState playRandomly(GameConfig config, int commands, {bool check = false}) {
         if (s.isCoastal(city.pos)) UnitType.seaBee,
         UnitType.tank,
         UnitType.army,
+        if (config.rules.has(UnitType.shortNuke)) ...[
+          UnitType.scoutSatellite,
+          UnitType.armedSatellite,
+          UnitType.longMissile,
+          UnitType.shortNuke,
+          UnitType.shortNuke,
+        ],
       ]) {
         final id =
             s.players[city.owner!].nextUnit++ * GameState.maxPlayers +
@@ -205,7 +230,7 @@ Command simpleCommand(PlayerView v, Set<int> done) {
 void main() {
   for (final rules in [RuleSet.standard, RuleSet.fullExpert]) {
     test('random games never break the basic rules, ${rules.id}', () {
-      var built = 0, roads = 0;
+      var built = 0, roads = 0, wiped = 0;
       for (var seed = 0; seed < 12; seed++) {
         final s = playRandomly(
           GameConfig(
@@ -221,9 +246,12 @@ void main() {
           check: true,
         );
         roads += s.roads.length;
+        wiped += s.ground.where((g) => g == Ground.waste).length;
+        expect(s.allCities.toSet(), hasLength(14));
         built += s.units.values.where((u) => rules[u.type].isBuilding).length;
       }
       expect((built > 0, roads > 0), (rules.builds, rules.builds));
+      expect(wiped > 0, rules.has(UnitType.shortNuke));
     }, timeout: const Timeout(Duration(minutes: 3)));
   }
 

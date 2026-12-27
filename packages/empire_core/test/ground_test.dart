@@ -133,7 +133,10 @@ void main() {
         );
       }
     }
-    expect(total.keys.toSet(), {...Ground.values}..remove(Ground.deep));
+    expect(
+      total.keys.toSet(),
+      {...Ground.values}..removeAll([Ground.deep, Ground.waste]),
+    );
     final land = total.values.reduce((a, b) => a + b);
     expect(total[Ground.clear]! * 100 ~/ land, inInclusiveRange(30, 55));
   });
@@ -170,12 +173,13 @@ void main() {
   test('peaks stop armies, everything else but clear slows wheels', () {
     const r = RuleSet.advanced;
     for (final g in Ground.values) {
-      expect(r.moveCost(UnitType.army, g), g == Ground.peak ? isNull : 1);
+      final closed = g == Ground.peak || g == Ground.waste;
+      expect(r.moveCost(UnitType.army, g), closed ? isNull : 1);
       expect(r.moveCost(UnitType.fighter, g), 1);
       expect(RuleSet.standard.moveCost(UnitType.army, g), 1);
       expect(_rules.moveCost(_tank, g), switch (g) {
         Ground.clear => 1,
-        Ground.swamp || Ground.mountain || Ground.peak => null,
+        Ground.swamp || Ground.mountain || Ground.peak || Ground.waste => null,
         _ => 2,
       });
     }

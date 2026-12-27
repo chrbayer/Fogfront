@@ -161,9 +161,10 @@ class World {
     }
     if (domain != Domain.air && isMined(pos, troop)) return false;
     return switch (domain) {
-      Domain.air => true,
+      Domain.air || Domain.orbit => true,
       Domain.land => isWalkable(pos, troop),
-      Domain.sea => terrain == Terrain.sea,
+      Domain.sea =>
+        terrain == Terrain.sea && view.groundAt(pos) != Ground.waste,
     };
   }
 

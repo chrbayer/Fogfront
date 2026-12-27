@@ -60,6 +60,14 @@ sealed class GameEvent {
         type: type('type'),
         hpLeft: number('hp'),
       ),
+      'nuke' => NuclearStrike(
+        pos: number('pos'),
+        owner: number('owner'),
+        worked: j['worked'] == true,
+        hadCity: j['city'] == true,
+        cityOwner: optional('cityOwner'),
+        units: number('units'),
+      ),
       'recovered' => CityRecovered(number('city'), number('efficiency')),
       'built' => UnitBuilt(number('unit'), type('type'), number('city')),
       'lost' => UnitLost(
@@ -125,6 +133,41 @@ class MineStruck extends GameEvent {
     'owner': owner,
     'type': type.name,
     'hp': hpLeft,
+  };
+}
+
+/// A nuclear missile has come down. Everybody notices that.
+class NuclearStrike extends GameEvent {
+  const NuclearStrike({
+    required this.pos,
+    required this.owner,
+    required this.worked,
+    this.hadCity = false,
+    this.cityOwner,
+    this.units = 0,
+  });
+  final int pos;
+  final int owner;
+
+  /// Whether it went off. Otherwise nothing has happened.
+  final bool worked;
+
+  /// Whether a city was wiped out, and whose it was, null for a neutral one.
+  final bool hadCity;
+  final int? cityOwner;
+
+  /// How many units were destroyed.
+  final int units;
+
+  @override
+  Map<String, dynamic> toJson() => {
+    'event': 'nuke',
+    'pos': pos,
+    'owner': owner,
+    'worked': worked,
+    if (hadCity) 'city': true,
+    'cityOwner': ?cityOwner,
+    'units': units,
   };
 }
 
@@ -300,6 +343,9 @@ enum LossReason {
   shipDamaged,
   lostInCity,
   disbanded,
+
+  /// Wiped out by a nuclear missile.
+  nuked,
 }
 
 /// An own unit was lost other than in direct combat.

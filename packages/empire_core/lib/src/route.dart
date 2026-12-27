@@ -32,6 +32,7 @@ class RoutePlanner {
     this.groundAt = _clear,
     this.roads = const {},
     this.mines = const {},
+    this.sky = const {},
   });
 
   static Ground _clear(int pos) => Ground.clear;
@@ -51,6 +52,9 @@ class RoutePlanner {
   /// block: the enemy has probably moved on.
   final Set<int> contacts;
 
+  /// Where enemies are in orbit.
+  final Set<int> sky;
+
   /// Known roads and mines.
   final Set<int> roads;
   final Set<int> mines;
@@ -67,6 +71,7 @@ class RoutePlanner {
 
   bool canHost(Unit host, Unit guest) =>
       host.owner == guest.owner &&
+      guest.flight == null &&
       rules.canCarry(host.type, guest.type) &&
       cargoCount(host) < (rules[host.type].maxGuests ?? 1 << 30) &&
       loadOf(host) + rules[guest.type].weight + loadOf(guest) <=
@@ -129,10 +134,19 @@ class RoutePlanner {
   }
 
   bool Function(int) _passable(Unit unit, {required bool avoidOwn}) {
+    if (unit.flight != null) {
+      final taken = {
+        if (avoidOwn)
+          for (final o in units)
+            if (o.flight != null && o.id != unit.id) o.pos,
+      };
+      return (pos) => !sky.contains(pos) && !taken.contains(pos);
+    }
     final occupied = {
       if (avoidOwn && rules[unit.type].domain != Domain.air)
         for (final o in units)
           if (o.host == null &&
+              o.flight == null &&
               !knownCities.containsKey(o.pos) &&
               !(rules[o.type].isBuilding && canHost(o, unit)))
             o.pos,
@@ -182,7 +196,11 @@ class RoutePlanner {
   /// Null if there is none within reach. Avoids own units if possible.
   List<int>? routeHome(Unit unit) {
     final stats = rules[unit.type];
-    if (stats.domain == Domain.land || isHome(unit)) return null;
+    if (stats.domain == Domain.land ||
+        stats.domain == Domain.orbit ||
+        isHome(unit)) {
+      return null;
+    }
     for (final avoidOwn in const [true, false]) {
       final path = findNearest(
         grid,
@@ -203,6 +221,7 @@ class RoutePlanner {
   /// Where [unit] can get to without fighting. Unexplored fields only count
   /// for aircraft, which can cross anything.
   Reach reach(Unit unit) {
+    if (rules[unit.type].domain == Domain.orbit) return _reachInOrbit(unit);
     final flies = rules[unit.type].domain == Domain.air;
     final passable = _passable(unit, avoidOwn: true);
     final ships = {
@@ -261,6 +280,34 @@ class RoutePlanner {
       later: {
         for (final e in steps.entries)
           if (e.value > unit.movesLeft && returns(e.key)) e.key,
+      },
+    );
+  }
+
+  Reach _reachInOrbit(Unit unit) {
+    if (unit.flight != Flight.orbit) {
+      return (now: const {}, stranded: const {}, later: const {});
+    }
+    final fuel = unit.fuel;
+    // Coming down takes the last move.
+    final range = fuel == null
+        ? unit.movesLeft
+        : unit.movesLeft + (fuel - 1) * rules[unit.type].speed - 1;
+    final steps = distances(
+      grid,
+      [unit.pos],
+      range,
+      _passable(unit, avoidOwn: true),
+    )..remove(unit.pos);
+    return (
+      now: {
+        for (final e in steps.entries)
+          if (e.value <= unit.movesLeft) e.key,
+      },
+      stranded: const {},
+      later: {
+        for (final e in steps.entries)
+          if (e.value > unit.movesLeft) e.key,
       },
     );
   }

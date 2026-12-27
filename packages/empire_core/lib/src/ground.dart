@@ -16,7 +16,11 @@ enum Ground {
   peak,
 
   /// Sea far from any land. All other water counts as [clear].
-  deep;
+  deep,
+
+  /// What a nuclear missile leaves behind, on land or at sea. Only aircraft get
+  /// across.
+  waste;
 
   static Ground fromCode(int code) => values[code - 0x30];
 }
@@ -29,6 +33,7 @@ String groundToText(Iterable<Ground?> ground) =>
 void addDepths(Grid grid, List<Terrain> terrain, List<Ground> ground) {
   for (var pos = 0; pos < grid.size; pos++) {
     if (terrain[pos] == Terrain.sea &&
+        ground[pos] == Ground.clear &&
         grid.within(pos, 2).every((p) => terrain[p] == Terrain.sea)) {
       ground[pos] = Ground.deep;
     }

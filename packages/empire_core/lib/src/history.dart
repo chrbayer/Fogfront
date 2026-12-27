@@ -17,10 +17,13 @@ class Frame {
   /// Units in cities and on ships are counted but not on the map.
   factory Frame.of(GameState s) => Frame(
     s.turn,
-    [for (final c in s.cities.values) c.owner],
+    [
+      for (final pos in s.allCities)
+        s.cities.containsKey(pos) ? s.cities[pos]!.owner : gone,
+    ],
     [
       for (final u in s.units.values)
-        if (u.host == null && !s.cities.containsKey(u.pos))
+        if (u.flight != null || u.host == null && !s.cities.containsKey(u.pos))
           (pos: u.pos, owner: u.owner, type: u.type),
     ],
     [
@@ -40,7 +43,7 @@ class Frame {
     final cities = j['c'] as String, units = j['u'] as String;
     return Frame(
       j['t'] as int,
-      [for (final c in cities.split('')) c == '-' ? null : int.parse(c)],
+      [for (final c in cities.split('')) _owner(c)],
       [
         for (var i = 0; i < units.length; i += 5)
           (
@@ -63,9 +66,19 @@ class Frame {
     );
   }
 
+  /// The owner of a city that was wiped out.
+  static const gone = -1;
+
+  static int? _owner(String c) => switch (c) {
+    '-' => null,
+    'x' => gone,
+    _ => int.parse(c),
+  };
+
   final int turn;
 
-  /// By city, in the order of the game. Null means neutral.
+  /// By city, in the order of the game. Null means neutral, [gone] that there
+  /// is no city any more.
   final List<int?> owners;
   final List<Marker> units;
 
@@ -74,7 +87,7 @@ class Frame {
 
   Map<String, dynamic> toJson() => {
     't': turn,
-    'c': [for (final o in owners) o ?? '-'].join(),
+    'c': [for (final o in owners) o == gone ? 'x' : o ?? '-'].join(),
     'u': [
       for (final u in units)
         '${u.pos.toRadixString(36).padLeft(3, '0')}${u.owner}'
@@ -99,7 +112,7 @@ class Review {
   factory Review.of(GameState s) => Review(
     grid: s.grid,
     terrain: s.terrain,
-    cities: [...s.cities.keys],
+    cities: s.allCities,
     frames: [...s.history, Frame.of(s)],
   );
 

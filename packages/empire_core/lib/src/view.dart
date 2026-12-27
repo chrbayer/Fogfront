@@ -32,6 +32,7 @@ class PlayerView {
     required this.surrenderOffers,
     required this.roads,
     required this.mines,
+    this.sky = const {},
   });
 
   final int player;
@@ -84,6 +85,9 @@ class PlayerView {
   final Set<int> roads;
   final Set<int> mines;
 
+  /// Enemy satellites and missiles in sight, by position.
+  final Map<int, Sighting> sky;
+
   /// Whether own transports load and unload by themselves in own cities.
   final bool autoCargo;
 
@@ -97,6 +101,21 @@ class PlayerView {
   double? attackChance(Unit unit, int pos) {
     if (grid.distance(unit.pos, pos) != 1) return null;
     final stats = rules[unit.type];
+    if (stats.domain == Domain.orbit) {
+      final other = sky[pos];
+      if (unit.flight != Flight.orbit || other == null || !stats.assaults) {
+        return null;
+      }
+      return winChance(
+        rules,
+        unit.type,
+        unit.hp,
+        other.type,
+        attack: rules.strength(unit.type, unit.hp, efficiency.combat),
+        defense: efficiencies[other.owner].combat,
+        shift: _shift(unit),
+      );
+    }
     if (knownCities.containsKey(pos)) {
       final owner = knownCities[pos];
       if (owner == player) return null;
@@ -112,7 +131,7 @@ class PlayerView {
         mines.contains(pos) &&
         rules.strikesMines(unit.type) &&
         routes.hostAt(unit, pos) == null &&
-        !units.values.any((u) => u.pos == pos)) {
+        !_isTaken(pos)) {
       // A mine fights like an army.
       return winChance(
         rules,
@@ -136,6 +155,10 @@ class PlayerView {
       shift: _shift(unit),
     );
   }
+
+  /// Whether an own unit is there, others in orbit aside.
+  bool _isTaken(int pos) =>
+      units.values.any((u) => u.pos == pos && u.flight == null);
 
   /// How tired enemies are is as unknown as their damage.
   int _shift(Unit unit) =>
@@ -172,7 +195,9 @@ class PlayerView {
         !knownCities.containsKey(unit.pos) &&
         unit.movesLeft >= rules.speed(unit.type, unit.hp) &&
         (!rules[type].deep || groundAt(unit.pos) == Ground.deep) &&
-        !units.values.any((u) => u.id != unit.id && u.pos == unit.pos);
+        !units.values.any(
+          (u) => u.id != unit.id && u.pos == unit.pos && u.flight == null,
+        );
   }
 
   /// Whether [unit] stands safely, or can be reached, outside of cities.
@@ -185,29 +210,108 @@ class PlayerView {
       rules[unit.type].fireRange > 0 &&
       !unit.fired &&
       unit.host == null &&
-      !ownCities.containsKey(unit.pos) &&
+      (rules[unit.type].domain == Domain.orbit
+          ? unit.flight == Flight.orbit
+          : !ownCities.containsKey(unit.pos)) &&
       unit.movesLeft >= rules.speed(unit.type, unit.hp);
 
-  /// All fields [unit] may fire at, whether somebody is seen there or not.
+  /// Whether [unit] can be launched into orbit now.
+  bool canLaunch(Unit unit) =>
+      rules[unit.type].domain == Domain.orbit &&
+      unit.flight == null &&
+      unit.movesLeft > 0 &&
+      (unit.host == null
+          ? ownCities.containsKey(unit.pos)
+          : rules[units[unit.host]!.type].launches) &&
+      !sky.containsKey(unit.pos) &&
+      !units.values.any((u) => u.flight != null && u.pos == unit.pos);
+
+  bool canReenter(Unit unit) =>
+      rules[unit.type].explodes &&
+      unit.flight == Flight.orbit &&
+      unit.movesLeft > 0;
+
+  /// All fields the missile [unit] could strike now.
+  Set<int> strikeFields(Unit unit) => {
+    if (unit.flight == Flight.reentry && unit.movesLeft > 0)
+      for (final pos in grid.within(unit.pos, unit.movesLeft))
+        if (!_isTaken(pos) &&
+            (!knownCities.containsKey(pos) ||
+                knownCities[pos] != player &&
+                    (knownCities[pos] != null || rules[unit.type].nuclear)))
+          pos,
+  };
+
+  /// Chance from 0 to 1 that [unit] scores a hit when it strikes [pos]. Null if
+  /// nobody is known to be there. Those who may fire at it do not count.
+  double? strikeChance(Unit unit, int pos) {
+    if (rules[unit.type].nuclear) {
+      return rules.nukeChanceFor(efficiency.combat) / 100;
+    }
+    if (knownCities.containsKey(pos)) {
+      return rules.bombChanceFor(efficiency.combat) / 100;
+    }
+    final enemy = contacts.contains(pos) ? sightings[pos] : null;
+    return enemy == null
+        ? null
+        : rules.hitChanceFor(
+                unit.type,
+                enemy.type,
+                attack: efficiency.combat,
+                defense: efficiencies[enemy.owner].combat,
+                dugIn: enemy.dugIn,
+                ground: groundAt(pos),
+                shift: _shift(unit),
+              ) /
+              100;
+  }
+
+  /// The satellite or missile above [pos] that [unit] could hit.
+  Sighting? _aimAbove(Unit unit, int pos) {
+    final other = sky[pos];
+    return other != null &&
+            rules.canFireAtFlight(
+              unit.type,
+              other.reentry ? Flight.reentry : Flight.orbit,
+            )
+        ? other
+        : null;
+  }
+
+  /// All fields [unit] may fire at, whether somebody is seen there or not. From
+  /// orbit only those with a target.
   Set<int> fireFields(Unit unit) => {
     if (canFire(unit))
+      for (final pos in sky.keys)
+        if (grid.distance(unit.pos, pos) <= rules[unit.type].fireRange &&
+            _aimAbove(unit, pos) != null)
+          pos,
+    if (canFire(unit) && rules[unit.type].domain != Domain.orbit)
       for (final pos in grid.within(unit.pos, rules[unit.type].fireRange))
         if (pos != unit.pos &&
             (knownCities.containsKey(pos)
                 ? knownCities[pos] != null &&
                       knownCities[pos] != player &&
                       rules[unit.type].shellsCities
-                : !units.values.any((u) => u.pos == pos)))
+                : !_isTaken(pos)))
           pos,
   };
 
   /// Chance from 0 to 1 that the first shot of [unit] at the field [pos] hits.
   /// Null if no target is known there.
   double? fireChance(Unit unit, int pos) {
-    if (pos == unit.pos ||
-        grid.distance(unit.pos, pos) > rules[unit.type].fireRange) {
-      return null;
+    if (grid.distance(unit.pos, pos) > rules[unit.type].fireRange) return null;
+    if (_aimAbove(unit, pos) case final other?) {
+      return rules.fireChanceFor(
+            unit.type,
+            other.type,
+            attack: rules.strength(unit.type, unit.hp, efficiency.combat),
+            defense: efficiencies[other.owner].combat,
+            shift: _shift(unit),
+          ) /
+          100;
     }
+    if (pos == unit.pos || rules[unit.type].domain == Domain.orbit) return null;
     if (knownCities.containsKey(pos)) {
       final owner = knownCities[pos];
       return owner == null || owner == player || !rules[unit.type].shellsCities
@@ -257,6 +361,7 @@ class PlayerView {
     roads: roads,
     mines: mines,
     units: units.values.toList(),
+    sky: sky.keys.toSet(),
   );
 
   factory PlayerView.fromJson(Map<String, dynamic> j) {
@@ -321,6 +426,10 @@ class PlayerView {
       surrenderOffers: {...(j['surrender'] as List? ?? const []).cast<int>()},
       roads: {...(j['roads'] as List? ?? const []).cast<int>()},
       mines: {...(j['mines'] as List? ?? const []).cast<int>()},
+      sky: {
+        for (final s in (j['sky'] as List? ?? const []))
+          (s as Map<String, dynamic>)['pos'] as int: Sighting.fromJson(s),
+      },
     );
   }
 
@@ -360,6 +469,10 @@ class PlayerView {
     'autoCargo': autoCargo,
     if (roads.isNotEmpty) 'roads': [...roads],
     if (mines.isNotEmpty) 'mines': [...mines],
+    if (sky.isNotEmpty)
+      'sky': [
+        for (final e in sky.entries) {'pos': e.key, ...e.value.toJson()},
+      ],
     if (surrenderOffers.isNotEmpty) 'surrender': [...surrenderOffers],
   };
 
@@ -407,6 +520,7 @@ PlayerView viewFor(GameState state, int player) {
     autoCargo: me.autoCargo,
     roads: {...me.roads},
     mines: {...me.mines},
+    sky: {for (final e in me.sky.entries) e.key: e.value.withoutUnit},
     surrenderOffers: {
       for (final (i, p) in state.players.indexed)
         if (i != player && p.alive && p.surrender == Surrender.offered) i,

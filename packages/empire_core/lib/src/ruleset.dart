@@ -3,7 +3,15 @@ import 'work.dart';
 
 enum Terrain { sea, land }
 
-enum Domain { land, sea, air }
+enum Domain { land, sea, air, orbit }
+
+/// Where satellites and missiles are once they were launched.
+enum Flight {
+  orbit,
+
+  /// Back in the air, about to strike.
+  reentry,
+}
 
 enum UnitType {
   army,
@@ -34,6 +42,12 @@ enum UnitType {
   seaBee,
   port,
   fort,
+  scoutSatellite,
+  armedSatellite,
+  shortMissile,
+  longMissile,
+  shortNuke,
+  longNuke,
 }
 
 /// How well a player builds and fights, in percent. Original handicap: 50 is
@@ -98,6 +112,10 @@ class UnitStats {
     this.amphibious = false,
     this.repairsShips = false,
     this.shields = false,
+    this.orbitSight = 0,
+    this.launches = false,
+    this.explodes = false,
+    this.nuclear = false,
   });
 
   final Domain domain;
@@ -149,6 +167,18 @@ class UnitStats {
 
   /// Whether a building repairs ships like a city.
   final bool repairsShips;
+
+  /// How far it notices others in orbit, 0 for not at all.
+  final int orbitSight;
+
+  /// Whether satellites and missiles can take off from it.
+  final bool launches;
+
+  /// Whether it returns from orbit to strike, which destroys it as well.
+  final bool explodes;
+
+  /// Whether nothing is left where it strikes.
+  final bool nuclear;
 
   /// Whether nobody can take or destroy it before all its guests are beaten.
   final bool shields;
@@ -204,9 +234,19 @@ class UnitStats {
 enum RuleOption {
   airborne({UnitType.helicopter, UnitType.airTransport}),
   deepSea({UnitType.patrolBoat, UnitType.surfacedSub, UnitType.deepSub}),
-  building({UnitType.engineer, UnitType.seaBee, UnitType.port, UnitType.fort});
+  building({UnitType.engineer, UnitType.seaBee, UnitType.port, UnitType.fort}),
+  missiles({
+    UnitType.scoutSatellite,
+    UnitType.armedSatellite,
+    UnitType.shortMissile,
+    UnitType.longMissile,
+  }),
+  nukes({UnitType.shortNuke, UnitType.longNuke}, needs: missiles);
 
-  const RuleOption(this.units);
+  const RuleOption(this.units, {this.needs});
+
+  /// The option without which this one makes no sense.
+  final RuleOption? needs;
 
   /// The units that only exist with it.
   final Set<UnitType> units;
@@ -324,7 +364,7 @@ class RuleSet {
 
   /// Turns [type] needs for [work] on such a field, null if it cannot do it.
   int? workTime(UnitType type, Work work, Terrain terrain, Ground ground) {
-    if (!this[type].engineers) return null;
+    if (!this[type].engineers || ground == Ground.waste) return null;
     final afloat = this[type].amphibious, sea = terrain == Terrain.sea;
     return switch (work) {
       Work.road when sea => afloat && ground != Ground.deep ? 8 : null,
@@ -334,7 +374,7 @@ class RuleSet {
         Ground.river || Ground.swamp => afloat ? 2 : 4,
         Ground.mountain => afloat ? null : 6,
         Ground.peak => afloat ? null : 12,
-        Ground.deep => null,
+        Ground.deep || Ground.waste => null,
       },
       Work.mine || Work.clearMine => afloat ? 4 : 2,
       Work.airbase => !sea && !afloat && canSettleOn(ground) ? 9 : null,
@@ -411,7 +451,7 @@ class RuleSet {
   static const minCity = 20, fullCity = 100, slowRecovery = 103, maxCity = 120;
 
   /// What a bomb takes from the efficiency of a city.
-  static const bombDamage = 10;
+  static const bombDamage = 10, missileDamage = 20;
 
   /// What is left of the efficiency of a city when it is captured, in percent.
   static const capturedCity = 90;
@@ -457,12 +497,27 @@ class RuleSet {
           this[defender].domain != Domain.land || this[attacker].attacksLand,
         Domain.land => !this[defender].stealth,
         Domain.air => !this[defender].deep,
+        Domain.orbit => this[defender].domain == Domain.orbit,
       };
 
   /// Whether [shooter] can hit [target] from a distance.
   bool canFireAt(UnitType shooter, UnitType target) =>
-      this[shooter].firesAt.contains(this[target].domain) &&
-      !this[target].stealth;
+      canAimAt(shooter, this[target].domain) && !this[target].stealth;
+
+  bool canAimAt(UnitType shooter, Domain level) =>
+      this[shooter].firesAt.contains(level);
+
+  /// Whether [shooter] can hit a satellite or missile there. Those coming down
+  /// are within reach of everybody who fires at aircraft.
+  bool canFireAtFlight(UnitType shooter, Flight flight) =>
+      canAimAt(shooter, Domain.orbit) ||
+      flight == Flight.reentry && canAimAt(shooter, Domain.air);
+
+  /// How far cities notice satellites and missiles in orbit.
+  static const cityOrbitSight = 4;
+
+  /// Chance that a nuclear missile goes off as intended.
+  int nukeChanceFor(int combat) => _weigh(hitChance, combat, Efficiency.normal);
 
   static const startReadiness = 3;
 
@@ -551,6 +606,7 @@ class RuleSet {
   int? moveCost(UnitType type, Ground ground) {
     final stats = this[type];
     if (!usesGround || stats.domain != Domain.land) return 1;
+    if (ground == Ground.waste) return null;
     if (ground == Ground.peak) return stats.climbs ? 1 : null;
     if (!stats.wheels || ground == Ground.clear) return 1;
     return ground == Ground.swamp || ground == Ground.mountain ? null : 2;
@@ -560,7 +616,9 @@ class RuleSet {
   /// cannot.
   int? enterCost(UnitType type, Terrain terrain, Ground ground) {
     final stats = this[type];
+    if (ground == Ground.waste && stats.domain == Domain.sea) return null;
     return switch (stats.domain) {
+      Domain.orbit => 1,
       Domain.air =>
         stats.landsOutside &&
                 (ground == Ground.mountain || ground == Ground.peak)
@@ -635,7 +693,11 @@ class RuleSet {
     'basic-1' => basic,
     'advanced-0' => advanced,
     // From before there were options.
-    'expert-2' || 'expert-1' || 'expert-0' => fullExpert,
+    'expert-2' || 'expert-1' || 'expert-0' => expertWith(const {
+      RuleOption.airborne,
+      RuleOption.deepSea,
+      RuleOption.building,
+    }),
     _ => _expertById(id),
   };
 
@@ -647,7 +709,9 @@ class RuleSet {
       for (final o in RuleOption.values)
         if (added.contains(o.name)) o,
     };
-    if (name != _expertId || options.length != added.length) {
+    if (name != _expertId ||
+        options.length != added.length ||
+        options.any((o) => o.needs != null && !options.contains(o.needs))) {
       throw FormatException('Unknown rule set "$id"');
     }
     return expertWith(options);
@@ -656,8 +720,13 @@ class RuleSet {
   static final _experts = <int, RuleSet>{};
 
   /// The expert rules with these options. Always the same object for the same
-  /// ones, so that rule sets can be compared.
-  static RuleSet expertWith(Set<RuleOption> options) {
+  /// ones, so that rule sets can be compared. Whatever needs another option is
+  /// left out without it.
+  static RuleSet expertWith(Set<RuleOption> wanted) {
+    final options = {
+      for (final o in wanted)
+        if (o.needs == null || wanted.contains(o.needs)) o,
+    };
     if (options.length == RuleOption.values.length) return fullExpert;
     var key = 0;
     for (final o in options) {
@@ -928,12 +997,30 @@ class RuleSet {
     UnitType.antiAir,
     UnitType.engineer,
     UnitType.seaBee,
+    ..._orbital,
+  };
+  static const _orbital = {
+    UnitType.scoutSatellite,
+    UnitType.armedSatellite,
+    UnitType.shortMissile,
+    UnitType.longMissile,
+    UnitType.shortNuke,
+    UnitType.longNuke,
+  };
+  static const _troopsAndGuns = {
+    UnitType.army,
+    UnitType.tank,
+    UnitType.lightArtillery,
+    UnitType.heavyArtillery,
+    UnitType.antiAir,
+    UnitType.engineer,
+    UnitType.seaBee,
   };
 
   /// Fights from a distance and in trenches, and units learn from them.
   /// With all options.
   static const fullExpert = RuleSet(
-    id: '$_expertId+airborne+deepSea+building',
+    id: '$_expertId+airborne+deepSea+building+missiles+nukes',
     citySight: 2,
     usesGround: true,
     citiesDiffer: true,
@@ -1051,6 +1138,8 @@ class RuleSet {
         hp: 1,
         damage: 1,
         sight: 2,
+        orbitSight: 4,
+        launches: true,
         hosts: {
           ..._cargo,
           UnitType.truck,
@@ -1070,7 +1159,7 @@ class RuleSet {
         sight: 2,
         repairsShips: true,
         hosts: {
-          ..._cargo,
+          ..._troopsAndGuns,
           UnitType.truck,
           UnitType.patrolBoat,
           UnitType.destroyer,
@@ -1091,7 +1180,7 @@ class RuleSet {
         damage: 1,
         sight: 2,
         shields: true,
-        hosts: {..._cargo, UnitType.truck},
+        hosts: {..._troopsAndGuns, UnitType.truck},
         capacity: 999,
       ),
       UnitType.seaBee: UnitStats(
@@ -1181,6 +1270,71 @@ class RuleSet {
         fireDamage: 1,
         firesAt: _guns,
         shellsCities: true,
+      ),
+      UnitType.scoutSatellite: UnitStats(
+        domain: Domain.orbit,
+        buildTime: 60,
+        speed: 2,
+        hp: 1,
+        damage: 1,
+        sight: 5,
+        orbitSight: 5,
+        assaults: false,
+      ),
+      UnitType.armedSatellite: UnitStats(
+        domain: Domain.orbit,
+        buildTime: 78,
+        speed: 2,
+        hp: 1,
+        damage: 1,
+        sight: 5,
+        orbitSight: 5,
+        fireRange: 3,
+        fireDamage: 1,
+        firesAt: {Domain.orbit},
+        firesBack: true,
+      ),
+      UnitType.shortMissile: UnitStats(
+        domain: Domain.orbit,
+        buildTime: 16,
+        speed: 3,
+        hp: 1,
+        damage: 1,
+        sight: 0,
+        fuel: 3,
+        explodes: true,
+      ),
+      UnitType.longMissile: UnitStats(
+        domain: Domain.orbit,
+        buildTime: 24,
+        speed: 4,
+        hp: 1,
+        damage: 1,
+        sight: 0,
+        fuel: 4,
+        explodes: true,
+      ),
+      UnitType.shortNuke: UnitStats(
+        domain: Domain.orbit,
+        buildTime: 78,
+        speed: 3,
+        hp: 1,
+        damage: 1,
+        sight: 0,
+        fuel: 3,
+        explodes: true,
+        nuclear: true,
+      ),
+      UnitType.longNuke: UnitStats(
+        domain: Domain.orbit,
+        buildTime: 120,
+        speed: 4,
+        hp: 1,
+        damage: 1,
+        sight: 0,
+        fuel: 4,
+        explodes: true,
+        nuclear: true,
       ),
     },
   );

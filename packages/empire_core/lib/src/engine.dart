@@ -125,6 +125,7 @@ class _Engine {
         final u = _ownUnit(player, unit);
         _checkPos(to);
         if (u.isDugIn) _reject(Violation.dugIn);
+        if (_isOrbital(u)) return _moveInOrbit(u, to);
         final towed = rules[u.type].towed;
         if (towed ? u.fired : u.movesLeft < 1) {
           _reject(Violation.noMovesLeft);
@@ -142,6 +143,17 @@ class _Engine {
         // A gun without wheels would wait forever.
         if (rules[u.type].towed &&
             (order is GoTo || order is Patrol || order is Explore)) {
+          _reject(Violation.invalidTarget);
+        }
+        if (_isOrbital(u) &&
+            switch (order) {
+              null || Sentry() => false,
+              GoTo() => u.flight != Flight.orbit,
+              // Missiles see nothing and do not come back.
+              Patrol() ||
+              Explore() => u.flight != Flight.orbit || rules[u.type].explodes,
+              _ => true,
+            }) {
           _reject(Violation.invalidTarget);
         }
         switch (order) {
@@ -205,6 +217,13 @@ class _Engine {
         u
           ..host = inCity ? null : base!.id
           ..stays = true;
+      case Launch(:final unit):
+        _launch(_ownUnit(player, unit));
+      case Reenter(:final unit):
+        _reenter(_ownUnit(player, unit));
+      case Detonate(:final unit, :final at):
+        _checkPos(at);
+        _strike(_ownUnit(player, unit), at);
       case RazeRoad(:final unit):
         _razeRoad(_ownUnit(player, unit));
       case ChangeDepth(:final unit, :final to):
@@ -502,8 +521,153 @@ class _Engine {
     return !rules.canLandOn(host.type, s.terrain[u.pos], s.groundAt(u.pos));
   }
 
+  // --------------------------------------------------- Satellites and missiles
+
+  bool _isOrbital(Unit u) => rules[u.type].domain == Domain.orbit;
+
+  void _launch(Unit u) {
+    if (!_isOrbital(u) || u.flight != null) _reject(Violation.invalidTarget);
+    final host = s.units[u.host];
+    if (host == null
+        ? !s.cities.containsKey(u.pos)
+        : !rules[host.type].launches) {
+      _reject(Violation.notInCity);
+    }
+    if (u.movesLeft < 1) _reject(Violation.noMovesLeft);
+    if (s.skyAt(u.pos) != null) _reject(Violation.occupied);
+    u
+      ..host = null
+      ..order = null
+      ..flight = Flight.orbit
+      ..fuel = rules[u.type].fuel
+      ..movesLeft -= 1;
+    _answer(u);
+    look();
+  }
+
+  void _moveInOrbit(Unit u, int to) {
+    if (u.flight != Flight.orbit) _reject(Violation.impassable);
+    if (u.movesLeft < 1) _reject(Violation.noMovesLeft);
+    if (s.grid.distance(u.pos, to) != 1) _reject(Violation.notAdjacent);
+    u.order = null;
+    _step(u, to);
+  }
+
+  /// One step in orbit. Whoever is on the ground or in the air does not matter.
+  void _stepInOrbit(Unit u, int to) {
+    final other = s.skyAt(to);
+    if (other != null && other.owner != u.owner) {
+      return _attackUnit(u, other);
+    }
+    if (other != null) _reject(Violation.occupied);
+    u.movesLeft--;
+    _relocate(u, to, null);
+    _answer(u);
+    look();
+  }
+
+  void _reenter(Unit u) {
+    if (!rules[u.type].explodes || u.flight != Flight.orbit) {
+      _reject(Violation.invalidTarget);
+    }
+    if (u.movesLeft < 1) _reject(Violation.noMovesLeft);
+    u
+      ..flight = Flight.reentry
+      ..order = null
+      ..movesLeft = 0
+      // This turn and the next one.
+      ..fuel = 2;
+    _answer(u);
+    look();
+  }
+
+  /// Flies to [at] while others may fire, and strikes there.
+  void _strike(Unit u, int at) {
+    final stats = rules[u.type], me = s.players[u.owner];
+    if (u.flight != Flight.reentry) _reject(Violation.invalidTarget);
+    if (u.movesLeft < 1) _reject(Violation.noMovesLeft);
+    if (s.grid.distance(u.pos, at) > u.movesLeft) {
+      _reject(Violation.outOfRange);
+    }
+    if (s.unitsAt(at).any((o) => o.owner == u.owner) ||
+        me.knownCities[at] == u.owner) {
+      _reject(Violation.invalidTarget);
+    }
+    // Nothing is gained by bombs on a city without an owner.
+    if (!stats.nuclear &&
+        me.knownCities.containsKey(at) &&
+        me.knownCities[at] == null) {
+      _reject(Violation.cannotAttack);
+    }
+    while (u.pos != at) {
+      final next = s.grid
+          .neighbors(u.pos)
+          .reduce(
+            (a, b) => s.grid.distance(a, at) <= s.grid.distance(b, at) ? a : b,
+          );
+      u.movesLeft--;
+      _relocate(u, next, null);
+      _answer(u);
+      if (!s.units.containsKey(u.id)) return look();
+    }
+    s.units.remove(u.id);
+    final city = s.cities[at];
+    if (stats.nuclear) {
+      _nuke(u, at);
+    } else if (city != null && city.owner != null && city.owner != u.owner) {
+      _shellCity(u, city);
+    } else {
+      _shell(u, at);
+    }
+    look();
+  }
+
+  void _nuke(Unit missile, int at) {
+    final city = s.cities[at];
+    final worked = s.rng.chance(rules.nukeChanceFor(_combat(missile)));
+    final victims = worked ? s.unitsAt(at).toList() : const <Unit>[];
+    final hadCity = worked && city != null;
+    _tellAll(
+      NuclearStrike(
+        pos: at,
+        owner: missile.owner,
+        worked: worked,
+        hadCity: hadCity,
+        cityOwner: hadCity ? city.owner : null,
+        units: worked
+            ? s.units.values
+                  .where((u) => u.pos == at && u.flight == null)
+                  .length
+            : 0,
+      ),
+    );
+    if (!worked) return;
+    for (final u in victims) {
+      _lose(u, LossReason.nuked);
+    }
+    if (hadCity) {
+      s.ruins[at] = s.allCities.indexOf(at);
+      s.cities.remove(at);
+      for (final c in s.cities.values) {
+        if (c.airRoute == at) c.airRoute = null;
+        if (c.rallyPoint == at) c.rallyPoint = null;
+      }
+    }
+    s.ground = [...s.ground]..[at] = Ground.waste;
+    s.roads.remove(at);
+    s.mines.remove(at);
+    for (final p in s.players) {
+      p.knownCities.remove(at);
+      p.scouted.remove(at);
+      p.sightings.remove(at);
+      p.roads.remove(at);
+      p.mines.remove(at);
+    }
+  }
+
   /// One step to a neighbouring field, including attacks.
   void _step(Unit u, int to) {
+    if (u.flight != null) return _stepInOrbit(u, to);
     final city = s.cities[to];
     final dropped = _isDropped(u);
     if (city != null && city.owner != u.owner) {
@@ -572,7 +736,8 @@ class _Engine {
   }
 
   /// Whether [u] is in a city or on board.
-  bool _sheltered(Unit u) => u.host != null || s.cities.containsKey(u.pos);
+  bool _sheltered(Unit u) =>
+      u.host != null || u.flight == null && s.cities.containsKey(u.pos);
 
   void _tire(Unit u) {
     if (rules.tires && u.readiness > 0) u.readiness--;
@@ -583,11 +748,21 @@ class _Engine {
     if (stats.fireRange == 0) _reject(Violation.cannotAttack);
     if (_sheltered(u)) _reject(Violation.notInTheOpen);
     if (u.fired || u.movesLeft < s.speedOf(u)) _reject(Violation.noMovesLeft);
-    if (at == u.pos || s.unitsAt(at).any((o) => o.owner == u.owner)) {
-      _reject(Violation.invalidTarget);
-    }
     if (s.grid.distance(u.pos, at) > stats.fireRange) {
       _reject(Violation.outOfRange);
+    }
+    // Above the map it does not matter who or what is below.
+    if (_aimAbove(u, at) != null && me.sky.containsKey(at)) {
+      u
+        ..order = null
+        ..movesLeft = 0
+        ..fired = true;
+      _shell(u, at);
+      return look();
+    }
+    if (_isOrbital(u)) _reject(Violation.invalidTarget);
+    if (at == u.pos || s.unitsAt(at).any((o) => o.owner == u.owner)) {
+      _reject(Violation.invalidTarget);
     }
     final city = s.cities[at];
     // Whoever does not know the city must not learn of it by a refusal.
@@ -620,27 +795,53 @@ class _Engine {
     }
   }
 
-  /// Fires at the field [at] until a shot misses. Nobody shoots back.
+  /// The satellite or missile above [at] that [u] could hit.
+  Unit? _aimAbove(Unit u, int at) {
+    final other = s.skyAt(at);
+    return other != null &&
+            other.owner != u.owner &&
+            rules.canFireAtFlight(u.type, other.flight!)
+        ? other
+        : null;
+  }
+
+  /// Whether a missile coming down could hit [target].
+  bool _isInTheOpen(Unit missile, Unit target) =>
+      rules[missile.type].explodes && !rules[target.type].deep;
+
+  /// Fires at the field [at] until a shot misses. Nobody shoots back. Missiles
+  /// fight like that as well: it is over with the first miss.
   void _shell(Unit u, int at, {bool defensive = false}) {
-    final city = s.cities[at];
-    final aim = city != null
-        ? null
-        : s
-              .unitsAt(at)
-              .where(
-                (o) => o.owner != u.owner && rules.canFireAt(u.type, o.type),
-              )
-              .firstOrNull;
+    final city = s.cities[at], explodes = rules[u.type].explodes;
+    final above = explodes ? null : _aimAbove(u, at);
+    final below = city != null
+        ? const <Unit>[]
+        : [
+            for (final o in s.unitsAt(at))
+              if (o.owner != u.owner &&
+                  (rules.canFireAt(u.type, o.type) || _isInTheOpen(u, o)))
+                o,
+          ];
+    // Missiles hit whoever is on top.
+    final aim =
+        above ??
+        below
+            .where((o) => explodes && rules[o.type].domain == Domain.air)
+            .firstOrNull ??
+        below.firstOrNull;
     final target = aim == null ? null : _defenderOf(aim);
     // Shells also break up what is on the ground.
-    if (city == null && aim == null && s.rng.chance(rules.hitChance)) {
+    if (city == null &&
+        aim == null &&
+        !_isOrbitalFire(u) &&
+        s.rng.chance(rules.hitChance)) {
       if (s.mines.remove(at) == null) s.roads.remove(at);
     }
-    final noticed = target != null && s.sees(u.owner, at);
+    final noticed = target != null && s.spots(u.owner, target, at);
     var damage = 0;
     if (target != null) {
       final speed = s.speedOf(target);
-      final chance = rules.fireChanceFor(
+      final chance = (explodes ? rules.hitChanceFor : rules.fireChanceFor)(
         u.type,
         target.type,
         attack: _combat(u),
@@ -651,7 +852,7 @@ class _Engine {
       );
       final before = target.hp;
       while (target.hp > 0 && s.rng.chance(chance)) {
-        target.hp -= rules[u.type].fireDamage;
+        target.hp -= explodes ? rules[u.type].damage : rules[u.type].fireDamage;
       }
       if (target.hp < 0) target.hp = 0;
       damage = before - target.hp;
@@ -661,7 +862,9 @@ class _Engine {
     _tire(u);
     final from = u.pos;
     for (var p = 0; p < s.players.length; p++) {
-      final near = s.sees(p, at, near: true);
+      final near = target == null
+          ? s.sees(p, at, near: true)
+          : s.spots(p, target, at, near: true);
       if (p != u.owner && p != target?.owner && !near) continue;
       final knows =
           target != null &&
@@ -670,7 +873,7 @@ class _Engine {
         p,
         Shelled(
           pos: at,
-          from: p == u.owner || s.sees(p, from) ? from : null,
+          from: p == u.owner || s.spots(p, u, from) ? from : null,
           shooterOwner: u.owner,
           shooter: u.type,
           targetOwner: knows ? target.owner : null,
@@ -690,6 +893,8 @@ class _Engine {
     }
   }
 
+  bool _isOrbitalFire(Unit u) => _isOrbital(u) && !rules[u.type].explodes;
+
   /// Everyone who can fires at [u], which has just moved.
   void _answer(Unit u) {
     if (_sheltered(u) || !rules.types.any((t) => rules[t].firesBack)) return;
@@ -700,9 +905,13 @@ class _Engine {
           gun.owner == u.owner ||
           gun.fired ||
           _sheltered(gun) ||
-          !rules.canFireAt(gun.type, u.type) ||
+          !switch (u.flight) {
+            null => rules.canFireAt(gun.type, u.type),
+            final f => rules.canFireAtFlight(gun.type, f),
+          } ||
+          _isOrbital(gun) && gun.flight == null ||
           s.grid.distance(gun.pos, u.pos) > stats.fireRange ||
-          !s.sees(gun.owner, u.pos)) {
+          !s.spots(gun.owner, u, u.pos)) {
         continue;
       }
       gun.fired = true;
@@ -727,7 +936,10 @@ class _Engine {
   /// Takes everyone aboard who has nothing else to do.
   void _loadAll(Unit ship) {
     for (final u in s.unitsAt(ship.pos).toList()) {
-      if (u.order == null && !u.stays && s.canHost(ship, u)) u.host = ship.id;
+      // Missiles are of more use where they can take off.
+      if (u.order == null && !u.stays && !_isOrbital(u) && s.canHost(ship, u)) {
+        u.host = ship.id;
+      }
     }
   }
 
@@ -763,14 +975,16 @@ class _Engine {
 
   /// Whoever [u] meets at [pos]. Aircraft pass over submarines down there
   /// without noticing them.
-  Iterable<Unit> _met(Unit u, int pos) => s
-      .unitsAt(pos)
-      .where(
-        (o) =>
-            o.owner == u.owner ||
-            !rules[o.type].deep ||
-            rules[u.type].domain != Domain.air,
-      );
+  Iterable<Unit> _met(Unit u, int pos) => u.flight != null
+      ? [?s.skyAt(pos)]
+      : s
+            .unitsAt(pos)
+            .where(
+              (o) =>
+                  o.owner == u.owner ||
+                  !rules[o.type].deep ||
+                  rules[u.type].domain != Domain.air,
+            );
 
   /// Everybody on board, also inside of others there.
   Iterable<Unit> _aboard(Unit host) sync* {
@@ -784,7 +998,7 @@ class _Engine {
     final from = u.pos;
     final sawFrom = [
       for (var p = 0; p < s.players.length; p++)
-        p == u.owner || s.notices(p, u.type, from, near: true),
+        p == u.owner || s.spots(p, u, from, near: true),
     ];
     u
       ..pos = to
@@ -795,7 +1009,7 @@ class _Engine {
       c.pos = to;
     }
     for (var p = 0; p < s.players.length; p++) {
-      final seesTo = p == u.owner || s.notices(p, u.type, to, near: true);
+      final seesTo = p == u.owner || s.spots(p, u, to, near: true);
       if (!sawFrom[p] && !seesTo) continue;
       _tell(
         p,
@@ -864,6 +1078,9 @@ class _Engine {
       }
     }
     final won = att.hp > 0;
+    // Missiles do not survive a hit either.
+    final spent = won && rules[att.type].explodes;
+    if (spent) att.hp = 0;
     if (rules.tires) {
       final survivor = won ? att : def, beaten = won ? defHp : attHp;
       survivor.xp += beaten;
@@ -887,14 +1104,17 @@ class _Engine {
       survivorDamage: won ? attHp - att.hp : defHp - def.hp,
     );
     for (var p = 0; p < s.players.length; p++) {
-      if (p == att.owner || p == def.owner || s.sees(p, pos, near: true)) {
+      if (p == att.owner ||
+          p == def.owner ||
+          s.spots(p, def, pos, near: true)) {
         _tell(p, event);
         _forget(p, won ? def : att);
       }
     }
     _destroy(won ? def : att);
+    if (spent) _destroy(att);
     _dropExcess(won ? att : def);
-    if (won && _terrainAllows(att, pos) && s.unitsAt(pos).isEmpty) {
+    if (won && !spent && _terrainAllows(att, pos) && _met(att, pos).isEmpty) {
       _relocate(att, pos, null);
       _strikeMine(att);
       if (s.units.containsKey(att.id)) _answer(att);
@@ -993,6 +1213,7 @@ class _Engine {
     }
     city.progress = 0;
     if (rules[att.type].wrecksCities) _wreck(city, RuleSet.bombDamage);
+    if (rules[att.type].explodes) _wreck(city, RuleSet.missileDamage);
     return CityAttackResult.productionReset;
   }
 
@@ -1078,6 +1299,7 @@ class _Engine {
       if (u.order != null ||
           u.host != null ||
           u.stays ||
+          _isOrbital(u) ||
           s.grid.distance(u.pos, ship.pos) > 1 ||
           !s.canHost(ship, u)) {
         continue;
@@ -1192,6 +1414,7 @@ class _Engine {
       roads: me.roads,
       mines: me.mines,
       units: s.unitsOf(u.owner).toList(),
+      sky: me.sky.keys.toSet(),
     );
   }
 
@@ -1199,6 +1422,8 @@ class _Engine {
   bool _strandsAircraft(Unit u, int next) {
     final fuel = u.fuel;
     if (fuel == null) return false;
+    // The last move is for coming down.
+    if (_isOrbital(u)) return fuel == 1 && u.movesLeft == 1;
     final range = u.movesLeft + (fuel - 1) * rules[u.type].speed;
     int? home(int from) {
       int? best;
@@ -1232,6 +1457,7 @@ class _Engine {
         for (final u in s.units.values)
           if (u.owner != p &&
               u.host == null &&
+              u.flight == null &&
               !rules[u.type].deep &&
               vision[u.pos] >= (rules[u.type].stealth ? 3 : 1))
             u.pos: u,
@@ -1281,8 +1507,34 @@ class _Engine {
         _tell(p, EnemySighted(enemy.owner, enemy.type, pos));
         _haltNear(p, pos, HaltReason.enemySighted);
       }
+      if (rules.has(UnitType.scoutSatellite)) _watchSky(p);
       _scout(p);
       if (rules.builds) _survey(p, vision);
+    }
+  }
+
+  /// Notes the satellites and missiles in sight.
+  void _watchSky(int player) {
+    final me = s.players[player];
+    final before = {for (final e in me.sky.values) (e.unit, e.reentry)};
+    me.sky.clear();
+    for (final u in s.units.values) {
+      if (u.owner == player || u.flight == null || !s.spots(player, u, u.pos)) {
+        continue;
+      }
+      final reentry = u.flight == Flight.reentry;
+      me.sky[u.pos] = Sighting(
+        u.owner,
+        u.type,
+        s.turn,
+        unit: u.id,
+        reentry: reentry,
+      );
+      if (before.contains((u.id, reentry)) ||
+          !s.spots(player, u, u.pos, near: true)) {
+        continue;
+      }
+      _tell(player, EnemySighted(u.owner, u.type, u.pos));
     }
   }
 
@@ -1305,6 +1557,8 @@ class _Engine {
       if (u.order != null &&
           !u.isDugIn &&
           u.host == null &&
+          // From up there somebody is always in sight.
+          u.flight == null &&
           s.grid.distance(u.pos, pos) <= rules[u.type].sight) {
         _halt(u, reason);
       }
@@ -1362,7 +1616,8 @@ class _Engine {
 
   /// Whether an aircraft crashes unless it lands this turn.
   bool _falling(Unit u) =>
-      u.fuel == 1 && s.cities[u.pos]?.owner != u.owner && !s.isLanded(u);
+      u.fuel == 1 &&
+      (u.flight != null || s.cities[u.pos]?.owner != u.owner && !s.isLanded(u));
 
   /// Plays the turn of [player] without them if possible. Returns whether the
   /// next player is up.
@@ -1384,6 +1639,12 @@ class _Engine {
   }
 
   void _landOrBurnFuel(Unit u) {
+    if (_isOrbital(u)) {
+      if (u.flight == null) return;
+      u.fuel = u.fuel! - 1;
+      if (u.fuel! <= 0) _lose(u, LossReason.outOfFuel);
+      return;
+    }
     bool isBase(int pos) => s.cities[pos]?.owner == u.owner;
     if (u.host == null && !isBase(u.pos) && _met(u, u.pos).length > 1) {
       // Above an own unit: move aside to the nearest free field.
@@ -1519,7 +1780,9 @@ class _Engine {
       hp: stats.hp,
       movesLeft: stats.speed,
       fuel: stats.fuel,
-      order: to == null || stats.towed ? null : GoTo(to),
+      order: to == null || stats.towed || stats.domain == Domain.orbit
+          ? null
+          : GoTo(to),
     );
     c
       ..progress = 0
@@ -1561,6 +1824,7 @@ class _Engine {
     for (final p in s.players) {
       p.scouted.removeWhere((pos, _) => p.knownCities[pos] == player);
       p.sightings.removeWhere((_, e) => e.owner == player);
+      p.sky.removeWhere((_, e) => e.owner == player);
       p.knownCities.updateAll((_, owner) => owner == player ? null : owner);
     }
     _tellAll(PlayerEliminated(player));
