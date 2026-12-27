@@ -35,7 +35,8 @@ void main() {
         ),
       );
       final home = state.cities.values.firstWhere((c) => c.owner == 0)
-        ..production = UnitType.tank;
+        ..production = UnitType.tank
+        ..efficiency = 88;
       final field = state.grid
           .neighbors(home.pos)
           .firstWhere(
@@ -132,4 +133,83 @@ void main() {
       await tester.pump(const Duration(seconds: 10));
     });
   }
+
+  testWidgets('a city can rest and is not asked for again', (tester) async {
+    tester.view
+      ..physicalSize = const Size(320, 640)
+      ..devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+    final state = newGame(
+      const GameConfig(
+        seed: 12,
+        width: 30,
+        height: 24,
+        landPercent: 50,
+        rules: RuleSet.advanced,
+      ),
+    );
+    final home = state.cities.values.firstWhere((c) => c.owner == 0)
+      ..efficiency = 88;
+    for (var i = 0; i < 9; i++) {
+      state.units[1000 + 4 * i] = Unit(
+        id: 1000 + 4 * i,
+        owner: 0,
+        type: UnitType.army,
+        pos: home.pos,
+        hp: 1,
+        movesLeft: 1,
+        order: const Sentry(),
+      );
+    }
+    final store = SaveStore(MemoryStorage());
+    await store.save(
+      LocalSession.start(id: 'x', names: const ['Anna', 'Ben'], state: state),
+    );
+    await tester.pumpWidget(
+      EmpireApp(
+        store: store,
+        online: OnlineStore(MemoryStorage()),
+        locale: const Locale('de'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Anna, Ben'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Anna, Ben'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Zug beginnen'));
+    await tester.pumpAndSettle();
+    final c = tester.widget<MapView>(find.byType(MapView)).controller;
+    expect(c.openIssues, 1);
+    c.onOpenCity!(home.pos);
+    await tester.pumpAndSettle();
+    expect(find.text('Effizienz 88 %'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Ruhen'),
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byType(CitySheet),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    expect(find.textContaining('in 12 Zügen mit 100 %'), findsOneWidget);
+    await tester.tap(find.text('Ruhen'));
+    await tester.pumpAndSettle();
+    expect(c.view.ownCities[home.pos]!.resting, isTrue);
+    expect(c.openIssues, 0);
+    await tester.tap(find.byIcon(Icons.location_city));
+    await tester.pumpAndSettle();
+    expect(find.text('Ruht'), findsOneWidget);
+    expect(
+      find.text('9 Einheiten, versorgt bis 8 · Neues dauert 12 % länger'),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 10));
+  });
 }

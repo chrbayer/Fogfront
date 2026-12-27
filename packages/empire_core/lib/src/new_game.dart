@@ -79,7 +79,16 @@ GameState newGame(GameConfig config) {
       rules: config.rules,
       grid: grid,
       terrain: List.unmodifiable(terrain),
-      cities: {for (final pos in cities) pos: City(pos: pos)},
+      cities: config.rules.citiesDiffer
+          ? _differentCities(
+              grid,
+              terrain,
+              cities,
+              starts,
+              config.rules,
+              Rng(config.seed ^ 0xC171 + attempt),
+            )
+          : {for (final pos in cities) pos: City(pos: pos)},
       units: {},
       players: [
         for (var i = 0; i < config.players; i++)
@@ -120,6 +129,36 @@ GameState newGame(GameConfig config) {
     return state;
   }
   throw ArgumentError('No suitable map found for this configuration');
+}
+
+/// Cities with an efficiency from 80 to 110, one of three with a specialty.
+/// All players start with the same ordinary one.
+Map<int, City> _differentCities(
+  Grid grid,
+  List<Terrain> terrain,
+  List<int> cities,
+  List<int> starts,
+  RuleSet rules,
+  Rng rng,
+) {
+  final result = <int, City>{};
+  for (final pos in cities) {
+    final efficiency = 80 + rng.nextInt(31);
+    final types = [
+      for (final t in rules.buildable)
+        if (rules[t].domain != Domain.sea || _coastal(grid, terrain, pos)) t,
+    ];
+    final type = types[rng.nextInt(types.length)];
+    final special = rng.nextInt(3) == 0;
+    result[pos] = starts.contains(pos)
+        ? City(pos: pos)
+        : City(
+            pos: pos,
+            efficiency: efficiency,
+            specialty: special ? type : null,
+          );
+  }
+  return result;
 }
 
 /// Smoothed noise, cut so that the requested share is land. Integers only, so

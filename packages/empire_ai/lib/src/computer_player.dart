@@ -200,7 +200,12 @@ class ComputerPlayer {
     if (coastal && cities >= 4 && transports == 0) {
       return UnitType.transport;
     }
-    if (armies < land.need) return _troops(land, armies, tanks);
+    final best = _s.usesSpecialties ? city.specialty : null;
+    if (armies < land.need) {
+      if (best == UnitType.army) return UnitType.army;
+      if (best == UnitType.tank && land.foreignCities > 0) return best;
+      return _troops(land, armies, tanks);
+    }
     final fighters = count((t) => t == UnitType.fighter);
     if (_rules.has(UnitType.fighter) &&
         cities >= 2 &&
@@ -230,9 +235,14 @@ class ComputerPlayer {
       final warships = count(_isWarship);
       final plenty = _idle.length > 6 + cities;
       if (_s.warships && warships < cities ~/ (plenty ? 2 : 3)) {
+        if (best != null && _isWarship(best)) return best;
         final fleet = _s.fleet.where(_rules.has).toList();
         return fleet[warships % fleet.length];
       }
+    }
+    if (_s.crowd > 0 && _rules.citiesDiffer) {
+      final free = _v.units.length + _v.unitsToSpare;
+      if (_v.units.length * 100 >= free * _s.crowd) return null;
     }
     final allArmies = count(_w.isTroop);
     return allArmies < 10 + 4 * cities ? UnitType.army : null;
@@ -596,7 +606,7 @@ class ComputerPlayer {
       u.type,
       u.hp,
       enemy.type,
-      attack: _v.efficiency.combat,
+      attack: _rules.strength(u.type, u.hp, _v.efficiency.combat),
       defense: _v.efficiencies[enemy.owner].combat,
       ground: _v.groundAt(pos),
     );

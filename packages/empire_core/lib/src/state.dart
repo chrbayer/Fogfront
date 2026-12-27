@@ -81,7 +81,12 @@ class Unit {
 }
 
 /// What a city built before its owner chose something else this turn.
-typedef FormerProduction = ({UnitType type, int progress, bool repeat});
+typedef FormerProduction = ({
+  UnitType type,
+  int progress,
+  bool repeat,
+  int drain,
+});
 
 /// A city. Its position is also its identity.
 class City {
@@ -94,6 +99,10 @@ class City {
     this.rallyPoint,
     this.airRoute,
     this.former,
+    this.efficiency = RuleSet.fullCity,
+    this.specialty,
+    this.drain = 100,
+    this.resting = false,
   });
 
   City.fromJson(Map<String, dynamic> j)
@@ -117,9 +126,18 @@ class City {
             type: UnitType.values.byName(type),
             progress: progress,
             repeat: repeat,
+            drain:
+                (j['former'] as Map<String, dynamic>)['drain'] as int? ?? 100,
           ),
         _ => null,
-      };
+      },
+      efficiency = j['efficiency'] as int? ?? RuleSet.fullCity,
+      specialty = switch (j['specialty']) {
+        null => null,
+        final t => UnitType.values.byName(t as String),
+      },
+      drain = j['drain'] as int? ?? 100,
+      resting = j['resting'] as bool? ?? false;
 
   final int pos;
 
@@ -140,16 +158,34 @@ class City {
   /// Restored if the owner returns to it before the turn ends.
   FormerProduction? former;
 
+  /// How well it builds in percent, always 100 in simple rules.
+  int efficiency;
+
+  /// The type it builds faster than all others.
+  final UnitType? specialty;
+
+  /// How much longer the current unit takes because there were too many when it
+  /// was begun, in percent. Becomes less if there are fewer.
+  int drain;
+
+  /// Whether it builds nothing on purpose, so that nobody has to be asked.
+  bool resting;
+
+  /// Whether it waits for a decision.
+  bool get isIdle => production == null && !resting;
+
   /// Whether [type] would follow a unit of the same type.
   bool repeats(UnitType type) =>
       type == production ? repeat : type == former?.type && former!.repeat;
 
   /// Turns until a unit of [type] is finished if the city builds it from now on.
-  /// [efficiency] is that of its owner in production.
+  /// [owner] is the efficiency of its owner in production, [drain] what counts
+  /// for units begun now.
   int turnsLeft(
     RuleSet rules,
     UnitType type, {
-    int efficiency = Efficiency.normal,
+    int owner = Efficiency.normal,
+    int drain = 100,
   }) {
     final done = type == production
         ? progress
@@ -159,7 +195,14 @@ class City {
     final time = rules.buildTime(
       type,
       repeat: repeats(type),
-      production: efficiency,
+      production: owner,
+      city: efficiency,
+      specialty: specialty,
+      drain: type == production
+          ? this.drain
+          : type == former?.type
+          ? former!.drain
+          : drain,
     );
     // Shorter times than when the city began may already have passed.
     return time > done ? time - done : 1;
@@ -174,6 +217,10 @@ class City {
     rallyPoint: rallyPoint,
     airRoute: airRoute,
     former: former,
+    efficiency: efficiency,
+    specialty: specialty,
+    drain: drain,
+    resting: resting,
   );
 
   Map<String, dynamic> toJson() => {
@@ -189,8 +236,32 @@ class City {
         'type': f.type.name,
         'progress': f.progress,
         'repeat': f.repeat,
+        if (f.drain != 100) 'drain': f.drain,
       },
+    if (efficiency != RuleSet.fullCity) 'efficiency': efficiency,
+    'specialty': ?specialty?.name,
+    if (drain != 100) 'drain': drain,
+    if (resting) 'resting': true,
   };
+}
+
+/// How many units the [cities] of a player can support, as if the one at
+/// [building] was building something.
+int freeUnitsOf(RuleSet rules, Iterable<City> cities, {int? building}) {
+  var busy = 0, resting = 0;
+  for (final c in cities) {
+    c.production != null || c.pos == building ? busy++ : resting++;
+  }
+  return rules.freeUnits(building: busy, resting: resting);
+}
+
+/// How long building takes with this many [units], in percent.
+int drainOf(RuleSet rules, int units, Iterable<City> cities, {int? building}) {
+  if (!rules.citiesDiffer) return 100;
+  final free = freeUnitsOf(rules, cities, building: building);
+  if (units <= free) return 100;
+  final drain = units * 100 ~/ free;
+  return drain > 300 ? 300 : drain;
 }
 
 /// The last thing a player knows about an enemy unit on a field.

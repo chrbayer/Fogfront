@@ -58,6 +58,7 @@ class CitySheet extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
           children: [
             Text(l.city, style: theme.textTheme.headlineSmall),
+            if (view.rules.citiesDiffer) Text(l.cityQuality(c).join(' · ')),
             if (units.isNotEmpty) ...[
               const SizedBox(height: 12),
               Text(l.unitsHere, style: theme.textTheme.titleMedium),
@@ -102,14 +103,11 @@ class CitySheet extends StatelessWidget {
                 ),
               ],
             ),
+            if (view.rules.citiesDiffer && view.drain > 100)
+              Text(l.unitLimit(view)),
             if (c.progress > 0 && view.isMyTurn) Text(l.progressWarning),
             for (final type in view.rules.buildable)
-              if (c.turnsLeft(
-                    view.rules,
-                    type,
-                    efficiency: view.efficiency.production,
-                  )
-                  case final left
+              if (view.turnsLeft(c, type) case final left
                   when coastal || view.rules[type].domain != Domain.sea)
                 ListTile(
                   contentPadding: const EdgeInsets.symmetric(horizontal: 8),
@@ -117,7 +115,14 @@ class CitySheet extends StatelessWidget {
                   title: Text(l.unitName(type)),
                   // Explains the shorter time, which would otherwise look like
                   // a turn already spent.
-                  subtitle: c.repeats(type) ? Text(l.repeatBuild) : null,
+                  subtitle: c.repeats(type) || c.specialty == type
+                      ? Text(
+                          [
+                            if (c.specialty == type) l.specialty,
+                            if (c.repeats(type)) l.repeatBuild,
+                          ].join(' · '),
+                        )
+                      : null,
                   selected: c.production == type,
                   trailing: Text(
                     c.production == type || c.former?.type == type
@@ -134,12 +139,25 @@ class CitySheet extends StatelessWidget {
                 ),
             ListTile(
               contentPadding: const EdgeInsets.symmetric(horizontal: 8),
-              leading: const SizedBox.square(
+              leading: SizedBox.square(
                 dimension: 36,
-                child: Icon(Icons.block),
+                child: Icon(
+                  view.rules.citiesDiffer
+                      ? Icons.bedtime_outlined
+                      : Icons.block,
+                ),
               ),
-              title: Text(l.nothing),
-              selected: c.production == null,
+              title: Text(view.rules.citiesDiffer ? l.rest : l.nothing),
+              subtitle: view.rules.citiesDiffer
+                  ? Text(
+                      c.efficiency < RuleSet.fullCity
+                          ? l.restHint(RuleSet.fullCity - c.efficiency)
+                          : l.restMore(RuleSet.maxCity),
+                    )
+                  : null,
+              selected:
+                  c.production == null && !c.isIdle ||
+                  c.production == null && !view.rules.citiesDiffer,
               onTap: !view.isMyTurn
                   ? null
                   : () {

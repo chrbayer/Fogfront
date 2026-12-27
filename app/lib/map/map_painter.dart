@@ -142,7 +142,12 @@ class MapPainter extends CustomPainter {
       paintCity(canvas, colorOf(owner), rectOf(e.key), player: owner);
       if (t < 20) continue;
       if (own != null && own.production == null) {
-        _badge(canvas, rectOf(e.key).topLeft, '!', const Color(0xFFC62828));
+        _badge(
+          canvas,
+          rectOf(e.key).topLeft,
+          own.isIdle ? '!' : 'z',
+          own.isIdle ? const Color(0xFFC62828) : const Color(0xFF546E7A),
+        );
       }
       if (view.scouted[e.key]?.production case final type? when own == null) {
         final area = rectOf(e.key);

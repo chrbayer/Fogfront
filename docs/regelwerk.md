@@ -23,8 +23,14 @@ Dieses Dokument beschreibt den Satz, der in der App **Original** heißt. Daneben
 - Städte liegen auf Ebenen, und Gipfel versperren keiner Armee den Weg zu einer Stadt. Verteilung etwa: 3 % Gipfel, 8 % Gebirge, 13 % Hügel, 22 % Wald, 5 % Sumpf, 9 % Wüste, dazu Flüsse. [A]
 - **Panzer:** Bauzeit 12, Bewegung 2, Trefferpunkte 2, Schaden 1, Platzbedarf 2. 1 Bewegung auf Ebene, sonst 2; Sumpf, Gebirge und Gipfel gesperrt. Erobert Städte und wird dabei verbraucht; blieb er unbeschädigt, steht danach eine Armee in der Stadt. [H] Gegen eine Stadt wird wie sonst in Runden gekämpft, die Chance beträgt also 75 %. Reicht die Bewegung nicht mehr, wartet er bis zum nächsten Zug. Schiffe beschießen ihn wie eine Armee. [A]
 - **Jäger:** Bewegung 6, 3 Züge in der Luft. [H]
-- **Bomber:** Bauzeit 12, Bewegung 4, 6 Züge in der Luft, Schaden 2, passt nicht auf Träger, im Nachteil gegen Jäger. [H] Der Nachteil: Er trifft sie zu 33 %, sie ihn zu 67 %. [A] Städte bombardiert er bisher wie ein Jäger, die bleibenden Schäden folgen mit der Stadteffizienz.
+- **Bomber:** Bauzeit 12, Bewegung 4, 6 Züge in der Luft, Schaden 2, passt nicht auf Träger, im Nachteil gegen Jäger. [H] Der Nachteil: Er trifft sie zu 33 %, sie ihn zu 67 %. [A] Trifft er eine Stadt und keine Einheit darin, wird die Produktion zurückgeworfen und ihre Effizienz sinkt [H] um 10 Prozentpunkte, höchstens bis 20 %. [A]
 - **Fliegerhorst:** entsteht aus Armee oder Panzer, auf Ebene und Wüste, nicht in Städten. Trägt beliebig viele Jäger und Bomber, die dort tanken, und geht mit ihnen verloren. [H] Der Umbau braucht einen ganzen, ungenutzten Zug. [A]
+- **Stadteffizienz:** Die Bauzeit wird durch die Effizienz der Stadt geteilt. Ohne Produktion steigt sie um 1 % pro Zug, ab 103 % langsamer. Bei Eroberung verliert die Stadt ein Zehntel. [H] Startstädte haben 100 %, neutrale 80 bis 110 %. Ab 103 % geht es nur jeden vierten Zug weiter, höchstens bis 120 %. [A]
+- **Ruhen:** Wer eine Stadt bewusst auf Ruhen stellt, wird nicht mehr nach ihr gefragt. Sie meldet sich bei 100 % [H, dort frei wählbar] und bei 120 %. [A]
+- **Spezialisierung:** Manche Städte bauen eine Einheit schneller und alle anderen langsamer. [H] Das gilt für etwa jede dritte neutrale Stadt, mit 75 und 125 % der Bauzeit. Schiffe kommen nur an der Küste vor. [A]
+- **Produktionsbremse:** 2 Einheiten je bauender und 4 je anderer Stadt sind frei. Darüber dauert der Bau länger. Der Aufschlag gilt beim Baubeginn und sinkt, wenn es später weniger Einheiten sind, steigt aber nicht mehr. [H] Dazu sind 4 Einheiten immer frei, und der Aufschlag entspricht dem Verhältnis: ein Viertel zu viele Einheiten, ein Viertel mehr Bauzeit, höchstens das Dreifache. Alle Einheiten zählen gleich. [A]
+- **Beschädigte Einheiten:** Mit höchstens der Hälfte der Trefferpunkte kommen sie nur halb so weit und kämpfen schlechter. [H] Sie kämpfen mit drei Vierteln ihrer Kampfeffizienz. Es zählt der Zustand zu Beginn des Kampfes. [A]
+- Effizienz und Spezialisierung fremder Städte sieht man nicht, erst nach der Eroberung. [A]
 - Die Infanterie des Handbuchs heißt weiter Armee, denn die Werte sind dieselben. [A]
 
 ## Ziel und Ablauf
@@ -95,7 +101,7 @@ Bauzeiten gelten in Zügen.
 - Folgebauten desselben Typs dauern rund ein Sechstel kürzer. [H] Also 5, 10, 20, 20, 25, 30, 40 und 50 Züge in der Reihenfolge der Tabelle. [O]
 - Ein Wechsel des Typs verwirft den Fortschritt. Wer noch im selben Zug zurückwechselt, behält Fortschritt und Folgebau. [A]
 - Neue und eroberte Städte bauen nichts, bis der Besitzer etwas wählt. [A]
-- Nicht aktiv: Stadteffizienz, Spezialisierung, Produktionsbremse, Nachschub. [H]
+- Nicht aktiv: Nachschub. Stadteffizienz, Spezialisierung und Produktionsbremse gibt es nur in *Erweitert*. [H]
 
 ## Stapeln
 
@@ -172,7 +178,6 @@ Weitere Kandidaten:
 - Schiffsliste mit Namen, Ort und Schaden, Befehle für Gruppen (Amiga-Version)
 - weitere Siegbedingungen (Hauptstadt, Prozentsatz der Städte)
 - Geländearten mit Kampf- und Bewegungseffekten
-- Stadteffizienz und Produktionsbremse
 - Bomber, Artillerie
 - mehr als 4 Spieler
 - gleichzeitige Züge

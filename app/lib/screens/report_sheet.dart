@@ -22,7 +22,8 @@ ReportGroup groupOf(GameEvent event, int viewer) => switch (event) {
   PlayerEliminated() ||
   GameWon() ||
   TurnsSkipped() ||
-  TurnStarted() => ReportGroup.important,
+  TurnStarted() ||
+  CityRecovered() => ReportGroup.important,
   OrderHalted() => ReportGroup.halted,
   EnemySighted() || CityDiscovered() || UnitMoved() => ReportGroup.seen,
   UnitBuilt() => ReportGroup.built,

@@ -99,7 +99,8 @@ void main() {
     final tank = _put(s, 0, UnitType.tank, 2);
     expect(viewFor(s, 0).attackChance(tank, 3), 0.75);
     tank.hp = 1;
-    expect(viewFor(s, 0).attackChance(tank, 3), 0.5);
+    // Badly damaged, it also fights worse.
+    expect(viewFor(s, 0).attackChance(tank, 3), closeTo(0.43, 0.001));
   });
 
   test('a tank needs two places on a ship', () {
@@ -194,6 +195,194 @@ void main() {
     expect(hit(UnitType.bomber, UnitType.army), 50);
     expect(_rules[UnitType.fighter].range, 18);
     expect(_rules[UnitType.bomber].range, 24);
+  });
+
+  test('cities differ, but all players start alike', () {
+    var special = 0, all = 0;
+    for (var seed = 0; seed < 20; seed++) {
+      final s = newGame(GameConfig(seed: seed, players: 3, rules: _rules));
+      for (final c in s.cities.values) {
+        if (c.owner != null) {
+          expect((c.efficiency, c.specialty), (100, null));
+          continue;
+        }
+        all++;
+        expect(c.efficiency, inInclusiveRange(80, 110));
+        if (c.specialty case final type?) {
+          special++;
+          expect(_rules.buildable, contains(type));
+          if (_rules[type].domain == Domain.sea) {
+            expect(s.isCoastal(c.pos), isTrue);
+          }
+        }
+      }
+      // The same map as by simpler rules.
+      final plain = newGame(GameConfig(seed: seed, players: 3));
+      expect(s.terrain, plain.terrain);
+      expect(s.cities.keys, plain.cities.keys);
+      expect(plain.cities.values.every((c) => c.efficiency == 100), isTrue);
+    }
+    expect(special / all, closeTo(1 / 3, 0.06));
+  });
+
+  test('build times depend on the city and the number of units', () {
+    int time(
+      UnitType t, {
+      int city = 100,
+      UnitType? special,
+      int drain = 100,
+    }) => _rules.buildTime(
+      t,
+      repeat: false,
+      city: city,
+      specialty: special,
+      drain: drain,
+    );
+    expect(time(UnitType.tank), 12);
+    expect(time(UnitType.tank, city: 80), 15);
+    expect(time(UnitType.tank, city: 120), 10);
+    expect(time(UnitType.tank, special: UnitType.tank), 9);
+    expect(time(UnitType.tank, special: UnitType.army), 15);
+    expect(time(UnitType.tank, drain: 150), 18);
+    expect(time(UnitType.battleship, city: 20, drain: 300), 900);
+    // One city supports 4 + 2 units, or 4 + 4 while it rests.
+    var s = _draw('0####1');
+    for (var i = 0; i < 7; i++) {
+      _put(s, 0, UnitType.army, 0);
+    }
+    expect(viewFor(s, 0).unitsToSpare, 1);
+    expect(viewFor(s, 0).drain, 100);
+    s = _do(s, const SetProduction(0, UnitType.tank));
+    expect(viewFor(s, 0).unitsToSpare, -1);
+    expect(s.cities[0]!.drain, 116);
+    // It becomes less when there are fewer units, but never more again.
+    s = _do(s, Disband(s.unitsOf(0).first.id));
+    s = _do(s, const EndTurn());
+    s = _do(s, const EndTurn(), player: 1);
+    expect(s.cities[0]!.drain, 100);
+    for (var i = 0; i < 9; i++) {
+      _put(s, 0, UnitType.army, 0);
+    }
+    s = _do(s, const EndTurn());
+    s = _do(s, const EndTurn(), player: 1);
+    expect(s.cities[0]!.drain, 100);
+  });
+
+  test('the promised time is the time it takes', () {
+    for (final (efficiency, special, crowd) in [
+      (100, null, 0),
+      (83, UnitType.tank, 9),
+      (107, UnitType.army, 14),
+    ]) {
+      var s = _draw('0####1');
+      final old = s.cities[0]!;
+      s.cities[0] = City(
+        pos: 0,
+        owner: 0,
+        efficiency: efficiency,
+        specialty: special,
+        rallyPoint: old.rallyPoint,
+      );
+      for (var i = 0; i < crowd; i++) {
+        _put(s, 0, UnitType.army, 0);
+      }
+      final before = viewFor(s, 0);
+      final promised = before.turnsLeft(before.ownCities[0]!, UnitType.tank);
+      s = _do(s, const SetProduction(0, UnitType.tank));
+      final after = viewFor(s, 0);
+      expect(after.turnsLeft(after.ownCities[0]!, UnitType.tank), promised);
+      var turns = 0;
+      while (s.unitsOf(0).every((u) => u.type != UnitType.tank)) {
+        s = _do(s, const EndTurn());
+        if (s.currentPlayer == 1) s = _do(s, const EndTurn(), player: 1);
+        turns++;
+      }
+      expect(turns, promised);
+    }
+  });
+
+  test('a resting city recovers and asks again at 100 percent', () {
+    var s = _draw('0####1');
+    s.cities[0]!.efficiency = 97;
+    expect(s.cities[0]!.isIdle, isTrue);
+    s = _do(s, const SetProduction(0, null));
+    expect(s.cities[0]!.isIdle, isFalse);
+    final reports = <GameEvent>[];
+    void round() {
+      s = _do(s, const EndTurn());
+      final r = applyCommand(s, 1, const EndTurn()) as Applied;
+      reports.addAll(r.eventsFor(0).whereType<CityRecovered>());
+      s = r.state;
+    }
+
+    for (var i = 0; i < 2; i++) {
+      round();
+    }
+    expect((s.cities[0]!.efficiency, s.cities[0]!.isIdle), (99, false));
+    expect(reports, isEmpty);
+    round();
+    expect((s.cities[0]!.efficiency, s.cities[0]!.isIdle), (100, true));
+    final copy = GameEvent.fromJson(reports.single.toJson()) as CityRecovered;
+    expect((copy.city, copy.efficiency), (0, 100));
+    // It can go on, but only slowly and not forever.
+    s = _do(s, const SetProduction(0, null));
+    for (var i = 0; i < 100; i++) {
+      round();
+    }
+    expect(s.cities[0]!.efficiency, 120);
+    expect(reports, hasLength(2));
+    // While building, nothing gets better.
+    s = _do(s, const SetProduction(0, UnitType.army));
+    s.cities[0]!.efficiency = 50;
+    round();
+    expect(s.cities[0]!.efficiency, 50);
+  });
+
+  test('capturing and bombs damage cities, by simpler rules they do not', () {
+    var raids = 0;
+    for (var seed = 0; seed < 30; seed++) {
+      var s = _draw('0###1#1', seed: seed);
+      final bomber = _put(s, 0, UnitType.bomber, 3);
+      s = _do(s, MoveUnit(bomber.id, 4));
+      if (s.units.containsKey(bomber.id)) {
+        raids++;
+        expect(s.cities[4]!.efficiency, 90);
+      } else {
+        expect(s.cities[4]!.efficiency, 100);
+      }
+      s = _draw('0###1#1', seed: seed);
+      final fighter = _put(s, 0, UnitType.fighter, 3);
+      s = _do(s, MoveUnit(fighter.id, 4));
+      expect(s.cities[4]!.efficiency, 100);
+      s = _draw('0###1#1', seed: seed);
+      s.cities[4]!.efficiency = 80;
+      final army = _put(s, 0, UnitType.army, 3);
+      s = _do(s, MoveUnit(army.id, 4));
+      final city = s.cities[4]!;
+      expect(city.efficiency, city.owner == 0 ? 72 : 80);
+      expect(
+        viewFor(s, 0).ownCities[4]?.efficiency,
+        city.owner == 0 ? 72 : null,
+      );
+    }
+    expect(raids, inInclusiveRange(8, 22));
+    // Nothing of it leaks: the enemy only sees the owner.
+    final s = _draw('0####1');
+    s.cities[5]!.efficiency = 61;
+    expect(jsonEncode(viewFor(s, 0).toJson()), isNot(contains('61')));
+  });
+
+  test('a badly damaged tank is slow, but gets everywhere it could', () {
+    var s = _draw('0##f#1');
+    final tank = _put(s, 0, UnitType.tank, 2)..hp = 1;
+    s = _do(s, const EndTurn());
+    s = _do(s, const EndTurn(), player: 1);
+    expect(s.units[tank.id]!.movesLeft, 1);
+    s = _do(s, MoveUnit(tank.id, 3));
+    expect(s.units[tank.id]!.pos, 3);
+    expect(_rules.strength(UnitType.tank, 1, 50), 37);
+    expect(_rules.strength(UnitType.tank, 2, 50), 50);
+    expect(RuleSet.standard.strength(UnitType.cruiser, 1, 50), 50);
   });
 
   test('random games by the advanced rules survive saving', () {

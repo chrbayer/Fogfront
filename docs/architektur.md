@@ -62,6 +62,7 @@ viewFor(Zustand, Spieler) -> Spielersicht
 - Stufe *Sehr schwer* (seit 0.21.0) ist *Schwer* mit 60 statt 50 % Produktion und gewinnt damit 75 % (± 5, 200 Partien) gegen *Schwer*. Sie ist nur eine Vorgabe in den Formularen (`opponent.dart`); Spielstände und Server kennen sie nicht.
 - Mit bekannter Karte oder voller Sicht (`Sight`) gewinnt *Schwer* noch 54 % (± 4, je 300 Partien) gegen *Normal*, denn sein Vorsprung kommt vor allem vom Erkunden. Beide nutzen das Wissen von selbst: Partien sind rund 30 Züge kürzer. Rund 30 Änderungen brachten nichts, darunter frühere Transporter, Jäger zum Jagen, Alarm bei nahenden Transportern, Landen bei vielen freien Städten, Meiden sichtbarer Gegner, umkämpfte Städte zuerst.
 - In *Erweitert* bauen *Normal* und *Schwer* Panzer, wo Gegner auf derselben Landmasse sind, *Schwer* dazu Bomber. Noch nützt es ihnen nicht: 48 % (± 3, je 200 Partien) gegen sich selbst ohne beides. Baut die KI Panzer schon im Rennen um freie Städte, sind es 44 bis 47 %. Fliegerhorste baut sie nicht. Feinschliff in Etappe 5.
+- Mit der Produktionsbremse (40 Partien, *Schwer* gegen sich selbst): Bis Zug 50 greift sie kaum, ab Zug 100 bei gut der Hälfte der Spieler, im Schnitt dauert der Bau dann 20 bis 27 % länger. Die Partien werden dadurch nicht länger (etwa 215 bis 240 Züge). Städte ruhen zu lassen, sobald es 50 % zu viele Einheiten sind (`crowd`), bringt der KI weder Vor- noch Nachteil (49,5 % ± 3,0 in 220 Partien), sie tut es deshalb nicht. Auch Spezialisierungen beachtet sie noch nicht (`usesSpecialties`). Beides gehört zu Etappe 5.
 - Patrouillen benutzt keine Stufe.
 - Wie ausgewogen die Einheiten sind, steht in [balance.md](balance.md).
 - `packages/empire_ai/tool/arena.dart` lässt Stufen gegeneinander antreten, `tool/compare.dart` Varianten von *Schwer* auf mehreren Kernen und mit vertauschten Seiten.
@@ -151,6 +152,10 @@ Für einen neuen Satz sind nötig: Eintrag in `RuleSet.all`, Name und Texte in `
 ## Fracht
 
 Was eine Einheit trägt, steht in `UnitStats.hosts`, wie viel Platz jemand braucht in `weight`. Gezählt wird mit `loadOf`, nicht mit der Zahl der Einheiten. Ein Fliegerhorst ist eine Einheit mit Bewegung 0, die Flugzeuge trägt wie ein Träger; `BuildAirbase` macht ihn aus einer Armee oder einem Panzer mit derselben Kennung. In Städten baut man nur `RuleSet.buildable`.
+
+## Städte in *Erweitert*
+
+`RuleSet.citiesDiffer` schaltet Effizienz, Spezialisierung, Ruhen und Produktionsbremse gemeinsam ein. Alles fließt in `RuleSet.buildTime`. Die App fragt immer `PlayerView.turnsLeft`, das mit derselben Funktion `drainOf` rechnet wie die Engine. `City.isIdle` heißt, dass die Stadt auf eine Entscheidung wartet; `production == null` allein reicht dafür nicht, denn sie kann ruhen. Die Unterschiede werden mit eigenen Würfeln erzeugt, die Karte bleibt also dieselbe wie ohne.
 
 ## Gelände
 

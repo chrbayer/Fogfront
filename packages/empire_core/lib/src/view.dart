@@ -107,11 +107,26 @@ class PlayerView {
       unit.type,
       unit.hp,
       enemy.type,
-      attack: efficiency.combat,
+      attack: rules.strength(unit.type, unit.hp, efficiency.combat),
       defense: efficiencies[enemy.owner].combat,
       ground: groundAt(pos),
     );
   }
+
+  /// Turns until [city] has finished a unit of [type].
+  int turnsLeft(City city, UnitType type) => city.turnsLeft(
+    rules,
+    type,
+    owner: efficiency.production,
+    drain: drainOf(rules, units.length, ownCities.values, building: city.pos),
+  );
+
+  /// How much longer units begun now take because there are too many.
+  int get drain => drainOf(rules, units.length, ownCities.values);
+
+  /// How many more units are possible before building takes longer. Negative if
+  /// there are too many already.
+  int get unitsToSpare => freeUnitsOf(rules, ownCities.values) - units.length;
 
   late final RoutePlanner routes = RoutePlanner(
     rules: rules,

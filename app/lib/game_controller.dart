@@ -281,10 +281,7 @@ class GameController extends ChangeNotifier {
     await session.unlock();
     selectNext(focus: false);
     return selected?.pos ??
-        view.ownCities.values
-            .where((c) => c.production == null)
-            .firstOrNull
-            ?.pos ??
+        view.ownCities.values.where((c) => c.isIdle).firstOrNull?.pos ??
         _latestIncident() ??
         // Has arrived, but cannot move before the next turn.
         view.units.values
@@ -433,7 +430,7 @@ class GameController extends ChangeNotifier {
   }
 
   Iterable<City> get _idleCities =>
-      view.ownCities.values.where((c) => c.production == null);
+      view.ownCities.values.where((c) => c.isIdle);
 
   /// Units without an order and idle cities the player has not seen yet.
   int get openIssues =>

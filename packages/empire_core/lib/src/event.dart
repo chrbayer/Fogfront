@@ -37,6 +37,7 @@ sealed class GameEvent {
         optional('previousOwner'),
         CityAttackResult.values.byName(j['result'] as String),
       ),
+      'recovered' => CityRecovered(number('city'), number('efficiency')),
       'built' => UnitBuilt(number('unit'), type('type'), number('city')),
       'lost' => UnitLost(
         number('unit'),
@@ -59,6 +60,19 @@ sealed class GameEvent {
       final other => throw FormatException('Unknown event "$other"'),
     };
   }
+}
+
+/// A city of the player has rested long enough to be asked for again.
+class CityRecovered extends GameEvent {
+  const CityRecovered(this.city, this.efficiency);
+  final int city;
+  final int efficiency;
+  @override
+  Map<String, dynamic> toJson() => {
+    'event': 'recovered',
+    'city': city,
+    'efficiency': efficiency,
+  };
 }
 
 /// A unit moved. [from] or [to] is null if the player cannot see that field.

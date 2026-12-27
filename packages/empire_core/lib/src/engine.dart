@@ -205,14 +205,21 @@ class _Engine {
         }
         if (c.production != type) {
           if (c.production case final old? when c.progress > 0 || c.repeat) {
-            c.former = (type: old, progress: c.progress, repeat: c.repeat);
+            c.former = (
+              type: old,
+              progress: c.progress,
+              repeat: c.repeat,
+              drain: c.drain,
+            );
           }
           final back = type != null && type == c.former?.type ? c.former : null;
           c
             ..production = type
             ..progress = back?.progress ?? 0
-            ..repeat = back?.repeat ?? false;
+            ..repeat = back?.repeat ?? false
+            ..drain = type == null ? 100 : back?.drain ?? _drain(player);
         }
+        c.resting = type == null && rules.citiesDiffer;
       case SetRallyPoint(:final city, :final to):
         final c = _ownCity(player, city);
         if (to != null) {
@@ -416,7 +423,14 @@ class _Engine {
     }
   }
 
-  int _combat(Unit u) => s.players[u.owner].efficiency.combat;
+  int _combat(Unit u) =>
+      rules.strength(u.type, u.hp, s.players[u.owner].efficiency.combat);
+
+  int _drain(int player) => drainOf(
+    rules,
+    s.unitsOf(player).length,
+    s.cities.values.where((c) => c.owner == player),
+  );
 
   void _attackUnit(Unit att, Unit def) {
     if (!rules.canAttack(att.type, def.type)) {
@@ -493,9 +507,11 @@ class _Engine {
     var result = CityAttackResult.repelled;
     if (stats.capturesCities) {
       final whole = att.hp == stats.hp;
+      // Damage only counts from the next battle on.
+      final chance = rules.captureChanceFor(_combat(att));
       var won = false;
       while (!won && att.hp > 0) {
-        won = s.rng.chance(rules.captureChanceFor(_combat(att)));
+        won = s.rng.chance(chance);
         if (!won) att.hp--;
       }
       if (won) {
@@ -509,7 +525,13 @@ class _Engine {
           ..progress = 0
           ..repeat = false
           ..rallyPoint = null
-          ..airRoute = null;
+          ..airRoute = null
+          ..former = null
+          ..drain = 100
+          ..resting = false;
+        if (rules.citiesDiffer) {
+          _wreck(city, city.efficiency * (100 - RuleSet.capturedCity) ~/ 100);
+        }
         for (final c in s.cities.values) {
           if (c.airRoute == city.pos) c.airRoute = null;
         }
@@ -542,6 +564,7 @@ class _Engine {
       } else {
         result = CityAttackResult.productionReset;
         city.progress = 0;
+        if (stats.wrecksCities) _wreck(city, RuleSet.bombDamage);
       }
     } else {
       _destroy(att);
@@ -554,6 +577,11 @@ class _Engine {
       }
     }
     look();
+  }
+
+  void _wreck(City city, int loss) {
+    final left = city.efficiency - loss;
+    city.efficiency = left < RuleSet.minCity ? RuleSet.minCity : left;
   }
 
   /// [player] saw the end of [u] and need not look for it any more.
@@ -861,7 +889,7 @@ class _Engine {
   bool _canSkip(int player) {
     final me = s.players[player];
     if (me.news || me.skipped >= _maxSkipped) return false;
-    if (s.cities.values.any((c) => c.owner == player && c.production == null)) {
+    if (s.cities.values.any((c) => c.owner == player && c.isIdle)) {
       return false;
     }
     final units = s.unitsOf(player);
@@ -958,8 +986,10 @@ class _Engine {
     }
     // In the first round there was no time to build anything yet.
     if (s.turn > 1) {
+      // Before anything is finished, so the new units do not count yet.
+      final drain = _drain(player);
       for (final c in s.cities.values) {
-        if (c.owner == player) _produce(c, player);
+        if (c.owner == player) _produce(c, player, drain);
       }
     }
     look();
@@ -967,14 +997,34 @@ class _Engine {
     _runLoading(player);
   }
 
-  void _produce(City c, int player) {
+  /// A city without production recovers.
+  void _recover(City c, int player) {
+    if (!rules.citiesDiffer ||
+        c.efficiency >= RuleSet.maxCity ||
+        (c.efficiency >= RuleSet.slowRecovery && s.turn % 4 != 0)) {
+      return;
+    }
+    c.efficiency++;
+    // Time to think about it again.
+    if (c.resting &&
+        (c.efficiency == RuleSet.fullCity || c.efficiency == RuleSet.maxCity)) {
+      c.resting = false;
+      _tell(player, CityRecovered(c.pos, c.efficiency));
+    }
+  }
+
+  void _produce(City c, int player, int drain) {
     final type = c.production;
-    if (type == null) return;
+    if (type == null) return _recover(c, player);
+    if (drain < c.drain) c.drain = drain;
     c.progress++;
     final time = rules.buildTime(
       type,
       repeat: c.repeat,
       production: s.players[player].efficiency.production,
+      city: c.efficiency,
+      specialty: c.specialty,
+      drain: c.drain,
     );
     if (c.progress < time) return;
     final stats = rules[type];
@@ -996,7 +1046,8 @@ class _Engine {
     );
     c
       ..progress = 0
-      ..repeat = rules.fasterRepeats;
+      ..repeat = rules.fasterRepeats
+      ..drain = drain;
     _tell(player, UnitBuilt(id, type, c.pos));
   }
 
@@ -1025,7 +1076,10 @@ class _Engine {
         ..progress = 0
         ..repeat = false
         ..rallyPoint = null
-        ..airRoute = null;
+        ..airRoute = null
+        ..former = null
+        ..drain = 100
+        ..resting = false;
     }
     for (final p in s.players) {
       p.scouted.removeWhere((pos, _) => p.knownCities[pos] == player);

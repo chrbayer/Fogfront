@@ -60,6 +60,7 @@ class UnitStats {
     this.attacksLand = false,
     this.capturesCities = false,
     this.bombsCities = false,
+    this.wrecksCities = false,
     this.scoutsCities = false,
     this.wheels = false,
     this.weight = 1,
@@ -108,6 +109,9 @@ class UnitStats {
   final bool capturesCities;
   final bool bombsCities;
 
+  /// Whether its bombs do lasting damage to a city.
+  final bool wrecksCities;
+
   /// Whether it sees what a foreign city next to it builds.
   final bool scoutsCities;
 
@@ -135,6 +139,8 @@ class RuleSet {
     this.usesGround = false,
     this.coverHitChance = 33,
     this.clumsyHitChance = 33,
+    this.citiesDiffer = false,
+    this.damageWeakens = false,
     this.inProgress = false,
   });
 
@@ -169,6 +175,13 @@ class RuleSet {
   /// Chance of slow aircraft to hit a fighter, in percent.
   final int clumsyHitChance;
 
+  /// Whether cities differ in how fast they build, and too many units slow all
+  /// of them down.
+  final bool citiesDiffer;
+
+  /// Whether units that are half destroyed fight worse, and tanks drive slower.
+  final bool damageWeakens;
+
   /// Whether something is still missing. Such rules may change any time.
   final bool inProgress;
 
@@ -193,16 +206,45 @@ class RuleSet {
 
   /// Build time in turns; [repeat] if the city just built the same type.
   /// Twice the [production] efficiency halves it, rounded to whole turns.
+  /// [city] is the efficiency of the city and [drain] how much longer building
+  /// takes because of too many units, both in percent.
   int buildTime(
     UnitType type, {
     required bool repeat,
     int production = Efficiency.normal,
+    int city = 100,
+    UnitType? specialty,
+    int drain = 100,
   }) {
     final first = this[type].buildTime;
     // A sixth less, rounded up: 30 instead of 35 turns for a cruiser.
     final time = repeat && fasterRepeats ? (first * 5 + 5) ~/ 6 : first;
-    return _divide(time * Efficiency.normal, production);
+    final skill = specialty == null
+        ? 100
+        : (specialty == type ? specialtyTime : otherTime);
+    final turns = _divide(
+      time * Efficiency.normal * skill * drain,
+      production * city * 100,
+    );
+    return turns < 1 ? 1 : turns;
   }
+
+  /// Build time of the type a city specializes in and of all others, in percent.
+  static const specialtyTime = 75, otherTime = 125;
+
+  /// Efficiency of cities in percent. It recovers by one per turn without
+  /// production until [slowRecovery], then only every fourth turn.
+  static const minCity = 20, fullCity = 100, slowRecovery = 103, maxCity = 120;
+
+  /// What a bomb takes from the efficiency of a city.
+  static const bombDamage = 10;
+
+  /// What is left of the efficiency of a city when it is captured, in percent.
+  static const capturedCity = 90;
+
+  /// Units a player can have before building takes longer.
+  int freeUnits({required int building, required int resting}) =>
+      4 + 2 * building + 4 * resting;
 
   /// Rounds to the nearest whole number.
   static int _divide(int a, int b) => (2 * a + b) ~/ (2 * b);
@@ -224,8 +266,15 @@ class RuleSet {
   /// Moves per turn. Ships that are half destroyed only make one.
   int speed(UnitType type, int hp) {
     final stats = this[type];
-    return stats.domain == Domain.sea && hp * 2 <= stats.hp ? 1 : stats.speed;
+    return (stats.domain == Domain.sea || damageWeakens) && hp * 2 <= stats.hp
+        ? 1
+        : stats.speed;
   }
+
+  /// What is left of the combat efficiency [combat] of its owner for a unit
+  /// with [hp] hit points.
+  int strength(UnitType type, int hp, int combat) =>
+      damageWeakens && hp * 2 <= this[type].hp ? combat * 3 ~/ 4 : combat;
 
   bool canAttack(UnitType attacker, UnitType defender) =>
       switch (this[attacker].domain) {
@@ -298,7 +347,7 @@ class RuleSet {
   /// Chance from 0 to 1 that [type] with [hp] takes a city. It goes on until
   /// it has hit once or is destroyed.
   double winCityChance(UnitType type, int hp, int combat) {
-    final miss = 1 - captureChanceFor(combat) / 100;
+    final miss = 1 - captureChanceFor(strength(type, hp, combat)) / 100;
     var lost = 1.0;
     for (var i = 0; i < hp; i++) {
       lost *= miss;
@@ -428,11 +477,13 @@ class RuleSet {
     },
   );
 
-  /// Land is no longer all alike, and there are tanks, bombers and air bases.
-  /// Cities of different quality will follow.
+  /// Land is no longer all alike, nor are cities, and there are tanks, bombers
+  /// and air bases.
   static const advanced = RuleSet(
     id: 'advanced-0',
     usesGround: true,
+    citiesDiffer: true,
+    damageWeakens: true,
     inProgress: true,
     units: {
       UnitType.army: UnitStats(
@@ -476,6 +527,7 @@ class RuleSet {
         damage: 2,
         fuel: 6,
         bombsCities: true,
+        wrecksCities: true,
         scoutsCities: true,
       ),
       UnitType.airbase: UnitStats(

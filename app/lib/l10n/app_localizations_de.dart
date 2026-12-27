@@ -1081,7 +1081,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get airRouteHint =>
-      'Jäger, die hier gebaut werden oder landen, fliegen von selbst weiter. Wer bleiben soll, bekommt den Befehl „Wache“.';
+      'Flugzeuge, die hier gebaut werden oder landen, fliegen von selbst weiter. Wer bleiben soll, bekommt den Befehl „Wache“.';
 
   @override
   String get setAirRoute => 'Flugroute setzen';
@@ -1583,7 +1583,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get rulesAdvancedHint =>
-      'In Arbeit: Gelände, Panzer, Bomber und Fliegerhorste sind da. Unterschiedlich gute Städte folgen, und Regeln können sich noch ändern.';
+      'In Arbeit: Gelände, unterschiedlich gute Städte, Panzer, Bomber und Fliegerhorste. Die Computergegner lernen noch, und Zahlen können sich noch ändern.';
 
   @override
   String get manualGround => 'Gelände';
@@ -1671,7 +1671,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get guideBomber =>
-      'Fliegt langsamer als ein Jäger, aber doppelt so lange. Trifft hart und ist damit auch für Schiffe gefährlich. Bombardiert feindliche Städte. Gegen Jäger zieht er den Kürzeren. Passt nicht auf Träger.';
+      'Fliegt langsamer als ein Jäger, aber doppelt so lange. Trifft hart und ist damit auch für Schiffe gefährlich. Senkt mit jedem Treffer die Effizienz feindlicher Städte. Gegen Jäger zieht er den Kürzeren. Passt nicht auf Träger.';
 
   @override
   String get guideAirbase =>
@@ -1703,4 +1703,67 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get manualAdvancedAir =>
       'Bomber fliegen langsamer, aber weiter als Jäger. Im Luftkampf treffen sie Jäger nur zu 33 %.\n\nEin Fliegerhorst gibt beiden einen Landeplatz fern deiner Städte. Wähle dazu eine Armee oder einen Panzer auf Ebene oder Wüste und tippe auf „Fliegerhorst bauen“. Das braucht den ganzen Zug der Einheit.';
+
+  @override
+  String get resting => 'Ruht';
+
+  @override
+  String get rest => 'Ruhen';
+
+  @override
+  String get specialty => 'Spezialität';
+
+  @override
+  String restHint(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Meldet sich in $n Zügen',
+      one: 'Meldet sich im nächsten Zug',
+    );
+    return 'Baut nichts und erholt sich. $_temp0 mit 100 %.';
+  }
+
+  @override
+  String restMore(int max) {
+    return 'Baut nichts und wird langsam noch besser, bis $max %.';
+  }
+
+  @override
+  String cityEfficiency(int percent) {
+    return 'Effizienz $percent %';
+  }
+
+  @override
+  String citySpecialty(String unit) {
+    return 'Spezialität: $unit';
+  }
+
+  @override
+  String unitsOfLimit(int units, int limit) {
+    return '$units Einheiten, versorgt bis $limit';
+  }
+
+  @override
+  String buildsSlower(int percent) {
+    return 'Neues dauert $percent % länger';
+  }
+
+  @override
+  String evRaidEfficiency(int loss) {
+    return 'Bomber: Produktion zurückgeworfen, Effizienz der Stadt um $loss Prozentpunkte gesenkt';
+  }
+
+  @override
+  String evRecovered(int percent) {
+    return 'Ausgeruht: Diese Stadt hat wieder $percent % Effizienz';
+  }
+
+  @override
+  String get manualAdvancedCities =>
+      'Nicht jede Stadt baut gleich gut. Bei 80 % Effizienz dauert alles ein Viertel länger, über 100 % geht es schneller. Beim Erobern verliert eine Stadt ein Zehntel, jeder Treffer eines Bombers kostet sie 10 Prozentpunkte.\n\nReparieren lässt sich das mit „Ruhen“: Die Stadt baut nichts und erholt sich um 1 % pro Zug, ab 103 % nur noch jeden vierten Zug, höchstens bis 120 %. Sie meldet sich von selbst, wenn sie bei 100 % ist. Das lohnt sich vor allem bei stark beschädigten Städten und wenn du ohnehin zu viele Einheiten hast.\n\nManche Städte haben eine Spezialität. Diese Einheit bauen sie um ein Viertel schneller, alle anderen um ein Viertel langsamer.\n\nZu viele Einheiten bremsen den Bau. Versorgt sind 4, dazu 2 für jede bauende und 4 für jede andere Stadt. Darüber dauert Neues entsprechend länger. Wie es steht, zeigt die Liste der Städte.';
+
+  @override
+  String get manualAdvancedDamage =>
+      'Wer die Hälfte seiner Trefferpunkte oder mehr verloren hat, kämpft schlechter und kommt nur noch 1 Feld weit.';
 }

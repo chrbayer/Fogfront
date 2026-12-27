@@ -123,7 +123,11 @@ class _ManualScreenState extends State<ManualScreen> {
             ArrowMark(5, 1, 4, 0),
           ],
         ),
-        [l.manualCitiesText, if (_rules.fasterRepeats) l.manualRepeat],
+        [
+          l.manualCitiesText,
+          if (_rules.fasterRepeats) l.manualRepeat,
+          if (_rules.citiesDiffer) l.manualAdvancedCities,
+        ],
       ),
       (
         Icons.route,
@@ -156,7 +160,7 @@ class _ManualScreenState extends State<ManualScreen> {
             LabelMark(5, 1, chance(UnitType.cruiser, UnitType.army)),
           ],
         ),
-        [l.manualFightsText],
+        [l.manualFightsText, if (_rules.damageWeakens) l.manualAdvancedDamage],
       ),
       (
         Icons.directions_boat_outlined,

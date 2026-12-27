@@ -60,10 +60,21 @@ extension GameTexts on AppLocalizations {
 
   /// How long [city] still needs for [type].
   String buildStatus(City city, UnitType type, PlayerView view) => [
-    turnsLeft(
-      city.turnsLeft(view.rules, type, efficiency: view.efficiency.production),
-    ),
+    turnsLeft(view.turnsLeft(city, type)),
     if (city.repeats(type)) repeatBuild,
+  ].join(' · ');
+
+  /// What is special about [city]: how well it builds, and what best.
+  List<String> cityQuality(City city) => [
+    cityEfficiency(city.efficiency),
+    if (city.specialty case final type?) citySpecialty(unitName(type)),
+  ];
+
+  /// How many units the player has and can support. Tells how much longer
+  /// building takes if there are too many.
+  String unitLimit(PlayerView view) => [
+    unitsOfLimit(view.units.length, view.units.length + view.unitsToSpare),
+    if (view.drain > 100) buildsSlower(view.drain - 100),
   ].join(' · ');
 
   /// What is known about the foreign city at [pos].
@@ -282,8 +293,13 @@ extension GameTexts on AppLocalizations {
           CityAttackResult.repelled =>
             mine ? evCityRepelled : evCityHeld(attacker),
           CityAttackResult.unitDestroyed => evRaidUnit,
-          CityAttackResult.productionReset => evRaidProduction,
+          CityAttackResult.productionReset =>
+            rules[event.attacker].wrecksCities && rules.citiesDiffer
+                ? evRaidEfficiency(RuleSet.bombDamage)
+                : evRaidProduction,
         };
+      case CityRecovered(:final efficiency):
+        return evRecovered(efficiency);
       case UnitBuilt(:final type):
         return evBuilt(unitName(type));
       case UnitLost(:final type, :final reason):
@@ -340,6 +356,7 @@ int? positionOf(GameEvent event) => switch (event) {
   Combat(:final pos) => pos,
   CityAttacked(:final city) => city,
   UnitBuilt(:final city) => city,
+  CityRecovered(:final city) => city,
   UnitLost(:final pos) => pos,
   OrderHalted(:final pos) => pos,
   EnemySighted(:final pos) => pos,

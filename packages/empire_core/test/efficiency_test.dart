@@ -47,7 +47,7 @@ void main() {
       final g = game('0##\n##1', [Efficiency(production: e)]);
       g.run(const SetProduction(0, UnitType.army));
       final city = g.state.cities[0]!;
-      final left = city.turnsLeft(r, UnitType.army, efficiency: e);
+      final left = city.turnsLeft(r, UnitType.army, owner: e);
       expect(left, e == 25 ? 12 : 3);
       var rounds = 0;
       while (g.state.units.isEmpty) {

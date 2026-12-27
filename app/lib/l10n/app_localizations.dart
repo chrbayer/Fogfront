@@ -1772,7 +1772,7 @@ abstract class AppLocalizations {
   /// No description provided for @airRouteHint.
   ///
   /// In en, this message translates to:
-  /// **'Fighters built or landing here fly on by themselves. Give the order “Sentry” to those that should stay.'**
+  /// **'Aircraft built or landing here fly on by themselves. Give the order “Sentry” to those that should stay.'**
   String get airRouteHint;
 
   /// No description provided for @setAirRoute.
@@ -2594,7 +2594,7 @@ abstract class AppLocalizations {
   /// No description provided for @rulesAdvancedHint.
   ///
   /// In en, this message translates to:
-  /// **'In progress: ground, tanks, bombers and air bases are there. Cities of different quality will follow, and rules may still change.'**
+  /// **'In progress: ground, cities of different quality, tanks, bombers and air bases. The computer players are still learning, and numbers may still change.'**
   String get rulesAdvancedHint;
 
   /// No description provided for @manualGround.
@@ -2732,7 +2732,7 @@ abstract class AppLocalizations {
   /// No description provided for @guideBomber.
   ///
   /// In en, this message translates to:
-  /// **'Slower than a fighter, but stays in the air twice as long. Hits hard, which makes it dangerous even for ships. Bombs enemy cities. Comes off worse against fighters. Does not fit on carriers.'**
+  /// **'Slower than a fighter, but stays in the air twice as long. Hits hard, which makes it dangerous even for ships. Every hit lowers the efficiency of enemy cities. Comes off worse against fighters. Does not fit on carriers.'**
   String get guideBomber;
 
   /// No description provided for @guideAirbase.
@@ -2788,6 +2788,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Bombers are slower than fighters but fly further. In the air they hit fighters with only 33%.\n\nAn air base gives both a place to land far away from your cities. Select an army or a tank on plains or in a desert and tap “Build air base”. It takes the whole turn of the unit.'**
   String get manualAdvancedAir;
+
+  /// No description provided for @resting.
+  ///
+  /// In en, this message translates to:
+  /// **'Resting'**
+  String get resting;
+
+  /// No description provided for @rest.
+  ///
+  /// In en, this message translates to:
+  /// **'Rest'**
+  String get rest;
+
+  /// No description provided for @specialty.
+  ///
+  /// In en, this message translates to:
+  /// **'Specialty'**
+  String get specialty;
+
+  /// No description provided for @restHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Builds nothing and recovers. Reports {n, plural, =1{next turn} other{in {n} turns}} at 100%.'**
+  String restHint(int n);
+
+  /// No description provided for @restMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Builds nothing and slowly gets even better, up to {max}%.'**
+  String restMore(int max);
+
+  /// No description provided for @cityEfficiency.
+  ///
+  /// In en, this message translates to:
+  /// **'Efficiency {percent}%'**
+  String cityEfficiency(int percent);
+
+  /// No description provided for @citySpecialty.
+  ///
+  /// In en, this message translates to:
+  /// **'Specialty: {unit}'**
+  String citySpecialty(String unit);
+
+  /// No description provided for @unitsOfLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'{units} units, supported up to {limit}'**
+  String unitsOfLimit(int units, int limit);
+
+  /// No description provided for @buildsSlower.
+  ///
+  /// In en, this message translates to:
+  /// **'New ones take {percent}% longer'**
+  String buildsSlower(int percent);
+
+  /// No description provided for @evRaidEfficiency.
+  ///
+  /// In en, this message translates to:
+  /// **'Bomber: production set back, efficiency of the city reduced by {loss} percentage points'**
+  String evRaidEfficiency(int loss);
+
+  /// No description provided for @evRecovered.
+  ///
+  /// In en, this message translates to:
+  /// **'Rested: this city is back at {percent}% efficiency'**
+  String evRecovered(int percent);
+
+  /// No description provided for @manualAdvancedCities.
+  ///
+  /// In en, this message translates to:
+  /// **'Not every city builds equally well. At 80% efficiency everything takes a quarter longer, above 100% it is faster. A captured city loses a tenth, and every hit by a bomber costs it 10 percentage points.\n\n“Rest” repairs that: the city builds nothing and recovers by 1% per turn, from 103% on only every fourth turn, up to 120% at most. It reports by itself when it reaches 100%. This pays off mostly for badly damaged cities, and when you have too many units anyway.\n\nSome cities have a specialty. They build that unit a quarter faster and all others a quarter slower.\n\nToo many units slow down building. You can support 4, plus 2 for every building city and 4 for every other one. Beyond that, new ones take longer accordingly. The list of cities shows where you stand.'**
+  String get manualAdvancedCities;
+
+  /// No description provided for @manualAdvancedDamage.
+  ///
+  /// In en, this message translates to:
+  /// **'Whoever has lost half of their hit points or more fights worse and only gets 1 field far.'**
+  String get manualAdvancedDamage;
 }
 
 class _AppLocalizationsDelegate

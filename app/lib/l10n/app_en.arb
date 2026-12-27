@@ -783,7 +783,7 @@
     }
   },
   "airRoute": "Air route",
-  "airRouteHint": "Fighters built or landing here fly on by themselves. Give the order “Sentry” to those that should stay.",
+  "airRouteHint": "Aircraft built or landing here fly on by themselves. Give the order “Sentry” to those that should stay.",
   "setAirRoute": "Set air route",
   "clearAirRoute": "Remove air route",
   "chooseAirRoute": "Tap one of your cities, at most {n} fields away.",
@@ -1037,7 +1037,7 @@
     }
   },
   "rulesAdvanced": "Advanced",
-  "rulesAdvancedHint": "In progress: ground, tanks, bombers and air bases are there. Cities of different quality will follow, and rules may still change.",
+  "rulesAdvancedHint": "In progress: ground, cities of different quality, tanks, bombers and air bases. The computer players are still learning, and numbers may still change.",
   "manualGround": "Ground",
   "manualGroundText": "Land is not alike everywhere. During a game, tap an empty field to see what applies there. If a unit is selected, touch and hold the field.\n\nCover counts for whoever is attacked. Cities always lie on plains.",
   "groundClear": "Plain",
@@ -1060,7 +1060,7 @@
   "guideArmyAdvanced": "Cheap and useful everywhere, only peaks are too steep. Captures cities and is always used up doing so. On plains and in deserts it can become an air base.",
   "guideFighterAdvanced": "Fast, but must land in a city, on a carrier or at an air base after 3 turns. Superior to bombers in the air. Bombs enemy cities and sees what they build from next to them.",
   "guideTank": "Twice as fast and tough as an army, but only on plains. Other ground takes it 2 moves, swamps and mountains are closed to it. Captures cities with 75% and is used up doing so. If it stays undamaged, an army remains in the city. Takes 2 places on a transport.",
-  "guideBomber": "Slower than a fighter, but stays in the air twice as long. Hits hard, which makes it dangerous even for ships. Bombs enemy cities. Comes off worse against fighters. Does not fit on carriers.",
+  "guideBomber": "Slower than a fighter, but stays in the air twice as long. Hits hard, which makes it dangerous even for ships. Every hit lowers the efficiency of enemy cities. Comes off worse against fighters. Does not fit on carriers.",
   "guideAirbase": "Made from an army or a tank, on plains or in deserts. Does not move. Any number of fighters and bombers land and refuel here. If it falls, they are lost with it.",
   "buildAirbase": "Build air base",
   "buildAirbaseQuestion": "The unit becomes a fixed place for fighters and bombers to land. This cannot be undone.",
@@ -1093,6 +1093,78 @@
   "@guestsOf": {
     "placeholders": {
       "n": {
+        "type": "int"
+      }
+    }
+  },
+  "resting": "Resting",
+  "rest": "Rest",
+  "specialty": "Specialty",
+  "restHint": "Builds nothing and recovers. Reports {n, plural, =1{next turn} other{in {n} turns}} at 100%.",
+  "restMore": "Builds nothing and slowly gets even better, up to {max}%.",
+  "cityEfficiency": "Efficiency {percent}%",
+  "citySpecialty": "Specialty: {unit}",
+  "unitsOfLimit": "{units} units, supported up to {limit}",
+  "buildsSlower": "New ones take {percent}% longer",
+  "evRaidEfficiency": "Bomber: production set back, efficiency of the city reduced by {loss} percentage points",
+  "evRecovered": "Rested: this city is back at {percent}% efficiency",
+  "manualAdvancedCities": "Not every city builds equally well. At 80% efficiency everything takes a quarter longer, above 100% it is faster. A captured city loses a tenth, and every hit by a bomber costs it 10 percentage points.\n\n“Rest” repairs that: the city builds nothing and recovers by 1% per turn, from 103% on only every fourth turn, up to 120% at most. It reports by itself when it reaches 100%. This pays off mostly for badly damaged cities, and when you have too many units anyway.\n\nSome cities have a specialty. They build that unit a quarter faster and all others a quarter slower.\n\nToo many units slow down building. You can support 4, plus 2 for every building city and 4 for every other one. Beyond that, new ones take longer accordingly. The list of cities shows where you stand.",
+  "manualAdvancedDamage": "Whoever has lost half of their hit points or more fights worse and only gets 1 field far.",
+  "@restHint": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "@restMore": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "@cityEfficiency": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "@citySpecialty": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "@unitsOfLimit": {
+    "placeholders": {
+      "units": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "@buildsSlower": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "@evRaidEfficiency": {
+    "placeholders": {
+      "loss": {
+        "type": "int"
+      }
+    }
+  },
+  "@evRecovered": {
+    "placeholders": {
+      "percent": {
         "type": "int"
       }
     }

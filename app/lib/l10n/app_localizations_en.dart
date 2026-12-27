@@ -1079,7 +1079,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get airRouteHint =>
-      'Fighters built or landing here fly on by themselves. Give the order “Sentry” to those that should stay.';
+      'Aircraft built or landing here fly on by themselves. Give the order “Sentry” to those that should stay.';
 
   @override
   String get setAirRoute => 'Set air route';
@@ -1579,7 +1579,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rulesAdvancedHint =>
-      'In progress: ground, tanks, bombers and air bases are there. Cities of different quality will follow, and rules may still change.';
+      'In progress: ground, cities of different quality, tanks, bombers and air bases. The computer players are still learning, and numbers may still change.';
 
   @override
   String get manualGround => 'Ground';
@@ -1667,7 +1667,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get guideBomber =>
-      'Slower than a fighter, but stays in the air twice as long. Hits hard, which makes it dangerous even for ships. Bombs enemy cities. Comes off worse against fighters. Does not fit on carriers.';
+      'Slower than a fighter, but stays in the air twice as long. Hits hard, which makes it dangerous even for ships. Every hit lowers the efficiency of enemy cities. Comes off worse against fighters. Does not fit on carriers.';
 
   @override
   String get guideAirbase =>
@@ -1699,4 +1699,67 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get manualAdvancedAir =>
       'Bombers are slower than fighters but fly further. In the air they hit fighters with only 33%.\n\nAn air base gives both a place to land far away from your cities. Select an army or a tank on plains or in a desert and tap “Build air base”. It takes the whole turn of the unit.';
+
+  @override
+  String get resting => 'Resting';
+
+  @override
+  String get rest => 'Rest';
+
+  @override
+  String get specialty => 'Specialty';
+
+  @override
+  String restHint(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'in $n turns',
+      one: 'next turn',
+    );
+    return 'Builds nothing and recovers. Reports $_temp0 at 100%.';
+  }
+
+  @override
+  String restMore(int max) {
+    return 'Builds nothing and slowly gets even better, up to $max%.';
+  }
+
+  @override
+  String cityEfficiency(int percent) {
+    return 'Efficiency $percent%';
+  }
+
+  @override
+  String citySpecialty(String unit) {
+    return 'Specialty: $unit';
+  }
+
+  @override
+  String unitsOfLimit(int units, int limit) {
+    return '$units units, supported up to $limit';
+  }
+
+  @override
+  String buildsSlower(int percent) {
+    return 'New ones take $percent% longer';
+  }
+
+  @override
+  String evRaidEfficiency(int loss) {
+    return 'Bomber: production set back, efficiency of the city reduced by $loss percentage points';
+  }
+
+  @override
+  String evRecovered(int percent) {
+    return 'Rested: this city is back at $percent% efficiency';
+  }
+
+  @override
+  String get manualAdvancedCities =>
+      'Not every city builds equally well. At 80% efficiency everything takes a quarter longer, above 100% it is faster. A captured city loses a tenth, and every hit by a bomber costs it 10 percentage points.\n\n“Rest” repairs that: the city builds nothing and recovers by 1% per turn, from 103% on only every fourth turn, up to 120% at most. It reports by itself when it reaches 100%. This pays off mostly for badly damaged cities, and when you have too many units anyway.\n\nSome cities have a specialty. They build that unit a quarter faster and all others a quarter slower.\n\nToo many units slow down building. You can support 4, plus 2 for every building city and 4 for every other one. Beyond that, new ones take longer accordingly. The list of cities shows where you stand.';
+
+  @override
+  String get manualAdvancedDamage =>
+      'Whoever has lost half of their hit points or more fights worse and only gets 1 field far.';
 }

@@ -56,6 +56,8 @@ Strategy _variant(String name) {
     airRoutes: !parts.contains('plain'),
     tankShare: number('tanks', _hard.tankShare),
     citiesPerBomber: number('bomber', _hard.citiesPerBomber),
+    crowd: number('crowd', _hard.crowd),
+    usesSpecialties: parts.contains('special') || _hard.usesSpecialties,
   );
 }
 

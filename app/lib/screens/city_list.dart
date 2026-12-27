@@ -22,17 +22,13 @@ class _CityListState extends State<CityList> {
   /// The cities chosen for a common order, null while a tap opens one.
   Set<int>? _chosen;
 
-  int _turnsLeft(PlayerView view, City c) => c.turnsLeft(
-    view.rules,
-    c.production!,
-    efficiency: view.efficiency.production,
-  );
+  int _turnsLeft(PlayerView view, City c) => view.turnsLeft(c, c.production!);
 
-  /// Idle cities always come first.
+  /// Cities waiting for a decision always come first, resting ones last.
   int _compare(PlayerView view, City a, City b) {
     if (a.production == null || b.production == null) {
-      final idle =
-          (a.production == null ? 0 : 1) - (b.production == null ? 0 : 1);
+      int rank(City c) => c.isIdle ? 0 : (c.resting ? 2 : 1);
+      final idle = rank(a) - rank(b);
       return idle != 0 ? idle : a.pos - b.pos;
     }
     final type = a.production!.index - b.production!.index;
@@ -52,7 +48,7 @@ class _CityListState extends State<CityList> {
     if (answer == null || !mounted) return;
     setState(() => _chosen = null);
     for (final c in cities) {
-      if (c.production == answer.$1) continue;
+      if (c.production == answer.$1 && !c.isIdle) continue;
       if (!await widget.controller.send(SetProduction(c.pos, answer.$1))) {
         return;
       }
@@ -79,6 +75,7 @@ class _CityListState extends State<CityList> {
             '${l.cities} (${cities.length})',
             style: Theme.of(context).textTheme.headlineSmall,
           ),
+          subtitle: view.rules.citiesDiffer ? Text(l.unitLimit(view)) : null,
         ),
         if (cities.length > 1)
           SingleChildScrollView(
@@ -159,11 +156,23 @@ class _CityListState extends State<CityList> {
   Widget _row(AppLocalizations l, PlayerView view, City c, Set<int>? chosen) {
     final type = c.production;
     final badge = type == null
-        ? const SizedBox.square(dimension: 36, child: Icon(Icons.error_outline))
+        ? SizedBox.square(
+            dimension: 36,
+            child: Icon(
+              c.isIdle ? Icons.error_outline : Icons.bedtime_outlined,
+            ),
+          )
         : UnitBadge(type, colorOf(view.player));
-    final title = Text(type == null ? l.nothing : l.unitName(type));
+    final title = Text(
+      type != null
+          ? l.unitName(type)
+          : c.resting
+          ? l.resting
+          : l.nothing,
+    );
     final details = [
       if (type != null) l.buildStatus(c, type, view),
+      if (view.rules.citiesDiffer) ...l.cityQuality(c),
       if (view.isCoastal(c.pos)) l.coastal,
     ];
     final subtitle = details.isEmpty ? null : Text(details.join(' · '));
@@ -223,11 +232,13 @@ class _ProductionDialog extends StatelessWidget {
             ),
         ListTile(
           contentPadding: const EdgeInsets.symmetric(horizontal: 24),
-          leading: const SizedBox.square(
+          leading: SizedBox.square(
             dimension: 36,
-            child: Icon(Icons.block),
+            child: Icon(
+              view.rules.citiesDiffer ? Icons.bedtime_outlined : Icons.block,
+            ),
           ),
-          title: Text(l.nothing),
+          title: Text(view.rules.citiesDiffer ? l.rest : l.nothing),
           onTap: () => Navigator.pop<(UnitType?,)>(context, (null,)),
         ),
       ],

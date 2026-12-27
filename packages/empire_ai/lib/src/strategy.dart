@@ -30,6 +30,8 @@ class Strategy {
     this.airRoutes = false,
     this.tankShare = 0,
     this.citiesPerBomber = 0,
+    this.crowd = 0,
+    this.usesSpecialties = false,
   });
 
   /// Lets units idle now and then.
@@ -84,6 +86,13 @@ class Strategy {
 
   /// How many cities it takes for one bomber each, 0 for no bombers.
   final int citiesPerBomber;
+
+  /// How many units, in percent of those that do not slow down building, it
+  /// takes until cities rest instead of building spare armies. 0 for never.
+  final int crowd;
+
+  /// Whether cities prefer what they build fastest.
+  final bool usesSpecialties;
 
   static const easy = Strategy(hesitates: true, warships: false);
   static const normal = Strategy(tankShare: 3);
