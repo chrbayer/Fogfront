@@ -221,10 +221,13 @@ void main() {
 
   test('computers play with every choice of options', () {
     for (var i = 0; i < 1 << RuleOption.values.length; i++) {
-      final rules = RuleSet.expertWith({
+      final wanted = {
         for (final o in RuleOption.values)
           if (i & 1 << o.index != 0) o,
-      });
+      };
+      final rules = RuleSet.expertWith(wanted);
+      // Nothing new if something is missing that it needs.
+      if (rules.options.length < wanted.length) continue;
       var refused = 0, applied = 0;
       var s = newGame(
         GameConfig(
@@ -519,6 +522,35 @@ void main() {
     expect(s.units[ship.id]!.host, isNotNull);
     s = alone(s, 40, (s) => s.units[ship.id]?.hp == s.rules[ship.type].hp);
     expect(s.units[ship.id]!.hp, s.rules[ship.type].hp);
+  });
+
+  test('a missile finds its way to a city and strikes', () {
+    var s = drawn(['0#....................1##']);
+    final city = s.grid.at(22, 0);
+    s.players[0].knownCities[city] = 1;
+    final missile = put(s, UnitType.longMissile, s.grid.at(0, 0));
+    s = alone(s, 10, (s) => !s.units.containsKey(missile.id));
+    // 22 fields are too many even for the long one, so nobody is wasted.
+    expect(s.units[missile.id]!.flight, isNull);
+    s = drawn(['0#...............1##....']);
+    s.players[0].knownCities[s.grid.at(17, 0)] = 1;
+    final long = put(s, UnitType.longMissile, s.grid.at(0, 0));
+    final short = put(s, UnitType.shortMissile, s.grid.at(0, 0));
+    s = alone(s, 10, (s) => !s.units.containsKey(long.id));
+    expect(s.units.containsKey(long.id), isFalse);
+    expect(s.turn, inInclusiveRange(4, 8));
+    expect(s.units[short.id]!.flight, isNull);
+  });
+
+  test('a scout satellite is launched and finds what is unknown', () {
+    var s = drawn(['0#....................1##']);
+    s.players[0].explored.fillRange(10, 25, 0);
+    s.players[0].knownCities.clear();
+    s.players[0].knownCities[0] = 0;
+    final sat = put(s, UnitType.scoutSatellite, 0);
+    s = alone(s, 15, (s) => s.players[0].knownCities.containsKey(22));
+    expect(s.players[0].knownCities.containsKey(22), isTrue);
+    expect(s.units[sat.id]!.flight, Flight.orbit);
   });
 
   test('computers use tanks and bombers without trouble', () {

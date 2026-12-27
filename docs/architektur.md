@@ -66,6 +66,7 @@ viewFor(Zustand, Spieler) -> Spielersicht
 - Die Produktionsbremse (40 Partien) greift bis Zug 50 kaum, ab Zug 100 bei gut der Hälfte der Spieler. Im Schnitt dauert der Bau dann 20 bis 27 % länger.
 - In *Experte* baut *Schwer* 2 leichte Geschütze je 12 Armeen, wo Gegner auf derselben Landmasse sind, eine Flugabwehr je 6 Städte, sobald Flugzeuge gesehen wurden, und eine schwere Artillerie neben feindlichen Städten. Kreuzer feuern, wenn das mehr bringt als ein Angriff, Armeen ohne Aufgabe graben sich ein. Stärker wird die KI dadurch nicht: 50,0 % (± 8,5, 72 Partien) gegen sich selbst ohne all das. Mehr Geschütze (`guns5`) und keine Flugabwehr (`flak0`, 50,8 % ± 3,1 in 120 Partien) ändern ebenso wenig.
 - *Schwer* baut in *Experte* einen Pionier je 6 Städte (`_engineer`): Minen um frontnahe Städte, Straßen durch schweres Gelände. Alle Stufen gehen um bekannte Minen herum. Dazu bis zu 2 Forts vor bedrohten Städten (`_fortSite`), in die eine Armee einzieht (`_garrison`), und je 12 Städte einen Hafen nahe am Gegner, den ein Seepionier baut (`_portSite`) und den beschädigte Schiffe ansteuern (`_toDock`). Die anderen Stufen bauen nichts davon, erobern und zerstören können sie alles.
+- Mit *Raketen* und *Atomwaffen* baut *Schwer* Satelliten, die reihum feindliche Städte ansehen (`_satellite`), und Raketen (`_orbital`). Gestartet wird erst, wenn ein lohnendes Ziel in Reichweite ist (`_strikeWorth`). Atomraketen meiden Städte, vor denen schon eigene Truppen stehen.
 - Patrouillen benutzt keine Stufe.
 - Wie ausgewogen die Einheiten sind, steht in [balance.md](balance.md).
 - `packages/empire_ai/tool/arena.dart` lässt Stufen gegeneinander antreten, `tool/compare.dart` Varianten von *Schwer* auf mehreren Kernen und mit vertauschten Seiten.
@@ -192,6 +193,16 @@ Nur in *Experte*. Optionen (`RuleOption`) sind Teil der Kennung, zum Beispiel `e
 - `GameState.roads` und `mines` sind die Wahrheit, `PlayerState.roads` und `mines` das Wissen eines Spielers. Nur dieses steht in der `PlayerView`. `_survey` gleicht es ab: Straßen in Sichtweite, Minen neben Pionieren.
 - Ob ein Schritt erlaubt ist, hängt bei Straßen auch vom Feld davor ab. Regelkern: `_costFor`. Wegsuche: der Parameter `link`. KI: `World._leadsTo`. Alle drei müssen dasselbe sagen.
 - Häfen und Forts sind Einheiten mit `isBuilding` wie der Fliegerhorst. `repairsShips` und `shields` machen den Unterschied.
+
+## Umlaufbahn, Raketen, Ödland
+
+- `Unit.flight` ist `orbit`, `reentry` oder null (am Boden). `unitsAt` liefert nur, wer nicht fliegt; `skyAt` die eine Einheit darüber. Wer Einheiten nach Feld sucht, muss an beides denken.
+- `GameState.spots` sagt, ob jemand eine Einheit bemerkt, und berücksichtigt die Ebene. `PlayerState.sky` enthält nur, was gerade zu sehen ist: Erinnerungen an Fliegendes wären sofort falsch.
+- Befehle: `Launch`, `Reenter`, `Detonate`. Der Einschlag benutzt `_shell` und `_shellCity` wie Artillerie, Atomraketen `_nuke` mit dem Ereignis `NuclearStrike`.
+- Zerstörte Städte verschwinden aus `cities`. `GameState.ruins` merkt sich ihren Platz in der Reihenfolge, damit der Rückblick (`allCities`) weiter stimmt; dort steht `Frame.gone` als Besitzer.
+- `GameState.ground` wird durch Ödland als ganze Liste ersetzt, nie verändert: Ansichten teilen sie sich.
+- `RuleOption.needs` nennt die Option, die eine andere voraussetzt. `expertWith` lässt sonst weg, was nicht geht, `byId` lehnt ab.
+- Gezeichnet wird über allem anderen und versetzt (`paintInSky`, `skyRect`). Ein zweiter Tipp auf ein Feld wählt die andere Ebene.
 
 ## Anleitung
 

@@ -173,3 +173,16 @@ Version 0.33.1. *Schwer* baut jetzt jedes zweite Kriegsschiff als U-Boot (vorher
 | 44 x 32, 25 % Land (Forts noch ohne Besatzung) | 47,5 % ± 3,0 | 180 |
 
 Mehr davon schadet: Häfen schon ab 8 Städten und U-Boote im strengen Wechsel mit Kreuzern 45 % ± 2,6. Je Partie entstehen im Schnitt 0,3 bis 0,8 U-Boote, 0,1 bis 0,2 Forts und auf Karten mit viel Meer 0,1 Häfen. Dass geschenkte U-Boote 73 % brachten, heißt also nicht, dass sich ihr Bau anstelle von Kreuzern lohnt.
+
+# Balance von *Experte*, Raketen und Atomwaffen
+
+Version 0.34.0. *Schwer* baut mit *Raketen* je 12 Städte einen Aufklärungssatelliten und hält je 8 Städte eine Rakete vorrätig, mit *Atomwaffen* je 12 Städte eine Atomrakete. Sieht sie feindliche Satelliten, kommt je 12 Städte ein bewaffneter dazu. Gegen dieselbe KI ohne all das, jeweils frische Karten:
+
+| Karte und Optionen | Siege | Partien |
+|---|---:|---:|
+| 44 x 32, 35 % Land, nur *Raketen* | 48,6 % ± 2,7 | 180 |
+| 44 x 32, 35 % Land, mit *Atomwaffen* | 48,1 % ± 2,1 | 180 |
+| dasselbe, mit bewaffneten Satelliten (gewählt) | 50,8 % ± 3,7 | 120 |
+| 40 x 28, 50 % Land, alle Optionen (gewählt) | 49,2 % ± 2,3 | 120 |
+
+Mehr davon schadet eher: eine Rakete je 3 Städte 43 % ± 9, eine Atomrakete je 8 Städte 43 % ± 7 (je 48 Partien). Je Partie entstehen im Schnitt 1 bis 1,5 Raketen und 0,1 Satelliten, Atomraketen nur ganz selten: 78 Züge Bauzeit sind auf Karten dieser Größe ein Drittel der Partie. Eine Rakete ist ihren Preis ungefähr wert: 50 % Chance auf 20 Punkte Effizienz und die laufende Produktion einer Stadt.

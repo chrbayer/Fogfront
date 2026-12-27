@@ -64,7 +64,10 @@ class World {
   /// Fields taken by own units, outside of cities.
   late final Set<int> occupied = {
     for (final u in view.units.values)
-      if (u.host == null && !view.knownCities.containsKey(u.pos)) u.pos,
+      if (u.host == null &&
+          u.flight == null &&
+          !view.knownCities.containsKey(u.pos))
+        u.pos,
   };
 
   /// Steps an army needs to the nearest foreign city, or -1.

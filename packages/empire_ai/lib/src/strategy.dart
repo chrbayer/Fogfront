@@ -49,6 +49,9 @@ class Strategy {
     this.roads = false,
     this.forts = 0,
     this.citiesPerPort = 0,
+    this.citiesPerSatellite = 0,
+    this.citiesPerMissile = 0,
+    this.citiesPerNuke = 0,
   });
 
   /// Lets units idle now and then.
@@ -166,6 +169,15 @@ class Strategy {
   /// the enemy, 0 for none.
   final int citiesPerPort;
 
+  /// How many cities it takes for one scout satellite each, 0 for none.
+  final int citiesPerSatellite;
+
+  /// How many cities it takes to have one missile each, 0 for none.
+  final int citiesPerMissile;
+
+  /// The same for nuclear ones.
+  final int citiesPerNuke;
+
   static const easy = Strategy(hesitates: true, warships: false);
   static const normal = Strategy(tankShare: 3, gunShare: 1);
   static const hard = Strategy(
@@ -198,5 +210,8 @@ class Strategy {
     roads: true,
     forts: 2,
     citiesPerPort: 12,
+    citiesPerSatellite: 12,
+    citiesPerMissile: 8,
+    citiesPerNuke: 12,
   );
 }

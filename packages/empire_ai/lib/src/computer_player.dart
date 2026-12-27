@@ -82,6 +82,7 @@ class ComputerPlayer {
           ((u) => u.type == UnitType.carrier, _carrier),
           ((u) => _isWarship(u.type), _warship),
           ((u) => _isAircraft(u.type) && !_isLift(u.type), _fighter),
+          ((u) => _rules[u.type].domain == Domain.orbit, _orbital),
         ]) {
       for (final u in view.units.values) {
         if (!group(u) || _done.contains(u.id)) continue;
@@ -115,6 +116,9 @@ class ComputerPlayer {
       BuildAirbase(:final unit) => unit,
       Fire(:final unit) => unit,
       ChangeDepth(:final unit) => unit,
+      Launch(:final unit) => unit,
+      Reenter(:final unit) => unit,
+      Detonate(:final unit) => unit,
       _ => null,
     };
     if (unit != null) _done.add(unit);
@@ -272,6 +276,10 @@ class ComputerPlayer {
         _v.knownCities.values.any((o) => o != null && o != _v.player)) {
       return UnitType.bomber;
     }
+    if (_rules.has(UnitType.scoutSatellite)) {
+      final wanted = _wantsOrbital(city, cities, count);
+      if (wanted != null) return wanted;
+    }
     if (_s.citiesPerLift > 0 &&
         _rules.has(UnitType.helicopter) &&
         _idle.length >= 2) {
@@ -386,6 +394,11 @@ class ComputerPlayer {
         share += next / hits;
       }
       consider(pos, share * _value(type));
+    }
+    for (final MapEntry(key: pos, value: enemy) in _v.sky.entries) {
+      if (_v.fireFields(u).contains(pos)) {
+        consider(pos, (_v.fireChance(u, pos) ?? 0) * _value(enemy.type));
+      }
     }
     if (_rules[u.type].shellsCities) {
       for (final pos in _v.knownCities.keys) {
@@ -1439,6 +1452,178 @@ class ComputerPlayer {
   }
 
   // ---------------------------------------------------------------- Fighters
+
+  // ---------------------------------------------------- Satellites, missiles
+
+  /// Every field a missile of this type can strike, from its city on.
+  int _range(UnitType type) =>
+      // The launch and coming down cost one move each.
+      _rules[type].speed * (_rules[type].fuel! + 1) - 2;
+
+  UnitType? _wantsOrbital(
+    City city,
+    int cities,
+    int Function(bool Function(UnitType)) count,
+  ) {
+    final enemies = _enemyCities.toList();
+    if (enemies.isEmpty) return null;
+    bool lacks(int perUnit, bool Function(UnitType) wanted) =>
+        perUnit > 0 && count(wanted) < cities ~/ perUnit;
+    if (lacks(_s.citiesPerSatellite, (t) => t == UnitType.scoutSatellite)) {
+      return UnitType.scoutSatellite;
+    }
+    // Somebody is looking down on us.
+    if (_v.sky.values.any((e) => !_rules[e.type].explodes) &&
+        lacks(_s.citiesPerSatellite, (t) => t == UnitType.armedSatellite)) {
+      return UnitType.armedSatellite;
+    }
+    final near = enemies
+        .map((c) => _grid.distance(city.pos, c))
+        .reduce((a, b) => a < b ? a : b);
+    for (final (perUnit, nuclear, short, long) in [
+      (_s.citiesPerNuke, true, UnitType.shortNuke, UnitType.longNuke),
+      (_s.citiesPerMissile, false, UnitType.shortMissile, UnitType.longMissile),
+    ]) {
+      if (!_rules.has(short) ||
+          !lacks(
+            perUnit,
+            (t) => _rules[t].explodes && _rules[t].nuclear == nuclear,
+          )) {
+        continue;
+      }
+      if (near <= _range(short)) return short;
+      if (near <= _range(long)) return long;
+    }
+    return null;
+  }
+
+  Iterable<int> get _enemyCities => _v.knownCities.entries
+      .where((c) => c.value != null && c.value != _v.player)
+      .map((c) => c.key);
+
+  /// What it brings on average if [u] strikes [pos].
+  double _strikeWorth(Unit u, int pos) {
+    final chance = _v.strikeChance(u, pos);
+    if (chance == null) return 0;
+    final enemy = _v.contacts.contains(pos) ? _v.sightings[pos] : null;
+    final isCity = _v.knownCities.containsKey(pos);
+    if (_rules[u.type].nuclear) {
+      if (isCity) {
+        if (_v.knownCities[pos] == null) return 0;
+        // Better a city that nobody else is about to capture.
+        final soon = _v.units.values.any(
+          (o) =>
+              _w.isTroop(o.type) &&
+              o.host == null &&
+              _grid.distance(o.pos, pos) <= 3,
+        );
+        return chance * (soon ? 60 : 200);
+      }
+      return enemy == null ? 0 : chance * _value(enemy.type);
+    }
+    if (isCity) {
+      final builds = _v.scouted[pos]?.production;
+      return chance *
+          (_s.wreckValue + (builds == null ? 6 : _value(builds) / 3));
+    }
+    if (enemy == null || _rules[enemy.type].deep) return 0;
+    var all = 1.0;
+    for (var hp = _rules[enemy.type].hp; hp > 0; hp--) {
+      all *= chance;
+    }
+    return all * _value(enemy.type);
+  }
+
+  /// The best place to strike among [fields].
+  int? _bestStrike(Unit u, Iterable<int> fields) {
+    int? best;
+    var worth = 0.0;
+    for (final pos in fields) {
+      // Not all of them at the same one.
+      final w = _strikeWorth(u, pos) / (1 + _claimed(u.id, (p) => p == pos));
+      if (w > worth) (best, worth) = (pos, w);
+    }
+    if (best != null) _claims[u.id] = best;
+    return best;
+  }
+
+  Command? _orbital(Unit u) {
+    final stats = _rules[u.type];
+    if (!stats.explodes) return _satellite(u);
+    if (u.flight == Flight.reentry) {
+      final to = _bestStrike(u, _v.strikeFields(u));
+      return to == null ? null : Detonate(u.id, to);
+    }
+    // How far it could still go before it has to come down, and strike then.
+    final flies = u.flight == null
+        ? _range(u.type)
+        : u.movesLeft + (u.fuel! - 1) * stats.speed - 1 + stats.speed;
+    final to = _bestStrike(u, [
+      for (final pos in {..._enemyCities, ..._v.contacts})
+        if (_grid.distance(u.pos, pos) <= flies) pos,
+    ]);
+    if (u.flight == null) {
+      return to != null && _v.canLaunch(u) ? Launch(u.id) : null;
+    }
+    for (final pos in _w.near[u.pos]) {
+      final enemy = _v.sky[pos];
+      // Satellites are worth more than most of what is below.
+      if (enemy != null && !stats.nuclear && _value(enemy.type) > 50) {
+        return MoveUnit(u.id, pos);
+      }
+    }
+    if (to == null || _grid.distance(u.pos, to) <= stats.speed) {
+      return Reenter(u.id);
+    }
+    return _drift(u, to) ?? Reenter(u.id);
+  }
+
+  /// One step through orbit towards [to], null if somebody is in the way.
+  Command? _drift(Unit u, int to) {
+    final here = _grid.distance(u.pos, to);
+    for (final pos in _w.near[u.pos]) {
+      if (_grid.distance(pos, to) < here &&
+          !_v.sky.containsKey(pos) &&
+          !_v.units.values.any((o) => o.flight != null && o.pos == pos)) {
+        return MoveUnit(u.id, pos);
+      }
+    }
+    return null;
+  }
+
+  /// Flies from one enemy city to the next, or to where nobody was before.
+  Command? _satellite(Unit u) {
+    if (u.flight == null) return _v.canLaunch(u) ? Launch(u.id) : null;
+    if (_v.canFire(u)) {
+      final shot = _bestShot(u);
+      if (shot != null) return Fire(u.id, shot.pos);
+    }
+    int? to;
+    var best = 1 << 20;
+    void consider(int pos, int detour) {
+      final d = _grid.distance(u.pos, pos) + detour;
+      if (d < best && _claimed(u.id, (p) => _grid.distance(p, pos) < 6) == 0) {
+        (to, best) = (pos, d);
+      }
+    }
+
+    if (_rules[u.type].fireRange > 0) {
+      for (final pos in _v.sky.keys) {
+        consider(pos, -20);
+      }
+    }
+    for (final pos in _enemyCities) {
+      if (!_v.visible.contains(pos)) consider(pos, 0);
+    }
+    if (to == null) {
+      for (var pos = 0; pos < _grid.size; pos++) {
+        if (_w.isUnknown(pos)) consider(pos, 0);
+      }
+    }
+    if (to == null) return null;
+    _claims[u.id] = to!;
+    return _drift(u, to!);
+  }
 
   Command? _fighter(Unit u) {
     final stats = _rules[u.type];

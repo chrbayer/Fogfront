@@ -40,8 +40,10 @@ Dieses Dokument beschreibt den Satz, der in der App **Original** heißt. Daneben
 - *Luftlandung*: Hubschrauber und Lufttransporter.
 - *Tiefsee*: tiefes Wasser, Tauchstufen, Patrouillenboote. Ohne sie sind U-Boote wie in *Erweitert* immer getaucht.
 - *Bauen*: Pioniere, Seepioniere, Straßen, Minen, Häfen und Forts.
+- *Raketen* (seit 0.34.0): Satelliten und Raketen.
+- *Atomwaffen* (seit 0.34.0): Atomraketen und Ödland. Braucht *Raketen* und ist anfangs aus.
 
-Partien von vor 0.33.0 behalten alle drei Optionen. Mit allen Optionen gelten die Regeln von *Erweitert*, dazu:
+Partien von vor 0.33.0 behalten *Luftlandung*, *Tiefsee* und *Bauen*. Mit allen Optionen gelten die Regeln von *Erweitert*, dazu:
 
 - **Fernkampf:** Beschossen wird ein Feld, nicht eine Einheit, also auch jemand, den man nicht sieht. Niemand schießt zurück. Die Salve geht weiter, solange jeder Schuss trifft. Wer feuert, darf in diesem Zug weder gezogen sein noch gefeuert haben und muss im Freien stehen. [H] Danach ist der Zug der Einheit vorbei. Wer ein leeres Feld beschießt oder jemanden verfehlt, den er nicht sieht, erfährt keinen Unterschied. U-Boote sind sicher. Schiffe beschießen Landeinheiten auch aus der Ferne mit dem Vorteil aus dem Nahkampf. [A]
 - **Leichte Artillerie:** Bauzeit 12, Bewegung 1, Trefferpunkte 1, Platzbedarf 2, Reichweite 2, Schaden 1. **Schwere Artillerie:** Bauzeit 24, Bewegung 0, Platzbedarf 2, Reichweite 3, Schaden 2. Beide treffen Land und Schiffe und greifen nicht im Nahkampf an. [H] Die leichte verteidigt sich mit halber Stärke. [E] Die schwere lässt sich einmal pro Zug aus einer Stadt, von einem Schiff oder Lastwagen auf ein Nachbarfeld ziehen und zurück. [A]
@@ -77,6 +79,19 @@ Seit 0.32.0 außerdem:
 - **Hafen:** Trefferpunkte 1, Schaden 1, Sicht 2, nimmt beliebig viele Schiffe und Landeinheiten auf und geht mit allen verloren. Häfen nebeneinander sind ein Wasserweg. [H] Repariert Schiffe um 1 Punkt je Ruhezug. [E]
 - **Fort:** Trefferpunkte 1, Schaden 1, Sicht 2, nimmt beliebig viele Landeinheiten auf. Jeder Angriff trifft eine zufällige davon, das Fort selbst erst, wenn keine mehr übrig ist. [H] Truppen darin verteidigen sich wie eingegraben. [E]
 - **Panzer** können zu einer Armee werden. [H] Das kostet den ganzen Zug. [A]
+
+Seit 0.34.0 außerdem:
+
+- **Werte:** Aufklärungssatellit Bauzeit 60, Bewegung 2. Bewaffneter Satellit 78, 2, Reichweite 3, Schaden 1. Kurzstreckenrakete 16, 3, Treibstoff 3. Langstreckenrakete 24, 4, 4. Atomraketen 78, 3, 3 und 120, 4, 4. Alle haben 1 Trefferpunkt. [H] Satelliten sehen 5 Felder weit [A, das Handbuch sagt nur „sehr weit“], Raketen nichts. [H]
+- **Am Boden** stehen sie in Städten und bewegen sich nicht. Lastwagen, Transporter, Lufttransporter und Fliegerhorste nehmen sie auf. [H] Von selbst steigen sie nirgends ein. [A]
+- **Start** aus eigener Stadt oder Fliegerhorst [H], kostet 1 Bewegung und braucht freien Raum darüber. [A]
+- **Umlaufbahn:** eine eigene Ebene mit höchstens einer Einheit je Feld. Was darunter ist, zählt nicht. [H] Satelliten bleiben für immer oben, Raketen stürzen ohne Treibstoff ab, der Zug des Starts zählt mit. [H/A] Bemerkt werden sie nur von Städten (4 Felder), Fliegerhorsten (4) und Satelliten (5). [H, Werte teils A]
+- **Bewaffnete Satelliten** beschießen andere in der Umlaufbahn, auch im Zug des Gegners. Nichts am Boden. [H]
+- **Rammen:** Wer in der Umlaufbahn auf einen Gegner zieht, kämpft. Eine Rakete ist danach immer verloren. Der Aufklärer kann nicht angreifen. [H]
+- **Wiedereintritt** kostet 1 Bewegung und beendet den Zug. Ab jetzt kann Flugabwehr auf die Rakete schießen, auch während sie im nächsten Zug zu ihrem Ziel fliegt. [H] Wer dann nicht einschlägt, verliert sie. [A]
+- **Einschlag** innerhalb der eigenen Bewegung. [A] In fremden Städten trifft sie zu 50 % und zerstört eine Einheit, sonst wirft sie die Produktion zurück und senkt die Effizienz um 20 Punkte. Im Freien kämpft sie wie eine Armee bis zum ersten Fehlschlag, gegen den Obersten auf dem Feld. Freie Städte sind tabu. [A]
+- **Atomraketen** zünden zu 50 %, gewichtet mit der Kampfeffizienz. Dann ist auf dem Feld alles verloren: Einheiten mit Ladung, Straße, Mine und Stadt, auch eine freie. Zurück bleibt **Ödland**, für Land und See für immer gesperrt, für Flugzeuge und Umlaufbahn nicht. [H] Alle erfahren davon. [A]
+- Spezialisierungen für Satelliten und Raketen gibt es nicht. [A]
 
 Weggelassen, damit nie zwei Einheiten auf einem Feld stehen: Im Original passen auf ein Straßenfeld zwei Landeinheiten. Nicht umgesetzt sind auch das Reparieren eines Forts von innen, das Anlegen einer Straße unter einer Stadt (nicht nötig, siehe oben) und Straßen auf Gipfeln nur aus Städten.
 
