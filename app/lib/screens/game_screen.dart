@@ -307,7 +307,10 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       _hint(l.seenInTurn(l.unitName(s.type), names[s.owner], s.turn));
     } else if (view.knownCities.containsKey(pos)) {
       _hint(l.cityInfo(view, pos, names));
-    } else if (view.ground.isNotEmpty && view.terrain[pos] == Terrain.land) {
+    } else if (view.ground.isNotEmpty &&
+        view.terrain[pos] != null &&
+        (view.terrain[pos] == Terrain.land ||
+            view.groundAt(pos) == Ground.deep)) {
       final ground = view.groundAt(pos);
       _hint('${l.groundName(ground)}: ${l.groundEffect(ground, view.rules)}');
     }

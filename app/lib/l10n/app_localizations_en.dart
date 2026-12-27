@@ -1875,7 +1875,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rulesExpertHint =>
-      'Still being built, the rules may change. Like “Advanced”, plus artillery, anti-air batteries, fire from a distance, trenches and experience.';
+      'Still being built, the rules may change. Like “Advanced”, plus artillery, anti-air batteries, trenches, experience, trucks, helicopters and submarines that dive.';
 
   @override
   String get guideRange => 'Range';
@@ -1888,19 +1888,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get guideShipFires =>
-      'Also fires 2 fields far at ships and units on land without anyone firing back, but not at cities.';
+      'Also fires 2 fields far at ships, units on land and cities without anyone firing back. In cities that sets production back, but their efficiency stays.';
 
   @override
   String get guideLightArtillery =>
-      'Fires at units on land and at cities up to 2 fields away, without return fire. For that it has to stay in the open for the whole turn. It cannot attack directly and is weak up close. Hits lower the efficiency of enemy cities.';
+      'Fires at units on land, ships and cities up to 2 fields away, without return fire. For that it has to stay in the open for the whole turn. It cannot attack directly and defends itself half as well. Hits lower the efficiency of enemy cities.';
 
   @override
   String get guideHeavyArtillery =>
-      'Fires 3 fields far at land, cities and ships, twice as hard as light artillery. It cannot drive: it can only be pulled out of a city or off a ship onto the next field, and back.';
+      'Fires 3 fields far at land, cities and ships, twice as hard as light artillery. It cannot drive: it can only be pulled out of a city or off a ship or truck onto the next field, and back.';
 
   @override
   String get guideAntiAir =>
-      'Fires 2 fields far at aircraft, in your turn and also when an enemy flies past in theirs: once per enemy and round. For that it has to be in the open. It cannot attack directly.';
+      'Fires 2 fields far at aircraft, in your turn and also when an enemy flies past in theirs: once per enemy and round. For that it has to be in the open. It cannot attack directly and defends itself half as well.';
 
   @override
   String evFireWon(String gun, String target, String name) {
@@ -1958,7 +1958,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get manualFireText =>
-      'Artillery, cruisers and battleships hit from a distance, and nobody fires back. “Fire” shows all fields in range. Tap one of them.\n\nYou fire at a field, not at a unit. So you can also fire where you only suspect somebody. You are told about enemies you hit.\n\nA salvo goes on as long as every shot hits. The first miss ends it.\n\nWhoever wants to fire must not have moved this turn and has to be in the open, not in a city or on board. After that their turn is over.\n\nForests and mountains protect units on land from artillery. Only artillery hits cities, and every hit lowers their efficiency or destroys a unit inside.\n\nHeavy artillery cannot drive. Pull it out of the city or off the ship onto the next field.';
+      'Artillery, cruisers and battleships hit from a distance, and nobody fires back. “Fire” shows all fields in range. Tap one of them.\n\nYou fire at a field, not at a unit. So you can also fire where you only suspect somebody. You are told about enemies you hit.\n\nA salvo goes on as long as every shot hits. The first miss ends it.\n\nWhoever wants to fire must not have moved this turn and has to be in the open, not in a city or on board. After that their turn is over.\n\nForests and mountains protect units on land from artillery. A hit on a city destroys a unit inside or sets production back. Artillery also lowers its efficiency, ships do not.\n\nHeavy artillery cannot drive. Pull it out of the city or off the ship onto the next field, or load it onto a truck.';
 
   @override
   String get manualFlak =>
@@ -1974,4 +1974,109 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get manualTired =>
       'Every fight tires: whoever fights or fires loses one of six levels, from fresh to exhausted. Whoever rests for a whole turn gets one back. Every level of difference between two enemies shifts the chance to hit by 3 points.\n\nWhoever does damage gains experience. New units get “ready” at best, proven ones “rested” and hardened ones “fresh”. Both are shown below for the selected unit.';
+
+  @override
+  String get truck => 'Truck';
+
+  @override
+  String get helicopter => 'Helicopter';
+
+  @override
+  String get airTransport => 'Air transport';
+
+  @override
+  String get patrolBoat => 'Patrol boat';
+
+  @override
+  String get surfacedSub => 'Submarine (surfaced)';
+
+  @override
+  String get deepSub => 'Submarine (deep)';
+
+  @override
+  String get guideTruck =>
+      'Takes two armies or one heavier unit along quickly, heavy artillery included. It drives 2 fields on plains, other ground costs both moves, swamps and mountains are closed to it. Cannot attack, defends itself badly and sees nothing but its own field. If it is destroyed, its load is lost as well.';
+
+  @override
+  String get guideHelicopter =>
+      'Carries one army or light artillery. On plains and desert it stands on the ground: there it loads and unloads and needs no fuel. Elsewhere it can only drop its load, which has to wait for the next turn. Mountains and peaks are too high for it. May land on a carrier, even with its load.';
+
+  @override
+  String get guideAirTransport =>
+      'Flies slowly but far: 12 turns. Carries two armies or one heavier unit. Loads in cities and air bases only. From the air it drops its load onto a free field next to it, where it has to wait for the next turn. Cannot attack.';
+
+  @override
+  String get guidePatrolBoat =>
+      'A cheap boat for shallow water that also goes up rivers and into swamps. There and in deep water it only gets 1 field far, and in deep water it defends itself half as well. Carries one army and shells units on the coast.';
+
+  @override
+  String get guideSurfacedSub =>
+      'This is how every submarine leaves the city. Fast and a decent fighter, but everybody can see it. It can dive, which takes the whole turn.';
+
+  @override
+  String get guideDeepSub =>
+      'The best place to hide: nobody sees it, and neither aircraft nor artillery can reach it. Only a ship that sails onto its very field runs into it. Exists in deep water only, attacks with half its strength and defends itself fully.';
+
+  @override
+  String get guideBaseTroops =>
+      'Units on land find room here as well, but no protection.';
+
+  @override
+  String get guideCarrierHelicopters =>
+      'Also takes helicopters. What they carry needs extra room.';
+
+  @override
+  String get guideEverything => 'any number of units on land and aircraft';
+
+  @override
+  String get groundDeep => 'Deep water';
+
+  @override
+  String get groundDeepHint =>
+      'Submarines can only dive deep here. Patrol boats are slow and vulnerable here.';
+
+  @override
+  String get groundBoats => 'Patrol boats can get here.';
+
+  @override
+  String get groundNoHelicopters => 'Too high for helicopters.';
+
+  @override
+  String get dive => 'Dive';
+
+  @override
+  String get diveDeep => 'Dive deep';
+
+  @override
+  String get rise => 'Rise';
+
+  @override
+  String get manualCarriers => 'Trucks and transport by air';
+
+  @override
+  String get manualTruck =>
+      'A truck takes two armies or one heavier unit along. When it leaves the city, units without an order get on by themselves. In the open, move them onto its field. That way even heavy artillery gets around. “Unload” lets them get off one by one.';
+
+  @override
+  String get manualLift =>
+      'Air transports load in cities and air bases only. In the air they drop units onto a free field next to them. Whoever was dropped has to wait for the next turn, and cannot land on enemies or foreign cities.';
+
+  @override
+  String get manualHelicopter =>
+      'Helicopters stay in the air for 8 turns and carry one army or light artillery. On plains and desert they land by themselves: there they use no fuel, and their load gets on and off as usual. They only refuel in cities, air bases and on carriers.';
+
+  @override
+  String get manualDepths => 'Deep water and submarines';
+
+  @override
+  String get manualDepthsText =>
+      'More than 2 fields away from land the sea is deep. The map shows it darker.\n\nSubmarines leave the city on the surface: fast, but everybody can see them. “Dive” turns them into the hunters under water you know. In deep water they can go deeper still. Nobody sees them there and aircraft cannot reach them, but they attack with half their strength only.\n\nEvery level takes the whole turn: the submarine must not have moved before.';
+
+  @override
+  String get manualBoats =>
+      'Patrol boats also go up rivers and through swamps and take one army along. In deep water they are slow and easier to hit.';
+
+  @override
+  String get manualFarSight =>
+      'With these rules cities, air bases, aircraft and anti-air batteries see 2 fields far, a truck only its own field. Submarines are still only noticed right next to somebody.';
 }

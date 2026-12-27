@@ -72,12 +72,14 @@ class ComputerPlayer {
     for (final (group, decide)
         in <(bool Function(Unit), Command? Function(Unit))>[
           ((u) => _w.isTroop(u.type) && u.host == null, _army),
+          ((u) => u.type == UnitType.truck, _truck),
           ((u) => _isGun(u.type), _gun),
-          ((u) => u.type == UnitType.transport, _transport),
+          ((u) => _isFerry(u.type), _transport),
+          ((u) => _isLift(u.type), _lift),
           ((u) => _w.isTroop(u.type) && u.host != null, _cargo),
           ((u) => u.type == UnitType.carrier, _carrier),
           ((u) => _isWarship(u.type), _warship),
-          ((u) => _isAircraft(u.type), _fighter),
+          ((u) => _isAircraft(u.type) && !_isLift(u.type), _fighter),
         ]) {
       for (final u in view.units.values) {
         if (!group(u) || _done.contains(u.id)) continue;
@@ -109,6 +111,7 @@ class ComputerPlayer {
       Board(:final unit) => unit,
       BuildAirbase(:final unit) => unit,
       Fire(:final unit) => unit,
+      ChangeDepth(:final unit) => unit,
       _ => null,
     };
     if (unit != null) _done.add(unit);
@@ -152,8 +155,21 @@ class ComputerPlayer {
   bool _hopeless() =>
       _v.ownCities.isEmpty &&
       _v.units.values.every((u) => u.host == null) &&
-      !_v.units.values.any((u) => u.type == UnitType.transport) &&
+      !_v.units.values.any((u) => _isFerry(u.type)) &&
       _w.lands.every((l) => l.armies.isEmpty || l.foreignCities == 0);
+
+  /// Ships that take armies across the sea.
+  static bool _isFerry(UnitType t) =>
+      t == UnitType.transport || t == UnitType.patrolBoat;
+
+  /// Aircraft that do.
+  static bool _isLift(UnitType t) =>
+      t == UnitType.helicopter || t == UnitType.airTransport;
+
+  static bool _isSubmarine(UnitType t) =>
+      t == UnitType.surfacedSub ||
+      t == UnitType.submarine ||
+      t == UnitType.deepSub;
 
   bool _isWarship(UnitType t) =>
       _rules[t].domain == Domain.sea && _rules[t].hosts.isEmpty;
@@ -209,6 +225,16 @@ class ComputerPlayer {
     final armies = count(_w.isTroop, land) + tanks;
 
     if (_s.emergencies && _isThreatened(city.pos)) return UnitType.army;
+    if (_s.boats &&
+        coastal &&
+        cities >= 2 &&
+        // On its own island there is nothing left to conquer on foot.
+        land.foreignCities == 0 &&
+        armies >= land.need &&
+        _rules.has(UnitType.patrolBoat) &&
+        count(_isFerry) == 0) {
+      return UnitType.patrolBoat;
+    }
     if (coastal && cities >= 4 && transports == 0) {
       return UnitType.transport;
     }
@@ -235,6 +261,14 @@ class ComputerPlayer {
         _v.knownCities.values.any((o) => o != null && o != _v.player)) {
       return UnitType.bomber;
     }
+    if (_s.citiesPerLift > 0 &&
+        _rules.has(UnitType.helicopter) &&
+        _idle.length >= 2) {
+      final lifts = count(_isLift);
+      if (lifts < cities ~/ _s.citiesPerLift) {
+        return lifts.isEven ? UnitType.helicopter : UnitType.airTransport;
+      }
+    }
     final carriers = count((t) => t == UnitType.carrier);
     if (fighters < carriers * _s.airWing) {
       return UnitType.fighter;
@@ -252,7 +286,21 @@ class ComputerPlayer {
       final plenty = _idle.length > 6 + cities;
       if (_s.warships && warships < cities ~/ (plenty ? 2 : 3)) {
         if (best != null && _isWarship(best)) return best;
-        final fleet = _s.fleet.where(_rules.has).toList();
+        final diver = _rules.has(UnitType.surfacedSub)
+            ? UnitType.surfacedSub
+            : UnitType.submarine;
+        if (_s.divers > 0 &&
+            diver == UnitType.surfacedSub &&
+            count(_isSubmarine) < warships ~/ _s.divers) {
+          return diver;
+        }
+        final fleet = [
+          for (final t in _s.fleet)
+            if (t == UnitType.submarine && _rules.has(t))
+              diver
+            else if (_rules.has(t))
+              t,
+        ];
         return fleet[warships % fleet.length];
       }
     }
@@ -278,11 +326,15 @@ class ComputerPlayer {
       return UnitType.antiAir;
     }
     if (!land.isContested) return null;
-    if (count(UnitType.heavyArtillery) < _s.siegeGuns &&
-        _nearEnemyCity(city.pos, 4) &&
-        _w.near[city.pos].any(_isBattery)) {
+    final siege = count(UnitType.heavyArtillery);
+    final drives = _s.trucks && _rules.has(UnitType.truck);
+    if (siege < _s.siegeGuns &&
+        // This takes long, so it is only for those who can spare a city.
+        (drives && _v.ownCities.length >= 10 && armies >= land.need ||
+            _nearEnemyCity(city.pos, 4) && _w.near[city.pos].any(_isBattery))) {
       return UnitType.heavyArtillery;
     }
+    if (drives && count(UnitType.truck) < siege) return UnitType.truck;
     return count(UnitType.lightArtillery) * 12 < armies * _s.gunShare
         ? UnitType.lightArtillery
         : null;
@@ -325,11 +377,69 @@ class ComputerPlayer {
     return best;
   }
 
+  /// Takes heavy guns to where they can fire at a city.
+  Command? _truck(Unit u) {
+    final loaded = _v.units.values.any((o) => o.host == u.id);
+    if (u.host != null) return null;
+    bool isStop(int pos) =>
+        _w.near[pos].any((n) => _isBattery(n) && !_w.occupied.contains(n));
+    if (loaded) {
+      if (isStop(u.pos)) {
+        _landing.add(u.id);
+        return null;
+      }
+      return _move(
+        u,
+        _w.stepTo(
+          u,
+          (pos) =>
+              isStop(pos) &&
+              _w.passable(Domain.land, pos, u.type) &&
+              !_w.occupied.contains(pos),
+        ),
+      );
+    }
+    final guns = [
+      for (final g in _v.units.values)
+        if (_rules[g.type].towed &&
+            g.host == null &&
+            _w.landOf[g.pos] == _w.landOf[u.pos] &&
+            !_nearEnemyCity(g.pos, _rules[g.type].fireRange))
+          g,
+    ];
+    for (final g in guns) {
+      if (!_v.routes.canHost(u, g)) continue;
+      if (g.pos == u.pos) return Board(g.id, u.id);
+      if (_grid.distance(g.pos, u.pos) == 1 &&
+          !_v.ownCities.containsKey(u.pos) &&
+          !g.fired) {
+        return MoveUnit(g.id, u.pos);
+      }
+    }
+    if (guns.isEmpty) return null;
+    return _move(
+      u,
+      _w.stepTo(
+        u,
+        (pos) => guns.any(
+          (g) => _v.ownCities.containsKey(g.pos)
+              ? g.pos == pos
+              : _grid.distance(g.pos, pos) == 1 &&
+                    _w.passable(Domain.land, pos, u.type) &&
+                    !_v.ownCities.containsKey(pos) &&
+                    !_w.occupied.contains(pos),
+        ),
+      ),
+    );
+  }
+
   Command? _gun(Unit u) {
     if (_bestShot(u) case final shot?) return Fire(u.id, shot.pos);
     final stats = _rules[u.type];
     if (stats.towed) {
-      if (!_v.ownCities.containsKey(u.pos)) return null;
+      if (!_v.ownCities.containsKey(u.pos) && !_landing.contains(u.host)) {
+        return null;
+      }
       final spot = _w.near[u.pos]
           .where((n) => _isBattery(n) && !_w.occupied.contains(n))
           .where((n) => !_v.contacts.contains(n))
@@ -471,7 +581,7 @@ class ComputerPlayer {
       if (_w.isForeignCity(n)) return MoveUnit(u.id, n);
       if (!_v.contacts.contains(n)) continue;
       final type = _v.sightings[n]!.type;
-      if (type == UnitType.transport) {
+      if (_isFerry(type)) {
         // Unlikely to succeed, but up to six armies may be on board.
         enemy = n;
       } else if (type == UnitType.army ||
@@ -486,7 +596,7 @@ class ComputerPlayer {
   /// Boards a ship nearby or waits for one at the coast.
   Command? _embark(Unit u) {
     for (final ship in _v.units.values) {
-      if (ship.type != UnitType.transport || !_v.routes.canHost(ship, u)) {
+      if (!_isFerry(ship.type) || !_v.routes.canHost(ship, u)) {
         continue;
       }
       if (ship.pos == u.pos) return Board(u.id, ship.id);
@@ -513,8 +623,11 @@ class ComputerPlayer {
 
   Command? _cargo(Unit u) {
     if (_v.ownCities.containsKey(u.pos)) return null;
-    final strike = _strike(u);
-    if (strike != null) return strike;
+    // Nobody attacks while jumping out of an aircraft.
+    if (!_isLift(_v.units[u.host]!.type)) {
+      final strike = _strike(u);
+      if (strike != null) return strike;
+    }
     if (!_landing.contains(u.host)) return null;
     int? best;
     var bestCost = 1 << 20;
@@ -535,17 +648,116 @@ class ComputerPlayer {
 
   Command? _move(Unit u, int? to) {
     if (to == null) return null;
-    final stats = _rules[u.type];
     // Whoever has moved already may be too tired for difficult ground.
-    if (stats.wheels &&
-        u.movesLeft < stats.speed &&
-        _w.isLand(to) &&
+    if (_rules.hasCosts(u.type) &&
+        u.movesLeft < _rules.speed(u.type, u.hp) &&
+        !_v.ownCities.containsKey(to) &&
+        _v.terrain[to] != null &&
         !_v.contacts.contains(to) &&
         !_w.isForeignCity(to) &&
-        (_rules.moveCost(u.type, _v.groundAt(to)) ?? 1) > u.movesLeft) {
+        (_rules.enterCost(u.type, _v.terrain[to]!, _v.groundAt(to)) ?? 1) >
+            u.movesLeft) {
       return null;
     }
     return MoveUnit(u.id, to);
+  }
+
+  // ------------------------------------------------------------------- By air
+
+  /// Flies idle armies to a landmass that needs them.
+  Command? _lift(Unit u) {
+    final stats = _rules[u.type];
+    bool open(int pos) =>
+        !_v.contacts.contains(pos) &&
+        !_w.isForeignCity(pos) &&
+        (_v.terrain[pos] == null ||
+            _rules.enterCost(u.type, _v.terrain[pos]!, _v.groundAt(pos)) !=
+                null);
+    final reach = _w.distances([u.pos], open);
+    final home = _w.distances(_v.ownCities.keys, open);
+    // Without fuel to care for it is still slow.
+    final range = u.fuel == null
+        ? 14
+        : u.movesLeft + (u.fuel! - 1) * stats.speed - 2;
+    Command? fly(int target) {
+      final rest = _w.distances([target], open);
+      int? best;
+      for (final n in _w.near[u.pos]) {
+        if (!open(n) || rest[n] < 0 || rest[n] >= rest[u.pos]) continue;
+        final taken = _w.occupied.contains(n);
+        if (u.movesLeft == 1 && taken) continue;
+        if (best == null || rest[n] < rest[best]) best = n;
+      }
+      return best == null ? null : MoveUnit(u.id, best);
+    }
+
+    final cargo = _v.routes.cargoCount(u);
+    final inCity = _v.ownCities.containsKey(u.pos);
+    int? target;
+    var best = 1 << 20;
+    for (var pos = 0; pos < reach.length; pos++) {
+      if (reach[pos] < 0 || home[pos] < 0) continue;
+      if (reach[pos] + (u.fuel == null ? 0 : home[pos]) > range) continue;
+      if (pos != u.pos && _w.occupied.contains(pos)) continue;
+      for (final n in _w.near[pos]) {
+        final land = _w.landAt(n);
+        if (land == null || !land.wantsArmies || land.foreignCities == 0) {
+          continue;
+        }
+        final march = _w.toForeignCity[n];
+        if (march <= 0 ||
+            !_w.passable(Domain.land, n) ||
+            _v.ownCities.containsKey(n) ||
+            _w.occupied.contains(n)) {
+          continue;
+        }
+        final cost =
+            reach[pos] ~/ stats.speed +
+            march +
+            6 * _claimed(u.id, (p) => _grid.distance(p, pos) <= 2);
+        if (cost < best) {
+          best = cost;
+          target = pos;
+        }
+      }
+    }
+    if (inCity && target != null) {
+      for (final id in _idle) {
+        final army = _v.units[id];
+        if (army != null &&
+            army.pos == u.pos &&
+            army.host == null &&
+            _v.routes.canHost(u, army)) {
+          return Board(id, u.id);
+        }
+      }
+    }
+    if (cargo > 0) {
+      if (target != null) {
+        _claims[u.id] = target;
+        if (target == u.pos) {
+          _landing.add(u.id);
+          return null;
+        }
+        return fly(target);
+      }
+      if (inCity) return null;
+    }
+    // Back, or to where armies wait.
+    int? base;
+    var near = 1 << 20;
+    for (final c in _v.ownCities.keys) {
+      if (reach[c] < 0 || reach[c] > range + 2) continue;
+      final waiting = _idle.any(
+        (id) => _v.units[id]?.pos == c && _v.units[id]?.host == null,
+      );
+      final cost = reach[c] + (waiting ? 0 : 8);
+      if (cost < near) {
+        near = cost;
+        base = c;
+      }
+    }
+    return base == null || base == u.pos ? null : fly(base);
   }
 
   // -------------------------------------------------------------- Transports
@@ -603,7 +815,8 @@ class ComputerPlayer {
     var bestCost = 1 << 20;
     final claimedLands = <int, int>{};
     for (final e in _claims.entries) {
-      if (e.key == ship.id || _v.units[e.key]?.type != UnitType.transport) {
+      final other = _v.units[e.key];
+      if (e.key == ship.id || other == null || !_isFerry(other.type)) {
         continue;
       }
       claimedLands.update(_w.landOf[e.value], (n) => n + 1, ifAbsent: () => 1);
@@ -773,8 +986,37 @@ class ComputerPlayer {
     return p * _value(enemy.type) - (1 - p) * _value(u.type) * 0.8;
   }
 
+  /// Dives where enemies are and rises to get ahead, null to stay as it is.
+  UnitType? _depth(Unit u) {
+    final (:up, :down) = _rules.depthsOf(u.type);
+    if ((up ?? down) == null || _v.knownCities.containsKey(u.pos)) return null;
+    if (u.fired || u.movesLeft < _rules.speed(u.type, u.hp)) return null;
+    bool near(int within, [bool Function(UnitType)? wanted]) => _v.contacts.any(
+      (c) =>
+          _grid.distance(c, u.pos) <= within &&
+          _rules[_v.sightings[c]!.type].domain == Domain.sea &&
+          (wanted == null || wanted(_v.sightings[c]!.type)),
+    );
+    bool hunts(UnitType t) => _rules[t].detectsStealth;
+    switch (u.type) {
+      case UnitType.surfacedSub:
+        return near(4) || _nearEnemyCity(u.pos, 5) ? down : null;
+      case UnitType.submarine:
+        if (u.hp < _rules[u.type].hp &&
+            near(2, hunts) &&
+            _v.groundAt(u.pos) == Ground.deep) {
+          return down;
+        }
+        return near(7) || _nearEnemyCity(u.pos, 8) ? null : up;
+      default:
+        return near(3, hunts) ? null : up;
+    }
+  }
+
   Command? _warship(Unit u) {
     final stats = _rules[u.type];
+    if (_depth(u) case final to?) return ChangeDepth(u.id, to);
+    if (stats.deep) return null;
     final reach = _w.distances([u.pos], (p) => _w.passable(Domain.sea, p));
     final inPort = _v.ownCities.containsKey(u.pos);
 

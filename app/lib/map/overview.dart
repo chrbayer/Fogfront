@@ -101,7 +101,7 @@ void paintLand(
     ..drawPath(land, Paint()..color = _land);
   if (groundAt == null) return;
   for (var pos = 0; pos < grid.size; pos++) {
-    if (terrainAt(pos) != Terrain.land) continue;
+    if (terrainAt(pos) == null) continue;
     final color = groundColors[groundAt(pos)];
     if (color == null) continue;
     canvas.drawRect(
@@ -120,6 +120,7 @@ const groundColors = {
   Ground.desert: Color(0xFFDCC381),
   Ground.mountain: Color(0xFF8D8778),
   Ground.peak: Color(0xFFDDE3E8),
+  Ground.deep: Color(0xFF1B4766),
 };
 
 /// Draws what is on a small map: dots for units and squares for cities.

@@ -74,6 +74,7 @@ class MapFigure extends StatefulWidget {
     'd': Ground.desert,
     'm': Ground.mountain,
     '^': Ground.peak,
+    '~': Ground.deep,
   };
 
   @override
@@ -91,7 +92,10 @@ class _MapFigureState extends State<MapFigure> {
     final state = GameState(
       rules: hasGround ? RuleSet.advanced : RuleSet.standard,
       grid: Grid(widget.map.first.length, widget.map.length),
-      terrain: [for (final c in cells) c == '.' ? Terrain.sea : Terrain.land],
+      terrain: [
+        for (final c in cells)
+          c == '.' || c == '~' ? Terrain.sea : Terrain.land,
+      ],
       ground: [
         if (hasGround)
           for (final c in cells) MapFigure._grounds[c] ?? Ground.clear,

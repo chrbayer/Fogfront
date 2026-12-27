@@ -275,7 +275,6 @@ class _Actions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final inCity = controller.view.ownCities.containsKey(unit.pos);
     final cargo = controller.cargoOf(unit);
     final stats = controller.view.rules[unit.type];
     final moves = stats.speed > 0 && !unit.isDugIn;
@@ -292,6 +291,18 @@ class _Actions extends StatelessWidget {
           unit.isDugIn ? l.leaveTrench : l.cancelOrder,
           () => controller.order(null),
         ),
+      for (final depth in controller.depths)
+        action(
+          depth == controller.view.rules.depthsOf(unit.type).up
+              ? Icons.vertical_align_top
+              : Icons.vertical_align_bottom,
+          switch (depth) {
+            UnitType.deepSub => l.diveDeep,
+            UnitType.submarine when unit.type == UnitType.surfacedSub => l.dive,
+            _ => l.rise,
+          },
+          () => controller.changeDepth(depth),
+        ),
       if (controller.canFire)
         action(Icons.gps_fixed, l.fire, controller.chooseTarget),
       if (controller.view.canAct(unit) && unit.order == null)
@@ -300,11 +311,11 @@ class _Actions extends StatelessWidget {
         action(Icons.download, l.loadAll, controller.loadAll),
       if (controller.landable(unit).isNotEmpty)
         action(Icons.upload, l.unloadAll, controller.land),
-      if (inCity && cargo.isNotEmpty)
+      if (cargo.any(controller.canGetOut))
         action(Icons.upload, l.unloadAll, controller.unloadAll),
       if (controller.shipFor(unit) != null)
         action(Icons.login, l.goAboard, controller.board),
-      if (inCity && unit.host != null)
+      if (controller.canGetOut(unit))
         action(
           Icons.logout,
           l.goAshore,

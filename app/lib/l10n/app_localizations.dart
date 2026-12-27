@@ -3068,7 +3068,7 @@ abstract class AppLocalizations {
   /// No description provided for @rulesExpertHint.
   ///
   /// In en, this message translates to:
-  /// **'Still being built, the rules may change. Like “Advanced”, plus artillery, anti-air batteries, fire from a distance, trenches and experience.'**
+  /// **'Still being built, the rules may change. Like “Advanced”, plus artillery, anti-air batteries, trenches, experience, trucks, helicopters and submarines that dive.'**
   String get rulesExpertHint;
 
   /// No description provided for @guideRange.
@@ -3092,25 +3092,25 @@ abstract class AppLocalizations {
   /// No description provided for @guideShipFires.
   ///
   /// In en, this message translates to:
-  /// **'Also fires 2 fields far at ships and units on land without anyone firing back, but not at cities.'**
+  /// **'Also fires 2 fields far at ships, units on land and cities without anyone firing back. In cities that sets production back, but their efficiency stays.'**
   String get guideShipFires;
 
   /// No description provided for @guideLightArtillery.
   ///
   /// In en, this message translates to:
-  /// **'Fires at units on land and at cities up to 2 fields away, without return fire. For that it has to stay in the open for the whole turn. It cannot attack directly and is weak up close. Hits lower the efficiency of enemy cities.'**
+  /// **'Fires at units on land, ships and cities up to 2 fields away, without return fire. For that it has to stay in the open for the whole turn. It cannot attack directly and defends itself half as well. Hits lower the efficiency of enemy cities.'**
   String get guideLightArtillery;
 
   /// No description provided for @guideHeavyArtillery.
   ///
   /// In en, this message translates to:
-  /// **'Fires 3 fields far at land, cities and ships, twice as hard as light artillery. It cannot drive: it can only be pulled out of a city or off a ship onto the next field, and back.'**
+  /// **'Fires 3 fields far at land, cities and ships, twice as hard as light artillery. It cannot drive: it can only be pulled out of a city or off a ship or truck onto the next field, and back.'**
   String get guideHeavyArtillery;
 
   /// No description provided for @guideAntiAir.
   ///
   /// In en, this message translates to:
-  /// **'Fires 2 fields far at aircraft, in your turn and also when an enemy flies past in theirs: once per enemy and round. For that it has to be in the open. It cannot attack directly.'**
+  /// **'Fires 2 fields far at aircraft, in your turn and also when an enemy flies past in theirs: once per enemy and round. For that it has to be in the open. It cannot attack directly and defends itself half as well.'**
   String get guideAntiAir;
 
   /// No description provided for @evFireWon.
@@ -3188,7 +3188,7 @@ abstract class AppLocalizations {
   /// No description provided for @manualFireText.
   ///
   /// In en, this message translates to:
-  /// **'Artillery, cruisers and battleships hit from a distance, and nobody fires back. “Fire” shows all fields in range. Tap one of them.\n\nYou fire at a field, not at a unit. So you can also fire where you only suspect somebody. You are told about enemies you hit.\n\nA salvo goes on as long as every shot hits. The first miss ends it.\n\nWhoever wants to fire must not have moved this turn and has to be in the open, not in a city or on board. After that their turn is over.\n\nForests and mountains protect units on land from artillery. Only artillery hits cities, and every hit lowers their efficiency or destroys a unit inside.\n\nHeavy artillery cannot drive. Pull it out of the city or off the ship onto the next field.'**
+  /// **'Artillery, cruisers and battleships hit from a distance, and nobody fires back. “Fire” shows all fields in range. Tap one of them.\n\nYou fire at a field, not at a unit. So you can also fire where you only suspect somebody. You are told about enemies you hit.\n\nA salvo goes on as long as every shot hits. The first miss ends it.\n\nWhoever wants to fire must not have moved this turn and has to be in the open, not in a city or on board. After that their turn is over.\n\nForests and mountains protect units on land from artillery. A hit on a city destroys a unit inside or sets production back. Artillery also lowers its efficiency, ships do not.\n\nHeavy artillery cannot drive. Pull it out of the city or off the ship onto the next field, or load it onto a truck.'**
   String get manualFireText;
 
   /// No description provided for @manualFlak.
@@ -3214,6 +3214,186 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Every fight tires: whoever fights or fires loses one of six levels, from fresh to exhausted. Whoever rests for a whole turn gets one back. Every level of difference between two enemies shifts the chance to hit by 3 points.\n\nWhoever does damage gains experience. New units get “ready” at best, proven ones “rested” and hardened ones “fresh”. Both are shown below for the selected unit.'**
   String get manualTired;
+
+  /// No description provided for @truck.
+  ///
+  /// In en, this message translates to:
+  /// **'Truck'**
+  String get truck;
+
+  /// No description provided for @helicopter.
+  ///
+  /// In en, this message translates to:
+  /// **'Helicopter'**
+  String get helicopter;
+
+  /// No description provided for @airTransport.
+  ///
+  /// In en, this message translates to:
+  /// **'Air transport'**
+  String get airTransport;
+
+  /// No description provided for @patrolBoat.
+  ///
+  /// In en, this message translates to:
+  /// **'Patrol boat'**
+  String get patrolBoat;
+
+  /// No description provided for @surfacedSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Submarine (surfaced)'**
+  String get surfacedSub;
+
+  /// No description provided for @deepSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Submarine (deep)'**
+  String get deepSub;
+
+  /// No description provided for @guideTruck.
+  ///
+  /// In en, this message translates to:
+  /// **'Takes two armies or one heavier unit along quickly, heavy artillery included. It drives 2 fields on plains, other ground costs both moves, swamps and mountains are closed to it. Cannot attack, defends itself badly and sees nothing but its own field. If it is destroyed, its load is lost as well.'**
+  String get guideTruck;
+
+  /// No description provided for @guideHelicopter.
+  ///
+  /// In en, this message translates to:
+  /// **'Carries one army or light artillery. On plains and desert it stands on the ground: there it loads and unloads and needs no fuel. Elsewhere it can only drop its load, which has to wait for the next turn. Mountains and peaks are too high for it. May land on a carrier, even with its load.'**
+  String get guideHelicopter;
+
+  /// No description provided for @guideAirTransport.
+  ///
+  /// In en, this message translates to:
+  /// **'Flies slowly but far: 12 turns. Carries two armies or one heavier unit. Loads in cities and air bases only. From the air it drops its load onto a free field next to it, where it has to wait for the next turn. Cannot attack.'**
+  String get guideAirTransport;
+
+  /// No description provided for @guidePatrolBoat.
+  ///
+  /// In en, this message translates to:
+  /// **'A cheap boat for shallow water that also goes up rivers and into swamps. There and in deep water it only gets 1 field far, and in deep water it defends itself half as well. Carries one army and shells units on the coast.'**
+  String get guidePatrolBoat;
+
+  /// No description provided for @guideSurfacedSub.
+  ///
+  /// In en, this message translates to:
+  /// **'This is how every submarine leaves the city. Fast and a decent fighter, but everybody can see it. It can dive, which takes the whole turn.'**
+  String get guideSurfacedSub;
+
+  /// No description provided for @guideDeepSub.
+  ///
+  /// In en, this message translates to:
+  /// **'The best place to hide: nobody sees it, and neither aircraft nor artillery can reach it. Only a ship that sails onto its very field runs into it. Exists in deep water only, attacks with half its strength and defends itself fully.'**
+  String get guideDeepSub;
+
+  /// No description provided for @guideBaseTroops.
+  ///
+  /// In en, this message translates to:
+  /// **'Units on land find room here as well, but no protection.'**
+  String get guideBaseTroops;
+
+  /// No description provided for @guideCarrierHelicopters.
+  ///
+  /// In en, this message translates to:
+  /// **'Also takes helicopters. What they carry needs extra room.'**
+  String get guideCarrierHelicopters;
+
+  /// No description provided for @guideEverything.
+  ///
+  /// In en, this message translates to:
+  /// **'any number of units on land and aircraft'**
+  String get guideEverything;
+
+  /// No description provided for @groundDeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Deep water'**
+  String get groundDeep;
+
+  /// No description provided for @groundDeepHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Submarines can only dive deep here. Patrol boats are slow and vulnerable here.'**
+  String get groundDeepHint;
+
+  /// No description provided for @groundBoats.
+  ///
+  /// In en, this message translates to:
+  /// **'Patrol boats can get here.'**
+  String get groundBoats;
+
+  /// No description provided for @groundNoHelicopters.
+  ///
+  /// In en, this message translates to:
+  /// **'Too high for helicopters.'**
+  String get groundNoHelicopters;
+
+  /// No description provided for @dive.
+  ///
+  /// In en, this message translates to:
+  /// **'Dive'**
+  String get dive;
+
+  /// No description provided for @diveDeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Dive deep'**
+  String get diveDeep;
+
+  /// No description provided for @rise.
+  ///
+  /// In en, this message translates to:
+  /// **'Rise'**
+  String get rise;
+
+  /// No description provided for @manualCarriers.
+  ///
+  /// In en, this message translates to:
+  /// **'Trucks and transport by air'**
+  String get manualCarriers;
+
+  /// No description provided for @manualTruck.
+  ///
+  /// In en, this message translates to:
+  /// **'A truck takes two armies or one heavier unit along. When it leaves the city, units without an order get on by themselves. In the open, move them onto its field. That way even heavy artillery gets around. “Unload” lets them get off one by one.'**
+  String get manualTruck;
+
+  /// No description provided for @manualLift.
+  ///
+  /// In en, this message translates to:
+  /// **'Air transports load in cities and air bases only. In the air they drop units onto a free field next to them. Whoever was dropped has to wait for the next turn, and cannot land on enemies or foreign cities.'**
+  String get manualLift;
+
+  /// No description provided for @manualHelicopter.
+  ///
+  /// In en, this message translates to:
+  /// **'Helicopters stay in the air for 8 turns and carry one army or light artillery. On plains and desert they land by themselves: there they use no fuel, and their load gets on and off as usual. They only refuel in cities, air bases and on carriers.'**
+  String get manualHelicopter;
+
+  /// No description provided for @manualDepths.
+  ///
+  /// In en, this message translates to:
+  /// **'Deep water and submarines'**
+  String get manualDepths;
+
+  /// No description provided for @manualDepthsText.
+  ///
+  /// In en, this message translates to:
+  /// **'More than 2 fields away from land the sea is deep. The map shows it darker.\n\nSubmarines leave the city on the surface: fast, but everybody can see them. “Dive” turns them into the hunters under water you know. In deep water they can go deeper still. Nobody sees them there and aircraft cannot reach them, but they attack with half their strength only.\n\nEvery level takes the whole turn: the submarine must not have moved before.'**
+  String get manualDepthsText;
+
+  /// No description provided for @manualBoats.
+  ///
+  /// In en, this message translates to:
+  /// **'Patrol boats also go up rivers and through swamps and take one army along. In deep water they are slow and easier to hit.'**
+  String get manualBoats;
+
+  /// No description provided for @manualFarSight.
+  ///
+  /// In en, this message translates to:
+  /// **'With these rules cities, air bases, aircraft and anti-air batteries see 2 fields far, a truck only its own field. Submarines are still only noticed right next to somebody.'**
+  String get manualFarSight;
 }
 
 class _AppLocalizationsDelegate

@@ -121,3 +121,28 @@ Geschenke für 150 Züge Bauzeit in Zug 80, 40 x 28 mit 40 % Land, je 80 Partien
 | leichte Artillerie | 48 % ± 7 |
 
 Mit Artillerie und Flugabwehr gewinnt die KI also nichts. Das kann an den Werten des Handbuchs liegen oder daran, dass sie Geschütze nicht mit Armeen zusammen einsetzt. Kreuzer bleiben trotz der längeren Bauzeit von 36 Zügen so stark wie in *Erweitert*.
+
+# Balance von *Experte*, zweiter Block
+
+Version 0.31.0, *Schwer* gegen sich selbst, 44 x 32 mit 35 % Land, noch dieselbe Einschränkung: wenige Partien.
+
+Die neuen Einheiten machen die KI nicht stärker, sondern etwas schwächer: Mit ihnen gewinnt sie 47 % ± 1,6 gegen dieselbe KI ohne (960 Partien bis Zug 260). Einzeln gemessen, je 240 Partien:
+
+| Mit gegen ohne | Siege |
+|---|---:|
+| Patrouillenboot | 49 % ± 3 |
+| Lastwagen, Lufttransport und Tauchen | 49 % ± 2 |
+
+Zuerst waren es 46 %. Seither baut sie schwere Geschütze mit Lastwagen erst ab 10 Städten, Lufttransport ab 12 und ein Patrouillenboot erst, wenn auf der eigenen Insel nichts mehr zu erobern ist. Der kleine Rest ist in Kauf genommen, damit sie alles nutzt, was die Regeln bieten.
+
+Geschenke für 150 Züge Bauzeit in Zug 80, je 80 Partien bis Zug 250, vor dieser Anpassung:
+
+| Geschenk | Siege |
+|---|---:|
+| U-Boot | 73 % ± 5 |
+| Patrouillenboot | 63 % ± 4 |
+| Hubschrauber | 53 % ± 4 |
+| Lufttransporter | 51 % ± 4 |
+| Lastwagen | 29 % ± 5 |
+
+30 geschenkte Lastwagen schaden, weil sie die Produktionsbremse auslösen und die KI nur einen je schwerem Geschütz gebraucht. Das sagt also wenig über einen einzelnen. Die KI baut U-Boote selten (0,1 bis 0,2 je Partie), obwohl sie als Geschenk viel wert sind: ein Ansatz für später.

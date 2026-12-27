@@ -8,7 +8,7 @@ import 'helpers.dart' show share;
 
 const _rules = RuleSet.expert;
 
-/// `.` sea, `#` clear, `f` forest, `s` swamp, `*` or a digit a city.
+/// `.` sea, `~` deep sea, `r` river, `m` mountain, `#` clear, `f` forest, `s` swamp, `*` or a digit a city.
 GameState _draw(String map, {int seed = 3}) {
   final rows = map.trim().split('\n').map((r) => r.trim()).toList();
   final cells = rows.join().split('');
@@ -19,10 +19,19 @@ GameState _draw(String map, {int seed = 3}) {
   final s = GameState(
     rules: _rules,
     grid: grid,
-    terrain: [for (final c in cells) c == '.' ? Terrain.sea : Terrain.land],
+    terrain: [
+      for (final c in cells) c == '.' || c == '~' ? Terrain.sea : Terrain.land,
+    ],
     ground: [
       for (final c in cells)
-        c == 'f' ? Ground.forest : (c == 's' ? Ground.swamp : Ground.clear),
+        switch (c) {
+          'f' => Ground.forest,
+          's' => Ground.swamp,
+          'r' => Ground.river,
+          'm' => Ground.mountain,
+          '~' => Ground.deep,
+          _ => Ground.clear,
+        },
     ],
     cities: {
       for (final (i, c) in cells.indexed)
@@ -192,7 +201,7 @@ void main() {
     expect((e.target, e.damage), (null, 0));
   });
 
-  test('shells wreck cities, but ships do not fire at them', () {
+  test('shells wreck cities', () {
     var reset = 0;
     for (var seed = 0; seed < 100; seed++) {
       var s = _draw('0##1\n....', seed: seed);
@@ -215,10 +224,6 @@ void main() {
       }
     }
     expect(reset, inInclusiveRange(35, 65));
-    final s = _draw('0##1\n....');
-    s.players[0].knownCities[3] = 1;
-    final ship = _put(s, 0, UnitType.cruiser, 1, y: 1);
-    expect(_no(s, Fire(ship.id, 3)), Violation.cannotAttack);
   });
 
   test('cover helps against guns, a trench as well, both most', () {
@@ -311,8 +316,8 @@ void main() {
       answered++;
       expect(e.defensive, isTrue);
       expect(e.target, UnitType.fighter);
-      // The aircraft does not see it yet.
-      expect(e.from, isNull);
+      // Both see as far as the battery fires.
+      expect(e.from, 5);
       s = near.state;
       if (e.destroyed) {
         shot++;
@@ -384,6 +389,259 @@ void main() {
       final left = s.units[tank.id] ?? s.units[foe.id]!;
       expect(left.readiness, 2);
       expect(left.xp, left.type == UnitType.tank ? 1 : 2);
+    }
+  });
+
+  test('trucks take guns and troops along', () {
+    var s = _draw('0####f#1');
+    final truck = _put(s, 0, UnitType.truck, 1);
+    final gun = _put(s, 0, UnitType.heavyArtillery, 2);
+    // The gun gets on by itself, even from the open.
+    s = _do(s, MoveUnit(gun.id, 1));
+    expect(s.units[gun.id]!.host, truck.id);
+    s = _do(s, MoveUnit(truck.id, 2));
+    s = _do(s, MoveUnit(truck.id, 3));
+    expect(s.units[gun.id]!.pos, 3);
+    expect(_no(s, MoveUnit(gun.id, 4)), Violation.noMovesLeft);
+    s = _round(s);
+    // Woods are slow for wheels.
+    s = _do(s, MoveUnit(gun.id, 2));
+    expect(s.units[gun.id]!.host, isNull);
+    s = _do(s, MoveUnit(truck.id, 4));
+    s = _round(s);
+    s = _do(s, MoveUnit(truck.id, 5));
+    expect(s.units[truck.id]!.movesLeft, 0);
+    // No troops of its own, and helpless.
+    _put(s, 1, UnitType.army, 6);
+    updateKnowledge(s);
+    s = _round(s);
+    // From its cabin nobody sees what is ahead.
+    expect(viewFor(s, 0).contacts, isEmpty);
+    expect(_no(s, MoveUnit(truck.id, 6)), Violation.impassable);
+    _put(s, 0, UnitType.fighter, 4);
+    updateKnowledge(s);
+    expect(_no(s, MoveUnit(truck.id, 6)), Violation.cannotAttack);
+    expect(_rules.hitChanceFor(UnitType.army, UnitType.truck), 67);
+    expect(_rules.canCarry(UnitType.truck, UnitType.truck), isFalse);
+  });
+
+  test('a loaded truck takes up more room on a ship', () {
+    final s = _draw('0..#1');
+    final ship = _put(s, 0, UnitType.transport, 1);
+    final truck = _put(s, 0, UnitType.truck, 1, host: ship.id);
+    expect(s.loadOf(ship), 1);
+    final gun = _put(s, 0, UnitType.antiAir, 1, host: truck.id);
+    expect(s.loadOf(ship), 3);
+    expect(viewFor(s, 0).routes.loadOf(ship), 3);
+    // Everybody travels along, and nobody climbs out of a truck at sea.
+    final t = _do(s, MoveUnit(ship.id, 2));
+    expect(t.units[gun.id]!.pos, 2);
+    expect(_no(t, MoveUnit(gun.id, 3)), Violation.notInTheOpen);
+    // They also go down with it.
+    final u = _put(t, 1, UnitType.battleship, 1);
+    updateKnowledge(t);
+    final r =
+        applyCommand(_do(t, const EndTurn()), 1, MoveUnit(u.id, 2)) as Applied;
+    if (!r.state.units.containsKey(ship.id)) {
+      expect(r.state.unitsOf(0), isEmpty);
+      expect(r.eventsFor(0).whereType<UnitLost>(), hasLength(2));
+    }
+  });
+
+  test('helicopters land on open ground only and never on mountains', () {
+    var s = _draw('0##fm#.1');
+    final heli = _put(s, 0, UnitType.helicopter, 1);
+    final army = _put(s, 0, UnitType.army, 2);
+    s = _do(s, MoveUnit(army.id, 1));
+    expect(s.units[army.id]!.host, heli.id);
+    final second = _put(s, 0, UnitType.army, 2);
+    expect(_no(s, MoveUnit(second.id, 1)), isNot(isNull));
+    s.units.remove(second.id);
+    s = _round(s);
+    s = _do(s, MoveUnit(heli.id, 2));
+    s = _round(s);
+    s = _do(s, MoveUnit(heli.id, 3));
+    s = _round(s);
+    expect(_no(s, MoveUnit(heli.id, 4)), Violation.impassable);
+    // Above the wood it can only drop them, and only where nobody is.
+    s = _do(s, MoveUnit(army.id, 2));
+    final down = s.units[army.id]!;
+    expect((down.host, down.movesLeft, down.pos), (null, 0, 2));
+    // On open ground it needs no fuel, above the wood it does.
+    expect(s.units[heli.id]!.fuel, 7);
+    s = _round(s);
+    expect(s.units[heli.id]!.fuel, 6);
+    // Nobody climbs up there either.
+    expect(_no(s, MoveUnit(army.id, 3)), Violation.occupied);
+  });
+
+  test('air transports load in cities and air bases and drop elsewhere', () {
+    var s = _draw('0#####*1');
+    final plane = _put(s, 0, UnitType.airTransport, 0);
+    final tank = _put(s, 0, UnitType.tank, 0);
+    final base = _put(s, 0, UnitType.airbase, 4);
+    s = _do(s, Board(tank.id, plane.id));
+    s = _do(s, MoveUnit(plane.id, 1));
+    s = _do(s, MoveUnit(plane.id, 2));
+    s = _round(s);
+    s = _do(s, MoveUnit(plane.id, 3));
+    s = _do(s, MoveUnit(plane.id, 4));
+    expect(s.units[plane.id]!.host, base.id);
+    expect(s.units[tank.id]!.host, plane.id);
+    s = _round(s);
+    expect(s.units[plane.id]!.fuel, 12);
+    // Out of the aircraft and into it again, all within the base.
+    expect(_no(s, MoveUnit(tank.id, 5)), Violation.notInTheOpen);
+    s = _do(s, Unload(tank.id));
+    expect(s.units[tank.id]!.host, base.id);
+    s = _do(s, Board(tank.id, plane.id));
+    s = _do(s, MoveUnit(plane.id, 5));
+    // Not onto a city, only next to it.
+    expect(_no(s, MoveUnit(tank.id, 6)), Violation.cannotAttack);
+    expect(_no(s, MoveUnit(plane.id, 6)), Violation.cannotAttack);
+  });
+
+  test('those who crash take their passengers with them', () {
+    var s = _draw('0#####1');
+    final plane = _put(s, 0, UnitType.airTransport, 2)..fuel = 1;
+    _put(s, 0, UnitType.army, 2, host: plane.id);
+    s = _do(s, const EndTurn());
+    expect(s.unitsOf(0), isEmpty);
+  });
+
+  test('patrol boats go up rivers, and are slow and weak far out', () {
+    var s = _draw('0.r#..~~1');
+    final boat = _put(s, 0, UnitType.patrolBoat, 1);
+    expect(viewFor(s, 0).routes.route(boat, 2), [2]);
+    s = _do(s, MoveUnit(boat.id, 2));
+    expect(s.units[boat.id]!.pos, 2);
+    expect(s.units[boat.id]!.movesLeft, 0);
+    s = _round(s);
+    expect(_no(s, MoveUnit(boat.id, 3)), Violation.impassable);
+    final out = _put(s, 0, UnitType.patrolBoat, 5);
+    s = _do(s, MoveUnit(out.id, 6));
+    expect(s.units[out.id]!.movesLeft, 0);
+    expect(viewFor(s, 0).routes.turnsFor(s.units[out.id]!, [7]), 1);
+    int chance(Ground g) =>
+        _rules.hitChanceFor(UnitType.destroyer, UnitType.patrolBoat, ground: g);
+    expect((chance(Ground.clear), chance(Ground.deep)), (50, 67));
+    expect(_rules.canAttack(UnitType.patrolBoat, UnitType.army), isTrue);
+  });
+
+  test('submarines leave the port on the surface and dive in steps', () {
+    expect(_rules.buildable, contains(UnitType.surfacedSub));
+    expect(_rules.buildable, isNot(contains(UnitType.submarine)));
+    expect(_rules.buildable, isNot(contains(UnitType.deepSub)));
+    expect(RuleSet.advanced.buildable, contains(UnitType.submarine));
+    var s = _draw('0..~~~.1');
+    final sub = _put(s, 0, UnitType.surfacedSub, 1)..xp = 3;
+    expect(
+      _no(s, ChangeDepth(sub.id, UnitType.deepSub)),
+      Violation.invalidTarget,
+    );
+    s = _do(s, ChangeDepth(sub.id, UnitType.submarine));
+    var now = s.units[sub.id]!;
+    expect((now.type, now.movesLeft, now.xp), (UnitType.submarine, 0, 3));
+    expect(
+      _no(s, ChangeDepth(sub.id, UnitType.deepSub)),
+      Violation.noMovesLeft,
+    );
+    s = _round(s);
+    expect(
+      _no(s, ChangeDepth(sub.id, UnitType.deepSub)),
+      Violation.wrongGround,
+    );
+    s = _do(s, MoveUnit(sub.id, 2));
+    s = _do(s, MoveUnit(sub.id, 3));
+    s = _round(s);
+    s = _do(s, ChangeDepth(sub.id, UnitType.deepSub));
+    now = s.units[sub.id]!;
+    expect((now.type, now.movesLeft), (UnitType.deepSub, 0));
+    s = _round(s);
+    // It has to stay where the water is deep.
+    expect(_no(s, MoveUnit(sub.id, 2)), Violation.impassable);
+    s = _do(s, MoveUnit(sub.id, 4));
+    s = _round(s);
+    s = _do(s, ChangeDepth(sub.id, UnitType.submarine));
+    expect(s.units[sub.id]!.type, UnitType.submarine);
+    expect(
+      _no(_draw('0..1'), const ChangeDepth(5, UnitType.submarine)),
+      Violation.unknownUnit,
+    );
+  });
+
+  test('nobody sees a deep submarine, but ships run into it', () {
+    var s = _draw('0~~~~~1');
+    final deep = _put(s, 1, UnitType.deepSub, 3);
+    final hunter = _put(s, 0, UnitType.destroyer, 2);
+    final plane = _put(s, 0, UnitType.fighter, 2, host: null);
+    updateKnowledge(s);
+    expect(viewFor(s, 0).contacts, isEmpty);
+    expect(viewFor(s, 0).sightings, isEmpty);
+    expect(jsonEncode(viewFor(s, 0).toJson()), isNot(contains('deepSub')));
+    // Aircraft pass above and may even stay there.
+    var t = _do(s, MoveUnit(plane.id, 3));
+    expect(t.units[plane.id]!.pos, 3);
+    expect(t.units.containsKey(deep.id), isTrue);
+    t = _do(t, const EndTurn());
+    expect(t.units[plane.id]!.pos, 3);
+    expect(
+      (applyCommand(
+        t,
+        1,
+        ChangeDepth(deep.id, UnitType.submarine),
+      ) as Rejected).reason,
+      Violation.occupied,
+    );
+    s = _do(s, MoveUnit(hunter.id, 3));
+    expect(
+      s.units.containsKey(hunter.id) && s.units.containsKey(deep.id),
+      isFalse,
+    );
+  });
+
+  test('ships fire at cities without lasting damage', () {
+    var resets = 0;
+    for (var seed = 0; seed < 60; seed++) {
+      var s = _draw('0##1\n....', seed: seed);
+      s.cities[3]!
+        ..production = UnitType.army
+        ..progress = 4;
+      final ship = _put(s, 0, UnitType.cruiser, 1, y: 1);
+      final before = s.cities[3]!.efficiency;
+      s = _do(s, Fire(ship.id, 3));
+      expect(s.cities[3]!.efficiency, before);
+      if (s.cities[3]!.progress == 0) resets++;
+    }
+    expect(resets, inInclusiveRange(18, 42));
+  });
+
+  test('the sea is deep three fields from land, also in older games', () {
+    final s = newGame(
+      const GameConfig(seed: 3, landPercent: 30, rules: RuleSet.expert),
+    );
+    for (var pos = 0; pos < s.grid.size; pos++) {
+      final far = s.grid
+          .within(pos, 2)
+          .every((p) => s.terrain[p] == Terrain.sea);
+      expect(s.ground[pos] == Ground.deep, far);
+    }
+    expect(s.ground, contains(Ground.deep));
+    final old = jsonDecode(jsonEncode(s.toJson())) as Map<String, dynamic>;
+    old['rules'] = 'expert-0';
+    old['ground'] = (old['ground'] as String).replaceAll('8', '0');
+    final back = GameState.fromJson(old);
+    expect(back.ground, s.ground);
+    expect(back.rules.id, 'expert-1');
+    // The land is the same as in other rules.
+    final other = newGame(
+      const GameConfig(seed: 3, landPercent: 30, rules: RuleSet.advanced),
+    );
+    expect(other.ground, isNot(contains(Ground.deep)));
+    for (var pos = 0; pos < s.grid.size; pos++) {
+      if (s.terrain[pos] == Terrain.land) {
+        expect(s.ground[pos], other.ground[pos]);
+      }
     }
   });
 

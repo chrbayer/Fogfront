@@ -57,12 +57,13 @@ class RoutePlanner {
   /// Room taken up on [host].
   int loadOf(Unit host) => units
       .where((u) => u.host == host.id)
-      .fold(0, (sum, u) => sum + rules[u.type].weight);
+      .fold(0, (sum, u) => sum + rules[u.type].weight + loadOf(u));
 
   bool canHost(Unit host, Unit guest) =>
       host.owner == guest.owner &&
       rules.canCarry(host.type, guest.type) &&
-      loadOf(host) + rules[guest.type].weight <=
+      cargoCount(host) < (rules[host.type].maxGuests ?? 1 << 30) &&
+      loadOf(host) + rules[guest.type].weight + loadOf(guest) <=
           rules.capacity(host.type, host.hp);
 
   /// An own ship at sea on [pos] that [unit] could board.
@@ -70,23 +71,21 @@ class RoutePlanner {
       ? null
       : units
             .where((h) => h.pos == pos && h.host == null && canHost(h, unit))
+            .where(
+              (h) => rules.canLandOn(h.type, terrainAt(pos), groundAt(pos)),
+            )
             .firstOrNull;
 
   bool _terrainAllows(Unit unit, int pos, Terrain terrain) =>
-      switch (rules[unit.type].domain) {
-        Domain.air => true,
-        Domain.land =>
-          terrain == Terrain.land &&
-              rules.moveCost(unit.type, groundAt(pos)) != null,
-        Domain.sea => terrain == Terrain.sea,
-      };
+      rules.enterCost(unit.type, terrain, groundAt(pos)) != null;
 
   /// Null if every step takes one move, which is much faster to search.
-  int Function(int)? _cost(Unit unit) =>
-      rules.usesGround && rules[unit.type].wheels
-      ? (pos) => terrainAt(pos) == Terrain.land
-            ? rules.moveCost(unit.type, groundAt(pos)) ?? 1
-            : 1
+  int Function(int)? _cost(Unit unit) => rules.hasCosts(unit.type)
+      ? (pos) => switch (terrainAt(pos)) {
+          final t? when !knownCities.containsKey(pos) =>
+            rules.enterCost(unit.type, t, groundAt(pos)) ?? 1,
+          _ => 1,
+        }
       : null;
 
   /// Turns after the present one until [unit] is at the end of [path].

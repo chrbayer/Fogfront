@@ -133,7 +133,7 @@ void main() {
         );
       }
     }
-    expect(total.keys.toSet(), Ground.values.toSet());
+    expect(total.keys.toSet(), {...Ground.values}..remove(Ground.deep));
     final land = total.values.reduce((a, b) => a + b);
     expect(total[Ground.clear]! * 100 ~/ land, inInclusiveRange(30, 55));
   });

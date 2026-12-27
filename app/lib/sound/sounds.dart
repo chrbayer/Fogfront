@@ -126,7 +126,10 @@ class Sounds extends ChangeNotifier {
     UnitType.airbase ||
     UnitType.lightArtillery ||
     UnitType.heavyArtillery ||
-    UnitType.antiAir => false,
+    UnitType.antiAir ||
+    UnitType.truck ||
+    UnitType.helicopter ||
+    UnitType.airTransport => false,
     _ => true,
   };
 
@@ -171,8 +174,12 @@ class Sounds extends ChangeNotifier {
           UnitType.tank ||
           UnitType.lightArtillery ||
           UnitType.heavyArtillery ||
-          UnitType.antiAir => Sound.drive,
-          UnitType.fighter || UnitType.bomber => Sound.fly,
+          UnitType.antiAir ||
+          UnitType.truck => Sound.drive,
+          UnitType.fighter ||
+          UnitType.bomber ||
+          UnitType.helicopter ||
+          UnitType.airTransport => Sound.fly,
           _ => Sound.sail,
         }, 1);
       default:

@@ -21,6 +21,12 @@ extension GameTexts on AppLocalizations {
     UnitType.lightArtillery => lightArtillery,
     UnitType.heavyArtillery => heavyArtillery,
     UnitType.antiAir => antiAir,
+    UnitType.truck => truck,
+    UnitType.helicopter => helicopter,
+    UnitType.airTransport => airTransport,
+    UnitType.patrolBoat => patrolBoat,
+    UnitType.surfacedSub => surfacedSub,
+    UnitType.deepSub => deepSub,
   };
 
   /// What is special about a unit.
@@ -29,6 +35,9 @@ extension GameTexts on AppLocalizations {
     if (rules.canDigIn(type)) guideDigsIn,
     if (rules[type].fireRange > 0 && rules[type].domain == Domain.sea)
       guideShipFires,
+    if (type == UnitType.airbase && rules.carriesTroops(type)) guideBaseTroops,
+    if (type == UnitType.carrier && rules.has(UnitType.helicopter))
+      guideCarrierHelicopters,
   ].join(' ');
 
   String _guideText(UnitType type, RuleSet rules) => switch (type) {
@@ -41,6 +50,12 @@ extension GameTexts on AppLocalizations {
     UnitType.lightArtillery => guideLightArtillery,
     UnitType.heavyArtillery => guideHeavyArtillery,
     UnitType.antiAir => guideAntiAir,
+    UnitType.truck => guideTruck,
+    UnitType.helicopter => guideHelicopter,
+    UnitType.airTransport => guideAirTransport,
+    UnitType.patrolBoat => guidePatrolBoat,
+    UnitType.surfacedSub => guideSurfacedSub,
+    UnitType.deepSub => guideDeepSub,
     UnitType.destroyer => guideDestroyer,
     UnitType.submarine => guideSubmarine,
     UnitType.transport => guideTransport,
@@ -207,10 +222,12 @@ extension GameTexts on AppLocalizations {
     Ground.desert => groundDesert,
     Ground.mountain => groundMountain,
     Ground.peak => groundPeak,
+    Ground.deep => groundDeep,
   };
 
   /// What [ground] does to armies, according to the rules.
   String groundEffect(Ground ground, RuleSet rules) {
+    if (ground == Ground.deep) return groundDeepHint;
     final effects = [
       if (rules.moveCost(UnitType.army, ground) == null)
         groundBlocked
@@ -224,6 +241,12 @@ extension GameTexts on AppLocalizations {
         groundCoverTanks,
       if (rules.has(UnitType.airbase) && rules.canSettleOn(ground)) groundBase,
       if (rules.hasCover(UnitType.fighter, UnitType.army, ground)) groundCover,
+      if (rules.has(UnitType.patrolBoat) &&
+          rules.enterCost(UnitType.patrolBoat, Terrain.land, ground) != null)
+        groundBoats,
+      if (rules.has(UnitType.helicopter) &&
+          rules.enterCost(UnitType.helicopter, Terrain.land, ground) == null)
+        groundNoHelicopters,
     ];
     return effects.isEmpty ? groundPlain : effects.join(' ');
   }

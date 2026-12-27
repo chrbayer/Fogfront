@@ -71,6 +71,18 @@ class Unit {
 
   bool get isDugIn => order is DigIn;
 
+  /// The same unit after it has become a [type].
+  Unit changedTo(UnitType type, {required int movesLeft}) => Unit(
+    id: id,
+    owner: owner,
+    type: type,
+    pos: pos,
+    hp: hp,
+    movesLeft: movesLeft,
+    readiness: readiness,
+    xp: xp,
+  );
+
   Unit clone() => Unit(
     id: id,
     owner: owner,
@@ -516,13 +528,21 @@ class GameState {
       throw FormatException('Unsupported save format ${j['format']}');
     }
     final grid = Grid(j['width'] as int, j['height'] as int);
+    final rules = RuleSet.byId(j['rules'] as String);
+    final terrain = [
+      for (final c in (j['terrain'] as String).codeUnits)
+        c == 0x31 ? Terrain.land : Terrain.sea,
+    ];
+    final ground = [
+      for (final c in (j['ground'] as String? ?? '').codeUnits)
+        Ground.fromCode(c),
+    ];
+    // Games from before 0.31.0 know no deep water yet.
+    if (rules.depths && ground.isNotEmpty) addDepths(grid, terrain, ground);
     final state = GameState(
-      rules: RuleSet.byId(j['rules'] as String),
+      rules: rules,
       grid: grid,
-      terrain: [
-        for (final c in (j['terrain'] as String).codeUnits)
-          c == 0x31 ? Terrain.land : Terrain.sea,
-      ],
+      terrain: terrain,
       cities: {
         for (final c in j['cities'] as List)
           (c as Map<String, dynamic>)['pos'] as int: City.fromJson(c),
@@ -541,10 +561,7 @@ class GameState {
       winner: j['winner'] as int?,
       skipIdle: j['skipIdle'] as bool? ?? true,
       sight: Sight.values.byName(j['sight'] as String? ?? Sight.fog.name),
-      ground: [
-        for (final c in (j['ground'] as String? ?? '').codeUnits)
-          Ground.fromCode(c),
-      ],
+      ground: ground,
       // Missing in games from before 0.17.0.
       history: [
         for (final f in j['history'] as List? ?? const [])
@@ -630,6 +647,18 @@ class GameState {
   Iterable<Unit> unitsOf(int player) =>
       units.values.where((u) => u.owner == player);
 
+  /// Whether [player] notices a unit of [type] at [pos].
+  bool notices(int player, UnitType type, int pos, {bool near = false}) =>
+      !rules[type].deep &&
+      sees(player, pos, stealth: rules[type].stealth, near: near);
+
+  /// Whether an aircraft stands on open ground, where it needs no fuel.
+  bool isLanded(Unit u) =>
+      u.host == null &&
+      statsOf(u).landsOutside &&
+      !cities.containsKey(u.pos) &&
+      rules.canLandOn(u.type, terrain[u.pos], groundAt(u.pos));
+
   /// Units on a field, without those carried by a ship.
   Iterable<Unit> unitsAt(int pos) =>
       units.values.where((u) => u.pos == pos && u.host == null);
@@ -641,20 +670,21 @@ class GameState {
 
   int capacityOf(Unit host) => rules.capacity(host.type, host.hp);
 
-  /// Room taken up on [host].
+  /// Room taken up on [host], also by what its guests carry.
   int loadOf(Unit host) =>
-      cargoOf(host).fold(0, (sum, u) => sum + statsOf(u).weight);
+      cargoOf(host).fold(0, (sum, u) => sum + statsOf(u).weight + loadOf(u));
 
   /// Fields where [player] has an enemy in sight right now.
   Set<int> contactsOf(int player) => {
     for (final e in players[player].sightings.entries)
-      if (sees(player, e.key, stealth: rules[e.value.type].stealth)) e.key,
+      if (notices(player, e.value.type, e.key)) e.key,
   };
 
   bool canHost(Unit host, Unit guest) =>
       host.owner == guest.owner &&
       rules.canCarry(host.type, guest.type) &&
-      loadOf(host) + statsOf(guest).weight <= capacityOf(host);
+      cargoOf(host).length < (statsOf(host).maxGuests ?? 1 << 30) &&
+      loadOf(host) + statsOf(guest).weight + loadOf(guest) <= capacityOf(host);
 
   bool isCoastal(int pos) =>
       grid.neighbors(pos).any((n) => terrain[n] == Terrain.sea);
@@ -664,7 +694,8 @@ class GameState {
   bool sees(int player, int pos, {bool stealth = false, bool near = false}) {
     if (sight == Sight.all && !stealth && !near) return true;
     for (final c in cities.values) {
-      if (c.owner == player && grid.distance(c.pos, pos) <= rules.citySight) {
+      if (c.owner == player &&
+          grid.distance(c.pos, pos) <= (stealth ? 1 : rules.citySight)) {
         return true;
       }
     }
@@ -693,7 +724,10 @@ class GameState {
     }
 
     for (final c in cities.values) {
-      if (c.owner == player) look(c.pos, rules.citySight, 3);
+      if (c.owner != player) continue;
+      look(c.pos, rules.citySight, 1);
+      // Submarines are only noticed right next to it.
+      look(c.pos, 1, 3);
     }
     for (final u in units.values) {
       if (u.owner != player) continue;

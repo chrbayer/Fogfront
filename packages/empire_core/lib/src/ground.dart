@@ -13,7 +13,10 @@ enum Ground {
   mountain,
 
   /// Too steep even for armies.
-  peak;
+  peak,
+
+  /// Sea far from any land. All other water counts as [clear].
+  deep;
 
   static Ground fromCode(int code) => values[code - 0x30];
 }
@@ -22,6 +25,16 @@ enum Ground {
 String groundToText(Iterable<Ground?> ground) =>
     [for (final g in ground) g == null ? '.' : g.index].join();
 
+/// Marks the sea more than two fields away from land as deep.
+void addDepths(Grid grid, List<Terrain> terrain, List<Ground> ground) {
+  for (var pos = 0; pos < grid.size; pos++) {
+    if (terrain[pos] == Terrain.sea &&
+        grid.within(pos, 2).every((p) => terrain[p] == Terrain.sea)) {
+      ground[pos] = Ground.deep;
+    }
+  }
+}
+
 /// Spreads mountains, rivers, woods and so on over the land. Integers only, so
 /// every platform creates the same map. Cities lie on clear ground and stay
 /// connected for armies as they were.
@@ -29,8 +42,9 @@ List<Ground> createGround(
   Grid grid,
   List<Terrain> terrain,
   Set<int> cities,
-  Rng rng,
-) {
+  Rng rng, {
+  bool depths = false,
+}) {
   List<int> noise(int passes) {
     var field = [for (var i = 0; i < grid.size; i++) rng.nextInt(100000)];
     for (var pass = 0; pass < passes; pass++) {
@@ -85,6 +99,7 @@ List<Ground> createGround(
     result[city] = Ground.clear;
   }
   _openPasses(grid, terrain, cities, result);
+  if (depths) addDepths(grid, terrain, result);
   return result;
 }
 

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:empire_ai/empire_ai.dart';
 import 'package:empire_core/empire_core.dart';
@@ -259,6 +260,102 @@ void main() {
     expect(trenches, greaterThan(0));
     expect(built, containsAll([UnitType.lightArtillery, UnitType.antiAir]));
   }, timeout: const Timeout(Duration(minutes: 3)));
+
+  /// An own city in the west and neutral ones further away. `.` is sea.
+  GameState drawn(List<String> map) {
+    final cells = map.join().split('');
+    final s = GameState(
+      rules: RuleSet.expert,
+      grid: Grid(map.first.length, map.length),
+      terrain: [for (final c in cells) c == '.' ? Terrain.sea : Terrain.land],
+      ground: List.filled(cells.length, Ground.clear),
+      cities: {
+        for (final (i, c) in cells.indexed)
+          if (c == '*' || int.tryParse(c) != null)
+            i: City(pos: i, owner: int.tryParse(c)),
+      },
+      units: {},
+      players: [
+        for (var p = 0; p < 2; p++)
+          PlayerState(
+            explored: Uint8List(cells.length)..fillRange(0, cells.length, 1),
+            nextUnit: 100,
+          ),
+      ],
+      rng: Rng(5),
+    );
+    for (final p in s.players) {
+      p.knownCities.addAll({for (final c in s.cities.values) c.pos: c.owner});
+    }
+    return s;
+  }
+
+  int id = 8;
+  Unit put(GameState s, UnitType type, int pos, {int owner = 0}) =>
+      s.units[id += 8] = Unit(
+        id: id + owner,
+        owner: owner,
+        type: type,
+        pos: pos,
+        hp: s.rules[type].hp,
+        movesLeft: s.rules[type].speed,
+        fuel: s.rules[type].fuel,
+      );
+
+  for (final type in [UnitType.helicopter, UnitType.airTransport]) {
+    test('${type.name}s carry armies to other islands', () {
+      // No port here, so nothing but aircraft can get there.
+      var s = drawn([
+        '#####.....####......#',
+        '#####.....####......#',
+        '##0##.....##*#......1',
+        '#####.....####......#',
+        '#####.....####......#',
+      ]);
+      final home = s.grid.at(2, 2), goal = s.grid.at(12, 2);
+      put(s, type, home);
+      for (var i = 0; i < 6; i++) {
+        put(s, UnitType.army, home);
+      }
+      while (s.turn < 60 && s.cities[goal]!.owner != 0) {
+        s = playComputerTurn(s, ComputerLevel.hard);
+        s = (applyCommand(s, 1, const EndTurn()) as Applied).state;
+      }
+      expect(s.cities[goal]!.owner, 0);
+    });
+  }
+
+  test('trucks take heavy guns to enemy cities', () {
+    var s = drawn([
+      '####################',
+      '####################',
+      '##0##############1##',
+      '####################',
+      '####################',
+    ]);
+    final home = s.grid.at(2, 2);
+    put(s, UnitType.truck, home);
+    put(s, UnitType.heavyArtillery, home);
+    var fired = false;
+    while (s.turn < 40 && !fired && s.winner == null) {
+      final turn = ComputerTurn(
+        s,
+        ComputerLevel.hard,
+        onApplied: (step) => fired |= step
+            .eventsFor(0)
+            .whereType<CityAttacked>()
+            .any((e) => e.attacker == UnitType.heavyArtillery),
+      );
+      while (!turn.isOver) {
+        turn.step();
+      }
+      s = turn.state;
+      if (s.winner == null) {
+        s = (applyCommand(s, 1, const EndTurn()) as Applied).state;
+      }
+    }
+    expect(fired, isTrue);
+  });
 
   test('computers use tanks and bombers without trouble', () {
     var refused = 0, applied = 0, crashed = 0;

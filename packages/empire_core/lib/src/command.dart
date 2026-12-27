@@ -15,6 +15,10 @@ sealed class Command {
     }),
     'board' => Board(j['unit'] as int, j['host'] as int),
     'unload' => Unload(j['unit'] as int),
+    'depth' => ChangeDepth(
+      j['unit'] as int,
+      UnitType.values.byName(j['to'] as String),
+    ),
     'fire' => Fire(j['unit'] as int, j['at'] as int),
     'disband' => Disband(j['unit'] as int),
     'settle' => BuildAirbase(j['unit'] as int),
@@ -90,6 +94,19 @@ class BuildAirbase extends Command {
   final int unit;
   @override
   Map<String, dynamic> toJson() => {'cmd': 'settle', 'unit': unit};
+}
+
+/// Let a submarine dive or rise by one level.
+class ChangeDepth extends Command {
+  const ChangeDepth(this.unit, this.to);
+  final int unit;
+  final UnitType to;
+  @override
+  Map<String, dynamic> toJson() => {
+    'cmd': 'depth',
+    'unit': unit,
+    'to': to.name,
+  };
 }
 
 /// Shell a field from a distance. Takes the whole turn of the unit.

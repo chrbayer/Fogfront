@@ -39,6 +39,10 @@ Command randomCommand(GameState s, Rng rng) {
   final near = s.grid.neighbors(u.pos).toList();
   if (s.rules.digsIn && rng.chance(25)) {
     final far = s.grid.within(u.pos, 3).toList();
+    final (:up, :down) = s.rules.depthsOf(u.type);
+    if ((rng.chance(50) ? up : down) case final to? when rng.chance(60)) {
+      return ChangeDepth(u.id, to);
+    }
     return rng.chance(80)
         ? Fire(u.id, far[rng.nextInt(far.length)])
         : SetOrder(u.id, const DigIn());
@@ -74,6 +78,7 @@ void checkInvariants(GameState s) {
       final host = s.units[u.host]!;
       expect(host.pos, u.pos);
       expect(host.owner, u.owner);
+      if (host.host != null) expect(s.units, contains(host.host));
       expect(s.rules[host.type].hosts, contains(u.type));
       expect(s.loadOf(host), lessThanOrEqualTo(s.capacityOf(host)));
       continue;
@@ -83,14 +88,14 @@ void checkInvariants(GameState s) {
       expect(city.owner, u.owner);
       continue;
     }
-    if (stats.domain != Domain.air) {
-      expect(
-        s.terrain[u.pos],
-        stats.domain == Domain.land ? Terrain.land : Terrain.sea,
-      );
-    }
+    expect(
+      s.rules.enterCost(u.type, s.terrain[u.pos], s.groundAt(u.pos)),
+      isNotNull,
+    );
     // Aircraft may be above other own units during their own turn.
-    if (stats.domain != Domain.air || u.owner != s.currentPlayer) {
+    // Deep down there is room below them.
+    if (!stats.deep &&
+        (stats.domain != Domain.air || u.owner != s.currentPlayer)) {
       open.update(u.pos, (n) => n + 1, ifAbsent: () => 1);
     }
   }

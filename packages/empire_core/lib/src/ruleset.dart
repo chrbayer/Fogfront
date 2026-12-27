@@ -21,6 +21,14 @@ enum UnitType {
   lightArtillery,
   heavyArtillery,
   antiAir,
+  truck,
+  helicopter,
+  airTransport,
+  patrolBoat,
+
+  /// Submarines change between these two and [submarine], in the middle.
+  surfacedSub,
+  deepSub,
 }
 
 /// How well a player builds and fights, in percent. Original handicap: 50 is
@@ -76,6 +84,10 @@ class UnitStats {
     this.firesAt = const {},
     this.shellsCities = false,
     this.firesBack = false,
+    this.maxGuests,
+    this.landsOutside = false,
+    this.shallow = false,
+    this.deep = false,
   });
 
   final Domain domain;
@@ -103,6 +115,18 @@ class UnitStats {
   /// Room for them. Everybody takes up as much as their [weight].
   final int capacity;
   final int weight;
+
+  /// How many units it can carry whatever their weight, null for any number.
+  final int? maxGuests;
+
+  /// Whether an aircraft can also load and unload on open ground.
+  final bool landsOutside;
+
+  /// Whether a ship also goes up rivers, but is slow and weak on deep water.
+  final bool shallow;
+
+  /// Whether nobody ever sees it, and it needs deep water.
+  final bool deep;
 
   /// Whether it is good at fighting other aircraft.
   final bool dogfights;
@@ -172,6 +196,7 @@ class RuleSet {
     this.damageWeakens = false,
     this.digsIn = false,
     this.tires = false,
+    this.depths = false,
     this.inProgress = false,
   });
 
@@ -219,6 +244,9 @@ class RuleSet {
   /// Whether fights make units tired and experienced.
   final bool tires;
 
+  /// Whether the sea is shallow near land and deep elsewhere.
+  final bool depths;
+
   /// Whether something is still missing. Such rules may change any time.
   final bool inProgress;
 
@@ -227,7 +255,34 @@ class RuleSet {
   bool has(UnitType type) => units.containsKey(type);
 
   /// What cities can build.
-  Iterable<UnitType> get buildable => types.where((t) => t != UnitType.airbase);
+  Iterable<UnitType> get buildable => types.where(
+    (t) =>
+        t != UnitType.airbase &&
+        t != UnitType.deepSub &&
+        // It leaves the port on the surface and dives later.
+        (t != UnitType.submarine || !has(UnitType.surfacedSub)),
+  );
+
+  static const _levels = [
+    UnitType.surfacedSub,
+    UnitType.submarine,
+    UnitType.deepSub,
+  ];
+
+  /// What a submarine can become by rising, and by diving.
+  ({UnitType? up, UnitType? down}) depthsOf(UnitType type) {
+    final i = has(UnitType.surfacedSub) ? _levels.indexOf(type) : -1;
+    return (
+      up: i > 0 ? _levels[i - 1] : null,
+      down: i >= 0 && i < 2 ? _levels[i + 1] : null,
+    );
+  }
+
+  /// Whether others can get on and off where the unit is, outside of cities
+  /// and air bases. From other aircraft they can only be dropped.
+  bool canLandOn(UnitType type, Terrain? terrain, Ground ground) =>
+      this[type].domain != Domain.air ||
+      this[type].landsOutside && terrain == Terrain.land && canSettleOn(ground);
 
   bool canCarry(UnitType host, UnitType guest) =>
       this[host].hosts.contains(guest);
@@ -323,7 +378,7 @@ class RuleSet {
         Domain.sea =>
           this[defender].domain != Domain.land || this[attacker].attacksLand,
         Domain.land => !this[defender].stealth,
-        Domain.air => true,
+        Domain.air => !this[defender].deep,
       };
 
   /// Whether [shooter] can hit [target] from a distance.
@@ -363,7 +418,7 @@ class RuleSet {
       _weigh(
         _protected(hitChance, covered: covered, dugIn: dugIn),
         attack * 100,
-        defense * _defense(shooter, target),
+        defense * _defense(shooter, target, ground),
       ),
       shift,
     );
@@ -409,7 +464,7 @@ class RuleSet {
           ? 100 - clumsyHitChance
           : hitChance,
       attack * this[attacker].attack,
-      defense * _defense(attacker, defender),
+      defense * _defense(attacker, defender, ground),
     ),
     shift,
   );
@@ -422,6 +477,32 @@ class RuleSet {
     if (!stats.wheels || ground == Ground.clear) return 1;
     return ground == Ground.swamp || ground == Ground.mountain ? null : 2;
   }
+
+  /// Moves it takes [type] to enter a field outside of cities, null if it
+  /// cannot.
+  int? enterCost(UnitType type, Terrain terrain, Ground ground) {
+    final stats = this[type];
+    return switch (stats.domain) {
+      Domain.air =>
+        stats.landsOutside &&
+                (ground == Ground.mountain || ground == Ground.peak)
+            ? null
+            : 1,
+      Domain.land => terrain == Terrain.land ? moveCost(type, ground) : null,
+      Domain.sea when terrain == Terrain.sea =>
+        ground == Ground.deep
+            ? (stats.shallow ? 2 : 1)
+            : (stats.deep ? null : 1),
+      Domain.sea =>
+        stats.shallow && (ground == Ground.river || ground == Ground.swamp)
+            ? 2
+            : null,
+    };
+  }
+
+  /// Whether not every field takes [type] one move.
+  bool hasCosts(UnitType type) =>
+      usesGround && (this[type].wheels || this[type].shallow);
 
   /// Whether [ground] protects [defender] from [attacker].
   bool hasCover(UnitType attacker, UnitType defender, Ground ground) {
@@ -441,8 +522,9 @@ class RuleSet {
   bool _outflies(UnitType a, UnitType b) =>
       this[a].dogfights && this[b].domain == Domain.air && !this[b].dogfights;
 
-  int _defense(UnitType attacker, UnitType defender) {
+  int _defense(UnitType attacker, UnitType defender, Ground ground) {
     final stats = this[defender];
+    if (stats.shallow && ground == Ground.deep) return stats.defense ~/ 2;
     final shelled = this[attacker].domain == Domain.sea;
     return shelled ? stats.shelledDefense ?? stats.defense : stats.defense;
   }
@@ -470,7 +552,7 @@ class RuleSet {
     'standard-2' || 'standard-1' => standard,
     'basic-1' => basic,
     'advanced-0' => advanced,
-    'expert-0' => expert,
+    'expert-1' || 'expert-0' => expert,
     _ => throw FormatException('Unknown rule set "$id"'),
   };
 
@@ -632,6 +714,8 @@ class RuleSet {
       wrecksCities: true,
       scoutsCities: true,
     ),
+  };
+  static const _advancedBase = {
     UnitType.airbase: UnitStats(
       domain: Domain.land,
       buildTime: 6,
@@ -653,6 +737,7 @@ class RuleSet {
     units: {
       ..._troops,
       ..._aircraft,
+      ..._advancedBase,
       UnitType.destroyer: _destroyer,
       UnitType.submarine: _submarine,
       UnitType.transport: _transport,
@@ -662,16 +747,53 @@ class RuleSet {
     },
   );
 
+  /// The same aircraft, but they see further.
+  static const _scouts = {
+    UnitType.fighter: UnitStats(
+      domain: Domain.air,
+      buildTime: 12,
+      speed: 6,
+      hp: 1,
+      sight: 2,
+      damage: 1,
+      fuel: 3,
+      bombsCities: true,
+      scoutsCities: true,
+      dogfights: true,
+    ),
+    UnitType.bomber: UnitStats(
+      domain: Domain.air,
+      buildTime: 12,
+      speed: 4,
+      hp: 1,
+      sight: 2,
+      damage: 2,
+      fuel: 6,
+      bombsCities: true,
+      wrecksCities: true,
+      scoutsCities: true,
+    ),
+  };
+
   static const _guns = {Domain.land, Domain.sea};
+  static const _cargo = {
+    UnitType.army,
+    UnitType.tank,
+    UnitType.lightArtillery,
+    UnitType.heavyArtillery,
+    UnitType.antiAir,
+  };
 
   /// Fights from a distance and in trenches, and units learn from them.
   static const expert = RuleSet(
-    id: 'expert-0',
+    id: 'expert-1',
+    citySight: 2,
     usesGround: true,
     citiesDiffer: true,
     damageWeakens: true,
     digsIn: true,
     tires: true,
+    depths: true,
     inProgress: true,
     units: {
       ..._troops,
@@ -681,12 +803,13 @@ class RuleSet {
         speed: 1,
         hp: 1,
         damage: 1,
+        defense: 50,
         weight: 2,
         shelledDefense: 50,
         assaults: false,
         fireRange: 2,
         fireDamage: 1,
-        firesAt: {Domain.land},
+        firesAt: _guns,
         shellsCities: true,
         wrecksCities: true,
       ),
@@ -712,6 +835,7 @@ class RuleSet {
         speed: 1,
         hp: 1,
         damage: 1,
+        defense: 50,
         sight: 2,
         weight: 2,
         shelledDefense: 50,
@@ -721,9 +845,95 @@ class RuleSet {
         firesAt: {Domain.air},
         firesBack: true,
       ),
-      ..._aircraft,
+      UnitType.truck: UnitStats(
+        domain: Domain.land,
+        buildTime: 6,
+        speed: 2,
+        hp: 1,
+        damage: 1,
+        defense: 50,
+        sight: 0,
+        assaults: false,
+        wheels: true,
+        hosts: _cargo,
+        capacity: 2,
+      ),
+      ..._scouts,
+      UnitType.helicopter: UnitStats(
+        domain: Domain.air,
+        buildTime: 24,
+        speed: 2,
+        hp: 1,
+        damage: 1,
+        sight: 2,
+        fuel: 8,
+        hosts: {UnitType.army, UnitType.lightArtillery},
+        capacity: 2,
+        maxGuests: 1,
+        landsOutside: true,
+      ),
+      UnitType.airTransport: UnitStats(
+        domain: Domain.air,
+        buildTime: 36,
+        speed: 2,
+        hp: 1,
+        damage: 1,
+        sight: 2,
+        defense: 50,
+        fuel: 12,
+        assaults: false,
+        hosts: _cargo,
+        capacity: 2,
+      ),
+      UnitType.airbase: UnitStats(
+        domain: Domain.land,
+        buildTime: 6,
+        speed: 0,
+        hp: 1,
+        damage: 1,
+        sight: 2,
+        hosts: {
+          ..._cargo,
+          UnitType.truck,
+          UnitType.fighter,
+          UnitType.bomber,
+          UnitType.helicopter,
+          UnitType.airTransport,
+        },
+        capacity: 999,
+      ),
+      UnitType.patrolBoat: UnitStats(
+        domain: Domain.sea,
+        buildTime: 18,
+        speed: 2,
+        hp: 1,
+        damage: 1,
+        attacksLand: true,
+        shallow: true,
+        hosts: {UnitType.army},
+        capacity: 1,
+      ),
       UnitType.destroyer: _destroyer,
+      UnitType.surfacedSub: UnitStats(
+        domain: Domain.sea,
+        buildTime: 24,
+        speed: 3,
+        hp: 2,
+        damage: 1,
+        detectsStealth: true,
+      ),
       UnitType.submarine: _submarine,
+      UnitType.deepSub: UnitStats(
+        domain: Domain.sea,
+        buildTime: 24,
+        speed: 2,
+        hp: 2,
+        damage: 3,
+        attack: 50,
+        stealth: true,
+        detectsStealth: true,
+        deep: true,
+      ),
       UnitType.transport: UnitStats(
         domain: Domain.sea,
         buildTime: 30,
@@ -732,13 +942,7 @@ class RuleSet {
         damage: 1,
         attack: 50,
         defense: 50,
-        hosts: {
-          UnitType.army,
-          UnitType.tank,
-          UnitType.lightArtillery,
-          UnitType.heavyArtillery,
-          UnitType.antiAir,
-        },
+        hosts: {..._cargo, UnitType.truck},
         capacity: 6,
       ),
       UnitType.cruiser: UnitStats(
@@ -752,8 +956,18 @@ class RuleSet {
         fireRange: 2,
         fireDamage: 1,
         firesAt: _guns,
+        shellsCities: true,
       ),
-      UnitType.carrier: _carrier,
+      UnitType.carrier: UnitStats(
+        domain: Domain.sea,
+        buildTime: 48,
+        speed: 2,
+        hp: 8,
+        damage: 1,
+        attack: 50,
+        hosts: {UnitType.fighter, UnitType.helicopter},
+        capacity: 8,
+      ),
       UnitType.battleship: UnitStats(
         domain: Domain.sea,
         buildTime: 60,
@@ -764,6 +978,7 @@ class RuleSet {
         fireRange: 2,
         fireDamage: 1,
         firesAt: _guns,
+        shellsCities: true,
       ),
     },
   );

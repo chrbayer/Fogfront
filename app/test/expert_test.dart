@@ -171,6 +171,75 @@ void main() {
     await tester.pump(const Duration(seconds: 10));
   });
 
+  for (final size in [const Size(400, 860), const Size(320, 568)]) {
+    testWidgets('trucks, air bases and submarines at $size', (tester) async {
+      tester.view
+        ..physicalSize = size
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final s = _plain();
+      _add(s, 1000, UnitType.truck, 4, 5);
+      _add(s, 1004, UnitType.heavyArtillery, 4, 5).host = 1000;
+      _add(s, 1008, UnitType.airbase, 4, 9);
+      _add(s, 1012, UnitType.airTransport, 4, 9).host = 1008;
+      _add(s, 1016, UnitType.army, 4, 9).host = 1008;
+      _add(s, 1020, UnitType.surfacedSub, 8, 8);
+      _add(s, 1024, UnitType.helicopter, 5, 12).fuel = 1;
+      _add(s, 1028, UnitType.fighter, 5, 14).fuel = 1;
+      _add(s, 1032, UnitType.truck, 2, 5);
+      _add(s, 1036, UnitType.army, 2, 5);
+      _add(s, 1040, UnitType.tank, 2, 5);
+      final c = await _start(tester, s);
+      Unit unit(int id) => c.view.units[id]!;
+
+      // The gun gets off onto the field that is tapped.
+      c.select(1000);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Ladung 2/2'), findsOneWidget);
+      await _press(tester, 'Ausladen');
+      c.select(1004);
+      await c.tap(s.grid.at(5, 5));
+      await tester.pumpAndSettle(const Duration(seconds: 1));
+      expect(unit(1004).host, isNull);
+      expect(unit(1004).pos, s.grid.at(5, 5));
+
+      // Within an air base, everybody can get on and off.
+      c.select(1012);
+      await tester.pumpAndSettle();
+      await _press(tester, 'Beladen');
+      expect(unit(1016).host, 1012);
+      c.select(1012);
+      await tester.pumpAndSettle();
+      await _press(tester, 'Ausladen');
+      expect(unit(1016).host, 1008);
+      c.select(1016);
+      await tester.pumpAndSettle();
+      await _press(tester, 'An Bord');
+      expect(unit(1016).host, 1012);
+
+      // Diving takes the whole turn, and the sea is not deep here.
+      c.select(1020);
+      await tester.pumpAndSettle();
+      expect(find.text('Auftauchen'), findsNothing);
+      await _press(tester, 'Tauchen');
+      expect(unit(1020).type, UnitType.submarine);
+      c.select(1020);
+      await tester.pumpAndSettle();
+      expect(find.text('Auftauchen'), findsNothing);
+      expect(find.text('Tief tauchen'), findsNothing);
+
+      // A helicopter on open ground does not crash, the fighter does.
+      expect(c.warnings.fighters, 1);
+
+      // Only one of them fits, and that is what the panel announces.
+      c.select(1032);
+      expect(c.boardingOnDeparture(unit(1032)), 1);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 10));
+    });
+  }
+
   test('the report tells who was hit, and no more than is known', () {
     final l = lookupAppLocalizations(const Locale('de'));
     String? tell(int viewer, {UnitType? target, int damage = 0, int hp = 1}) =>

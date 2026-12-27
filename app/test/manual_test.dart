@@ -141,7 +141,21 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Gelände'));
     await tester.pumpAndSettle();
+    // Without deep water, which only the last rules know.
+    expect(find.byType(MapFigure), findsNWidgets(2 + Ground.values.length));
+    await tester.tap(find.text('Experte'));
+    await tester.pumpAndSettle();
     expect(find.byType(MapFigure), findsNWidgets(3 + Ground.values.length));
+    expect(find.text('Tiefsee'), findsOneWidget);
+    for (final chapter in [
+      'Lastwagen und Lufttransport',
+      'Tiefsee und U-Boote',
+    ]) {
+      await tester.ensureVisible(find.text(chapter));
+      await tester.tap(find.text(chapter));
+      await tester.pumpAndSettle();
+    }
+    expect(find.byType(MapFigure), findsNWidgets(5 + Ground.values.length));
     expect(tester.takeException(), isNull);
   });
 

@@ -123,6 +123,23 @@ class PlayerView {
   bool canAct(Unit unit) =>
       rules[unit.type].towed ? !unit.fired : unit.movesLeft > 0;
 
+  /// Whether [unit] can dive or rise to become a [type] now.
+  bool canChangeTo(Unit unit, UnitType type) {
+    final (:up, :down) = rules.depthsOf(unit.type);
+    return (type == up || type == down) &&
+        unit.host == null &&
+        !unit.fired &&
+        !knownCities.containsKey(unit.pos) &&
+        unit.movesLeft >= rules.speed(unit.type, unit.hp) &&
+        (!rules[type].deep || groundAt(unit.pos) == Ground.deep) &&
+        !units.values.any((u) => u.id != unit.id && u.pos == unit.pos);
+  }
+
+  /// Whether [unit] stands safely, or can be reached, outside of cities.
+  bool isOnGround(Unit unit) =>
+      unit.host == null &&
+      rules.canLandOn(unit.type, terrain[unit.pos], groundAt(unit.pos));
+
   /// Whether [unit] could fire at something this turn.
   bool canFire(Unit unit) =>
       rules[unit.type].fireRange > 0 &&

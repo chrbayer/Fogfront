@@ -8,6 +8,7 @@ lag erst nach Version 0.6.0 vor; was davon abweicht, steht unten.
 Kennzeichnung:
 
 - **[H]** steht so im Handbuch oder im mitgelieferten Standard-Spiel
+- **[E]** steht so auf den Hilfeseiten der verwandten *Enhanced Edition* (<https://killerbeesoftware.com/kbsgames/edee/help/rules/EnhancedUnits.html>). Sie füllen nur Lücken; wo das Handbuch etwas sagt, gilt das Handbuch.
 - **[Am]** steht so in der Befehlsbeschreibung der Amiga-Version
 - **[O]** steht so im Originalhandbuch von Interstel
 - **[A]** eigene Annahme, im Originalspiel zu prüfen oder bewusst festzulegen
@@ -36,13 +37,27 @@ Dieses Dokument beschreibt den Satz, der in der App **Original** heißt. Daneben
 **Experte** (seit 0.30.0) ist im Aufbau und kann sich ändern. Es gelten die Regeln von *Erweitert*, dazu:
 
 - **Fernkampf:** Beschossen wird ein Feld, nicht eine Einheit, also auch jemand, den man nicht sieht. Niemand schießt zurück. Die Salve geht weiter, solange jeder Schuss trifft. Wer feuert, darf in diesem Zug weder gezogen sein noch gefeuert haben und muss im Freien stehen. [H] Danach ist der Zug der Einheit vorbei. Wer ein leeres Feld beschießt oder jemanden verfehlt, den er nicht sieht, erfährt keinen Unterschied. U-Boote sind sicher. Schiffe beschießen Landeinheiten auch aus der Ferne mit dem Vorteil aus dem Nahkampf. [A]
-- **Leichte Artillerie:** Bauzeit 12, Bewegung 1, Trefferpunkte 1, Platzbedarf 2, Reichweite 2, Schaden 1, nur gegen Land. **Schwere Artillerie:** Bauzeit 24, Bewegung 0, Platzbedarf 2, Reichweite 3, Schaden 2. Beide greifen nicht im Nahkampf an. [H] Die schwere trifft auch Schiffe. Sie lässt sich einmal pro Zug aus einer Stadt oder von einem Schiff auf ein Nachbarfeld ziehen und zurück, solange es keine Lastwagen gibt. [A]
-- **Flugabwehr:** Bauzeit 18, Bewegung 1, Platzbedarf 2, Reichweite 2, Schaden 1, nur gegen Flugzeuge, auch im Zug des Gegners. [H] Dann eine Salve je Gegner und Runde, auf das erste Flugzeug, das sie in Reichweite sieht. Sie sieht 2 Felder weit und schießt nicht aus einer Stadt heraus. [A]
-- **Kreuzer und Schlachtschiffe** feuern 2 Felder weit mit Schaden 1. Ein Kreuzer braucht hier 36 Züge. [H] Städte beschießen sie nicht. [A, im Handbuch nur Artillerie und Flugzeuge]
+- **Leichte Artillerie:** Bauzeit 12, Bewegung 1, Trefferpunkte 1, Platzbedarf 2, Reichweite 2, Schaden 1. **Schwere Artillerie:** Bauzeit 24, Bewegung 0, Platzbedarf 2, Reichweite 3, Schaden 2. Beide treffen Land und Schiffe und greifen nicht im Nahkampf an. [H] Die leichte verteidigt sich mit halber Stärke. [E] Die schwere lässt sich einmal pro Zug aus einer Stadt, von einem Schiff oder Lastwagen auf ein Nachbarfeld ziehen und zurück. [A]
+- **Flugabwehr:** Bauzeit 18, Bewegung 1, Platzbedarf 2, Reichweite 2, Schaden 1, nur gegen Flugzeuge, auch im Zug des Gegners. [H] Verteidigt sich mit halber Stärke. [E] Dann eine Salve je Gegner und Runde, auf das erste Flugzeug, das sie in Reichweite sieht. Sie sieht 2 Felder weit und schießt nicht aus einer Stadt heraus. [A]
+- **Kreuzer und Schlachtschiffe** feuern 2 Felder weit mit Schaden 1. Ein Kreuzer braucht hier 36 Züge. [H] Sie beschießen auch Städte und werfen dort die Produktion zurück, senken aber die Effizienz nicht. [H] In 0.30.0 fehlten Schiffe als Ziel der leichten Artillerie und Städte als Ziel der Schiffe.
 - **Städte:** Artillerie trifft wie ein Bomber: Eine Einheit darin wird zerstört, sonst Produktion zurückgeworfen und Effizienz gesenkt. [H] Je Zug ein Schuss mit 50 %, und neutrale Städte sind tabu. [A]
 - **Deckung:** In Wald, Gebirge und auf Gipfeln trifft Artillerie zu 33 statt 50 %. [H]
 - **Eingraben:** nur Armeen, nur im Freien. Wer eingegraben ist, zieht nicht und greift nicht an. [H] Gegen sie trifft man zu 33 %, mit Deckung zu 25 %. Ein- und Ausgraben kostet jeweils den Rest des Zuges. Alle sehen den Graben. [A]
 - **Bereitschaft:** sechs Stufen. Der Überlebende eines Kampfes und jeder, der feuert, verliert eine, ein Zug Ruhe bringt eine zurück. Jede Stufe Unterschied verschiebt die Trefferchance um 3 Prozentpunkte. Je Trefferpunkt Schaden gibt es einen Erfahrungspunkt; unerfahren reicht bis „bereit“, erprobt bis „ausgeruht“, kampferfahren bis „frisch“. [H] Erprobt ab 2, kampferfahren ab 5 Punkten. Neue Einheiten sind „bereit“. Gegen Städte zählt Bereitschaft nicht. Wie müde ein Gegner ist, sieht man nicht. [A]
+
+Seit 0.31.0 außerdem:
+
+- **Sicht:** Städte und alle Flugzeuge sehen 2 Felder weit, ein Lastwagen nur sein eigenes Feld. [E] U-Boote bemerkt man weiter nur direkt daneben. Dass Flugzeuge selbst aus 2 Feldern zu sehen sind [E], fehlt noch.
+- **Tiefsee:** Meer, das mehr als 2 Felder vom Land entfernt ist. [A, das Handbuch unterscheidet flaches und tiefes Wasser ohne Maß]
+- **Lastwagen:** Bauzeit 6, Bewegung 2 wie ein Panzer, Trefferpunkte 1, trägt 2 Punkte, greift nicht an, trägt alle Landeinheiten. [H] Halbe Verteidigung, Platzbedarf 1. [E] Lastwagen tragen keine Lastwagen. [A]
+- **Hubschrauber:** Bauzeit 24, trägt eine Armee oder leichte Artillerie, darf auch beladen auf Träger, Gebirge und Gipfel sind gesperrt. [H, Gipfel auch E] Bewegung 2 und 8 Züge Treibstoff. [E; das Handbuch nennt Bewegung 1 und keine Reichweite] Auf Ebene und Wüste steht er am Boden: Dort lädt er und verbraucht nichts, getankt wird aber nur in Stadt, Fliegerhorst und auf Trägern. [H/E] Landen und Starten geschieht von selbst und kostet nichts. [A]
+- **Lufttransporter:** Bauzeit 36, Bewegung 2, 12 Züge Treibstoff, trägt 2 Punkte, lädt nur in Stadt und Fliegerhorst. [H] Halbe Verteidigung [E], greift nicht an. [A]
+- **Absetzen aus der Luft:** Wer abgesetzt wird, ist erst im nächsten Zug wieder dran und kann nicht auf Gegner. [H] Abgesetzt wird auf ein Nachbarfeld, nicht senkrecht nach unten wie im Original, denn so genügt ein Fingertipp und nie stehen zwei Einheiten übereinander. [A]
+- **Patrouillenboot:** Bauzeit 18, Bewegung 2, trägt eine Armee, fährt auch auf Flüssen und in Sümpfen, beschießt die Küste, in der Tiefsee langsamer und verwundbarer. [H] Fluss und Sumpf kosten 2 Bewegungen [E], Tiefsee ebenso, und dort verteidigt es sich mit halber Stärke. [A]
+- **U-Boote** in drei Formen. Aufgetaucht: Bauzeit 24, Bewegung 3, Trefferpunkte 2, Schaden 1, nur diese Form wird gebaut. Getaucht: wie das bekannte U-Boot. Tiefsee: Bewegung 2, Schaden 3, nur in der Tiefsee. [H] Das tiefe greift mit halber Stärke an und verteidigt sich voll. [E] Niemand sieht es, Flugzeuge und Geschütze erreichen es nicht, ein Schiff stößt nur zufällig darauf. [H] Jede Stufe kostet den ganzen Zug. [E] Unter einem Flugzeug kann es nicht auftauchen. [A]
+- **Fliegerhorst:** nimmt auch Landeinheiten auf, alle gehen mit ihm verloren. [H] **Träger:** auch Hubschrauber, deren Ladung mitzählt. [H]
+
+Noch offen aus diesem Block: Panzer werden zu Infanterie, Lastwagen laden im Stehen auf demselben Feld.
 
 ## Ziel und Ablauf
 

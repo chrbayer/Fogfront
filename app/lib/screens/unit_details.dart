@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:empire_core/empire_core.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -51,13 +53,19 @@ class UnitDetails extends StatelessWidget {
         (l.guideFireDamage, '${stats.fireDamage}'),
       ],
       if (stats.fuel case final fuel?) (l.guideFuel, l.turns(fuel)),
-      for (final guest in guests)
-        (
-          l.guideCargo,
-          stats.capacity > 50
-              ? l.guideAnyNumber(l.unitName(guest))
-              : '${stats.capacity ~/ rules[guest].weight} × ${l.unitName(guest)}',
-        ),
+      if (stats.capacity > 50 && guests.length > 3)
+        (l.guideCargo, l.guideEverything)
+      else
+        for (final guest in guests)
+          (
+            l.guideCargo,
+            stats.capacity > 50
+                ? l.guideAnyNumber(l.unitName(guest))
+                : '${math.min(stats.capacity ~/ rules[guest].weight, stats.maxGuests ?? 99)} × ${l.unitName(guest)}',
+          ),
+      if (stats.sight != rules.citySight && rules.citySight > 1 ||
+          stats.sight > 1)
+        (l.sight, l.guideFields(stats.sight)),
     ];
     return ExpansionTile(
       key: PageStorageKey('unit.${type.name}'),
@@ -80,7 +88,13 @@ class UnitDetails extends StatelessWidget {
             child: Row(
               children: [
                 Expanded(child: Text(name)),
-                Text(value, style: theme.textTheme.titleSmall),
+                Flexible(
+                  child: Text(
+                    value,
+                    textAlign: TextAlign.end,
+                    style: theme.textTheme.titleSmall,
+                  ),
+                ),
               ],
             ),
           ),

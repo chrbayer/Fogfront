@@ -10,7 +10,7 @@ Map<Track, double> landscape(MapCamera camera, PlayerView view) {
       null => Track.fog,
       Terrain.sea => Track.sea,
       Terrain.land => switch (view.groundAt(pos)) {
-        Ground.clear || Ground.hills => Track.land,
+        Ground.clear || Ground.hills || Ground.deep => Track.land,
         Ground.forest => Track.forest,
         Ground.river => Track.river,
         Ground.swamp => Track.swamp,

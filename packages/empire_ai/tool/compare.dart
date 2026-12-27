@@ -65,6 +65,10 @@ Strategy _variant(String name) {
     gunShare: number('guns', _hard.gunShare),
     citiesPerBattery: number('flak', _hard.citiesPerBattery),
     siegeGuns: number('siege', _hard.siegeGuns),
+    trucks: !parts.contains('notrucks'),
+    boats: !parts.contains('noboats'),
+    citiesPerLift: number('lift', _hard.citiesPerLift),
+    divers: number('divers', _hard.divers),
     usesSpecialties: parts.contains('special') || _hard.usesSpecialties,
   );
 }

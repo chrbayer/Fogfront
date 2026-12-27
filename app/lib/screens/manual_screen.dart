@@ -228,6 +228,43 @@ class _ManualScreenState extends State<ManualScreen> {
           if (_rules.has(UnitType.submarine)) l.manualSubmarines,
         ],
       ),
+      if (_rules.has(UnitType.truck))
+        (
+          Icons.local_shipping_outlined,
+          l.manualCarriers,
+          const MapFigure(
+            ['0##...##', '###...#f', 'f##...#1'],
+            usesGround: true,
+            marks: [
+              UnitMark(1, 1, UnitType.truck),
+              ArrowMark(0, 0, 1, 1, dashed: true),
+              UnitMark(4, 0, UnitType.airTransport),
+              ArrowMark(0, 0, 4, 0, dashed: true),
+              UnitMark(7, 0, UnitType.army),
+              ArrowMark(4, 0, 6, 0, dashed: true),
+              UnitMark(4, 2, UnitType.helicopter),
+            ],
+          ),
+          [l.manualTruck, l.manualLift, l.manualHelicopter],
+        ),
+      if (_rules.depths)
+        (
+          Icons.waves,
+          l.manualDepths,
+          const MapFigure(
+            ['##..~~~~', '0rr.~~~~', '##..~~~~'],
+            usesGround: true,
+            marks: [
+              UnitMark(2, 1, UnitType.patrolBoat),
+              UnitMark(3, 0, UnitType.surfacedSub),
+              ArrowMark(3, 0, 5, 1, dashed: true),
+              UnitMark(5, 1, UnitType.submarine),
+              ArrowMark(5, 1, 7, 2, dashed: true),
+              UnitMark(7, 2, UnitType.deepSub),
+            ],
+          ),
+          [l.manualDepthsText, l.manualBoats],
+        ),
       if (air)
         (
           Icons.flight,
@@ -271,7 +308,7 @@ class _ManualScreenState extends State<ManualScreen> {
             UnitMark(3, 0, UnitType.transport, player: 1, faint: true),
           ],
         ),
-        [l.manualSightText],
+        [l.manualSightText, if (_rules.citySight > 1) l.manualFarSight],
       ),
       (
         Icons.map_outlined,
@@ -358,6 +395,7 @@ class _GroundChapter extends StatelessWidget {
     Ground.desert: 'd',
     Ground.mountain: 'm',
     Ground.peak: '^',
+    Ground.deep: '~',
   };
 
   @override
@@ -371,30 +409,31 @@ class _GroundChapter extends StatelessWidget {
       children: [
         Text(l.manualGroundText),
         for (final MapEntry(key: ground, value: sign) in _signs.entries)
-          Padding(
-            padding: const EdgeInsets.only(top: 12),
-            child: Row(
-              children: [
-                SizedBox(
-                  width: 128,
-                  child: MapFigure([sign * 2], usesGround: true),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l.groundName(ground),
-                        style: Theme.of(context).textTheme.titleSmall,
-                      ),
-                      Text(l.groundEffect(ground, rules)),
-                    ],
+          if (ground != Ground.deep || rules.depths)
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: 128,
+                    child: MapFigure([sign * 2], usesGround: true),
                   ),
-                ),
-              ],
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          l.groundName(ground),
+                          style: Theme.of(context).textTheme.titleSmall,
+                        ),
+                        Text(l.groundEffect(ground, rules)),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
       ],
     );
   }

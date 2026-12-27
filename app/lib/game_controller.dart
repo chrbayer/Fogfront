@@ -358,6 +358,8 @@ class GameController extends ChangeNotifier {
   /// Troops stay quiet on board unless they could attack or were told to land.
   bool _worthAsking(Unit u) {
     if (u.host == null) return !_fliesOn(u);
+    // Inside of somebody who is on board as well.
+    if (view.units[u.host]?.host != null) return false;
     if (view.rules[u.type].domain != Domain.land) return false;
     if (view.ownCities.containsKey(u.pos)) return false;
     return _landing.contains(u.host) ||
@@ -380,7 +382,8 @@ class GameController extends ChangeNotifier {
 
   /// Troops that [ship] could put ashore right here, outside of a city.
   List<Unit> landable(Unit ship) => [
-    if (!view.ownCities.containsKey(ship.pos) &&
+    if (ship.host == null &&
+        !view.ownCities.containsKey(ship.pos) &&
         view.grid
             .neighbors(ship.pos)
             .any((n) => view.terrain[n] == Terrain.land))
@@ -588,10 +591,11 @@ class GameController extends ChangeNotifier {
 
   /// Units without an order in the same city that [host] could take on board.
   List<Unit> loadable(Unit host) => [
-    if (view.ownCities.containsKey(host.pos))
+    if (view.ownCities.containsKey(host.pos) || host.host != null)
       for (final u in view.units.values)
-        if (u.pos == host.pos &&
-            u.host == null &&
+        if (u.id != host.id &&
+            u.pos == host.pos &&
+            u.host == host.host &&
             u.order == null &&
             view.routes.canHost(host, u))
           u,
@@ -599,11 +603,39 @@ class GameController extends ChangeNotifier {
 
   /// The ship in the same city that has room for [unit].
   Unit? shipFor(Unit unit) =>
-      unit.host == null && view.ownCities.containsKey(unit.pos)
+      view.ownCities.containsKey(unit.pos) || unit.host != null
       ? view.units.values
-            .where((h) => h.pos == unit.pos && view.routes.canHost(h, unit))
+            .where(
+              (h) =>
+                  h.id != unit.id &&
+                  h.pos == unit.pos &&
+                  h.host == unit.host &&
+                  view.routes.canHost(h, unit),
+            )
             .firstOrNull
       : null;
+
+  /// Whether [unit] can get out where it is: in a city or an air base.
+  bool canGetOut(Unit unit) {
+    final host = view.units[unit.host];
+    if (host == null) return false;
+    if (view.ownCities.containsKey(unit.pos)) return true;
+    final base = view.units[host.host];
+    return base != null && view.routes.canHost(base, unit);
+  }
+
+  /// What the selected submarine can become now.
+  Iterable<UnitType> get depths {
+    final u = selected;
+    if (u == null || !view.isMyTurn) return const [];
+    final (:up, :down) = view.rules.depthsOf(u.type);
+    return [?down, ?up].where((t) => view.canChangeTo(u, t));
+  }
+
+  Future<void> changeDepth(UnitType to) async {
+    final u = selected;
+    if (u != null && await send(ChangeDepth(u.id, to))) _advanceSoon();
+  }
 
   Future<void> board() async {
     final u = selected;
@@ -631,10 +663,16 @@ class GameController extends ChangeNotifier {
   /// Those of [units] that find room on [host], one after another.
   List<Unit> _fitting(Unit host, Iterable<Unit> units) {
     var room = _roomOn(host);
+    var seats =
+        (view.rules[host.type].maxGuests ?? 1 << 30) - cargoOf(host).length;
+    int size(Unit u) => view.rules[u.type].weight + loadOf(u);
     return [
       for (final u in units)
-        if (view.rules[u.type].weight <= room)
-          _taking(u, () => room -= view.rules[u.type].weight),
+        if (seats > 0 && size(u) <= room)
+          _taking(u, () {
+            room -= size(u);
+            seats--;
+          }),
     ];
   }
 
@@ -862,7 +900,11 @@ class GameController extends ChangeNotifier {
   );
 
   Iterable<Unit> get _fallingFighters => view.units.values.where(
-    (u) => u.fuel == 1 && u.host == null && !view.ownCities.containsKey(u.pos),
+    (u) =>
+        u.fuel == 1 &&
+        u.host == null &&
+        !view.isOnGround(u) &&
+        !view.ownCities.containsKey(u.pos),
   );
 
   /// With [untilEvent], standing orders go on until something happens.

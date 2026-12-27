@@ -48,7 +48,7 @@ Zusätzlich zu allem aus *Erweitert*:
 
 - **Fernkampf** (umgesetzt, siehe [regelwerk.md](regelwerk.md)): leichte und schwere Artillerie, Flugabwehr; Kreuzer und Schlachtschiffe schießen 2 Felder weit; Eingraben, Bereitschaft und Erfahrung
 - **Bauen:** Pioniere und Seepioniere, Straßen, Minen, Häfen, Forts
-- **Transport und See:** Lastwagen, Hubschrauber, Lufttransporter, Patrouillenboot, U-Boote mit drei Tauchtiefen
+- **Transport und See** (umgesetzt mit 0.31.0): Lastwagen, Hubschrauber, Lufttransporter, Patrouillenboot, U-Boote mit drei Tauchtiefen
 - **Wirtschaft:** Rohstofffelder, Ölfelder, Nachschub und Nachschubwege
 - **Umlaufbahn:** Satelliten, Raketen, Atomraketen
 
@@ -60,4 +60,4 @@ Zusätzlich zu allem aus *Erweitert*:
 4. **Städte:** Effizienz, Spezialisierung, Produktionsbremse mit Anzeige in Stadt und Städteliste.
 5. **KI und Balance** für *Erweitert*, geprüft mit `compare.dart`.
    Zu jedem Satz gehören ein geführtes Spiel und eigene Kapitel in der Anleitung.
-6. *Experte* Block für Block, mit Fernkampf begonnen. Bis alle gewünschten Blöcke da sind, ist der Satz als „im Aufbau“ gekennzeichnet und hat kein geführtes Spiel. Jeder der fünf Blöcke ist etwa so groß wie eine Etappe, und die KI muss jeden lernen.
+6. *Experte* Block für Block, Fernkampf sowie Transport und See sind fertig. Bis alle gewünschten Blöcke da sind, ist der Satz als „im Aufbau“ gekennzeichnet und hat kein geführtes Spiel. Jeder der fünf Blöcke ist etwa so groß wie eine Etappe, und die KI muss jeden lernen.

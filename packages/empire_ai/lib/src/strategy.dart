@@ -40,6 +40,10 @@ class Strategy {
     this.gunShare = 0,
     this.citiesPerBattery = 0,
     this.siegeGuns = 0,
+    this.trucks = false,
+    this.boats = false,
+    this.citiesPerLift = 0,
+    this.divers = 0,
   });
 
   /// Lets units idle now and then.
@@ -128,6 +132,19 @@ class Strategy {
   /// Up to how many heavy guns are built next to enemy cities.
   final int siegeGuns;
 
+  /// Whether trucks take heavy guns to enemy cities further away.
+  final bool trucks;
+
+  /// Whether a patrol boat is built before the first transport.
+  final bool boats;
+
+  /// How many cities it takes for one aircraft each that carries armies, 0 for
+  /// none.
+  final int citiesPerLift;
+
+  /// Every how many warships one is a submarine that dives, 0 for never.
+  final int divers;
+
   static const easy = Strategy(hesitates: true, warships: false);
   static const normal = Strategy(tankShare: 3, gunShare: 1);
   static const hard = Strategy(
@@ -152,5 +169,9 @@ class Strategy {
     gunShare: 2,
     citiesPerBattery: 6,
     siegeGuns: 1,
+    trucks: true,
+    boats: true,
+    citiesPerLift: 12,
+    divers: 4,
   );
 }

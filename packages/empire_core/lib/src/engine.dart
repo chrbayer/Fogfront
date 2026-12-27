@@ -1,5 +1,6 @@
 import 'command.dart';
 import 'event.dart';
+import 'ground.dart';
 import 'history.dart';
 import 'order.dart';
 import 'route.dart';
@@ -174,7 +175,10 @@ class _Engine {
       case Board(:final unit, :final host):
         final u = _ownUnit(player, unit);
         final h = _ownUnit(player, host);
-        if (u.host != null || u.pos != h.pos || !s.canHost(h, u)) {
+        // In an air base, both are guests of it.
+        if (u.host != null && u.host != h.host ||
+            u.pos != h.pos ||
+            !s.canHost(h, u)) {
           _reject(Violation.cannotBoard);
         }
         u
@@ -183,12 +187,17 @@ class _Engine {
           ..stays = false;
       case Unload(:final unit):
         final u = _ownUnit(player, unit);
-        if (u.host == null || !s.cities.containsKey(u.pos)) {
+        final base = s.units[s.units[u.host]?.host];
+        final inCity = s.cities.containsKey(u.pos);
+        if (u.host == null ||
+            !inCity && (base == null || !s.canHost(base, u))) {
           _reject(Violation.notInCity);
         }
         u
-          ..host = null
+          ..host = inCity ? null : base!.id
           ..stays = true;
+      case ChangeDepth(:final unit, :final to):
+        _changeDepth(_ownUnit(player, unit), to);
       case Fire(:final unit, :final at):
         _checkPos(at);
         _fire(_ownUnit(player, unit), at);
@@ -344,17 +353,37 @@ class _Engine {
 
   // ------------------------------------------------------ Movement and combat
 
+  /// Whether [u] leaves an aircraft in the air. It can do no more this turn.
+  bool _isDropped(Unit u) {
+    final host = s.units[u.host];
+    if (host == null || s.cities.containsKey(u.pos)) return false;
+    // Whoever is inside of somebody on board has to get out there first.
+    if (host.host != null) _reject(Violation.notInTheOpen);
+    return !rules.canLandOn(host.type, s.terrain[u.pos], s.groundAt(u.pos));
+  }
+
   /// One step to a neighbouring field, including attacks.
   void _step(Unit u, int to) {
     final city = s.cities[to];
-    if (city != null && city.owner != u.owner) return _attackCity(u, city);
-    final enemy = s.unitsAt(to).where((o) => o.owner != u.owner).firstOrNull;
-    if (enemy != null) return _attackUnit(u, enemy);
+    final dropped = _isDropped(u);
+    if (city != null && city.owner != u.owner) {
+      if (dropped) _reject(Violation.cannotAttack);
+      return _attackCity(u, city);
+    }
+    final foes = _met(u, to).where((o) => o.owner != u.owner);
+    // Those on top come first.
+    final enemy =
+        foes.where((o) => !rules[o.type].deep).firstOrNull ?? foes.firstOrNull;
+    if (enemy != null) {
+      if (dropped) _reject(Violation.cannotAttack);
+      return _attackUnit(u, enemy);
+    }
 
     final host = _hostAt(u, to);
+    if (dropped && host != null) _reject(Violation.occupied);
     if (host == null) {
       if (!_terrainAllows(u, to)) _reject(Violation.impassable);
-      if (city == null && s.unitsAt(to).isNotEmpty) {
+      if (city == null && _met(u, to).isNotEmpty) {
         // Aircraft may pass over own units but not stay there.
         final overflight =
             rules[u.type].domain == Domain.air && u.movesLeft > 1;
@@ -367,7 +396,8 @@ class _Engine {
       _reject(Violation.noMovesLeft);
     }
     if (s.cities.containsKey(u.pos) && _loadsAlone(u)) _loadAll(u);
-    u.movesLeft = u.movesLeft > cost ? u.movesLeft - cost : 0;
+    u.movesLeft = u.movesLeft > cost && !dropped ? u.movesLeft - cost : 0;
+    if (dropped) u.fired = true;
     _relocate(u, to, host);
     if (city != null && _loadsAlone(u) && _staysAt(u, to)) {
       // Ashore they ask for new orders, whatever they had on board.
@@ -378,6 +408,21 @@ class _Engine {
       }
     }
     _answer(u);
+    look();
+  }
+
+  void _changeDepth(Unit u, UnitType to) {
+    final (:up, :down) = rules.depthsOf(u.type);
+    if (to != up && to != down) _reject(Violation.invalidTarget);
+    if (_sheltered(u)) _reject(Violation.notInTheOpen);
+    // It takes the whole turn.
+    if (u.fired || u.movesLeft < s.speedOf(u)) _reject(Violation.noMovesLeft);
+    if (rules[to].deep && s.groundAt(u.pos) != Ground.deep) {
+      _reject(Violation.wrongGround);
+    }
+    // Only aircraft can be above.
+    if (s.unitsAt(u.pos).length > 1) _reject(Violation.occupied);
+    s.units[u.id] = u.changedTo(to, movesLeft: 0)..fired = true;
     look();
   }
 
@@ -538,37 +583,55 @@ class _Engine {
 
   Unit? _hostAt(Unit u, int pos) => s.cities.containsKey(pos)
       ? null
-      : s.unitsAt(pos).where((h) => s.canHost(h, u)).firstOrNull;
+      : s
+            .unitsAt(pos)
+            .where((h) => s.canHost(h, u))
+            .where(
+              (h) => rules.canLandOn(h.type, s.terrain[pos], s.groundAt(pos)),
+            )
+            .firstOrNull;
 
-  bool _terrainAllows(Unit u, int pos) => switch (rules[u.type].domain) {
-    Domain.air => true,
-    Domain.land =>
-      s.terrain[pos] == Terrain.land &&
-          rules.moveCost(u.type, s.groundAt(pos)) != null,
-    Domain.sea =>
-      s.terrain[pos] == Terrain.sea || s.cities[pos]?.owner == u.owner,
-  };
+  bool _terrainAllows(Unit u, int pos) =>
+      s.cities[pos]?.owner == u.owner ||
+      rules.enterCost(u.type, s.terrain[pos], s.groundAt(pos)) != null;
 
-  int _costOf(Unit u, int to) => rules[u.type].domain == Domain.land
-      ? rules.moveCost(u.type, s.groundAt(to)) ?? 1
-      : 1;
+  int _costOf(Unit u, int to) => s.cities.containsKey(to)
+      ? 1
+      : rules.enterCost(u.type, s.terrain[to], s.groundAt(to)) ?? 1;
+
+  /// Whoever [u] meets at [pos]. Aircraft pass over submarines down there
+  /// without noticing them.
+  Iterable<Unit> _met(Unit u, int pos) => s
+      .unitsAt(pos)
+      .where(
+        (o) =>
+            o.owner == u.owner ||
+            !rules[o.type].deep ||
+            rules[u.type].domain != Domain.air,
+      );
+
+  /// Everybody on board, also inside of others there.
+  Iterable<Unit> _aboard(Unit host) sync* {
+    for (final u in s.cargoOf(host).toList()) {
+      yield u;
+      yield* _aboard(u);
+    }
+  }
 
   void _relocate(Unit u, int to, Unit? host) {
     final from = u.pos;
-    final stealth = rules[u.type].stealth;
     final sawFrom = [
       for (var p = 0; p < s.players.length; p++)
-        p == u.owner || s.sees(p, from, stealth: stealth, near: true),
+        p == u.owner || s.notices(p, u.type, from, near: true),
     ];
     u
       ..pos = to
       ..host = host?.id;
-    for (final c in s.cargoOf(u)) {
+    for (final c in _aboard(u)) {
       c.pos = to;
     }
     for (var p = 0; p < s.players.length; p++) {
-      final seesTo =
-          p == u.owner || s.sees(p, to, stealth: stealth, near: true);
+      final seesTo = p == u.owner || s.notices(p, u.type, to, near: true);
       if (!sawFrom[p] && !seesTo) continue;
       _tell(
         p,
@@ -595,9 +658,8 @@ class _Engine {
   void _attackUnit(Unit att, Unit def) {
     if (!rules.canAttack(att.type, def.type)) {
       // Must not give away a submarine the player does not see.
-      final stealth = rules[def.type].stealth;
       _reject(
-        s.sees(att.owner, def.pos, stealth: stealth)
+        s.notices(att.owner, def.type, def.pos)
             ? Violation.cannotAttack
             : Violation.impassable,
       );
@@ -774,7 +836,7 @@ class _Engine {
   void _dropExcess(Unit ship) {
     var room = s.capacityOf(ship);
     for (final c in s.cargoOf(ship).toList()) {
-      room -= rules[c.type].weight;
+      room -= rules[c.type].weight + s.loadOf(c);
       if (room >= 0) continue;
       if (s.cities.containsKey(ship.pos)) {
         c.host = null;
@@ -840,6 +902,10 @@ class _Engine {
         continue;
       }
       if (u.pos != ship.pos) {
+        if (!s.cities.containsKey(ship.pos) &&
+            _hostAt(u, ship.pos)?.id != ship.id) {
+          continue;
+        }
         final towed = rules[u.type].towed;
         if (towed ? u.fired : u.movesLeft < 1) continue;
         _step(u, ship.pos);
@@ -892,7 +958,7 @@ class _Engine {
       if (_strandsAircraft(u, next)) return _halt(u, HaltReason.lowFuel);
 
       // An enemy the player did not know about, such as a submarine.
-      final hidden = s.unitsAt(next).where((o) => o.owner != u.owner);
+      final hidden = _met(u, next).where((o) => o.owner != u.owner);
       if (hidden.isNotEmpty) {
         final e = hidden.first;
         _tell(u.owner, EnemySighted(e.owner, e.type, next));
@@ -970,6 +1036,7 @@ class _Engine {
         for (final u in s.units.values)
           if (u.owner != p &&
               u.host == null &&
+              !rules[u.type].deep &&
               vision[u.pos] >= (rules[u.type].stealth ? 3 : 1))
             u.pos: u,
       };
@@ -1084,7 +1151,8 @@ class _Engine {
   }
 
   /// Whether an aircraft crashes unless it lands this turn.
-  bool _falling(Unit u) => u.fuel == 1 && s.cities[u.pos]?.owner != u.owner;
+  bool _falling(Unit u) =>
+      u.fuel == 1 && s.cities[u.pos]?.owner != u.owner && !s.isLanded(u);
 
   /// Plays the turn of [player] without them if possible. Returns whether the
   /// next player is up.
@@ -1107,7 +1175,7 @@ class _Engine {
 
   void _landOrBurnFuel(Unit u) {
     bool isBase(int pos) => s.cities[pos]?.owner == u.owner;
-    if (u.host == null && !isBase(u.pos) && s.unitsAt(u.pos).length > 1) {
+    if (u.host == null && !isBase(u.pos) && _met(u, u.pos).length > 1) {
       // Above an own unit: move aside to the nearest free field.
       final spots =
           [
@@ -1134,6 +1202,7 @@ class _Engine {
       }
       return;
     }
+    if (s.isLanded(u)) return;
     u.fuel = u.fuel! - 1;
     if (u.fuel! <= 0) _lose(u, LossReason.outOfFuel);
   }

@@ -176,7 +176,7 @@ class TerrainArt {
           null => '?',
           Terrain.land =>
             view.ground.isEmpty ? '#' : view.groundAt(view.grid.at(x, y)).index,
-          Terrain.sea => '.',
+          Terrain.sea => _isDeep(view, x, y) ? '~' : '.',
         });
       }
     }
@@ -203,6 +203,10 @@ class TerrainArt {
     _blocks[key] = _Block(content, image);
     return image;
   }
+
+  static bool _isDeep(PlayerView view, int x, int y) =>
+      _terrain(view, x, y) == Terrain.sea &&
+      view.groundAt(view.grid.at(x, y)) == Ground.deep;
 
   static Terrain? _terrain(PlayerView view, int x, int y) {
     final grid = view.grid;
@@ -262,6 +266,7 @@ class _Ground {
       ..clipRect(area)
       ..drawRect(area, Paint()..color = TerrainArt._deep);
     _spots(canvas, const [Color(0xFF1C5278), Color(0xFF2E7299)], 0.5, 11);
+    if (view.ground.isNotEmpty) _depths(canvas);
 
     // The sea becomes lighter towards the coast.
     _layer(canvas, TerrainArt._shelf, 0.5, blur: 0.16);
@@ -286,6 +291,25 @@ class _Ground {
     } else if (detailed) {
       _plants(canvas);
     }
+  }
+
+  /// Darkens water that is deep according to the rules, without hard edges.
+  void _depths(Canvas canvas) {
+    final path = Path();
+    for (var y = top - 2; y < top + count + 2; y++) {
+      for (var x = left - 2; x < left + count + 2; x++) {
+        if (!TerrainArt._isDeep(view, x, y)) continue;
+        path.addRect(
+          Rect.fromLTWH(x.toDouble(), y.toDouble(), 1, 1).inflate(0.02),
+        );
+      }
+    }
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = const Color(0xA00A2A44)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 0.18),
+    );
   }
 
   Ground? _groundAt(int x, int y) =>
@@ -585,7 +609,7 @@ class _GroundArt {
             _mountain(canvas, x, y, snow: true);
           case Ground.clear:
             _grass(canvas, x, y);
-          case Ground.river || null:
+          case Ground.river || Ground.deep || null:
         }
       }
     }

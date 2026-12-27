@@ -109,6 +109,7 @@ GameState newGame(GameConfig config) {
                 terrain,
                 cities.toSet(),
                 Rng(config.seed ^ 0x5EED + attempt),
+                depths: config.rules.depths,
               ),
             )
           : const [],

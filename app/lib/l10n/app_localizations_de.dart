@@ -1880,7 +1880,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get rulesExpertHint =>
-      'Noch im Aufbau, die Regeln können sich ändern. Wie „Erweitert“, dazu Artillerie, Flugabwehr, Beschuss aus der Ferne, Schützengräben und Erfahrung.';
+      'Noch im Aufbau, die Regeln können sich ändern. Wie „Erweitert“, dazu Artillerie, Flugabwehr, Schützengräben, Erfahrung, Lastwagen, Hubschrauber und U-Boote, die tauchen.';
 
   @override
   String get guideRange => 'Reichweite';
@@ -1894,19 +1894,19 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get guideShipFires =>
-      'Feuert auch 2 Felder weit auf Schiffe und Einheiten an Land, ohne dass jemand zurückschießt, aber nicht auf Städte.';
+      'Feuert auch 2 Felder weit auf Schiffe, Einheiten an Land und Städte, ohne dass jemand zurückschießt. In Städten wirft das die Produktion zurück, ihre Effizienz bleibt.';
 
   @override
   String get guideLightArtillery =>
-      'Beschießt Einheiten an Land und Städte bis 2 Felder weit, ohne Gegenwehr. Muss dafür den ganzen Zug im Freien stehen. Kann nicht direkt angreifen und ist im Nahkampf schwach. Treffer senken die Effizienz feindlicher Städte.';
+      'Beschießt Einheiten an Land, Schiffe und Städte bis 2 Felder weit, ohne Gegenwehr. Muss dafür den ganzen Zug im Freien stehen. Kann nicht direkt angreifen und verteidigt sich nur halb so gut. Treffer senken die Effizienz feindlicher Städte.';
 
   @override
   String get guideHeavyArtillery =>
-      'Schießt 3 Felder weit auf Land, Städte und Schiffe, doppelt so stark wie die leichte Artillerie. Fährt nicht selbst: Sie lässt sich nur aus einer Stadt oder von einem Schiff auf ein Nachbarfeld ziehen und zurück.';
+      'Schießt 3 Felder weit auf Land, Städte und Schiffe, doppelt so stark wie die leichte Artillerie. Fährt nicht selbst: Sie lässt sich nur aus einer Stadt oder von einem Schiff oder Lastwagen auf ein Nachbarfeld ziehen und zurück.';
 
   @override
   String get guideAntiAir =>
-      'Schießt 2 Felder weit auf Flugzeuge, im eigenen Zug und auch dann, wenn ein Gegner in seinem Zug vorbeifliegt: einmal je Gegner und Runde. Muss dafür im Freien stehen. Kann nicht direkt angreifen.';
+      'Schießt 2 Felder weit auf Flugzeuge, im eigenen Zug und auch dann, wenn ein Gegner in seinem Zug vorbeifliegt: einmal je Gegner und Runde. Muss dafür im Freien stehen. Kann nicht direkt angreifen und verteidigt sich nur halb so gut.';
 
   @override
   String evFireWon(String gun, String target, String name) {
@@ -1964,7 +1964,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get manualFireText =>
-      'Artillerie, Kreuzer und Schlachtschiffe treffen aus der Ferne, und niemand schießt zurück. „Feuern“ zeigt alle Felder in Reichweite. Tippe auf eines davon.\n\nGefeuert wird auf ein Feld, nicht auf eine Einheit. Du kannst also auch dorthin schießen, wo du nur jemanden vermutest. Getroffene Gegner werden dir gemeldet.\n\nEine Salve geht weiter, solange jeder Schuss trifft. Der erste Fehlschuss beendet sie.\n\nWer feuern will, darf in diesem Zug noch nicht gezogen sein und muss im Freien stehen, nicht in einer Stadt oder an Bord. Danach ist sein Zug vorbei.\n\nWald und Gebirge schützen Einheiten an Land vor Artillerie. Städte trifft nur Artillerie, und jeder Treffer senkt ihre Effizienz oder zerstört eine Einheit darin.\n\nSchwere Artillerie fährt nicht selbst. Zieh sie aus der Stadt oder vom Schiff auf ein Nachbarfeld.';
+      'Artillerie, Kreuzer und Schlachtschiffe treffen aus der Ferne, und niemand schießt zurück. „Feuern“ zeigt alle Felder in Reichweite. Tippe auf eines davon.\n\nGefeuert wird auf ein Feld, nicht auf eine Einheit. Du kannst also auch dorthin schießen, wo du nur jemanden vermutest. Getroffene Gegner werden dir gemeldet.\n\nEine Salve geht weiter, solange jeder Schuss trifft. Der erste Fehlschuss beendet sie.\n\nWer feuern will, darf in diesem Zug noch nicht gezogen sein und muss im Freien stehen, nicht in einer Stadt oder an Bord. Danach ist sein Zug vorbei.\n\nWald und Gebirge schützen Einheiten an Land vor Artillerie. Ein Treffer auf eine Stadt zerstört eine Einheit darin oder wirft die Produktion zurück. Artillerie senkt dabei auch ihre Effizienz, Schiffe nicht.\n\nSchwere Artillerie fährt nicht selbst. Zieh sie aus der Stadt oder vom Schiff auf ein Nachbarfeld, oder lade sie auf einen Lastwagen.';
 
   @override
   String get manualFlak =>
@@ -1980,4 +1980,109 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get manualTired =>
       'Jeder Kampf ermüdet: Wer kämpft oder feuert, verliert eine von sechs Stufen, von frisch bis erschöpft. Wer einen ganzen Zug ruht, gewinnt eine zurück. Jede Stufe Unterschied zwischen zwei Gegnern verschiebt die Trefferchance um 3 Prozentpunkte.\n\nWer Schaden anrichtet, sammelt Erfahrung. Neue Einheiten werden höchstens „bereit“, erprobte „ausgeruht“ und kampferfahrene „frisch“. Beides steht unten bei der ausgewählten Einheit.';
+
+  @override
+  String get truck => 'Lastwagen';
+
+  @override
+  String get helicopter => 'Hubschrauber';
+
+  @override
+  String get airTransport => 'Lufttransporter';
+
+  @override
+  String get patrolBoat => 'Patrouillenboot';
+
+  @override
+  String get surfacedSub => 'U-Boot (aufgetaucht)';
+
+  @override
+  String get deepSub => 'U-Boot (Tiefsee)';
+
+  @override
+  String get guideTruck =>
+      'Bringt zwei Armeen oder eine schwerere Einheit schnell voran, auch schwere Artillerie. Auf Ebenen fährt er 2 Felder, anderes Gelände kostet beide Bewegungen, Sumpf und Gebirge sind gesperrt. Kann nicht angreifen, verteidigt sich schlecht und sieht nur sein eigenes Feld. Wird er zerstört, ist die Ladung mit verloren.';
+
+  @override
+  String get guideHelicopter =>
+      'Trägt eine Armee oder eine leichte Artillerie. Auf Ebene und Wüste steht er am Boden: Dort lädt er ein und aus und braucht keinen Treibstoff. Anderswo setzt er seine Ladung nur ab, sie kann erst im nächsten Zug weiter. Gebirge und Gipfel sind ihm zu hoch. Darf auch mit Ladung auf einen Träger.';
+
+  @override
+  String get guideAirTransport =>
+      'Fliegt langsam, aber weit: 12 Züge. Trägt zwei Armeen oder eine schwerere Einheit. Lädt nur in Städten und Fliegerhorsten ein. Aus der Luft setzt er seine Ladung auf ein freies Nachbarfeld ab, wo sie erst im nächsten Zug weiter kann. Kann nicht angreifen.';
+
+  @override
+  String get guidePatrolBoat =>
+      'Billiges Boot für flaches Wasser, das auch Flüsse und Sümpfe befährt. Dort und in der Tiefsee kommt es nur 1 Feld weit, und in der Tiefsee verteidigt es sich halb so gut. Trägt eine Armee und beschießt Einheiten an der Küste.';
+
+  @override
+  String get guideSurfacedSub =>
+      'So verlässt jedes U-Boot die Stadt. Schnell und ein ordentlicher Kämpfer, aber für alle zu sehen. Es kann tauchen: Das kostet den ganzen Zug.';
+
+  @override
+  String get guideDeepSub =>
+      'Das beste Versteck: Niemand sieht es, und Flugzeuge und Artillerie erreichen es nicht. Nur ein Schiff, das genau auf sein Feld fährt, stößt darauf. Kommt nur in der Tiefsee vor, greift mit halber Stärke an und verteidigt sich voll.';
+
+  @override
+  String get guideBaseTroops =>
+      'Hier finden auch Landeinheiten Platz, geschützt sind sie aber nicht.';
+
+  @override
+  String get guideCarrierHelicopters =>
+      'Nimmt auch Hubschrauber auf. Deren Ladung braucht zusätzlich Platz.';
+
+  @override
+  String get guideEverything => 'beliebig viele Land- und Flugeinheiten';
+
+  @override
+  String get groundDeep => 'Tiefsee';
+
+  @override
+  String get groundDeepHint =>
+      'Nur hier können U-Boote tief tauchen. Patrouillenboote sind hier langsam und verwundbar.';
+
+  @override
+  String get groundBoats => 'Patrouillenboote können hierher fahren.';
+
+  @override
+  String get groundNoHelicopters => 'Für Hubschrauber zu hoch.';
+
+  @override
+  String get dive => 'Tauchen';
+
+  @override
+  String get diveDeep => 'Tief tauchen';
+
+  @override
+  String get rise => 'Auftauchen';
+
+  @override
+  String get manualCarriers => 'Lastwagen und Lufttransport';
+
+  @override
+  String get manualTruck =>
+      'Ein Lastwagen nimmt zwei Armeen oder eine schwerere Einheit mit. Fahr ihn aus der Stadt, dann steigen Einheiten ohne Befehl von selbst ein. Im Freien ziehst du sie auf sein Feld. So kommt auch schwere Artillerie vom Fleck. Mit „Ausladen“ steigen sie nacheinander aus.';
+
+  @override
+  String get manualLift =>
+      'Lufttransporter laden nur in Städten und Fliegerhorsten. In der Luft setzen sie Einheiten auf ein freies Nachbarfeld ab. Wer abgesetzt wurde, kann erst im nächsten Zug weiter und darf nicht auf Gegnern oder fremden Städten landen.';
+
+  @override
+  String get manualHelicopter =>
+      'Hubschrauber fliegen 8 Züge weit und tragen eine Armee oder eine leichte Artillerie. Auf Ebene und Wüste landen sie von selbst: Dort verbrauchen sie keinen Treibstoff, und ihre Ladung steigt ganz normal ein und aus. Vollgetankt wird nur in Städten, Fliegerhorsten und auf Trägern.';
+
+  @override
+  String get manualDepths => 'Tiefsee und U-Boote';
+
+  @override
+  String get manualDepthsText =>
+      'Mehr als 2 Felder vom Land entfernt ist das Meer tief. Die Karte zeigt es dunkler.\n\nU-Boote verlassen die Stadt aufgetaucht: schnell, aber für alle zu sehen. „Tauchen“ macht sie zu den bekannten Jägern unter Wasser. In der Tiefsee können sie noch tiefer. Dort sieht sie niemand, und Flugzeuge erreichen sie nicht, aber sie greifen nur mit halber Stärke an.\n\nJede Stufe kostet den ganzen Zug: Das U-Boot darf vorher nicht gefahren sein.';
+
+  @override
+  String get manualBoats =>
+      'Patrouillenboote fahren auch Flüsse hinauf und durch Sümpfe und bringen eine Armee mit. In der Tiefsee sind sie langsam und leichter zu treffen.';
+
+  @override
+  String get manualFarSight =>
+      'In diesen Regeln sehen Städte, Fliegerhorste, Flugzeuge und die Flugabwehr 2 Felder weit, ein Lastwagen nur sein eigenes Feld. U-Boote bemerkt man weiterhin nur direkt daneben.';
 }

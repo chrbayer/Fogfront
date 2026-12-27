@@ -169,12 +169,21 @@ Gezeichnet wird in `terrain_art.dart` (`_GroundArt`), jede Art mit eigener Form.
 
 ## Fernkampf, Gräben, Erfahrung
 
-Bisher nur in *Experte* (`expert-0`). `RuleSet.inProgress` kennzeichnet einen unfertigen Satz: Er ist wählbar, fehlt aber in `RuleSet.finished` und damit bei den geführten Spielen.
+Bisher nur in *Experte* (`expert-1`). `RuleSet.inProgress` kennzeichnet einen unfertigen Satz: Er ist wählbar, fehlt aber in `RuleSet.finished` und damit bei den geführten Spielen.
 
 - `Fire` beschießt ein Feld, `Shelled` berichtet davon. Das Ereignis wird je Spieler gebaut: Den Standort des Schützen und ein verfehltes Ziel erfährt nur, wer sie sieht. Auch Ablehnungen dürfen nichts verraten, etwa eine unbekannte Stadt.
 - `_answer` lässt nach jedem Schritt Einheiten mit `firesBack` schießen. Eine Einheit kann also mitten in ihrem Befehl verschwinden; `_runOrder` prüft das nach jedem Schritt.
 - `DigIn` ist ein Befehl wie `Sentry`, wird aber von Gegnern in Sicht nicht beendet.
 - `PlayerView.canAct` statt `movesLeft > 0` fragen, denn schwere Artillerie (`towed`) hat Bewegung 0. `UnitStats.isBuilding` trifft nur auf den Fliegerhorst zu.
+
+## Transport, Tiefen, Tauchen
+
+- `Ground.deep` steht für Tiefsee, alles andere Wasser ist `clear`. Es gibt sie nur bei `RuleSet.depths`; ältere Partien bekommen sie beim Laden aus `addDepths`.
+- `RuleSet.enterCost` sagt für jede Einheit, was ein Feld kostet und ob sie hinein darf. Regelkern, Wegsuche und KI fragen alle dort.
+- Ladung kann verschachtelt sein (Geschütz im Lastwagen auf dem Schiff). `loadOf` zählt alles mit, und wer in etwas steckt, das selbst an Bord ist, kommt nur in Stadt oder Fliegerhorst heraus.
+- `canLandOn` entscheidet, ob man bei einem Flugzeug normal ein- und aussteigt. Sonst wird abgesetzt (`_isDropped`).
+- Ein tiefes U-Boot (`UnitStats.deep`) darf nie in einer Spieleransicht auftauchen. Dafür fragt der Regelkern `notices` statt `sees`. Flugzeuge dürfen auf demselben Feld stehen (`_met`).
+- `ChangeDepth` ersetzt die Einheit durch eine mit derselben Nummer.
 
 ## Anleitung
 
