@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:empire_core/empire_core.dart';
 import 'package:http/http.dart' as http;
 
+import 'legal.dart';
 import 'messages.dart';
 
 /// The server refused a request.
@@ -33,6 +34,14 @@ class ServerApi {
   /// Whether creating a game takes a password.
   Future<bool> needsPassword() async =>
       (await _post('info', {}))['password'] as bool;
+
+  /// Who runs the server and what it does with data, in [language] if it
+  /// can. Empty if the server does not say.
+  Future<List<LegalPage>> legal(String language) async => [
+    for (final page
+        in (await _post('legal', {'language': language}))['pages'] as List)
+      LegalPage.fromJson(page as Map<String, dynamic>),
+  ];
 
   /// Returns the ticket of the creator.
   Future<String> create(GameRequest request) async =>

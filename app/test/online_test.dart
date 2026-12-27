@@ -234,6 +234,40 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  online('the server tells who runs it', (tester) async {
+    answer = (_) => {
+      'pages': [
+        {
+          'title': 'Impressum',
+          'sections': [
+            {'title': 'Kontakt', 'text': 'E-Mail: anna@example.org'},
+          ],
+        },
+      ],
+    };
+    await open(tester);
+    Future<void> show() async {
+      await tester.ensureVisible(find.text('Impressum und Datenschutz'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Impressum und Datenschutz'));
+      await tester.pumpAndSettle();
+    }
+
+    await show();
+    expect(find.text('E-Mail: anna@example.org'), findsOneWidget);
+    expect(find.text('Angaben des Servers fogfront.criby.de'), findsOneWidget);
+    expect(requests.last.$2['language'], 'de');
+
+    Navigator.of(tester.element(find.text('E-Mail: anna@example.org'))).pop();
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Online-Partie erstellen'));
+    await tester.tap(find.text('Online-Partie erstellen'));
+    await tester.pumpAndSettle();
+    answer = (_) => {'pages': <Object>[]};
+    await show();
+    expect(find.text('Dieser Server nennt keinen Betreiber.'), findsOneWidget);
+  });
+
   online('a game is created and starts with the last player', (tester) async {
     await open(tester);
     await tester.tap(find.text('Online-Partie erstellen'));

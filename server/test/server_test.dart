@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:empire_core/empire_core.dart';
 import 'package:empire_protocol/client.dart';
 import 'package:empire_server/empire_server.dart';
+import 'package:empire_server/src/legal.dart';
 import 'package:empire_server/src/limiter.dart';
 import 'package:sqlite3/sqlite3.dart';
 import 'package:test/test.dart';
@@ -78,6 +79,7 @@ void main() {
     String password = '',
     int maxGames = 200,
     String? web,
+    Operator? operator,
     int port = 0,
     Duration grace = const Duration(hours: 1),
   }) async {
@@ -88,6 +90,7 @@ void main() {
         password: password,
         maxGames: maxGames,
         web: web,
+        operator: operator,
         graceAfterStart: grace,
       ),
     );
@@ -115,6 +118,16 @@ void main() {
     efficiencies: efficiencies,
     sight: sight,
   );
+
+  Future<(int, String)> get(Uri address) async {
+    final client = HttpClient();
+    try {
+      final response = await (await client.getUrl(address)).close();
+      return (response.statusCode, await utf8.decodeStream(response));
+    } finally {
+      client.close();
+    }
+  }
 
   Matcher refuses(ServerError error) =>
       throwsA(isA<ServerException>().having((e) => e.error, 'error', error));
@@ -650,6 +663,61 @@ void main() {
       expect(clientKey('2001:db8:1:2::9'), clientKey('2001:db8:1:2:ffff::1'));
       expect(clientKey('2001:db8:1:3::9'), isNot(clientKey('2001:db8:1:2::9')));
       expect(clientKey('nonsense'), 'nonsense');
+    });
+
+    test('the operator is named to browsers and apps', () async {
+      final (_, api) = await start(
+        operator: const Operator(
+          ['Anna <Muster>', 'Weg 1', '12345 Ort'],
+          'anna@example.org',
+          logDays: 14,
+        ),
+      );
+      for (final (path, title) in [
+        ('impressum', 'Impressum'),
+        ('datenschutz', 'Datenschutzerklärung'),
+      ]) {
+        final (status, text) = await get(api.server.resolve(path));
+        expect(status, 200);
+        expect(text, contains('<h1>$title</h1>'));
+        expect(text, contains('Anna &lt;Muster&gt;<br>Weg 1<br>12345 Ort'));
+        expect(text, contains('anna@example.org'));
+      }
+      final german = await api.legal('de');
+      expect(german.map((p) => p.title), ['Impressum', 'Datenschutzerklärung']);
+      expect(
+        german.last.sections.map((s) => s.text).join(),
+        contains('nach spätestens 14 Tagen'),
+      );
+      expect((await api.legal('fr')).first.title, 'Legal notice');
+    });
+
+    test('without an operator there are no such pages', () async {
+      final (_, api) = await start();
+      expect(await api.legal('de'), isEmpty);
+      expect((await get(api.server.resolve('impressum'))).$1, 404);
+    });
+
+    test('the operator is set by the environment', () {
+      final config = ServerConfig.fromEnvironment({
+        'FOGFRONT_OPERATOR': 'Anna Muster; Weg 1;12345 Ort;',
+        'FOGFRONT_EMAIL': 'anna@example.org',
+      });
+      expect(config.operator!.lines, ['Anna Muster', 'Weg 1', '12345 Ort']);
+      expect(config.operator!.logDays, isNull);
+      expect(ServerConfig.fromEnvironment({}).operator, isNull);
+      expect(
+        () => ServerConfig.fromEnvironment({'FOGFRONT_EMAIL': 'a@b.c'}),
+        throwsFormatException,
+      );
+    });
+
+    test('addresses are forgotten when their time is over', () async {
+      final limiter = Limiter(1, const Duration(milliseconds: 20))..add('a');
+      expect(limiter.isBlocked('a'), isTrue);
+      await Future<void>.delayed(const Duration(milliseconds: 40));
+      limiter.tidy();
+      expect(limiter.size, 0);
     });
 
     test('guessing codes is stopped', () async {

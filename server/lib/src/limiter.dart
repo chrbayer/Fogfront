@@ -5,6 +5,9 @@ import 'dart:io';
 class Limiter {
   Limiter(this.max, this.window);
 
+  /// The longest window in use, which the privacy policy names.
+  static const longest = Duration(days: 1);
+
   final int max;
   final Duration window;
   final Map<String, List<DateTime>> _entries = {};
@@ -16,10 +19,15 @@ class Limiter {
 
   void add(String client) {
     if (_entries.length > 10000) {
-      _entries.keys.toList().forEach(_forget);
+      tidy();
     }
     (_entries[client] ??= []).add(DateTime.now());
   }
+
+  int get size => _entries.length;
+
+  /// Drops everything that is too old, so no address is kept for longer.
+  void tidy() => _entries.keys.toList().forEach(_forget);
 
   void _forget(String client) {
     final list = _entries[client];

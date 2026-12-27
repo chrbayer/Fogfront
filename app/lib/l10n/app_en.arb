@@ -1738,5 +1738,15 @@
   "serverPublic": "Public server",
   "serverChange": "Change",
   "serverUsual": "Back to the usual server",
-  "serverOwnHint": "You can also run a server of your own and enter it here."
+  "serverOwnHint": "You can also run a server of your own and enter it here.",
+  "legal": "Legal notice and privacy",
+  "legalNone": "This server does not name an operator.",
+  "legalServer": "As stated by the server {server}",
+  "@legalServer": {
+    "placeholders": {
+      "server": {
+        "type": "String"
+      }
+    }
+  }
 }

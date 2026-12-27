@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
+import '../online/legal_screen.dart';
 import '../online/online_games.dart';
 import '../online/online_store.dart';
 import '../session/backup.dart';
@@ -296,6 +297,14 @@ class _HomeScreenState extends State<HomeScreen> {
                             icon: const Icon(Icons.settings_backup_restore),
                             label: Text(l.restore),
                             onPressed: _restore,
+                          ),
+                          TextButton.icon(
+                            icon: const Icon(Icons.policy_outlined),
+                            label: Text(l.legal),
+                            onPressed: () => LegalScreen.open(
+                              context,
+                              OnlineStore.usualServer,
+                            ),
                           ),
                         ],
                       ),

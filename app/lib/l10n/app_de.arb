@@ -711,5 +711,8 @@
   "serverPublic": "Öffentlicher Server",
   "serverChange": "Ändern",
   "serverUsual": "Zurück zum üblichen Server",
-  "serverOwnHint": "Du kannst auch einen eigenen Server betreiben und hier eintragen."
+  "serverOwnHint": "Du kannst auch einen eigenen Server betreiben und hier eintragen.",
+  "legal": "Impressum und Datenschutz",
+  "legalNone": "Dieser Server nennt keinen Betreiber.",
+  "legalServer": "Angaben des Servers {server}"
 }

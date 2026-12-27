@@ -10,6 +10,7 @@ import 'package:shelf/shelf_io.dart' as shelf;
 import 'package:shelf_static/shelf_static.dart';
 
 import 'config.dart';
+import 'legal.dart';
 import 'limiter.dart';
 import 'push.dart';
 import 'room.dart';
@@ -66,7 +67,7 @@ class EmpireServer {
   final _created = Limiter(20, const Duration(hours: 1));
 
   /// Nobody shall be able to take all places on a server open to everyone.
-  final _createdToday = Limiter(50, const Duration(days: 1));
+  final _createdToday = Limiter(50, Limiter.longest);
 
   /// Connections at the same time from one address, behind which there may be
   /// a whole household or school.
@@ -134,6 +135,9 @@ class EmpireServer {
   }
 
   void _cleanUp() {
+    for (final limiter in [_failures, _created, _createdToday]) {
+      limiter.tidy();
+    }
     for (final id in _store.abandoned) {
       unawaited(_guard('Game $id', () => _withRoom(id, (r) => r.delete())));
     }
@@ -190,6 +194,16 @@ class EmpireServer {
         }
         return await _reply(request, await _api(request, path.substring(5)));
       }
+      if (_legalPage(path) case final page?) {
+        request.response.headers
+          ..contentType = ContentType.html
+          ..set(
+            'content-security-policy',
+            "default-src 'none'; style-src 'unsafe-inline'",
+          );
+        request.response.write(page);
+        return await request.response.close();
+      }
       final web = _web;
       if (web != null) return await shelf.handleRequest(request, web);
       request.response.statusCode = HttpStatus.notFound;
@@ -202,6 +216,35 @@ class EmpireServer {
         // The client is gone already.
       }
     }
+  }
+
+  /// Null for all other paths, and if nobody is named as operator.
+  String? _legalPage(String path) {
+    final operator = _config.operator;
+    if (operator == null) return null;
+    final page = switch (path) {
+      '/impressum' => imprint,
+      '/datenschutz' => privacy,
+      _ => null,
+    };
+    return page == null
+        ? null
+        : legalHtml(
+            page(operator, german: true),
+            page(operator, german: false),
+          );
+  }
+
+  Map<String, dynamic> _legal(Map<String, dynamic> body) {
+    final german = body['language'] == 'de';
+    final operator = _config.operator;
+    return {
+      'pages': [
+        if (operator != null)
+          for (final page in [imprint, privacy])
+            page(operator, german: german).toJson(),
+      ],
+    };
   }
 
   Future<void> _reply(HttpRequest request, Map<String, dynamic> body) async {
@@ -227,6 +270,7 @@ class EmpireServer {
       }
       return switch (action) {
         'info' => {'password': _config.password.isNotEmpty},
+        'legal' => _legal(body),
         'create' => _create(client, body),
         'join' => await _join(client, body),
         'status' => await _status(client, body),

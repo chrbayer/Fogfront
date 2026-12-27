@@ -196,6 +196,10 @@ class Store {
   List<int> get overdue =>
       _ints('SELECT id FROM games WHERE deadline <= ?', [_now]);
 
+  /// Days after which games nobody touches are deleted, by their status. The
+  /// privacy policy names them.
+  static const keepLobby = 7, keepFinished = 30, keepRunning = 90;
+
   /// Games nobody has touched for a long time.
   List<int> get abandoned {
     int before(int days) => _now - Duration(days: days).inMilliseconds;
@@ -203,7 +207,7 @@ class Store {
       "SELECT id FROM games WHERE status = 'lobby' AND updated < ? "
       "OR status = 'finished' AND updated < ? "
       "OR status = 'running' AND updated < ?",
-      [before(7), before(30), before(90)],
+      [before(keepLobby), before(keepFinished), before(keepRunning)],
     );
   }
 

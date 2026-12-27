@@ -1,3 +1,5 @@
+import 'legal.dart';
+
 /// Settings from the environment, so they fit into any container setup.
 class ServerConfig {
   const ServerConfig({
@@ -10,6 +12,7 @@ class ServerConfig {
     this.certificate,
     this.key,
     this.localPush = false,
+    this.operator,
     this.graceAfterStart = const Duration(hours: 1),
   });
 
@@ -42,7 +45,21 @@ class ServerConfig {
         'FOGFRONT_TLS_CERT and FOGFRONT_TLS_KEY belong together',
       );
     }
+    final operator = [
+      for (final line in (text('OPERATOR') ?? '').split(';'))
+        if (line.trim().isNotEmpty) line.trim(),
+    ];
+    final email = text('EMAIL');
+    if (operator.isEmpty != (email == null)) {
+      throw const FormatException(
+        'FOGFRONT_OPERATOR and FOGFRONT_EMAIL belong together',
+      );
+    }
+    final logDays = number('LOG_DAYS', 0);
     return ServerConfig(
+      operator: email == null
+          ? null
+          : Operator(operator, email, logDays: logDays == 0 ? null : logDays),
       port: number('PORT', 8080),
       database: '${text('DATA') ?? '.'}/fogfront.db',
       web: text('WEB'),
@@ -77,6 +94,9 @@ class ServerConfig {
 
   /// Whether notifications may go through a service in the own network.
   final bool localPush;
+
+  /// Shown in the legal notice and privacy policy; without it there are none.
+  final Operator? operator;
 
   /// Nobody loses a turn because the server was down: this much time is left
   /// at least, unless the limit of the game is shorter.

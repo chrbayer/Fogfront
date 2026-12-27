@@ -4366,6 +4366,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You can also run a server of your own and enter it here.'**
   String get serverOwnHint;
+
+  /// No description provided for @legal.
+  ///
+  /// In en, this message translates to:
+  /// **'Legal notice and privacy'**
+  String get legal;
+
+  /// No description provided for @legalNone.
+  ///
+  /// In en, this message translates to:
+  /// **'This server does not name an operator.'**
+  String get legalNone;
+
+  /// No description provided for @legalServer.
+  ///
+  /// In en, this message translates to:
+  /// **'As stated by the server {server}'**
+  String legalServer(String server);
 }
 
 class _AppLocalizationsDelegate

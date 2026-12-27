@@ -2728,4 +2728,15 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get serverOwnHint =>
       'Du kannst auch einen eigenen Server betreiben und hier eintragen.';
+
+  @override
+  String get legal => 'Impressum und Datenschutz';
+
+  @override
+  String get legalNone => 'Dieser Server nennt keinen Betreiber.';
+
+  @override
+  String legalServer(String server) {
+    return 'Angaben des Servers $server';
+  }
 }

@@ -2728,4 +2728,15 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get serverOwnHint =>
       'You can also run a server of your own and enter it here.';
+
+  @override
+  String get legal => 'Legal notice and privacy';
+
+  @override
+  String get legalNone => 'This server does not name an operator.';
+
+  @override
+  String legalServer(String server) {
+    return 'As stated by the server $server';
+  }
 }

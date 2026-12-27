@@ -31,6 +31,8 @@ docker run -d --name fogfront --restart unless-stopped \
   -v fogfront-data:/data -p 127.0.0.1:8080:8080 \
   --memory 1g --cpus 2 \
   -e FOGFRONT_BEHIND_PROXY=true -e FOGFRONT_MAX_GAMES=1000 \
+  -e FOGFRONT_OPERATOR='Vorname Nachname; Straße 1; 12345 Ort' \
+  -e FOGFRONT_EMAIL='info@example.org' -e FOGFRONT_LOG_DAYS=14 \
   chrbayer/fogfront-server:latest
 ```
 
@@ -61,11 +63,17 @@ Die App schlägt `https://fogfront.criby.de/` vor (`OnlineStore.publicServer`), 
 | `FOGFRONT_BEHIND_PROXY` | false | `true` nur hinter einem eigenen Webserver: Er meldet dann die Adressen der Spieler, die für die Sperre nach Fehlversuchen gebraucht werden. |
 | `FOGFRONT_TLS_CERT`, `FOGFRONT_TLS_KEY` | leer | Eigenes Zertifikat statt eines Webservers davor. Nach einer Erneuerung neu starten. |
 | `FOGFRONT_LOCAL_PUSH` | false | `true` erlaubt Benachrichtigungen über einen Push-Dienst (z. B. ntfy) im eigenen Netz, auch unverschlüsselt. Sonst sind nur öffentliche Adressen mit https erlaubt. |
+| `FOGFRONT_OPERATOR`, `FOGFRONT_EMAIL` | leer | Name und Anschrift (Zeilen mit `;` getrennt) und E-Mail des Betreibers. Damit gibt es Impressum und Datenschutzerklärung unter `/impressum` und `/datenschutz` und in der App. |
+| `FOGFRONT_LOG_DAYS` | leer | Nach wie vielen Tagen der Webserver davor sein Protokoll löscht. Steht so in der Datenschutzerklärung. |
 | `FOGFRONT_PORT` | 8080 | Port im Container |
 
 ## Benachrichtigungen
 
 Die Android-App meldet sich, wenn man am Zug ist. Ohne weiteres Zutun fragt sie etwa alle 15 Minuten nach. Sofort geht es, wenn auf dem Handy eine UnifiedPush-App wie [ntfy](https://f-droid.org/packages/io.heckel.ntfy/) installiert ist; danach einmal Fogfront öffnen. Der Server braucht dafür nur ausgehende Verbindungen ins Internet.
+
+## Impressum und Datenschutz
+
+Die Texte stehen in `server/lib/src/legal.dart` und beschreiben, was der Server wirklich speichert. Wer daran etwas ändert, muss auch die Texte ändern. Sie ersetzen keine Rechtsberatung. Damit Browser nichts bei Google laden, holt die Web-Version auch Ersatzschriften nur vom eigenen Server (`app/web/flutter_bootstrap.js`); seltene Zeichen in Namen erscheinen dort als Kästchen.
 
 ## Daten
 
