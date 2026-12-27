@@ -255,4 +255,7 @@ enum Violation {
 
   /// Has to leave its trench first.
   dugIn,
+
+  /// Has to be launched into orbit first.
+  notLaunched,
 }

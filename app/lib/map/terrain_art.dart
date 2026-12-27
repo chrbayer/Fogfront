@@ -177,6 +177,7 @@ class TerrainArt {
           null => '?',
           Terrain.land =>
             view.ground.isEmpty ? '#' : view.groundAt(view.grid.at(x, y)).index,
+          Terrain.sea when _isWaste(view, x, y) => 'x',
           Terrain.sea => _isDeep(view, x, y) ? '~' : '.',
         });
       }
@@ -208,6 +209,10 @@ class TerrainArt {
   static bool _isDeep(PlayerView view, int x, int y) =>
       _terrain(view, x, y) == Terrain.sea &&
       view.groundAt(view.grid.at(x, y)) == Ground.deep;
+
+  static bool _isWaste(PlayerView view, int x, int y) =>
+      _terrain(view, x, y) != null &&
+      view.groundAt(view.grid.at(x, y)) == Ground.waste;
 
   static bool _hasRoad(PlayerView view, int x, int y) =>
       _terrain(view, x, y) != null && view.roads.contains(view.grid.at(x, y));
@@ -381,6 +386,7 @@ class _Ground {
     Ground.desert: Color(0xFFDCC381),
     Ground.mountain: Color(0xFF9A9583),
     Ground.peak: Color(0xFFA9A79E),
+    Ground.waste: Color(0xFF5A504A),
   };
 
   /// The colour of the ground below everything that stands on it, with soft
@@ -668,6 +674,10 @@ class _GroundArt {
             _mountain(canvas, x, y, snow: true);
           case Ground.clear:
             _grass(canvas, x, y);
+          case Ground.waste:
+            _waste(canvas, x, y);
+          case null when TerrainArt._isWaste(base.view, x, y):
+            _waste(canvas, x, y);
           case Ground.river || Ground.deep || null:
         }
       }
@@ -676,6 +686,72 @@ class _GroundArt {
 
   bool _inside(int x, int y) =>
       x >= 0 && y >= 0 && x < base.view.grid.width && y < base.view.grid.height;
+
+  /// Scorched for good: a crater with a glowing rim of ash and cracks. At sea
+  /// the debris reaches up to the surface.
+  void _waste(Canvas canvas, int x, int y) {
+    final c = Offset(x + 0.5, y + 0.52);
+    final sea = base._groundAt(x, y) == null;
+    canvas.drawCircle(
+      c,
+      0.62,
+      Paint()
+        ..shader = ui.Gradient.radial(
+          c,
+          0.62,
+          [
+            Color(sea ? 0xF02A2B2C : 0xF0332C29),
+            Color(sea ? 0xD033383A : 0xC0463D38),
+            const Color(0x00463D38),
+          ],
+          const [0, 0.65, 1],
+        ),
+    );
+    final line = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 0.025
+      ..strokeCap = StrokeCap.round
+      ..color = const Color(0xCC15110F);
+    for (var i = 0; i < 7; i++) {
+      final way = i * math.pi * 2 / 7 + _random(x, y, 141 + i);
+      final bend = way + 0.5 * (_random(x, y, 151 + i) - 0.5);
+      final a = c + Offset.fromDirection(way, 0.2);
+      final b = c + Offset.fromDirection(bend, 0.33);
+      final d = c + Offset.fromDirection(way, 0.4 + 0.08 * _random(x, y, 161));
+      canvas.drawPath(
+        Path()
+          ..moveTo(a.dx, a.dy)
+          ..lineTo(b.dx, b.dy)
+          ..lineTo(d.dx, d.dy),
+        line,
+      );
+    }
+    final rim = Rect.fromCenter(center: c, width: 0.5, height: 0.38);
+    canvas
+      ..drawOval(rim.inflate(0.035), Paint()..color = const Color(0xFF857468))
+      ..drawOval(rim, Paint()..color = const Color(0xFF1B1614))
+      ..drawOval(
+        rim.deflate(0.07).translate(0, 0.03),
+        Paint()..color = const Color(0xFF6B7A2C),
+      )
+      ..drawOval(
+        rim.deflate(0.12).translate(0, 0.035),
+        Paint()..color = const Color(0xFFA9B847),
+      );
+    for (var i = 0; i < 5; i++) {
+      final stone =
+          c +
+          Offset.fromDirection(
+            _random(x, y, 171 + i) * 2 * math.pi,
+            0.36 + 0.09 * _random(x, y, 181 + i),
+          );
+      canvas.drawCircle(
+        stone,
+        0.02 + 0.02 * _random(x, y, 191 + i),
+        Paint()..color = const Color(0xFF9A8A7D),
+      );
+    }
+  }
 
   /// One continuous stream through all neighbouring fields, down to the sea.
   void _rivers(Canvas canvas) {

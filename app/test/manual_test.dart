@@ -105,7 +105,10 @@ void main() {
         contains(german ? 'Eingraben kostet' : 'Digging in takes'),
       );
       expect(advanced, isNot(contains(german ? 'Fernkampf' : 'Ranged combat')));
-      await tester.tap(find.text(german ? 'Basis' : 'Basic'));
+      final back = find.text(german ? 'Basis' : 'Basic');
+      await tester.ensureVisible(back);
+      await tester.pumpAndSettle();
+      await tester.tap(back);
       await tester.pumpAndSettle();
       // The units are a chapter like all others.
       final units = find.widgetWithText(
@@ -141,17 +144,25 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Gelände'));
     await tester.pumpAndSettle();
-    // Without deep water, which belongs to an option.
-    expect(find.byType(MapFigure), findsNWidgets(2 + Ground.values.length));
+    // Without deep water and wasteland, which belong to options.
+    final kinds = Ground.values.length - 2;
+    expect(find.byType(MapFigure), findsNWidgets(3 + kinds));
     await tester.tap(find.text('Experte'));
     await tester.pumpAndSettle();
-    expect(find.byType(MapFigure), findsNWidgets(2 + Ground.values.length));
-    for (final chapter in ['Lastwagen', 'Luftlandung', 'Tiefsee', 'Bauen']) {
+    expect(find.byType(MapFigure), findsNWidgets(3 + kinds));
+    for (final chapter in [
+      'Lastwagen',
+      'Luftlandung',
+      'Tiefsee',
+      'Bauen',
+      'Raketen',
+      'Atomwaffen',
+    ]) {
       await tester.ensureVisible(find.text(chapter));
       await tester.tap(find.text(chapter));
       await tester.pumpAndSettle();
     }
-    expect(find.byType(MapFigure), findsNWidgets(7 + Ground.values.length));
+    expect(find.byType(MapFigure), findsNWidgets(11 + kinds));
     expect(tester.takeException(), isNull);
   });
 
@@ -186,6 +197,32 @@ void main() {
       RuleOption.building.units,
     );
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('nuclear weapons need missiles and are off at first', (
+    tester,
+  ) async {
+    await start(tester, size: const Size(400, 3000));
+    await tester.tap(find.text('Neues Spiel'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Experte'));
+    await tester.pumpAndSettle();
+    SwitchListTile tile(String name) =>
+        tester.widget(find.widgetWithText(SwitchListTile, name));
+    Future<void> tap(String name) async {
+      await tester.tap(find.text(name));
+      await tester.pumpAndSettle();
+    }
+
+    expect(tile('Atomwaffen').onChanged, isNull);
+    await tap('Raketen');
+    expect(tile('Raketen').value, isTrue);
+    expect(tile('Atomwaffen').value, isFalse);
+    await tap('Atomwaffen');
+    expect(tile('Atomwaffen').value, isTrue);
+    // They go together.
+    await tap('Raketen');
+    expect(tile('Atomwaffen').value, isFalse);
   });
 
   testWidgets('a field tells what its ground is like', (tester) async {

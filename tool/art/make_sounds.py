@@ -165,6 +165,38 @@ def alarm():
     return fade(sum(np.sin(phase * k) / k for k in (1, 2, 3, 4)) / 2, 0.05, 0.25)
 
 
+
+def launch():
+    # A rocket: the roar begins at once, climbs and is lost in the distance.
+    n = 1.9
+    t = time(n)
+    own = np.random.default_rng(41)
+    f = np.fft.rfftfreq(len(t), 1 / RATE)
+    def roar(low, high):
+        x = np.fft.irfft(np.fft.rfft(own.standard_normal(len(t))) / (1 + (f / high) ** 4) * (1 - 1 / (1 + (f / low) ** 4)), len(t))
+        return x / np.abs(x).max()
+    far = t / n
+    x = 1.1 * roar(40, 260) * np.exp(-1.2 * t) + 0.8 * roar(250, 1300) * np.exp(-0.7 * t) + 0.35 * roar(1200, 4200) * (1 - far)
+    crackle = 1 + 0.5 * np.sign(roar(20, 60)) * np.abs(roar(20, 60)) ** 0.5
+    return fade(x * crackle * np.minimum(1, t / 0.12) * (1 - far) ** 0.8, 0.02, 0.3)
+
+
+def nuke():
+    # A crack, a very deep blow and a long rumble that comes back from afar.
+    n = 3.4
+    t = time(n)
+    own = np.random.default_rng(43)
+    f = np.fft.rfftfreq(len(t), 1 / RATE)
+    def rumble(low, high):
+        x = np.fft.irfft(np.fft.rfft(own.standard_normal(len(t))) / (1 + (f / high) ** 4) * (1 - 1 / (1 + (f / low) ** 4)), len(t))
+        return x / np.abs(x).max()
+    blow = sweep(120, 27, n, 1.6)
+    back = np.exp(-((t - 0.95) / 0.5) ** 2) + 0.6 * np.exp(-((t - 1.9) / 0.7) ** 2)
+    x = (0.7 * rumble(600, 5000) * np.exp(-22 * t) + 1.1 * blow + rumble(25, 330) * (np.exp(-2.2 * t) + 0.8 * back)
+         + 0.25 * rumble(300, 1100) * back)
+    return fade(x, 0.002, 0.7)
+
+
 SOUNDS = {
     "tap": (0.35, lambda: fade(tone(880, 0.07, (1, 0.4), 60), 0.001, 0.01)),
     "march": (0.5, march),
@@ -184,6 +216,8 @@ SOUNDS = {
         (1.2, D5, 0.18, 0.9), (1.4, E5, 0.18, 0.9), (1.6, G5, 1.0, 1), (1.6, C5, 1.0, 0.6), (1.6, E5, 1.0, 0.6)])),
     "defeat": (0.65, lambda: melody(2.7, [
         (0, A4, 0.45, 0.8), (0.5, G4, 0.45, 0.8), (1.0, E4, 0.45, 0.8), (1.5, 220.0, 1.0, 1), (1.5, C4, 1.0, 0.6)])),
+    "launch": (0.7, launch),
+    "nuke": (0.95, nuke),
 }
 
 OUT.mkdir(parents=True, exist_ok=True)

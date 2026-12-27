@@ -31,6 +31,12 @@ extension GameTexts on AppLocalizations {
     UnitType.seaBee => seaBee,
     UnitType.port => port,
     UnitType.fort => fort,
+    UnitType.scoutSatellite => scoutSatellite,
+    UnitType.armedSatellite => armedSatellite,
+    UnitType.shortMissile => shortMissile,
+    UnitType.longMissile => longMissile,
+    UnitType.shortNuke => shortNuke,
+    UnitType.longNuke => longNuke,
   };
 
   /// What is special about a unit.
@@ -64,6 +70,12 @@ extension GameTexts on AppLocalizations {
     UnitType.seaBee => guideSeaBee,
     UnitType.port => guidePort,
     UnitType.fort => guideFort,
+    UnitType.scoutSatellite => guideScoutSatellite,
+    UnitType.armedSatellite => guideArmedSatellite,
+    UnitType.shortMissile => guideShortMissile,
+    UnitType.longMissile => guideLongMissile,
+    UnitType.shortNuke => guideShortNuke,
+    UnitType.longNuke => guideLongNuke,
     UnitType.destroyer => guideDestroyer,
     UnitType.submarine => guideSubmarine,
     UnitType.transport => guideTransport,
@@ -165,6 +177,7 @@ extension GameTexts on AppLocalizations {
     Violation.notInTheOpen => violNotInTheOpen,
     Violation.dugIn => violDugIn,
     Violation.cannotAttack => errCannotAttack,
+    Violation.notLaunched => violNotLaunched,
     _ => errOther,
   };
 
@@ -220,6 +233,11 @@ extension GameTexts on AppLocalizations {
     Lesson.dive => lessonDive,
     Lesson.building => lessonBuilding,
     Lesson.construct => lessonConstruct,
+    Lesson.missiles => lessonMissiles,
+    Lesson.nukes => lessonNukes,
+    Lesson.launch => lessonLaunch,
+    Lesson.comeDown => lessonComeDown,
+    Lesson.strike => lessonStrike,
     Lesson.graduate => lessonGraduate(
       rulesName(RuleSet.all[RuleSet.all.indexOf(rules.plain) + 1]),
     ),
@@ -241,12 +259,16 @@ extension GameTexts on AppLocalizations {
     RuleOption.airborne => optionAirborne,
     RuleOption.deepSea => optionDeepSea,
     RuleOption.building => optionBuilding,
+    RuleOption.missiles => optionMissiles,
+    RuleOption.nukes => optionNukes,
   };
 
   String optionHint(RuleOption option) => switch (option) {
     RuleOption.airborne => optionAirborneHint,
     RuleOption.deepSea => optionDeepSeaHint,
     RuleOption.building => optionBuildingHint,
+    RuleOption.missiles => optionMissilesHint,
+    RuleOption.nukes => optionNukesHint,
   };
 
   String rulesHint(RuleSet rules) => switch (rules) {
@@ -273,11 +295,13 @@ extension GameTexts on AppLocalizations {
     Ground.mountain => groundMountain,
     Ground.peak => groundPeak,
     Ground.deep => groundDeep,
+    Ground.waste => groundWaste,
   };
 
   /// What [ground] does to armies, according to the rules.
   String groundEffect(Ground ground, RuleSet rules) {
     if (ground == Ground.deep) return groundDeepHint;
+    if (ground == Ground.waste) return groundWasteHint;
     final effects = [
       if (rules.moveCost(UnitType.army, ground) == null)
         rules.has(UnitType.engineer) &&
@@ -406,7 +430,8 @@ extension GameTexts on AppLocalizations {
         final mine = event.attackerOwner == viewer;
         final attacker = names[event.attackerOwner];
         if (!mine && event.previousOwner != viewer) return evCitySeen(attacker);
-        final shells = rules[event.attacker].shellsCities;
+        final explodes = rules[event.attacker].explodes;
+        final shells = rules[event.attacker].shellsCities || explodes;
         return switch (result) {
           CityAttackResult.captured =>
             mine ? evCityCaptured : evCityLost(attacker),
@@ -415,7 +440,7 @@ extension GameTexts on AppLocalizations {
           CityAttackResult.missed => evShellMissed,
           CityAttackResult.unitDestroyed when shells => evShellUnit,
           CityAttackResult.productionReset when shells => evShellCity(
-            RuleSet.bombDamage,
+            explodes ? RuleSet.missileDamage : RuleSet.bombDamage,
           ),
           CityAttackResult.unitDestroyed => evRaidUnit,
           CityAttackResult.productionReset =>
@@ -444,6 +469,20 @@ extension GameTexts on AppLocalizations {
             : event.damage > 0
             ? evShelledHit(victim, gun, enemy, event.hpLeft, rules[target].hp)
             : evShelledMissed(victim, gun, enemy);
+      case NuclearStrike(
+        :final owner,
+        :final worked,
+        :final hadCity,
+        :final units,
+      ):
+        final name = names[owner];
+        return !worked
+            ? evNukeFailed(name)
+            : hadCity
+            ? evNukeCity(name, units)
+            : units > 0
+            ? evNukeUnits(name, units)
+            : evNukeField(name);
       case WorkDone(:final work):
         return switch (work) {
           Work.road => evRoad,
@@ -470,6 +509,7 @@ extension GameTexts on AppLocalizations {
           LossReason.lostWithShip => evLostShip(unit),
           LossReason.shipDamaged => evLostOverboard(unit),
           LossReason.lostInCity => evLostCity(unit),
+          LossReason.nuked => evLostNuked(unit),
           LossReason.disbanded => null,
         };
       case OrderHalted(:final reason):
@@ -519,6 +559,7 @@ int? positionOf(GameEvent event) => switch (event) {
   Shelled(:final pos) => pos,
   WorkDone(:final pos) => pos,
   MineStruck(:final pos) => pos,
+  NuclearStrike(:final pos) => pos,
   CityAttacked(:final city) => city,
   UnitBuilt(:final city) => city,
   CityRecovered(:final city) => city,

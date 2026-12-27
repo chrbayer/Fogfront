@@ -33,6 +33,9 @@ Vibration? vibrationFor(List<GameEvent> events, int player) {
         if (e.attackerOwner == player || e.defenderOwner == player) {
           result = Vibration.fight;
         }
+      case NuclearStrike(:final worked):
+        if (worked) return Vibration.loss;
+        result = Vibration.fight;
       case Shelled():
         if (e.targetOwner == player) {
           if (e.destroyed) return Vibration.loss;

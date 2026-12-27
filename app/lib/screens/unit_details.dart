@@ -108,8 +108,17 @@ class UnitDetails extends StatelessWidget {
   }
 
   Widget _chances(AppLocalizations l, ThemeData theme) {
-    double? odds(UnitType a, UnitType d) => !rules[a].assaults
-        ? rules.canFireAt(a, d)
+    double? odds(UnitType a, UnitType d) =>
+        rules[a].explodes && rules[d].domain != Domain.orbit
+        ? rules[a].nuclear
+              ? rules.nukeChanceFor(Efficiency.normal) / 100
+              : rules[d].deep
+              ? null
+              : salvoChance(rules, a, d)
+        : !rules[a].assaults
+        ? rules.canFireAt(a, d) ||
+                  // As soon as it comes down.
+                  rules[d].explodes && rules.canFireAtFlight(a, Flight.reentry)
               ? salvoChance(rules, a, d)
               : null
         : rules[a].speed > 0 && rules.canAttack(a, d)
@@ -118,7 +127,9 @@ class UnitDetails extends StatelessWidget {
     final stats = rules[type];
     final city = stats.capturesCities
         ? rules.winCityChance(type, stats.hp, Efficiency.normal)
-        : stats.bombsCities || stats.shellsCities
+        : stats.nuclear
+        ? rules.nukeChanceFor(Efficiency.normal) / 100
+        : stats.bombsCities || stats.shellsCities || stats.explodes
         ? rules.bombChance / 100
         : null;
     Widget head(String text) => Padding(

@@ -97,7 +97,7 @@ class _ManualScreenState extends State<ManualScreen> {
 
   /// Everything an option adds, whether it is switched on or not.
   Widget _option(AppLocalizations l, RuleOption option) {
-    final rules = RuleSet.expertWith({option});
+    final rules = RuleSet.expertWith({option, ?option.needs});
     final (icon, parts) = switch (option) {
       RuleOption.airborne => (
         Icons.paragliding,
@@ -171,6 +171,61 @@ class _ManualScreenState extends State<ManualScreen> {
               ],
             ),
             [l.manualFortsText],
+          ),
+        ],
+      ),
+      RuleOption.missiles => (
+        Icons.satellite_alt,
+        [
+          (
+            const MapFigure(
+              ['0#f..##1', '###...##', '##m..f##'],
+              usesGround: true,
+              marks: [
+                UnitMark(3, 0, UnitType.scoutSatellite, flight: Flight.orbit),
+                ArrowMark(0, 0, 3, 0, dashed: true),
+                UnitMark(
+                  6,
+                  2,
+                  UnitType.armedSatellite,
+                  player: 1,
+                  flight: Flight.orbit,
+                ),
+                UnitMark(1, 1, UnitType.army),
+              ],
+            ),
+            [l.manualOrbitText, l.manualSatellitesText],
+          ),
+          (
+            const MapFigure(
+              ['0##..#1#', '#f#...##', '###..#h#'],
+              usesGround: true,
+              marks: [
+                UnitMark(2, 0, UnitType.shortMissile, flight: Flight.orbit),
+                ArrowMark(0, 0, 2, 0),
+                ArrowMark(2, 0, 4, 1, dashed: true),
+                UnitMark(4, 1, UnitType.shortMissile, flight: Flight.reentry),
+                ArrowMark(4, 1, 6, 0),
+                UnitMark(6, 1, UnitType.antiAir, player: 1),
+              ],
+            ),
+            [l.manualMissilesText, l.manualStrikeText],
+          ),
+        ],
+      ),
+      RuleOption.nukes => (
+        Icons.warning_amber,
+        [
+          (
+            const MapFigure(
+              ['0#...##.', '##..#x#.', '#f.o.##1'],
+              usesGround: true,
+              marks: [
+                UnitMark(3, 0, UnitType.longNuke, flight: Flight.reentry),
+                ArrowMark(3, 0, 5, 1),
+              ],
+            ),
+            [l.manualNukesText],
           ),
         ],
       ),
@@ -503,6 +558,7 @@ class _GroundChapter extends StatelessWidget {
     Ground.mountain: 'm',
     Ground.peak: '^',
     Ground.deep: '~',
+    Ground.waste: 'x',
   };
 
   @override
@@ -516,7 +572,11 @@ class _GroundChapter extends StatelessWidget {
       children: [
         Text(l.manualGroundText),
         for (final MapEntry(key: ground, value: sign) in _signs.entries)
-          if (ground != Ground.deep || rules.depths)
+          if (switch (ground) {
+            Ground.deep => rules.depths,
+            Ground.waste => rules.has(UnitType.shortNuke),
+            _ => true,
+          })
             Padding(
               padding: const EdgeInsets.only(top: 12),
               child: Row(

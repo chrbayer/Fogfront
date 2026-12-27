@@ -64,6 +64,10 @@ flutter:
       platforms: [android, linux, web]
     - path: assets/music/work.ogg
       platforms: [android, linux, web]
+    - path: assets/music/waste.ogg
+      platforms: [android, linux, web]
+    - path: assets/music/orbit.ogg
+      platforms: [android, linux, web]
     - path: assets/music/forest.mp3
       platforms: [windows, web]
     - path: assets/music/mountain.mp3
@@ -79,6 +83,10 @@ flutter:
     - path: assets/music/port.mp3
       platforms: [windows, web]
     - path: assets/music/work.mp3
+      platforms: [windows, web]
+    - path: assets/music/waste.mp3
+      platforms: [windows, web]
+    - path: assets/music/orbit.mp3
       platforms: [windows, web]
     - path: assets/music/title.ogg
       platforms: [android, linux, web]

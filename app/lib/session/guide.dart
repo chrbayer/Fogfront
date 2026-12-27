@@ -14,6 +14,9 @@ enum Lesson {
   drop,
   dive,
   construct,
+  launch,
+  comeDown,
+  strike,
   submarine,
   carrier,
   tank,
@@ -41,6 +44,8 @@ enum Lesson {
   airborne,
   deepSea,
   building,
+  missiles,
+  nukes,
   dig,
   units,
 }

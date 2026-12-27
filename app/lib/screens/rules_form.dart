@@ -50,19 +50,23 @@ class RulesChoice extends StatelessWidget {
           for (final o in RuleOption.values)
             Row(
               children: [
+                if (o.needs != null) const SizedBox(width: 24),
                 Expanded(
                   child: SwitchListTile(
                     contentPadding: EdgeInsets.zero,
                     title: Text(l.optionName(o)),
                     subtitle: Text(l.optionHint(o)),
                     value: value.options.contains(o),
-                    onChanged: (on) => onChanged(
-                      RuleSet.expertWith(
-                        on
-                            ? {...value.options, o}
-                            : ({...value.options}..remove(o)),
-                      ),
-                    ),
+                    onChanged:
+                        o.needs != null && !value.options.contains(o.needs)
+                        ? null
+                        : (on) => onChanged(
+                            RuleSet.expertWith(
+                              on
+                                  ? {...value.options, o}
+                                  : ({...value.options}..remove(o)),
+                            ),
+                          ),
                   ),
                 ),
                 IconButton(

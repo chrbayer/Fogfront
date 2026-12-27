@@ -37,6 +37,7 @@ class _MapViewState extends State<MapView>
   final _terrain = TerrainArt();
   Offset _from = Offset.zero, _to = Offset.zero;
   final Set<int> _flashes = {};
+  final Set<int> _nukes = {};
   late final StreamSubscription<List<GameEvent>> _events;
   double _lastScale = 1;
   int _focusRequest = 0;
@@ -109,6 +110,7 @@ class _MapViewState extends State<MapView>
             case Combat(:final pos) ||
                 Shelled(:final pos) ||
                 MineStruck(:final pos) ||
+                NuclearStrike(:final pos) ||
                 CityAttacked(city: final pos))
           pos,
     };
@@ -116,6 +118,12 @@ class _MapViewState extends State<MapView>
     _flashes
       ..clear()
       ..addAll(fields);
+    _nukes
+      ..clear()
+      ..addAll([
+        for (final e in events)
+          if (e case NuclearStrike(:final pos, worked: true)) pos,
+      ]);
     _flash.forward(from: 0);
   }
 
@@ -190,6 +198,7 @@ class _MapViewState extends State<MapView>
                 controller: widget.controller,
                 camera: _camera,
                 flashes: _flashes,
+                nukes: _nukes,
                 flash: _flash,
                 struck: _struck,
                 moves: _moves,

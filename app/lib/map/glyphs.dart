@@ -278,6 +278,67 @@ final Map<UnitType, _Glyph> _glyphs = {
     'M4.8 10 H6.2 V13.2 H4.8 Z M17.8 10 H19.2 V13.2 H17.8 Z '
         'M2.4 16.4 H8 V17.1 H2.4 Z M16 16.4 H21.6 V17.1 H16 Z',
   ),
+  // Seen from the side: two solar panels and a dish towards the ground.
+  UnitType.scoutSatellite: _Glyph(
+    'M0.8 8.6 H7.4 V15.4 H0.8 Z M16.6 8.6 H23.2 V15.4 H16.6 Z '
+        'M7.4 11.2 H9 V12.8 H7.4 Z M15 11.2 H16.6 V12.8 H15 Z '
+        'M9 7.4 H15 V16.6 H9 Z M11.4 4.6 H12.6 V7.4 H11.4 Z '
+        'M9.6 3.4 L12 1 L14.4 3.4 L12 5.2 Z '
+        'M10.6 16.6 H13.4 L16.4 21.6 Q12 23.6 7.6 21.6 Z',
+    'M1.6 11.7 H6.6 V12.3 H1.6 Z M17.4 11.7 H22.4 V12.3 H17.4 Z '
+        'M3.8 9.4 H4.4 V14.6 H3.8 Z M19.6 9.4 H20.2 V14.6 H19.6 Z '
+        'M10.4 9 H13.6 V11 H10.4 Z M9.2 20.6 H14.8 V21.2 H9.2 Z',
+  ),
+  // Three barrels instead of the dish.
+  UnitType.armedSatellite: _Glyph(
+    'M0.8 3.6 H7.4 V9.6 H0.8 Z M16.6 3.6 H23.2 V9.6 H16.6 Z '
+        'M7.4 5.8 H9 V7.4 H7.4 Z M15 5.8 H16.6 V7.4 H15 Z '
+        'M9 2.4 H15 V12 H9 Z M10 12 H14 V14.4 H10 Z '
+        'M11 14.4 H13 V20.8 H11 Z M10.2 20.8 H13.8 V23 H10.2 Z '
+        'M9 10.4 L5.6 13.4 V19.4 H7.2 V14.2 L9 12.6 Z '
+        'M15 10.4 L18.4 13.4 V19.4 H16.8 V14.2 L15 12.6 Z',
+    'M1.6 6.3 H6.6 V6.9 H1.6 Z M17.4 6.3 H22.4 V6.9 H17.4 Z '
+        'M3.8 4.4 H4.4 V8.8 H3.8 Z M19.6 4.4 H20.2 V8.8 H19.6 Z '
+        'M10.4 4.2 H13.6 V6.2 H10.4 Z',
+  ),
+  // A short stout rocket.
+  UnitType.shortMissile: _Glyph(
+    'M12 3 Q15.2 6 15.2 9.8 V17 H8.8 V9.8 Q8.8 6 12 3 Z '
+        'M8.8 12.4 L5 17 V20.6 L8.8 18 Z M15.2 12.4 L19 17 V20.6 L15.2 18 Z '
+        'M10 18 H14 L12.9 22 H11.1 Z',
+    'M8.8 9 H15.2 V9.8 H8.8 Z M11.4 11.6 H12.6 V15.6 H11.4 Z',
+  ),
+  // Slender, with two stages.
+  UnitType.longMissile: _Glyph(
+    'M12 0.6 Q14 3 14 6 V9.6 L15 10.8 V19 H9 V10.8 L10 9.6 V6 Q10 3 12 0.6 Z '
+        'M9 14.4 L5.6 18.4 V21.4 L9 19.2 Z '
+        'M15 14.4 L18.4 18.4 V21.4 L15 19.2 Z M10 19.8 H14 L13 23.4 H11 Z',
+    'M10 5.6 H14 V6.3 H10 Z M9 11.4 H15 V12.1 H9 Z '
+        'M9 16.6 H15 V17.3 H9 Z',
+  ),
+  // The same two beside the sign for radiation.
+  UnitType.shortNuke: _Glyph(
+    'M7.4 3 Q10.6 6 10.6 9.8 V17 H4.2 V9.8 Q4.2 6 7.4 3 Z '
+        'M4.2 12.4 L0.4 17 V20.6 L4.2 18 Z '
+        'M10.6 12.4 L14.4 17 V20.6 L10.6 18 Z M5.4 18 H9.4 L8.3 22 H6.5 Z '
+        'M17.14 5.9 L15.3 2.72 Q18 1.16 20.7 2.72 L18.86 5.9 Z '
+        'M19.73 7.4 L23.4 7.4 Q23.4 10.52 20.7 12.08 L18.86 8.9 Z '
+        'M17.14 8.9 L15.3 12.08 Q12.6 10.52 12.6 7.4 L16.27 7.4 Z '
+        'M16.92 7.4 L18 6.32 L19.08 7.4 L18 8.48 Z',
+    'M4.2 9 H10.6 V9.8 H4.2 Z M6.8 11.6 H8 V15.6 H6.8 Z',
+  ),
+  UnitType.longNuke: _Glyph(
+    'M6.8 0.6 Q8.8 3 8.8 6 V9.6 L9.8 10.8 V19 H3.8 V10.8 L4.8 9.6 V6 Q4.8 3 6.8 0.6 Z '
+        'M3.8 14.4 L0.4 18.4 V21.4 L3.8 19.2 Z '
+        'M9.8 14.4 L13.2 18.4 V21.4 L9.8 19.2 Z '
+        'M4.8 19.8 H8.8 L7.8 23.4 H5.8 Z '
+        'M16.67 5.79 L14.7 2.38 Q17.6 0.7 20.5 2.38 L18.53 5.79 Z '
+        'M19.46 7.4 L23.4 7.4 Q23.4 10.75 20.5 12.42 L18.53 9.01 Z '
+        'M16.67 9.01 L14.7 12.42 Q11.8 10.75 11.8 7.4 L15.74 7.4 Z '
+        'M16.44 7.4 L17.6 6.24 L18.76 7.4 L17.6 8.56 Z',
+    'M4.8 5.6 H8.8 V6.3 H4.8 Z M3.8 11.4 H9.8 V12.1 H3.8 Z '
+        'M3.8 16.6 H9.8 V17.3 H3.8 Z',
+  ),
   // Heavy, with two large towers ahead and one behind.
   UnitType.battleship: _Glyph(
     'M0.6 13 H17.6 L23.4 11.8 Q22.6 17.4 20.4 19 H3.6 Q1.2 17.4 0.6 13 Z '
@@ -383,6 +444,61 @@ void paintUnitBadge(
   );
   _cornerSign(canvas, player, area);
   if (faint) canvas.restore();
+}
+
+/// Where satellites and missiles above [field] are drawn: smaller and to one
+/// side, so that everybody below can still be seen.
+Rect skyRect(Rect field) {
+  final w = field.width;
+  return Rect.fromLTWH(field.left + w * 0.36, field.top, w * 0.62, w * 0.62);
+}
+
+/// A satellite or missile in orbit, or one coming down with a trail of fire.
+void paintInSky(
+  Canvas canvas,
+  UnitType type,
+  Color color,
+  Rect field, {
+  int? player,
+  bool reentry = false,
+}) {
+  final w = field.width, area = skyRect(field);
+  // Far below, there is its shadow.
+  canvas.drawOval(
+    Rect.fromCenter(
+      center: field.bottomLeft + Offset(w * 0.4, -w * 0.12),
+      width: w * 0.5,
+      height: w * 0.16,
+    ),
+    Paint()..color = const Color(0x59000000),
+  );
+  if (reentry) {
+    final tip = area.center, end = field.topRight + Offset(w * 0.1, -w * 0.34);
+    final side = Offset(w * 0.2, w * 0.16);
+    canvas.drawPath(
+      Path()..addPolygon([tip - side, end, tip + side], true),
+      Paint()
+        ..shader = ui.Gradient.linear(
+          tip,
+          end,
+          const [Color(0xFFFFE08A), Color(0xE6E5521B), Color(0x00E5521B)],
+          const [0, 0.55, 1],
+        ),
+    );
+  } else {
+    canvas.drawArc(
+      Rect.fromCenter(center: area.center, width: w * 0.98, height: w * 0.4),
+      math.pi * 0.85,
+      math.pi * 1.3,
+      false,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = math.max(1, w * 0.035)
+        ..strokeCap = StrokeCap.round
+        ..color = const Color(0xD9FFFFFF),
+    );
+  }
+  paintUnitBadge(canvas, type, color, area, player: player);
 }
 
 /// A mine, small enough to be seen beside whoever stands on it.

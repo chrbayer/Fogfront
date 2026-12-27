@@ -25,6 +25,8 @@ enum Track {
   swamp,
   port,
   work,
+  waste,
+  orbit,
 }
 
 /// What plays the tracks; replaced in tests.

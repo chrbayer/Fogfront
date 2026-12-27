@@ -325,8 +325,8 @@ class AppLocalizationsDe extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       n,
       locale: localeName,
-      other: '$n Jäger stürzen',
-      one: '1 Jäger stürzt',
+      other: '$n Einheiten stürzen',
+      one: '1 Einheit stürzt',
     );
     return '$_temp0 ohne Treibstoff ab.';
   }
@@ -2333,4 +2333,178 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get manualBuildingText =>
       'Ohne diese Option bleibt die Karte, wie sie ist. Mit ihr bauen Städte Pioniere und Seepioniere, die sie verändern.';
+
+  @override
+  String get scoutSatellite => 'Aufklärungssatellit';
+
+  @override
+  String get armedSatellite => 'Bewaffneter Satellit';
+
+  @override
+  String get shortMissile => 'Kurzstreckenrakete';
+
+  @override
+  String get longMissile => 'Langstreckenrakete';
+
+  @override
+  String get shortNuke => 'Atomrakete (kurz)';
+
+  @override
+  String get longNuke => 'Atomrakete (lang)';
+
+  @override
+  String get guideScoutSatellite =>
+      'Umkreist die Welt über allem hinweg, sieht 5 Felder weit und bleibt für immer oben. Kann nicht kämpfen.';
+
+  @override
+  String get guideArmedSatellite =>
+      'Beschießt Satelliten und Raketen in der Umlaufbahn, auch wenn sie im Zug der Gegner vorbeikommen. Raketen im Anflug trifft er ebenso. Ziele am Boden erreicht er nicht.';
+
+  @override
+  String get guideShortMissile =>
+      'Fliegt 3 Züge lang je 3 Felder durch die Umlaufbahn, kommt herunter und schlägt ein. Danach ist sie weg, ob sie trifft oder nicht. Sieht selbst nichts.';
+
+  @override
+  String get guideLongMissile =>
+      'Wie die Kurzstreckenrakete, fliegt aber 4 Züge lang je 4 Felder und kommt so über ganze Meere.';
+
+  @override
+  String get guideShortNuke =>
+      'Fliegt wie die Kurzstreckenrakete. Zündet sie, vernichtet sie alles auf einem Feld, auch eine ganze Stadt, und hinterlässt Ödland. Jede zweite versagt.';
+
+  @override
+  String get guideLongNuke =>
+      'Wie die kurze Atomrakete, mit der Reichweite einer Langstreckenrakete. Die teuerste Einheit im Spiel.';
+
+  @override
+  String get optionMissiles => 'Raketen';
+
+  @override
+  String get optionMissilesHint =>
+      'Satelliten zur Aufklärung und Raketen, die aus der Umlaufbahn einschlagen';
+
+  @override
+  String get optionNukes => 'Atomwaffen';
+
+  @override
+  String get optionNukesHint =>
+      'Raketen, die ganze Städte auslöschen und Ödland hinterlassen. Braucht „Raketen“';
+
+  @override
+  String get launch => 'Starten';
+
+  @override
+  String get reenter => 'Wiedereintritt';
+
+  @override
+  String get detonate => 'Einschlagen';
+
+  @override
+  String get chooseStrike =>
+      'Ziel antippen: Dort schlägt die Rakete ein und ist danach weg';
+
+  @override
+  String get inOrbit => 'in der Umlaufbahn';
+
+  @override
+  String get inReentry => 'im Anflug';
+
+  @override
+  String seenInOrbit(String unit, String name) {
+    return '$unit von $name in der Umlaufbahn';
+  }
+
+  @override
+  String seenInReentry(String unit, String name) {
+    return '$unit von $name im Anflug';
+  }
+
+  @override
+  String get violNotLaunched =>
+      'Diese Einheit muss erst gestartet werden: in einer eigenen Stadt oder einem Fliegerhorst.';
+
+  @override
+  String get groundWaste => 'Ödland';
+
+  @override
+  String get groundWasteHint =>
+      'Verstrahlt für immer. Nur Flugzeuge, Raketen und Satelliten kommen darüber hinweg.';
+
+  @override
+  String evLostNuked(String unit) {
+    return '$unit durch eine Atomrakete vernichtet';
+  }
+
+  @override
+  String evNukeFailed(String name) {
+    return 'Atomrakete von $name hat versagt';
+  }
+
+  @override
+  String evNukeCity(String name, int units) {
+    String _temp0 = intl.Intl.pluralLogic(
+      units,
+      locale: localeName,
+      other: 'eine Stadt und $units Einheiten',
+      one: 'eine Stadt und 1 Einheit',
+      zero: 'eine Stadt',
+    );
+    return 'Atomrakete von $name: $_temp0 ausgelöscht';
+  }
+
+  @override
+  String evNukeUnits(String name, int units) {
+    String _temp0 = intl.Intl.pluralLogic(
+      units,
+      locale: localeName,
+      other: '$units Einheiten',
+      one: '1 Einheit',
+    );
+    return 'Atomrakete von $name: $_temp0 vernichtet';
+  }
+
+  @override
+  String evNukeField(String name) {
+    return 'Atomrakete von $name: ein Feld ist jetzt Ödland';
+  }
+
+  @override
+  String get manualOrbitText =>
+      'Satelliten und Raketen werden in Städten gebaut und stehen dort zunächst am Boden. „Starten“ bringt sie in die Umlaufbahn, wenn das Feld darüber frei ist. Das geht auch in einem Fliegerhorst, zu dem sie Lastwagen, Transporter oder Lufttransporter bringen.\n\nIn der Umlaufbahn stört niemand, was darunter liegt: Land, Meer, Städte und Einheiten zählen nicht. Auf der Karte sind sie kleiner und nach oben versetzt. Steht darunter noch jemand, wählt ein zweiter Tipp auf das Feld die andere Einheit aus.';
+
+  @override
+  String get manualSatellitesText =>
+      'Satelliten bleiben für immer oben und können auf Patrouille gehen. Sie sehen 5 Felder weit, aber keine getauchten U-Boote.\n\nWas in der Umlaufbahn fliegt, bemerken nur Satelliten, Städte und Fliegerhorste, die letzten beiden bis zu 4 Felder weit.\n\nBewaffnete Satelliten feuern bis zu 3 Felder weit auf andere in der Umlaufbahn, auch von selbst, wenn jemand vorbeikommt.';
+
+  @override
+  String get manualMissilesText =>
+      'Eine Rakete schlägt in drei Schritten ein:\n\n1. „Starten“ und zum Ziel fliegen. Der Treibstoff reicht für 3 oder 4 Züge, der Start zählt mit.\n2. „Wiedereintritt“ kostet einen Zugpunkt und beendet ihren Zug. Jetzt kann auch die Flugabwehr auf sie feuern.\n3. Im nächsten Zug „Einschlagen“ und ein Ziel antippen, so weit entfernt, wie sie sonst zieht. Wer das versäumt, verliert sie.\n\nReisen halten von selbst an, solange der letzte Zugpunkt noch für den Wiedereintritt reicht.';
+
+  @override
+  String get manualStrikeText =>
+      'Beim Einschlag trifft eine Rakete mit 50 %. In einer Stadt zerstört sie eine Einheit, oder sie wirft die Produktion zurück und senkt die Effizienz um 20 Prozentpunkte. Gegen Schiffe mit mehreren Trefferpunkten schlägt sie weiter zu, bis sie einmal verfehlt.\n\nIn der Umlaufbahn kann eine Rakete auch einen Satelliten rammen. Sie ist danach in jedem Fall verloren.\n\nSchutz bieten Flugabwehr in der Nähe der Ziele und bewaffnete Satelliten darüber.';
+
+  @override
+  String get manualNukesText =>
+      'Atomraketen fliegen wie die anderen, werden aber erst nach sehr langer Zeit fertig. Jede zweite versagt beim Einschlag.\n\nZündet sie, ist auf dem Feld alles verloren: alle Einheiten, Straßen und die ganze Stadt. Zurück bleibt Ödland, das an Land wie auf See für immer gesperrt ist. Nur wer fliegt, kommt darüber hinweg. Eine Stadt zu vernichten heißt also auch, sie nie erobern zu können.\n\nJeder auf der Welt erfährt davon.';
+
+  @override
+  String get lessonMissiles =>
+      'Mit der Option „Raketen“ bauen deine Städte Satelliten und Raketen. Ein Aufklärungssatellit zeigt dir, was drüben los ist. Kurzstreckenraketen sind viel schneller fertig.';
+
+  @override
+  String get lessonNukes =>
+      'Mit der Option „Atomwaffen“ gibt es Raketen, die eine Stadt auslöschen. Sie brauchen sehr lange, und jede zweite versagt. Erobern bringt meist mehr.';
+
+  @override
+  String get lessonLaunch =>
+      'Hier steht etwas für die Umlaufbahn. „Starten“ schickt es nach oben, wo ihm weder Meer noch Berge im Weg sind.';
+
+  @override
+  String get lessonComeDown =>
+      'Deine Rakete kreist. Flieg sie in die Nähe des Ziels und tippe auf „Wiedereintritt“, bevor der Treibstoff ausgeht. Einschlagen kann sie erst im Zug danach.';
+
+  @override
+  String get lessonStrike =>
+      'Die Rakete ist im Anflug und muss in diesem Zug einschlagen, sonst ist sie verloren. Tippe auf „Einschlagen“ und dann auf ein markiertes Feld.';
 }

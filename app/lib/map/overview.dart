@@ -121,6 +121,7 @@ const groundColors = {
   Ground.mountain: Color(0xFF8D8778),
   Ground.peak: Color(0xFFDDE3E8),
   Ground.deep: Color(0xFF1B4766),
+  Ground.waste: Color(0xFF3B3532),
 };
 
 /// Draws what is on a small map: dots for units and squares for cities.
@@ -180,7 +181,8 @@ class OverviewPainter extends CustomPainter {
     );
     final pen = OverviewPen(canvas, grid, size.width);
     for (final u in view.units.values) {
-      if (u.host == null && !view.ownCities.containsKey(u.pos)) {
+      if (u.host == null &&
+          (u.flight != null || !view.ownCities.containsKey(u.pos))) {
         pen.unit(u.pos, colorOf(u.owner));
       }
     }
@@ -191,6 +193,9 @@ class OverviewPainter extends CustomPainter {
         colorOf(seen.owner),
         opacity: view.contacts.contains(pos) ? 1 : 0.4,
       );
+    }
+    for (final MapEntry(key: pos, value: seen) in view.sky.entries) {
+      pen.unit(pos, colorOf(seen.owner));
     }
     for (final pos in view.knownCities.keys) {
       pen.city(pos, colorOf(controller.ownerOf(pos)));

@@ -24,6 +24,7 @@ ReportGroup groupOf(GameEvent event, int viewer) => switch (event) {
   MineStruck(:final owner) =>
     owner == viewer ? ReportGroup.important : ReportGroup.seen,
   UnitLost() ||
+  NuclearStrike() ||
   SurrenderOffered() ||
   PlayerEliminated() ||
   GameWon() ||

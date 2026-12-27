@@ -16,6 +16,8 @@ enum Sound {
   guns,
   cannon,
   explosion,
+  launch,
+  nuke,
   built,
   turn,
   sighted,
@@ -104,6 +106,9 @@ class Sounds extends ChangeNotifier {
   }
 }
 
+bool _isMissile(UnitType type) =>
+    type == UnitType.shortMissile || type == UnitType.longMissile;
+
 /// What happened and how it ended, for everything seen at the same time.
 /// Only the most important of several events is heard.
 @visibleForTesting
@@ -132,6 +137,12 @@ class Sounds extends ChangeNotifier {
     UnitType.engineer ||
     UnitType.port ||
     UnitType.fort ||
+    UnitType.scoutSatellite ||
+    UnitType.armedSatellite ||
+    UnitType.shortMissile ||
+    UnitType.longMissile ||
+    UnitType.shortNuke ||
+    UnitType.longNuke ||
     UnitType.airTransport => false,
     _ => true,
   };
@@ -147,11 +158,18 @@ class Sounds extends ChangeNotifier {
             : hear(Sound.guns, 5);
         final lost = e.attackerWon ? e.defenderOwner : e.attackerOwner;
         if (lost == player) result(Sound.explosion, 2);
+      case NuclearStrike(:final worked):
+        // Heard all over the world.
+        worked ? hear(Sound.nuke, 9) : hear(Sound.explosion, 7);
       case Shelled():
-        hear(Sound.cannon, 6);
+        _isMissile(e.shooter)
+            ? hear(Sound.explosion, 7)
+            : hear(Sound.cannon, 6);
         if (e.destroyed && e.targetOwner == player) {
           result(Sound.explosion, 2);
         }
+      case CityAttacked(:final attacker) when _isMissile(attacker):
+        hear(Sound.explosion, 7);
       case CityAttacked():
         ship(e.attacker) ||
                 e.attacker == UnitType.lightArtillery ||
@@ -173,6 +191,9 @@ class Sounds extends ChangeNotifier {
         hear(Sound.explosion, 4);
       case EnemySighted() || CityDiscovered():
         hear(Sound.sighted, 3);
+      // Up there it is silent.
+      case UnitMoved(type: UnitType.scoutSatellite || UnitType.armedSatellite):
+        break;
       case UnitMoved(:final owner, :final type) when owner == player:
         hear(switch (type) {
           UnitType.army || UnitType.engineer => Sound.march,
@@ -184,7 +205,11 @@ class Sounds extends ChangeNotifier {
           UnitType.fighter ||
           UnitType.bomber ||
           UnitType.helicopter ||
-          UnitType.airTransport => Sound.fly,
+          UnitType.airTransport ||
+          UnitType.shortMissile ||
+          UnitType.longMissile ||
+          UnitType.shortNuke ||
+          UnitType.longNuke => Sound.fly,
           _ => Sound.sail,
         }, 1);
       default:

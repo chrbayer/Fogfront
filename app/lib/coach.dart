@@ -83,7 +83,11 @@ class Coach extends ChangeNotifier {
             _guide.done.add(Lesson.scout);
           }
         case Shelled(:final shooterOwner) when shooterOwner == view.player:
-          _guide.done.add(Lesson.fire);
+          _guide.done.add(
+            rules[e.shooter].explodes ? Lesson.strike : Lesson.fire,
+          );
+        case NuclearStrike(:final owner) when owner == view.player:
+          _guide.done.add(Lesson.strike);
         default:
       }
     }
@@ -152,6 +156,8 @@ class Coach extends ChangeNotifier {
       Lesson.construct => units.any(
         (u) => u.order is Construct || u.order is RoadTo,
       ),
+      Lesson.launch => units.any((u) => u.flight != null),
+      Lesson.comeDown => units.any((u) => u.flight == Flight.reentry),
       _ => false,
     };
   }
@@ -202,6 +208,12 @@ class Coach extends ChangeNotifier {
         );
       case Lesson.construct:
         return (idle && _controller.works.isNotEmpty, null);
+      case Lesson.launch:
+        return at(unit(view.canLaunch));
+      case Lesson.comeDown:
+        return at(unit(view.canReenter));
+      case Lesson.strike:
+        return at(unit((u) => view.strikeFields(u).isNotEmpty));
       case Lesson.tired:
         return at(
           unit(
@@ -213,12 +225,18 @@ class Coach extends ChangeNotifier {
         );
       case Lesson.arsenal:
         return at(_builder(rules.has(UnitType.lightArtillery)));
-      case Lesson.airborne || Lesson.deepSea || Lesson.building:
+      case Lesson.airborne ||
+          Lesson.deepSea ||
+          Lesson.building ||
+          Lesson.missiles ||
+          Lesson.nukes:
         return at(
           _builder(
             rules.options.contains(switch (l) {
               Lesson.airborne => RuleOption.airborne,
               Lesson.deepSea => RuleOption.deepSea,
+              Lesson.missiles => RuleOption.missiles,
+              Lesson.nukes => RuleOption.nukes,
               _ => RuleOption.building,
             }),
           ),

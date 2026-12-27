@@ -324,8 +324,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       n,
       locale: localeName,
-      other: '$n fighters will',
-      one: '1 fighter will',
+      other: '$n units will',
+      one: '1 unit will',
     );
     return '$_temp0 crash without fuel.';
   }
@@ -2327,4 +2327,178 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get manualBuildingText =>
       'Without this option the map stays as it is. With it, cities build engineers and Sea Bees who change it.';
+
+  @override
+  String get scoutSatellite => 'Scout satellite';
+
+  @override
+  String get armedSatellite => 'Armed satellite';
+
+  @override
+  String get shortMissile => 'Short-range missile';
+
+  @override
+  String get longMissile => 'Long-range missile';
+
+  @override
+  String get shortNuke => 'Nuclear missile (short)';
+
+  @override
+  String get longNuke => 'Nuclear missile (long)';
+
+  @override
+  String get guideScoutSatellite =>
+      'Circles the world above everything else, sees 5 fields far and stays up there forever. Cannot fight.';
+
+  @override
+  String get guideArmedSatellite =>
+      'Fires at satellites and missiles in orbit, also when they pass by in the turn of others. It hits missiles coming down as well. Nothing on the ground is within its reach.';
+
+  @override
+  String get guideShortMissile =>
+      'Flies through orbit for 3 turns, 3 fields each, comes down and strikes. After that it is gone, whether it hits or not. Sees nothing by itself.';
+
+  @override
+  String get guideLongMissile =>
+      'Like the short-range missile, but flies for 4 turns, 4 fields each, which takes it across whole seas.';
+
+  @override
+  String get guideShortNuke =>
+      'Flies like the short-range missile. If it goes off, it destroys everything on a field, even a whole city, and leaves wasteland behind. Every other one fails.';
+
+  @override
+  String get guideLongNuke =>
+      'Like the short nuclear missile, with the range of a long-range missile. The most expensive unit in the game.';
+
+  @override
+  String get optionMissiles => 'Missiles';
+
+  @override
+  String get optionMissilesHint =>
+      'Satellites for scouting, and missiles that strike from orbit';
+
+  @override
+  String get optionNukes => 'Nuclear weapons';
+
+  @override
+  String get optionNukesHint =>
+      'Missiles that wipe out whole cities and leave wasteland behind. Needs “Missiles”';
+
+  @override
+  String get launch => 'Launch';
+
+  @override
+  String get reenter => 'Reentry';
+
+  @override
+  String get detonate => 'Strike';
+
+  @override
+  String get chooseStrike =>
+      'Tap a target: the missile strikes there and is gone afterwards';
+
+  @override
+  String get inOrbit => 'in orbit';
+
+  @override
+  String get inReentry => 'coming down';
+
+  @override
+  String seenInOrbit(String unit, String name) {
+    return '$unit of $name in orbit';
+  }
+
+  @override
+  String seenInReentry(String unit, String name) {
+    return '$unit of $name coming down';
+  }
+
+  @override
+  String get violNotLaunched =>
+      'This unit has to be launched first: in an own city or air base.';
+
+  @override
+  String get groundWaste => 'Wasteland';
+
+  @override
+  String get groundWasteHint =>
+      'Contaminated forever. Only aircraft, missiles and satellites get across.';
+
+  @override
+  String evLostNuked(String unit) {
+    return '$unit destroyed by a nuclear missile';
+  }
+
+  @override
+  String evNukeFailed(String name) {
+    return 'Nuclear missile of $name has failed';
+  }
+
+  @override
+  String evNukeCity(String name, int units) {
+    String _temp0 = intl.Intl.pluralLogic(
+      units,
+      locale: localeName,
+      other: 'a city and $units units',
+      one: 'a city and 1 unit',
+      zero: 'a city',
+    );
+    return 'Nuclear missile of $name: $_temp0 wiped out';
+  }
+
+  @override
+  String evNukeUnits(String name, int units) {
+    String _temp0 = intl.Intl.pluralLogic(
+      units,
+      locale: localeName,
+      other: '$units units',
+      one: '1 unit',
+    );
+    return 'Nuclear missile of $name: $_temp0 destroyed';
+  }
+
+  @override
+  String evNukeField(String name) {
+    return 'Nuclear missile of $name: a field is now wasteland';
+  }
+
+  @override
+  String get manualOrbitText =>
+      'Satellites and missiles are built in cities and stay on the ground there at first. “Launch” takes them into orbit if the field above is free. This also works in an air base, where trucks, transports or air transports can take them.\n\nIn orbit it does not matter what is below: land, sea, cities and units do not count. On the map they are smaller and a little higher up. If somebody else is below, a second tap on the field selects the other unit.';
+
+  @override
+  String get manualSatellitesText =>
+      'Satellites stay up there forever and can patrol. They see 5 fields far, but no submarines under water.\n\nOnly satellites, cities and air bases notice what flies in orbit, the latter two up to 4 fields far.\n\nArmed satellites fire up to 3 fields far at others in orbit, also by themselves when somebody passes by.';
+
+  @override
+  String get manualMissilesText =>
+      'A missile strikes in three steps:\n\n1. “Launch” it and fly to the target. The fuel lasts for 3 or 4 turns, including the launch.\n2. “Reentry” costs one move and ends its turn. Now anti-aircraft guns can fire at it as well.\n3. In the next turn, choose “Strike” and tap a target, as far away as it usually moves. Whoever fails to do so loses it.\n\nJourneys stop by themselves while the last move is still left for reentry.';
+
+  @override
+  String get manualStrikeText =>
+      'When it strikes, a missile hits with 50%. In a city it destroys a unit, or it throws back production and lowers the efficiency by 20 percentage points. Against ships with several hit points it keeps on striking until it misses once.\n\nIn orbit, a missile can also ram a satellite. It is lost afterwards in any case.\n\nAnti-aircraft guns near the targets and armed satellites above them offer protection.';
+
+  @override
+  String get manualNukesText =>
+      'Nuclear missiles fly like the others but take a very long time to build. Every other one fails when it strikes.\n\nIf it goes off, everything on the field is lost: all units, roads and the whole city. What remains is wasteland, closed forever on land as well as at sea. Only those who fly get across. So destroying a city also means that nobody can ever capture it.\n\nEverybody in the world hears about it.';
+
+  @override
+  String get lessonMissiles =>
+      'With the option “Missiles”, your cities build satellites and missiles. A scout satellite shows you what is going on over there. Short-range missiles are finished much sooner.';
+
+  @override
+  String get lessonNukes =>
+      'With the option “Nuclear weapons” there are missiles that wipe out a city. They take very long, and every other one fails. Capturing is usually worth more.';
+
+  @override
+  String get lessonLaunch =>
+      'Something for orbit is waiting here. “Launch” sends it up, where neither sea nor mountains are in its way.';
+
+  @override
+  String get lessonComeDown =>
+      'Your missile is in orbit. Fly it close to the target and tap “Reentry” before the fuel runs out. It can only strike in the turn after that.';
+
+  @override
+  String get lessonStrike =>
+      'The missile is coming down and has to strike in this turn, or it is lost. Tap “Strike” and then a marked field.';
 }

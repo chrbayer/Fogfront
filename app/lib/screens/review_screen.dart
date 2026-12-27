@@ -350,7 +350,9 @@ class _Pieces extends CustomPainter {
       pen.unit(u.pos, colorOf(u.owner));
     }
     for (final (i, pos) in review.cities.indexed) {
-      pen.city(pos, colorOf(frame.owners[i]));
+      if (frame.owners[i] != Frame.gone) {
+        pen.city(pos, colorOf(frame.owners[i]));
+      }
       if (frame.owners[i] != before.owners[i]) {
         canvas.drawCircle(
           pen.at(pos),

@@ -23,11 +23,15 @@ class UnitMark extends Mark {
     this.player = 0,
     this.faint = false,
     this.dugIn = false,
+    this.flight,
   });
   final UnitType type;
   final int player;
   final bool faint;
   final bool dugIn;
+
+  /// Null for everybody who is not in space.
+  final Flight? flight;
 }
 
 /// From the field to another one; [dashed] for ways that take longer.
@@ -47,7 +51,8 @@ class LabelMark extends Mark {
 /// A piece of map for the manual, drawn like the real one. In [map], `.` is
 /// sea, `#` clear land, `?` unknown, `*` a free city and `0` to `3` one of
 /// that player; `f`, `h`, `r`, `s`, `d`, `m` and `^` are woods, hills, river,
-/// swamp, desert, mountains and peaks.
+/// swamp, desert, mountains and peaks, `x` and `o` wasteland on land and at
+/// sea.
 class MapFigure extends StatefulWidget {
   const MapFigure(
     this.map, {
@@ -81,6 +86,8 @@ class MapFigure extends StatefulWidget {
     'm': Ground.mountain,
     '^': Ground.peak,
     '~': Ground.deep,
+    'x': Ground.waste,
+    'o': Ground.waste,
   };
 
   @override
@@ -99,8 +106,7 @@ class _MapFigureState extends State<MapFigure> {
       rules: hasGround ? RuleSet.advanced : RuleSet.standard,
       grid: Grid(widget.map.first.length, widget.map.length),
       terrain: [
-        for (final c in cells)
-          c == '.' || c == '~' ? Terrain.sea : Terrain.land,
+        for (final c in cells) '.~o'.contains(c) ? Terrain.sea : Terrain.land,
       ],
       ground: [
         if (hasGround)
@@ -199,6 +205,17 @@ class _FigurePainter extends CustomPainter {
       paintMine(canvas, field(grid.x(pos).toDouble(), grid.y(pos).toDouble()));
     }
     for (final m in marks.whereType<UnitMark>()) {
+      if (m.flight case final flight?) {
+        paintInSky(
+          canvas,
+          m.type,
+          colorOf(m.player),
+          field(m.x, m.y),
+          player: m.player,
+          reentry: flight == Flight.reentry,
+        );
+        continue;
+      }
       paintUnitBadge(
         canvas,
         m.type,

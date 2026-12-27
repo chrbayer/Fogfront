@@ -147,7 +147,13 @@ Map<int, City> _differentCities(
     final efficiency = 80 + rng.nextInt(31);
     final types = [
       for (final t in rules.buildable)
-        if (rules[t].domain != Domain.sea || _coastal(grid, terrain, pos)) t,
+        // Few would ever be glad about one for missiles.
+        if (switch (rules[t].domain) {
+          Domain.orbit => false,
+          Domain.sea => _coastal(grid, terrain, pos),
+          _ => true,
+        })
+          t,
     ];
     final type = types[rng.nextInt(types.length)];
     final special = rng.nextInt(3) == 0;

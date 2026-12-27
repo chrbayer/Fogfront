@@ -6,6 +6,7 @@ import '../l10n/app_localizations.dart';
 import '../map/glyphs.dart';
 import '../online/online_session.dart';
 import '../online/waiting_panel.dart';
+import '../sound/sounds.dart';
 import '../texts.dart';
 import '../theme.dart';
 import 'dialogs.dart';
@@ -134,6 +135,7 @@ class _Hint extends StatelessWidget {
             TapMode.escort => l.chooseEscorted,
             TapMode.fire => l.chooseTarget,
             TapMode.road => l.chooseRoad,
+            TapMode.strike => l.chooseStrike,
             TapMode.airRoute => l.chooseAirRoute(
               controller.view.rules[UnitType.fighter].range!,
             ),
@@ -161,7 +163,15 @@ class _Info extends StatelessWidget {
       if (stats.speed > 0)
         l.movesOf(unit.movesLeft, view.rules.speed(unit.type, unit.hp)),
       if (stats.hp > 1) l.hpOf(unit.hp, stats.hp),
-      if (unit.fuel != null) l.fuelOf(unit.fuel!),
+      ?switch (unit.flight) {
+        Flight.orbit => l.inOrbit,
+        Flight.reentry => l.inReentry,
+        null => null,
+      },
+      // On the ground it does not matter.
+      if (unit.fuel != null &&
+          (stats.domain != Domain.orbit || unit.flight != null))
+        l.fuelOf(unit.fuel!),
       if (stats.hosts.isNotEmpty)
         stats.capacity > 50
             ? l.guestsOf(cargo.length)
@@ -177,7 +187,7 @@ class _Info extends StatelessWidget {
           }
           case final turns?)
         l.turnsLeft(turns),
-      if (view.rules.tires && !stats.isBuilding) ...[
+      if (view.rules.tires && !stats.isBuilding && !stats.explodes) ...[
         l.readinessName(unit.readiness),
         l.experienceName(unit.xp),
       ],
@@ -337,7 +347,7 @@ class _Actions extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final cargo = controller.cargoOf(unit);
     final stats = controller.view.rules[unit.type];
-    final moves = stats.speed > 0 && !unit.isDugIn;
+    final moves = controller.canTravel;
     Widget action(IconData icon, String label, VoidCallback onPressed) =>
         ActionChip(
           avatar: Icon(icon),
@@ -363,6 +373,14 @@ class _Actions extends StatelessWidget {
           },
           () => controller.changeDepth(depth),
         ),
+      if (controller.canLaunch)
+        action(Icons.rocket_launch, l.launch, () async {
+          if (await controller.launch()) sounds.play(Sound.launch);
+        }),
+      if (controller.canStrike)
+        action(Icons.gps_fixed, l.detonate, controller.chooseStrike),
+      if (controller.canReenter)
+        action(Icons.south, l.reenter, controller.reenter),
       if (controller.canFire)
         action(Icons.gps_fixed, l.fire, controller.chooseTarget),
       if (controller.view.canAct(unit) && unit.order == null)
@@ -418,6 +436,7 @@ class _Actions extends StatelessWidget {
           () => controller.order(const Sentry()),
         ),
       if (moves &&
+          !stats.explodes &&
           unit.order is! Explore &&
           controller.view.terrain.contains(null))
         action(
@@ -445,7 +464,8 @@ class _Actions extends StatelessWidget {
           );
           if (sure) await controller.changeDepth(UnitType.army);
         }),
-      if (moves) action(Icons.sync_alt, l.patrol, controller.choosePatrol),
+      if (moves && !stats.explodes)
+        action(Icons.sync_alt, l.patrol, controller.choosePatrol),
       if (controller.canEscort)
         action(Icons.group_outlined, l.escort, controller.chooseEscorted),
       action(Icons.delete_outline, l.disband, () async {

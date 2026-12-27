@@ -68,11 +68,16 @@ class _GuidedSheetState extends State<GuidedSheet> {
                         label: Text(l.optionName(o)),
                         tooltip: l.optionHint(o),
                         selected: _options.contains(o),
-                        onSelected: (on) => setState(
-                          () => _options = on
-                              ? {..._options, o}
-                              : ({..._options}..remove(o)),
-                        ),
+                        onSelected:
+                            o.needs != null && !_options.contains(o.needs)
+                            ? null
+                            : (on) => setState(
+                                () => _options = RuleSet.expertWith(
+                                  on
+                                      ? {..._options, o}
+                                      : ({..._options}..remove(o)),
+                                ).options,
+                              ),
                       ),
                   ],
                 ),

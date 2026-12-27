@@ -237,6 +237,8 @@ void main() {
           Track.deep,
           Track.port,
           Track.work,
+          Track.waste,
+          Track.orbit,
         }.contains(t))
           t,
     });

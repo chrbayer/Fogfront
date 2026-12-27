@@ -584,7 +584,7 @@ abstract class AppLocalizations {
   /// No description provided for @warnFuel.
   ///
   /// In en, this message translates to:
-  /// **'{n, plural, =1{1 fighter will} other{{n} fighters will}} crash without fuel.'**
+  /// **'{n, plural, =1{1 unit will} other{{n} units will}} crash without fuel.'**
   String warnFuel(int n);
 
   /// No description provided for @fastForward.
@@ -3808,6 +3808,258 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Without this option the map stays as it is. With it, cities build engineers and Sea Bees who change it.'**
   String get manualBuildingText;
+
+  /// No description provided for @scoutSatellite.
+  ///
+  /// In en, this message translates to:
+  /// **'Scout satellite'**
+  String get scoutSatellite;
+
+  /// No description provided for @armedSatellite.
+  ///
+  /// In en, this message translates to:
+  /// **'Armed satellite'**
+  String get armedSatellite;
+
+  /// No description provided for @shortMissile.
+  ///
+  /// In en, this message translates to:
+  /// **'Short-range missile'**
+  String get shortMissile;
+
+  /// No description provided for @longMissile.
+  ///
+  /// In en, this message translates to:
+  /// **'Long-range missile'**
+  String get longMissile;
+
+  /// No description provided for @shortNuke.
+  ///
+  /// In en, this message translates to:
+  /// **'Nuclear missile (short)'**
+  String get shortNuke;
+
+  /// No description provided for @longNuke.
+  ///
+  /// In en, this message translates to:
+  /// **'Nuclear missile (long)'**
+  String get longNuke;
+
+  /// No description provided for @guideScoutSatellite.
+  ///
+  /// In en, this message translates to:
+  /// **'Circles the world above everything else, sees 5 fields far and stays up there forever. Cannot fight.'**
+  String get guideScoutSatellite;
+
+  /// No description provided for @guideArmedSatellite.
+  ///
+  /// In en, this message translates to:
+  /// **'Fires at satellites and missiles in orbit, also when they pass by in the turn of others. It hits missiles coming down as well. Nothing on the ground is within its reach.'**
+  String get guideArmedSatellite;
+
+  /// No description provided for @guideShortMissile.
+  ///
+  /// In en, this message translates to:
+  /// **'Flies through orbit for 3 turns, 3 fields each, comes down and strikes. After that it is gone, whether it hits or not. Sees nothing by itself.'**
+  String get guideShortMissile;
+
+  /// No description provided for @guideLongMissile.
+  ///
+  /// In en, this message translates to:
+  /// **'Like the short-range missile, but flies for 4 turns, 4 fields each, which takes it across whole seas.'**
+  String get guideLongMissile;
+
+  /// No description provided for @guideShortNuke.
+  ///
+  /// In en, this message translates to:
+  /// **'Flies like the short-range missile. If it goes off, it destroys everything on a field, even a whole city, and leaves wasteland behind. Every other one fails.'**
+  String get guideShortNuke;
+
+  /// No description provided for @guideLongNuke.
+  ///
+  /// In en, this message translates to:
+  /// **'Like the short nuclear missile, with the range of a long-range missile. The most expensive unit in the game.'**
+  String get guideLongNuke;
+
+  /// No description provided for @optionMissiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Missiles'**
+  String get optionMissiles;
+
+  /// No description provided for @optionMissilesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Satellites for scouting, and missiles that strike from orbit'**
+  String get optionMissilesHint;
+
+  /// No description provided for @optionNukes.
+  ///
+  /// In en, this message translates to:
+  /// **'Nuclear weapons'**
+  String get optionNukes;
+
+  /// No description provided for @optionNukesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Missiles that wipe out whole cities and leave wasteland behind. Needs “Missiles”'**
+  String get optionNukesHint;
+
+  /// No description provided for @launch.
+  ///
+  /// In en, this message translates to:
+  /// **'Launch'**
+  String get launch;
+
+  /// No description provided for @reenter.
+  ///
+  /// In en, this message translates to:
+  /// **'Reentry'**
+  String get reenter;
+
+  /// No description provided for @detonate.
+  ///
+  /// In en, this message translates to:
+  /// **'Strike'**
+  String get detonate;
+
+  /// No description provided for @chooseStrike.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a target: the missile strikes there and is gone afterwards'**
+  String get chooseStrike;
+
+  /// No description provided for @inOrbit.
+  ///
+  /// In en, this message translates to:
+  /// **'in orbit'**
+  String get inOrbit;
+
+  /// No description provided for @inReentry.
+  ///
+  /// In en, this message translates to:
+  /// **'coming down'**
+  String get inReentry;
+
+  /// No description provided for @seenInOrbit.
+  ///
+  /// In en, this message translates to:
+  /// **'{unit} of {name} in orbit'**
+  String seenInOrbit(String unit, String name);
+
+  /// No description provided for @seenInReentry.
+  ///
+  /// In en, this message translates to:
+  /// **'{unit} of {name} coming down'**
+  String seenInReentry(String unit, String name);
+
+  /// No description provided for @violNotLaunched.
+  ///
+  /// In en, this message translates to:
+  /// **'This unit has to be launched first: in an own city or air base.'**
+  String get violNotLaunched;
+
+  /// No description provided for @groundWaste.
+  ///
+  /// In en, this message translates to:
+  /// **'Wasteland'**
+  String get groundWaste;
+
+  /// No description provided for @groundWasteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Contaminated forever. Only aircraft, missiles and satellites get across.'**
+  String get groundWasteHint;
+
+  /// No description provided for @evLostNuked.
+  ///
+  /// In en, this message translates to:
+  /// **'{unit} destroyed by a nuclear missile'**
+  String evLostNuked(String unit);
+
+  /// No description provided for @evNukeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Nuclear missile of {name} has failed'**
+  String evNukeFailed(String name);
+
+  /// No description provided for @evNukeCity.
+  ///
+  /// In en, this message translates to:
+  /// **'Nuclear missile of {name}: {units, plural, =0{a city} =1{a city and 1 unit} other{a city and {units} units}} wiped out'**
+  String evNukeCity(String name, int units);
+
+  /// No description provided for @evNukeUnits.
+  ///
+  /// In en, this message translates to:
+  /// **'Nuclear missile of {name}: {units, plural, =1{1 unit} other{{units} units}} destroyed'**
+  String evNukeUnits(String name, int units);
+
+  /// No description provided for @evNukeField.
+  ///
+  /// In en, this message translates to:
+  /// **'Nuclear missile of {name}: a field is now wasteland'**
+  String evNukeField(String name);
+
+  /// No description provided for @manualOrbitText.
+  ///
+  /// In en, this message translates to:
+  /// **'Satellites and missiles are built in cities and stay on the ground there at first. “Launch” takes them into orbit if the field above is free. This also works in an air base, where trucks, transports or air transports can take them.\n\nIn orbit it does not matter what is below: land, sea, cities and units do not count. On the map they are smaller and a little higher up. If somebody else is below, a second tap on the field selects the other unit.'**
+  String get manualOrbitText;
+
+  /// No description provided for @manualSatellitesText.
+  ///
+  /// In en, this message translates to:
+  /// **'Satellites stay up there forever and can patrol. They see 5 fields far, but no submarines under water.\n\nOnly satellites, cities and air bases notice what flies in orbit, the latter two up to 4 fields far.\n\nArmed satellites fire up to 3 fields far at others in orbit, also by themselves when somebody passes by.'**
+  String get manualSatellitesText;
+
+  /// No description provided for @manualMissilesText.
+  ///
+  /// In en, this message translates to:
+  /// **'A missile strikes in three steps:\n\n1. “Launch” it and fly to the target. The fuel lasts for 3 or 4 turns, including the launch.\n2. “Reentry” costs one move and ends its turn. Now anti-aircraft guns can fire at it as well.\n3. In the next turn, choose “Strike” and tap a target, as far away as it usually moves. Whoever fails to do so loses it.\n\nJourneys stop by themselves while the last move is still left for reentry.'**
+  String get manualMissilesText;
+
+  /// No description provided for @manualStrikeText.
+  ///
+  /// In en, this message translates to:
+  /// **'When it strikes, a missile hits with 50%. In a city it destroys a unit, or it throws back production and lowers the efficiency by 20 percentage points. Against ships with several hit points it keeps on striking until it misses once.\n\nIn orbit, a missile can also ram a satellite. It is lost afterwards in any case.\n\nAnti-aircraft guns near the targets and armed satellites above them offer protection.'**
+  String get manualStrikeText;
+
+  /// No description provided for @manualNukesText.
+  ///
+  /// In en, this message translates to:
+  /// **'Nuclear missiles fly like the others but take a very long time to build. Every other one fails when it strikes.\n\nIf it goes off, everything on the field is lost: all units, roads and the whole city. What remains is wasteland, closed forever on land as well as at sea. Only those who fly get across. So destroying a city also means that nobody can ever capture it.\n\nEverybody in the world hears about it.'**
+  String get manualNukesText;
+
+  /// No description provided for @lessonMissiles.
+  ///
+  /// In en, this message translates to:
+  /// **'With the option “Missiles”, your cities build satellites and missiles. A scout satellite shows you what is going on over there. Short-range missiles are finished much sooner.'**
+  String get lessonMissiles;
+
+  /// No description provided for @lessonNukes.
+  ///
+  /// In en, this message translates to:
+  /// **'With the option “Nuclear weapons” there are missiles that wipe out a city. They take very long, and every other one fails. Capturing is usually worth more.'**
+  String get lessonNukes;
+
+  /// No description provided for @lessonLaunch.
+  ///
+  /// In en, this message translates to:
+  /// **'Something for orbit is waiting here. “Launch” sends it up, where neither sea nor mountains are in its way.'**
+  String get lessonLaunch;
+
+  /// No description provided for @lessonComeDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Your missile is in orbit. Fly it close to the target and tap “Reentry” before the fuel runs out. It can only strike in the turn after that.'**
+  String get lessonComeDown;
+
+  /// No description provided for @lessonStrike.
+  ///
+  /// In en, this message translates to:
+  /// **'The missile is coming down and has to strike in this turn, or it is lost. Tap “Strike” and then a marked field.'**
+  String get lessonStrike;
 }
 
 class _AppLocalizationsDelegate

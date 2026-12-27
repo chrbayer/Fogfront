@@ -16,6 +16,8 @@ List<GameEvent> attacksOn(int player, List<GameEvent> events) => [
       CityAttacked(:final attackerOwner, :final previousOwner) =>
         previousOwner == player && attackerOwner != player,
       Shelled(:final targetOwner) => targetOwner == player,
+      // Nobody can overlook that.
+      NuclearStrike(:final owner) => owner != player,
       _ => false,
     })
       e,
@@ -157,6 +159,8 @@ class ReplayOverlay extends StatelessWidget {
               Shelled(shooter: final type, shooterOwner: final owner) ||
               CityAttacked(attacker: final type, attackerOwner: final owner))
         UnitBadge(type, colorOf(owner), size: 32, player: owner),
+      if (fight case NuclearStrike(:final owner))
+        UnitBadge(UnitType.shortNuke, colorOf(owner), size: 32, player: owner),
       const Icon(Icons.chevron_right, color: paper),
       switch (fight) {
         Combat(:final defender, :final defenderOwner) => UnitBadge(
@@ -170,6 +174,11 @@ class ReplayOverlay extends StatelessWidget {
           colorOf(targetOwner),
           size: 32,
           player: targetOwner,
+        ),
+        NuclearStrike(hadCity: false) => const Icon(
+          Icons.warning_amber,
+          color: paper,
+          size: 32,
         ),
         _ => const Icon(Icons.location_city, color: paper, size: 32),
       },

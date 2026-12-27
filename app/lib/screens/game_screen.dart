@@ -303,14 +303,23 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     final l = AppLocalizations.of(context);
     final view = _session.view;
     final names = _session.names;
-    if (view.sightings[pos] case final s?) {
+    if (view.sky[pos] case final s?) {
+      _hint(
+        (s.reentry ? l.seenInReentry : l.seenInOrbit)(
+          l.unitName(s.type),
+          names[s.owner],
+        ),
+      );
+    } else if (view.sightings[pos] case final s?) {
       _hint(l.seenInTurn(l.unitName(s.type), names[s.owner], s.turn));
     } else if (view.knownCities.containsKey(pos)) {
       _hint(l.cityInfo(view, pos, names));
     } else if (view.ground.isNotEmpty && view.terrain[pos] != null) {
       final ground = view.groundAt(pos);
       final text = [
-        if (view.terrain[pos] == Terrain.land || ground == Ground.deep)
+        if (view.terrain[pos] == Terrain.land ||
+            ground == Ground.deep ||
+            ground == Ground.waste)
           '${l.groundName(ground)}: ${l.groundEffect(ground, view.rules)}',
         if (view.roads.contains(pos)) l.hasRoad,
         if (view.mines.contains(pos)) l.hasMine,

@@ -53,6 +53,9 @@ enum TapMode {
 
   /// Choosing where a road is to end.
   road,
+
+  /// Choosing where a missile is to come down.
+  strike,
 }
 
 /// Things worth asking about before a turn ends.
@@ -211,7 +214,7 @@ class GameController extends ChangeNotifier {
     if (u == null ||
         !view.isMyTurn ||
         u.movesLeft < 1 ||
-        u.isDugIn ||
+        !canTravel ||
         mode != TapMode.normal ||
         replayed != null) {
       return null;
@@ -621,6 +624,58 @@ class GameController extends ChangeNotifier {
     if (u != null && await send(Fire(u.id, at))) _advanceSoon();
   }
 
+  bool get canLaunch {
+    final u = selected;
+    return u != null && view.isMyTurn && view.canLaunch(u);
+  }
+
+  Future<bool> launch() async {
+    final u = selected;
+    if (u == null || !await send(Launch(u.id))) return false;
+    _advanceSoon();
+    return true;
+  }
+
+  /// Whether the active missile could leave its orbit now.
+  bool get canReenter {
+    final u = selected;
+    return u != null && view.isMyTurn && view.canReenter(u);
+  }
+
+  Future<void> reenter() async {
+    final u = selected;
+    if (u != null && await send(Reenter(u.id))) _advanceSoon();
+  }
+
+  /// Whether the active missile could strike now.
+  bool get canStrike {
+    final u = selected;
+    return u != null && view.isMyTurn && view.strikeFields(u).isNotEmpty;
+  }
+
+  void chooseStrike() {
+    _advance?.cancel();
+    mode = TapMode.strike;
+    preview = null;
+    notifyListeners();
+  }
+
+  Future<void> strikeAt(int at) async {
+    final u = selected;
+    if (u != null && await send(Detonate(u.id, at))) _advanceSoon();
+  }
+
+  bool _isOrbital(Unit u) => view.rules[u.type].domain == Domain.orbit;
+
+  /// Whether the active unit can be sent somewhere at all.
+  bool get canTravel {
+    final u = selected;
+    return u != null &&
+        view.rules[u.type].speed > 0 &&
+        !u.isDugIn &&
+        (!_isOrbital(u) || u.flight == Flight.orbit);
+  }
+
   /// Whether the active unit could dig a trench right here.
   bool get canDigIn {
     final u = selected;
@@ -747,7 +802,10 @@ class GameController extends ChangeNotifier {
     if (!view.autoCargo || !waits || !view.rules.carriesTroops(ship.type)) {
       return 0;
     }
-    return _fitting(ship, loadable(ship).where((u) => !u.stays)).length;
+    return _fitting(
+      ship,
+      loadable(ship).where((u) => !u.stays && !_isOrbital(u)),
+    ).length;
   }
 
   Future<void> loadAll() async {
@@ -859,6 +917,9 @@ class GameController extends ChangeNotifier {
         // Other fields are ignored: those in range are marked.
         if (view.fireFields(u).contains(pos)) await fire(pos);
         return;
+      case TapMode.strike when u != null:
+        if (view.strikeFields(u).contains(pos)) await strikeAt(pos);
+        return;
       case TapMode.rally:
         final city = _origin!;
         if (pos != city && await send(SetRallyPoint(city, pos))) {
@@ -880,13 +941,22 @@ class GameController extends ChangeNotifier {
     if (u == null || pos == u.pos) return open(pos);
 
     final city = view.ownCities.containsKey(pos);
-    final friend = _unitsAt(pos).firstOrNull;
+    // Those in orbit and those below do not get in each other's way.
+    final friend = _unitsAt(pos)
+        .where((o) => (o.flight == null) == (u.flight == null))
+        .firstOrNull;
     final boards = view.routes.hostAt(u, pos) != null;
     if (friend != null && !city && !boards) return select(friend.id);
 
     // Not even a journey, as planning one would give up the trench.
     if (u.isDugIn) return onRejected?.call(Violation.dugIn);
     final stats = view.rules[u.type];
+    if (stats.domain == Domain.orbit && u.flight != Flight.orbit) {
+      if (canStrike) return chooseStrike();
+      return onRejected?.call(
+        u.flight == null ? Violation.notLaunched : Violation.noMovesLeft,
+      );
+    }
     // Guns have no other way to attack.
     if (!stats.assaults && view.canFire(u) && view.fireChance(u, pos) != null) {
       return fire(pos);
@@ -894,7 +964,7 @@ class GameController extends ChangeNotifier {
     // Without moves left, the unit can only plan to go there. Orders never
     // attack, so for that it has to wait.
     final near = view.grid.distance(u.pos, pos) == 1;
-    if (near && (view.canAct(u) || _isHostile(pos))) return move(pos);
+    if (near && (view.canAct(u) || _isHostile(u, pos))) return move(pos);
     if (stats.towed) return onRejected?.call(Violation.impassable);
     if (preview?.target == pos && preview?.path != null) return go();
     final path = view.routes.route(u, pos) ?? _approach(u, pos);
@@ -910,7 +980,7 @@ class GameController extends ChangeNotifier {
   /// The shortest route to a field next to a foreign city or an enemy.
   /// Orders never attack, so that last step is left to the player.
   List<int>? _approach(Unit u, int pos) {
-    if (!_isHostile(pos)) return null;
+    if (!_isHostile(u, pos)) return null;
     List<int>? best;
     for (final n in view.grid.neighbors(pos)) {
       if (view.terrain[n] == null) continue;
@@ -922,26 +992,34 @@ class GameController extends ChangeNotifier {
     return best;
   }
 
-  bool _isHostile(int pos) =>
-      view.contacts.contains(pos) ||
-      (view.knownCities.containsKey(pos) && !view.ownCities.containsKey(pos));
+  bool _isHostile(Unit u, int pos) => u.flight != null
+      ? view.sky.containsKey(pos)
+      : view.contacts.contains(pos) ||
+            (view.knownCities.containsKey(pos) &&
+                !view.ownCities.containsKey(pos));
 
   int _turnsFor(Unit u, List<int> path) => view.routes.turnsFor(u, path);
 
+  /// Those in orbit come last.
   List<Unit> _unitsAt(int pos) => [
     for (final u in view.units.values)
-      if (u.pos == pos && u.host == null) u,
+      if (u.pos == pos && u.host == null && u.flight == null) u,
+    for (final u in view.units.values)
+      if (u.pos == pos && u.flight != null) u,
   ];
 
   /// Opens whatever is on a field, regardless of the selection.
   void open(int pos) {
     if (session.locked) return;
+    final here = _unitsAt(pos);
     if (!view.isMyTurn) {
       onInspect?.call(pos);
     } else if (view.ownCities.containsKey(pos)) {
       onOpenCity?.call(pos);
-    } else if (_unitsAt(pos).firstOrNull case final unit?) {
-      select(unit.id);
+    } else if (here.isNotEmpty) {
+      // Another tap goes on to who else is there.
+      final at = here.indexWhere((u) => u.id == _selected);
+      select(here[(at + 1) % here.length].id);
     } else {
       if (selected != null) select(null);
       onInspect?.call(pos);
@@ -960,8 +1038,10 @@ class GameController extends ChangeNotifier {
     (u) =>
         u.fuel == 1 &&
         u.host == null &&
-        !view.isOnGround(u) &&
-        !view.ownCities.containsKey(u.pos),
+        (u.flight != null ||
+            !_isOrbital(u) &&
+                !view.isOnGround(u) &&
+                !view.ownCities.containsKey(u.pos)),
   );
 
   /// With [untilEvent], standing orders go on until something happens.

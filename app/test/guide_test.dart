@@ -169,6 +169,8 @@ void main() {
           (RuleOption.airborne, Lesson.airborne),
           (RuleOption.deepSea, Lesson.deepSea),
           (RuleOption.building, Lesson.building),
+          (RuleOption.missiles, Lesson.missiles),
+          (RuleOption.nukes, Lesson.nukes),
         ]) {
           expect(told.contains(lesson), options.contains(option));
         }

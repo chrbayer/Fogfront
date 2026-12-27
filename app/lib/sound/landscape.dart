@@ -14,6 +14,7 @@ Map<Track, double> landscape(MapCamera camera, PlayerView view) {
   final shares = camera.shares(
     (pos) => switch (view.terrain[pos]) {
       null => Track.fog,
+      _ when view.groundAt(pos) == Ground.waste => Track.waste,
       Terrain.sea when view.groundAt(pos) == Ground.deep => Track.deep,
       Terrain.sea => Track.sea,
       Terrain.land => switch (view.groundAt(pos)) {
@@ -23,17 +24,24 @@ Map<Track, double> landscape(MapCamera camera, PlayerView view) {
         Ground.swamp => Track.swamp,
         Ground.desert => Track.desert,
         Ground.mountain || Ground.peak => Track.mountain,
+        Ground.waste => Track.waste,
       },
     },
   );
   // Rivers are narrow, but heard from afar.
   if (shares[Track.river] case final river?) shares[Track.river] = 3 * river;
+  // A single crater is enough to notice that something is wrong.
+  if (shares[Track.waste] case final waste?) {
+    shares[Track.waste] = math.min(_loudest, _loud * waste);
+  }
   final places = {
     for (final u in view.units.values) ...{
+      if (u.flight != null) u.pos: Track.orbit,
       if (u.type == UnitType.port) u.pos: Track.port,
       if (_works(view, u)) u.pos: Track.work,
     },
     // Only what is there now: an old sighting is just a memory.
+    for (final pos in view.sky.keys) pos: Track.orbit,
     for (final pos in view.contacts)
       if (view.sightings[pos]!.type == UnitType.port) pos: Track.port,
   };

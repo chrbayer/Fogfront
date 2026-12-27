@@ -256,3 +256,54 @@ for start, strokes, low, high, length, volume in (
         # To and fro does not sound the same.
         add(work, start + (length + 0.08) * i, grit[i * n : (i + 1) * n] * shape, volume * (1 if i % 2 else 0.7))
 save("work", from_quietest(work), -34)
+
+# --- For rules with missiles. New dice again.
+rng = np.random.default_rng(53)
+
+# Wasteland: a hollow, low wind, loose sheet metal far away and the clicks of
+# a Geiger counter that never come regularly.
+dust = wander(6)
+waste = (
+    1.0 * howl(135, 40, 22, dust) * (0.4 + 0.6 * dust)
+    + 0.5 * howl(268, 80, 30, wander(5)) * (0.2 + 0.8 * dust) ** 1.6
+    + 0.3 * noise(40, 150)
+)
+often = wander(9) ** 2
+click = strike([(2100, 1, 0.0022), (3900, 0.7, 0.0014), (900, 0.4, 0.003)], 0.03)
+for _ in range(420):
+    start = rng.uniform(0, SECONDS)
+    # Sometimes many, sometimes hardly any.
+    if rng.random() < 0.12 + 0.88 * often[int(start * RATE) % N]:
+        add(waste, start, click, rng.uniform(1.2, 2.8))
+sheet = strike([(233, 1, 0.9), (391, 0.7, 0.6), (677, 0.5, 0.4), (1130, 0.25, 0.25)], 3)
+for start, volume in ((4.7, 0.5), (5.3, 0.3), (18.9, 0.55), (27.2, 0.35)):
+    add(waste, start, sheet, volume)
+save("waste", from_quietest(waste), -34)
+
+# What satellites send down: short groups of soft tones over radio noise.
+orbit = 0.10 * noise(700, 2600, 3) * (0.5 + 0.5 * wander(8)) + 0.12 * howl(90, 12, 8, wander(3))
+
+
+def beep(pitch, length):
+    n = int(RATE * length)
+    k = np.arange(n) / RATE
+    return np.sin(2 * np.pi * pitch * k) * np.minimum(1, np.minimum(k, length - k) / 0.012)
+
+
+for start, group, volume in (
+    (1.1, [(1240, 0.09)] * 3, 1.0),
+    (4.6, [(1240, 0.09), (1240, 0.09), (930, 0.2)], 0.8),
+    (9.2, [(1560, 0.06)] * 5, 0.5),
+    (12.9, [(1240, 0.09)] * 3, 1.0),
+    (16.4, [(1240, 0.09), (1240, 0.09), (930, 0.2)], 0.8),
+    (21.8, [(1860, 0.05), (1560, 0.05)] * 3, 0.4),
+    (24.9, [(1240, 0.09)] * 3, 0.9),
+    (28.6, [(930, 0.2), (1240, 0.12)], 0.8),
+):
+    at = start
+    for pitch, length in group:
+        add(orbit, at, beep(pitch, length), volume)
+        # And once more from far away.
+        add(orbit, at + 0.31, beep(pitch, length), 0.25 * volume)
+        at += length + 0.1
+save("orbit", from_quietest(orbit), -37)

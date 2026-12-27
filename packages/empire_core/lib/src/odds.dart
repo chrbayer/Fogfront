@@ -44,10 +44,15 @@ double winChance(
 }
 
 /// Chance from 0 to 1 that one salvo of [shooter] destroys an undamaged
-/// [target]. Every shot has to hit.
+/// [target]. Every shot has to hit. Missiles strike the same way.
 double salvoChance(RuleSet rules, UnitType shooter, UnitType target) {
-  final p = rules.fireChanceFor(shooter, target) / 100;
-  final damage = rules[shooter].fireDamage;
+  final explodes = rules[shooter].explodes;
+  final p =
+      (explodes
+          ? rules.hitChanceFor(shooter, target)
+          : rules.fireChanceFor(shooter, target)) /
+      100;
+  final damage = explodes ? rules[shooter].damage : rules[shooter].fireDamage;
   var chance = 1.0;
   for (var hp = rules[target].hp; hp > 0; hp -= damage) {
     chance *= p;

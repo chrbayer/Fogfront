@@ -154,7 +154,9 @@ class _Engine {
               Explore() => u.flight != Flight.orbit || rules[u.type].explodes,
               _ => true,
             }) {
-          _reject(Violation.invalidTarget);
+          _reject(
+            u.flight == null ? Violation.notLaunched : Violation.invalidTarget,
+          );
         }
         switch (order) {
           case DigIn():
@@ -546,6 +548,7 @@ class _Engine {
   }
 
   void _moveInOrbit(Unit u, int to) {
+    if (u.flight == null) _reject(Violation.notLaunched);
     if (u.flight != Flight.orbit) _reject(Violation.impassable);
     if (u.movesLeft < 1) _reject(Violation.noMovesLeft);
     if (s.grid.distance(u.pos, to) != 1) _reject(Violation.notAdjacent);

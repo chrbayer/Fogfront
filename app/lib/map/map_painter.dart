@@ -18,6 +18,7 @@ class MapPainter extends CustomPainter {
     required this.controller,
     required this.camera,
     required this.flashes,
+    required this.nukes,
     required this.flash,
     required this.struck,
     required this.moves,
@@ -33,6 +34,9 @@ class MapPainter extends CustomPainter {
 
   /// Fields where something was just fought over.
   final Set<int> flashes;
+
+  /// Those among them that were hit by a nuclear missile.
+  final Set<int> nukes;
 
   /// Progress of the flash from 0 to 1.
   final Animation<double> flash;
@@ -122,12 +126,19 @@ class MapPainter extends CustomPainter {
         if (onScreen(pos)) canvas.drawRect(rectOf(pos).deflate(1), range);
       }
     }
+    if (selected != null && controller.mode == TapMode.strike) {
+      final range = Paint()..color = const Color(0x55E5521B);
+      for (final pos in view.strikeFields(selected)) {
+        if (onScreen(pos)) canvas.drawRect(rectOf(pos).deflate(1), range);
+      }
+    }
     final garrison = <int, int>{};
     final top = <int, Unit>{};
     final cargo = <int, int>{};
     // Drawn last, so that the ring around the active unit leaves them legible.
     final counts = <VoidCallback>[];
     for (final u in view.units.values) {
+      if (u.flight != null) continue;
       garrison.update(u.pos, (n) => n + 1, ifAbsent: () => 1);
       if (u.host != null) {
         final weight = view.rules[u.type].weight;
@@ -245,6 +256,40 @@ class MapPainter extends CustomPainter {
       }
     }
 
+    // High above everything else.
+    for (final e in view.sky.entries) {
+      if (!onScreen(e.key)) continue;
+      paintInSky(
+        canvas,
+        e.value.type,
+        colorOf(e.value.owner),
+        rectOf(e.key),
+        player: e.value.owner,
+        reentry: e.value.reentry,
+      );
+    }
+    for (final u in view.units.values) {
+      if (u.flight == null || !onScreen(u.pos)) continue;
+      final tired = view.isMyTurn && !view.canAct(u);
+      final field = placeOf(u);
+      paintInSky(
+        canvas,
+        u.type,
+        Color.lerp(colorOf(u.owner), Colors.black, tired ? 0.35 : 0)!,
+        field,
+        player: u.owner,
+        reentry: u.flight == Flight.reentry,
+      );
+      if (t >= 20 && u.order != null) {
+        _badge(canvas, skyRect(field).topLeft, switch (u.order!) {
+          Sentry() => 'z',
+          Explore() => '?',
+          Patrol() => '↔',
+          _ => '»',
+        }, Colors.black87);
+      }
+    }
+
     // A carried unit is shown on top of its ship while it is active.
     if (selected != null && selected.host != null && onScreen(selected.pos)) {
       paintUnitBadge(
@@ -257,7 +302,8 @@ class MapPainter extends CustomPainter {
     }
     if (selected != null) {
       _route(canvas, rectOf, selected);
-      _ring(canvas, placeOf(selected));
+      final place = placeOf(selected);
+      _ring(canvas, selected.flight == null ? place : skyRect(place));
     }
     if (view.ownCities[controller.rallyShown] case City(
       :final pos,
@@ -314,7 +360,8 @@ class MapPainter extends CustomPainter {
     if (flash.value < 1) {
       for (final pos in flashes) {
         if (!onScreen(pos)) continue;
-        _explosion(canvas, rectOf(pos).center, flash.value, pos);
+        final far = nukes.contains(pos) ? 3.0 : 1.0;
+        _explosion(canvas, rectOf(pos).center, flash.value, pos, far);
       }
     }
   }
@@ -331,12 +378,24 @@ class MapPainter extends CustomPainter {
     final fires =
         controller.mode == TapMode.fire ||
         controller.mode == TapMode.normal && !view.rules[unit.type].assaults;
-    if (!fires && (unit.movesLeft < 1 || controller.mode != TapMode.normal)) {
+    final strikes = controller.mode == TapMode.strike;
+    if (!fires &&
+        !strikes &&
+        (unit.movesLeft < 1 || controller.mode != TapMode.normal)) {
       return;
     }
     for (final pos
-        in fires ? view.fireFields(unit) : view.grid.neighbors(unit.pos)) {
-      final chance = fires
+        in strikes
+            ? view.strikeFields(unit)
+            : fires
+            ? view.fireFields(unit)
+            : view.grid.neighbors(unit.pos)) {
+      final chance = strikes
+          // The same everywhere: shown only where it matters.
+          ? view.contacts.contains(pos) || view.knownCities.containsKey(pos)
+                ? view.strikeChance(unit, pos)
+                : null
+          : fires
           ? view.fireChance(unit, pos)
           : view.attackChance(unit, pos);
       if (chance == null) continue;
@@ -445,8 +504,14 @@ class MapPainter extends CustomPainter {
   }
 
   /// A burst of fire that turns into smoke.
-  void _explosion(Canvas canvas, Offset center, double progress, int seed) {
-    final t = camera.tile;
+  void _explosion(
+    Canvas canvas,
+    Offset center,
+    double progress,
+    int seed,
+    double size,
+  ) {
+    final t = camera.tile * size;
     final fade = 1 - progress * progress;
     final random = math.Random(seed);
     for (var i = 0; i < 7; i++) {

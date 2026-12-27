@@ -63,8 +63,8 @@ void main() {
   test('on the ground they stay where they are until launched', () {
     var s = draw('0####1');
     final m = put(s, 0, UnitType.shortMissile, 0);
-    expect(refuse(s, MoveUnit(m.id, 1)), Violation.impassable);
-    expect(refuse(s, SetOrder(m.id, const GoTo(3))), Violation.invalidTarget);
+    expect(refuse(s, MoveUnit(m.id, 1)), Violation.notLaunched);
+    expect(refuse(s, SetOrder(m.id, const GoTo(3))), Violation.notLaunched);
     expect(refuse(s, Reenter(m.id)), Violation.invalidTarget);
     expect(refuse(s, Detonate(m.id, 2)), Violation.invalidTarget);
     expect(viewFor(s, 0).canLaunch(m), isTrue);
