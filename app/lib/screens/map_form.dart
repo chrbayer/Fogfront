@@ -41,7 +41,11 @@ class MapOptions {
     land: land ?? this.land,
     skipIdle: skipIdle ?? this.skipIdle,
     // Other rules bring along what they are meant for.
-    sight: sight ?? (rules == null ? this.sight : usualSight(rules)),
+    sight:
+        sight ??
+        (rules == null || rules.plain == this.rules.plain
+            ? this.sight
+            : usualSight(rules)),
     rules: rules ?? this.rules,
   );
 }

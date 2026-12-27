@@ -34,7 +34,14 @@ Dieses Dokument beschreibt den Satz, der in der App **Original** heißt. Daneben
 - Effizienz und Spezialisierung fremder Städte sieht man nicht, erst nach der Eroberung. [A]
 - Die Infanterie des Handbuchs heißt weiter Armee, denn die Werte sind dieselben. [A]
 
-**Experte** (seit 0.30.0) ist im Aufbau und kann sich ändern. Es gelten die Regeln von *Erweitert*, dazu:
+**Experte** (seit 0.30.0) besteht seit 0.33.0 aus einem Grundgerüst und Optionen, die sich einzeln zuschalten lassen [A]:
+
+- Immer dabei: Fernkampf, Eingraben, Bereitschaft und Erfahrung, Lastwagen, weitere Sicht, Panzerbesatzungen, die zu Fuß weiterziehen.
+- *Luftlandung*: Hubschrauber und Lufttransporter.
+- *Tiefsee*: tiefes Wasser, Tauchstufen, Patrouillenboote. Ohne sie sind U-Boote wie in *Erweitert* immer getaucht.
+- *Bauen*: Pioniere, Seepioniere, Straßen, Minen, Häfen und Forts.
+
+Partien von vor 0.33.0 behalten alle drei Optionen. Mit allen Optionen gelten die Regeln von *Erweitert*, dazu:
 
 - **Fernkampf:** Beschossen wird ein Feld, nicht eine Einheit, also auch jemand, den man nicht sieht. Niemand schießt zurück. Die Salve geht weiter, solange jeder Schuss trifft. Wer feuert, darf in diesem Zug weder gezogen sein noch gefeuert haben und muss im Freien stehen. [H] Danach ist der Zug der Einheit vorbei. Wer ein leeres Feld beschießt oder jemanden verfehlt, den er nicht sieht, erfährt keinen Unterschied. U-Boote sind sicher. Schiffe beschießen Landeinheiten auch aus der Ferne mit dem Vorteil aus dem Nahkampf. [A]
 - **Leichte Artillerie:** Bauzeit 12, Bewegung 1, Trefferpunkte 1, Platzbedarf 2, Reichweite 2, Schaden 1. **Schwere Artillerie:** Bauzeit 24, Bewegung 0, Platzbedarf 2, Reichweite 3, Schaden 2. Beide treffen Land und Schiffe und greifen nicht im Nahkampf an. [H] Die leichte verteidigt sich mit halber Stärke. [E] Die schwere lässt sich einmal pro Zug aus einer Stadt, von einem Schiff oder Lastwagen auf ein Nachbarfeld ziehen und zurück. [A]

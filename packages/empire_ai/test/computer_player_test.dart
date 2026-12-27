@@ -219,6 +219,42 @@ void main() {
     expect(finished, greaterThan(3));
   });
 
+  test('computers play with every choice of options', () {
+    for (var i = 0; i < 1 << RuleOption.values.length; i++) {
+      final rules = RuleSet.expertWith({
+        for (final o in RuleOption.values)
+          if (i & 1 << o.index != 0) o,
+      });
+      var refused = 0, applied = 0;
+      var s = newGame(
+        GameConfig(
+          seed: 90 + i,
+          width: 34,
+          height: 28,
+          landPercent: 45,
+          rules: rules,
+        ),
+      );
+      while (s.winner == null && s.turn < 120) {
+        final turn = ComputerTurn(
+          s,
+          ComputerLevel.values[(i + s.currentPlayer) %
+              ComputerLevel.values.length],
+          onApplied: (_) => applied++,
+        );
+        while (!turn.isOver) {
+          final before = turn.state;
+          turn.step();
+          if (identical(before, turn.state)) refused++;
+        }
+        s = turn.state;
+        expect(s.units.values.every((u) => rules.has(u.type)), isTrue);
+      }
+      expect(applied, greaterThan(100), reason: rules.id);
+      expect(refused * 50, lessThan(applied), reason: rules.id);
+    }
+  });
+
   test('computers use guns, batteries and trenches without trouble', () {
     var refused = 0, salvos = 0, answers = 0, trenches = 0;
     final built = <UnitType>{};
@@ -230,7 +266,7 @@ void main() {
           width: 36,
           height: 28,
           landPercent: 50,
-          rules: RuleSet.expert,
+          rules: RuleSet.fullExpert,
         ),
       );
       while (s.winner == null && s.turn < 160) {
@@ -266,7 +302,7 @@ void main() {
   GameState drawn(List<String> map) {
     final cells = map.join().split('');
     final s = GameState(
-      rules: RuleSet.expert,
+      rules: RuleSet.fullExpert,
       grid: Grid(map.first.length, map.length),
       terrain: [for (final c in cells) c == '.' ? Terrain.sea : Terrain.land],
       ground: List.filled(cells.length, Ground.clear),

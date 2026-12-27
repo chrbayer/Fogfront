@@ -16,12 +16,12 @@ import 'helpers.dart';
 /// A plain map, on which the own city is in the west.
 GameState _plain({int seed = 1}) {
   final base = newGame(
-    const GameConfig(seed: 1, width: 20, height: 20, rules: RuleSet.expert),
+    const GameConfig(seed: 1, width: 20, height: 20, rules: RuleSet.fullExpert),
   );
   final grid = Grid(20, 20);
   final sea = {for (var y = 0; y < 20; y++) grid.at(8, y)};
   final s = GameState(
-    rules: RuleSet.expert,
+    rules: RuleSet.fullExpert,
     grid: grid,
     terrain: [
       for (var i = 0; i < 400; i++)
@@ -255,7 +255,7 @@ void main() {
           ),
           viewer,
           const ['Anna', 'Ben', 'Cleo'],
-          RuleSet.expert,
+          RuleSet.fullExpert,
         );
     expect(tell(0), 'Kreuzer: niemand getroffen');
     expect(tell(2), 'Anna feuert aus der Ferne');
@@ -351,7 +351,7 @@ void main() {
     final l = lookupAppLocalizations(const Locale('de'));
     const names = ['Anna', 'Ben'];
     String? tell(GameEvent e, int by) =>
-        l.describe(e, by, names, RuleSet.expert);
+        l.describe(e, by, names, RuleSet.fullExpert);
     const mine = MineStruck(pos: 4, owner: 0, type: UnitType.tank, hpLeft: 0);
     expect(tell(mine, 0), 'Panzer auf eine Mine gelaufen und zerstört');
     expect(tell(mine, 1), 'Panzer von Anna auf eine Mine gelaufen');

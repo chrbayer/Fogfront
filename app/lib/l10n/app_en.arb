@@ -1202,7 +1202,7 @@
   "violNotInTheOpen": "Only possible in the open, not in a city or on board.",
   "violDugIn": "This unit is dug in. It has to leave its trench first.",
   "rulesExpert": "Expert",
-  "rulesExpertHint": "Still being built, the rules may change. Like “Advanced”, plus artillery, trenches, experience, trucks, helicopters, submarines that dive and engineers who build roads, mines, ports and forts.",
+  "rulesExpertHint": "Like “Advanced”, plus artillery, anti-air batteries, trenches, experience and trucks. There is more in the options.",
   "guideRange": "Range",
   "guideFireDamage": "Damage per ranged shot",
   "guideDigsIn": "Can dig in and is then harder to hit.",
@@ -1357,10 +1357,10 @@
   "dive": "Dive",
   "diveDeep": "Dive deep",
   "rise": "Rise",
-  "manualCarriers": "Trucks and transport by air",
+  "manualCarriers": "Trucks",
   "manualTruck": "A truck takes two armies or one heavier unit along. When it leaves the city, units without an order get on by themselves. In the open, move them onto its field. That way even heavy artillery gets around. “Unload” lets them get off one by one.",
   "manualLift": "Air transports load in cities and air bases only. In the air they drop units onto a free field next to them. Whoever was dropped has to wait for the next turn, and cannot land on enemies or foreign cities.",
-  "manualHelicopter": "Helicopters stay in the air for 8 turns and carry one army or light artillery. On plains and desert they land by themselves: there they use no fuel, and their load gets on and off as usual. They only refuel in cities, air bases and on carriers.",
+  "manualHelicopter": "Helicopters stay in the air for 8 turns and carry one army or light artillery. They cannot cross peaks. On plains and desert they land by themselves: there they use no fuel, and their load gets on and off as usual. They only refuel in cities, air bases and on carriers.",
   "manualDepths": "Deep water and submarines",
   "manualDepthsText": "More than 2 fields away from land the sea is deep. The map shows it darker.\n\nSubmarines leave the city on the surface: fast, but everybody can see them. “Dive” turns them into the hunters under water you know. In deep water they can go deeper still. Nobody sees them there and aircraft cannot reach them, but they attack with half their strength only.\n\nEvery level takes the whole turn: the submarine must not have moved before.",
   "manualBoats": "Patrol boats also go up rivers and through swamps and take one army along. In deep water they are slow and easier to hit.",
@@ -1435,5 +1435,51 @@
   "manualMinesText": "A mine is only seen by those who laid it, who ran into it before or who have engineers next to it. It hits anybody who moves onto the field, your own units as well, and fights like an army. After two fights it is used up. Aircraft, submarines deep down and engineers do not set it off. Units with a destination go around mines they know of.",
   "manualForts": "Ports and forts",
   "manualFortsText": "Engineers also build air bases (9 turns), ports and forts (12 turns each). Work goes on every turn as long as the engineer stays, who is then inside the new building.\n\nA port takes in ships and land units and repairs ships. It can be on land or in shallow water, but not on hills and mountains. Several ports side by side connect two seas.\n\nA fort protects land units: an attacker first has to beat everybody inside. Without a garrison it falls easily.",
-  "unitsWorking": "Building"
+  "unitsWorking": "Building",
+  "optionAirborne": "Airborne",
+  "optionAirborneHint": "Helicopters and air transports carry troops through the air",
+  "optionDeepSea": "Deep sea",
+  "optionDeepSeaHint": "Submarines that dive in three steps, and patrol boats for shallow water",
+  "optionBuilding": "Construction",
+  "optionBuildingHint": "Engineers and Sea Bees build roads, mines, ports and forts",
+  "options": "Options",
+  "optionsHint": "Each can be added on its own, the book explains it",
+  "manualOptions": "Options for Expert",
+  "manualOptionsHint": "Everything an option adds is in its own chapter.",
+  "optionOn": "Switched on in this game",
+  "optionOff": "Not switched on in this game",
+  "aboutOption": "Manual: {option}",
+  "@aboutOption": {
+    "placeholders": {
+      "option": {
+        "type": "String"
+      }
+    }
+  },
+  "rulesWith": "{rules} with {options}",
+  "@rulesWith": {
+    "placeholders": {
+      "rules": {
+        "type": "String"
+      },
+      "options": {
+        "type": "String"
+      }
+    }
+  },
+  "guidedExpertHint": "Adds artillery, anti-air batteries, trenches, experience and trucks, and options if you like",
+  "lessonArsenal": "New in your cities: artillery hits from a distance, anti-air batteries protect from aircraft, and trucks move both along. Let a city build light artillery once you have enough armies.",
+  "lessonFire": "This unit can fire as long as it has not moved and is in the open. “Fire” shows the fields in range. Nobody fires back.",
+  "lessonTruck": "Drive the truck out of the city and it takes along units without an order: two armies or a heavy one such as artillery. “Unload” lets them get out.",
+  "lessonDig": "Will this army stay here? Then let it dig in. Whoever attacks it only hits with 33 instead of 50 %.",
+  "lessonTired": "Fighting makes tired, and the tired hit less well. A whole turn of rest brings back one step. Those who do damage gain experience in return.",
+  "lessonAirborne": "With the option “Airborne” your cities build helicopters and air transports. They take armies across the sea without any port.",
+  "lessonDrop": "Load the aircraft in the city and take off. “Unload” drops the troops onto a free field next to it. They cannot fight before the next turn.",
+  "lessonDeepSea": "With the option “Deep sea” submarines leave port on the surface and can dive. Dark water is deep. A patrol boat takes an army along rivers, too.",
+  "lessonDive": "Everybody can see this submarine. “Dive” hides it but takes the whole turn. In dark water it can go even deeper.",
+  "lessonBuilding": "With the option “Construction” there are engineers. They capture cities like an army and build roads, mines, ports and forts.",
+  "lessonConstruct": "Your engineer is in the open. “Build” shows what is possible here and how long it takes. It stays put while it works.",
+  "manualAirborneText": "Without this option troops only cross the sea on ships. With it, cities build two kinds of aircraft that carry troops.",
+  "manualDeepSeaText": "Without this option all water is alike and submarines are always under water. With it there are three depths and a small boat for coasts and rivers.",
+  "manualBuildingText": "Without this option the map stays as it is. With it, cities build engineers and Sea Bees who change it."
 }

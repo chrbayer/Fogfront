@@ -1,6 +1,7 @@
 import 'package:empire_ai/empire_ai.dart';
 import 'package:empire_app/coach.dart';
 import 'package:empire_app/game_controller.dart';
+import 'package:empire_app/l10n/app_localizations.dart';
 import 'package:empire_app/main.dart';
 import 'package:empire_app/map/camera.dart';
 import 'package:empire_app/map/map_view.dart';
@@ -37,7 +38,7 @@ void main() {
     for (var seed = 0; seed < 20; seed++) {
       final state = guidedGame((
         seed: seed * 1000003,
-        rules: RuleSet.finished[seed % 3],
+        rules: RuleSet.all[seed % 4],
       ));
       expect(state.players, hasLength(2));
       expect(state.cities.values.where((c) => c.owner == 0), hasLength(1));
@@ -122,6 +123,88 @@ void main() {
     expect(guide.lesson, isNot(Lesson.ship));
     guide.dispose();
     other.dispose();
+  });
+
+  test(
+    'the expert game tells of artillery, and of options if chosen',
+    () async {
+      for (final options in [
+        <RuleOption>{},
+        {...RuleOption.values},
+      ]) {
+        final rules = RuleSet.expertWith(options);
+        final session = guided(
+          rules: rules,
+          // Whoever played the games before.
+          guide: Guide(
+            known: Lesson.values.where((l) => l.index < Lesson.fire.index),
+          ),
+        );
+        final state = GameState.fromJson(
+          session.toJson()['state'] as Map<String, dynamic>,
+        );
+        for (final c
+            in state.cities.values.where((c) => c.owner == null).take(1)) {
+          c
+            ..owner = 0
+            ..production = UnitType.army;
+        }
+        final rich = LocalSession.start(
+          id: 'test',
+          names: session.names,
+          computers: session.computers,
+          state: state,
+          guide: session.guide,
+        );
+        final controller = GameController(rich, advanceDelay: Duration.zero);
+        final coach = Coach(controller, rich, rich.guide!);
+        await controller.startTurn();
+        final told = <Lesson>[];
+        while (coach.lesson != null && told.length < 40) {
+          told.add(coach.lesson!);
+          coach.dismiss();
+        }
+        expect(told, contains(Lesson.arsenal));
+        for (final (option, lesson) in [
+          (RuleOption.airborne, Lesson.airborne),
+          (RuleOption.deepSea, Lesson.deepSea),
+          (RuleOption.building, Lesson.building),
+        ]) {
+          expect(told.contains(lesson), options.contains(option));
+        }
+        expect(told, isNot(contains(Lesson.construct)));
+        coach.dispose();
+        controller.dispose();
+      }
+    },
+  );
+
+  testWidgets('options can be added to the guided expert game', (tester) async {
+    tester.view
+      ..physicalSize = const Size(360, 1400)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    GuidedChoice? choice;
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('de'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Builder(
+          builder: (context) => TextButton(
+            onPressed: () async => choice = await GuidedSheet.choose(context),
+            child: const Text('open'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Bauen'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Experte'));
+    await tester.pumpAndSettle();
+    expect(choice!.rules, same(RuleSet.expertWith({RuleOption.building})));
   });
 
   test('one guided game builds on the other', () async {

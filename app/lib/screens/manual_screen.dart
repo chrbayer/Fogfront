@@ -17,6 +17,7 @@ class ManualScreen extends StatefulWidget {
     this.rules = RuleSet.standard,
     this.view,
     this.unit,
+    this.option,
   });
 
   /// Those of the current game, if there is one.
@@ -28,11 +29,15 @@ class ManualScreen extends StatefulWidget {
   /// The unit to begin with, for opening the manual right there.
   final UnitType? unit;
 
+  /// The option to begin with.
+  final RuleOption? option;
+
   static Future<void> open(
     BuildContext context, {
     RuleSet? rules,
     PlayerView? view,
     UnitType? unit,
+    RuleOption? option,
   }) => Navigator.push(
     context,
     MaterialPageRoute<void>(
@@ -40,6 +45,7 @@ class ManualScreen extends StatefulWidget {
         rules: view?.rules ?? rules ?? RuleSet.standard,
         view: view,
         unit: unit,
+        option: option,
       ),
     ),
   );
@@ -49,7 +55,8 @@ class ManualScreen extends StatefulWidget {
 }
 
 class _ManualScreenState extends State<ManualScreen> {
-  late RuleSet _rules = widget.rules;
+  /// Without options: what they add is told in chapters of their own.
+  late RuleSet _rules = widget.rules.plain;
 
   static bool get _hasKeyboard =>
       kIsWeb ||
@@ -61,7 +68,7 @@ class _ManualScreenState extends State<ManualScreen> {
   @override
   void initState() {
     super.initState();
-    if (widget.unit == null) return;
+    if (widget.unit == null && widget.option == null) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_first.currentContext case final context? when mounted) {
         Scrollable.ensureVisible(context, alignment: 0.05);
@@ -69,29 +76,145 @@ class _ManualScreenState extends State<ManualScreen> {
     });
   }
 
+  Widget _unit(UnitType type, RuleSet rules) => KeyedSubtree(
+    key: type == widget.unit ? _first : ValueKey(type),
+    child: UnitDetails(
+      type,
+      rules: rules,
+      color: widget.view == null ? null : colorOf(widget.view!.player),
+      production: widget.view?.efficiency.production ?? Efficiency.normal,
+      unfolded: type == widget.unit,
+    ),
+  );
+
+  Widget _picture(Widget figure) => Padding(
+    padding: const EdgeInsets.only(bottom: 16),
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 440),
+      child: figure,
+    ),
+  );
+
+  /// Everything an option adds, whether it is switched on or not.
+  Widget _option(AppLocalizations l, RuleOption option) {
+    final rules = RuleSet.expertWith({option});
+    final (icon, parts) = switch (option) {
+      RuleOption.airborne => (
+        Icons.paragliding,
+        [
+          (
+            const MapFigure(
+              ['0##...##', '###...#f', '##m...#1'],
+              usesGround: true,
+              marks: [
+                UnitMark(4, 0, UnitType.airTransport),
+                ArrowMark(0, 0, 4, 0, dashed: true),
+                UnitMark(7, 0, UnitType.army),
+                ArrowMark(4, 0, 6, 0, dashed: true),
+                UnitMark(4, 2, UnitType.helicopter),
+                ArrowMark(1, 1, 4, 2, dashed: true),
+              ],
+            ),
+            [l.manualAirborneText, l.manualLift, l.manualHelicopter],
+          ),
+        ],
+      ),
+      RuleOption.deepSea => (
+        Icons.waves,
+        [
+          (
+            const MapFigure(
+              ['##..~~~~', '0rr.~~~~', '##..~~~~'],
+              usesGround: true,
+              marks: [
+                UnitMark(2, 1, UnitType.patrolBoat),
+                UnitMark(3, 0, UnitType.surfacedSub),
+                ArrowMark(3, 0, 5, 1, dashed: true),
+                UnitMark(5, 1, UnitType.submarine),
+                ArrowMark(5, 1, 7, 2, dashed: true),
+                UnitMark(7, 2, UnitType.deepSub),
+              ],
+            ),
+            [l.manualDeepSeaText, l.manualDepthsText, l.manualBoats],
+          ),
+        ],
+      ),
+      RuleOption.building => (
+        Icons.construction,
+        [
+          (
+            const MapFigure(
+              ['0###f##', '##sssm#', '####s#1'],
+              usesGround: true,
+              roads: [(1, 0), (2, 1), (3, 1), (4, 1), (5, 1)],
+              mines: [(1, 1)],
+              marks: [
+                UnitMark(5, 1, UnitType.engineer),
+                UnitMark(3, 1, UnitType.tank),
+                UnitMark(3, 2, UnitType.army, player: 1),
+                ArrowMark(3, 2, 1, 1, dashed: true),
+              ],
+            ),
+            [l.manualBuildingText, l.manualRoadsText, l.manualMinesText],
+          ),
+          (
+            const MapFigure(
+              ['...#####', '...##f#.', '..0####.'],
+              usesGround: true,
+              marks: [
+                UnitMark(3, 1, UnitType.port),
+                UnitMark(1, 1, UnitType.cruiser),
+                ArrowMark(1, 1, 3, 1),
+                UnitMark(6, 0, UnitType.fort),
+                UnitMark(7, 0, UnitType.army, player: 1),
+                UnitMark(6, 1, UnitType.army, player: 1),
+              ],
+            ),
+            [l.manualFortsText],
+          ),
+        ],
+      ),
+    };
+    final open = option == widget.option || option.units.contains(widget.unit);
+    final theme = Theme.of(context).textTheme;
+    final isOn = widget.view?.rules.options.contains(option);
+    return KeyedSubtree(
+      key: option == widget.option ? _first : ValueKey(option),
+      child: ExpansionTile(
+        initiallyExpanded: open,
+        leading: Icon(icon),
+        title: Text(l.optionName(option)),
+        subtitle: Text(switch (isOn) {
+          null => l.optionHint(option),
+          true => l.optionOn,
+          false => l.optionOff,
+        }),
+        childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final (figure, texts) in parts) ...[
+            Align(alignment: Alignment.centerLeft, child: _picture(figure)),
+            Text(texts.join('\n\n')),
+            const SizedBox(height: 16),
+          ],
+          Text(l.units, style: theme.titleMedium),
+          for (final type in rules.types)
+            if (option.units.contains(type)) _unit(type, rules),
+        ],
+      ),
+    );
+  }
+
   /// All units one below the other, each to be unfolded.
   Widget _units(AppLocalizations l) {
-    final view = widget.view;
     return ExpansionTile(
       key: ValueKey(l.units),
-      initiallyExpanded: widget.unit != null,
+      initiallyExpanded: widget.unit != null && _rules.has(widget.unit!),
       leading: const Icon(Icons.military_tech_outlined),
       title: Text(l.units),
       childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
       expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (final type in _rules.types)
-          KeyedSubtree(
-            key: type == widget.unit ? _first : ValueKey(type),
-            child: UnitDetails(
-              type,
-              rules: _rules,
-              color: view == null ? null : colorOf(view.player),
-              production: view?.efficiency.production ?? Efficiency.normal,
-              unfolded: type == widget.unit,
-            ),
-          ),
-      ],
+      children: [for (final type in _rules.types) _unit(type, _rules)],
     );
   }
 
@@ -233,74 +356,18 @@ class _ManualScreenState extends State<ManualScreen> {
           Icons.local_shipping_outlined,
           l.manualCarriers,
           const MapFigure(
-            ['0##...##', '###...#f', 'f##...#1'],
+            ['0####f##', '####m###', 'f####s#1'],
             usesGround: true,
             marks: [
               UnitMark(1, 1, UnitType.truck),
               ArrowMark(0, 0, 1, 1, dashed: true),
-              UnitMark(4, 0, UnitType.airTransport),
-              ArrowMark(0, 0, 4, 0, dashed: true),
-              UnitMark(7, 0, UnitType.army),
-              ArrowMark(4, 0, 6, 0, dashed: true),
-              UnitMark(4, 2, UnitType.helicopter),
-            ],
-          ),
-          [l.manualTruck, l.manualLift, l.manualHelicopter],
-        ),
-      if (_rules.depths)
-        (
-          Icons.waves,
-          l.manualDepths,
-          const MapFigure(
-            ['##..~~~~', '0rr.~~~~', '##..~~~~'],
-            usesGround: true,
-            marks: [
-              UnitMark(2, 1, UnitType.patrolBoat),
-              UnitMark(3, 0, UnitType.surfacedSub),
-              ArrowMark(3, 0, 5, 1, dashed: true),
-              UnitMark(5, 1, UnitType.submarine),
-              ArrowMark(5, 1, 7, 2, dashed: true),
-              UnitMark(7, 2, UnitType.deepSub),
-            ],
-          ),
-          [l.manualDepthsText, l.manualBoats],
-        ),
-      if (_rules.builds) ...[
-        (
-          Icons.construction,
-          l.manualBuilding,
-          const MapFigure(
-            ['0###f##', '##sssm#', '####s#1'],
-            usesGround: true,
-            roads: [(1, 0), (2, 1), (3, 1), (4, 1), (5, 1)],
-            mines: [(1, 1)],
-            marks: [
-              UnitMark(5, 1, UnitType.engineer),
-              UnitMark(3, 1, UnitType.tank),
-              UnitMark(3, 2, UnitType.army, player: 1),
-              ArrowMark(3, 2, 1, 1, dashed: true),
-            ],
-          ),
-          [l.manualRoadsText, l.manualMinesText],
-        ),
-        (
-          Icons.anchor,
-          l.manualForts,
-          const MapFigure(
-            ['...#####', '...##f#.', '..0####.'],
-            usesGround: true,
-            marks: [
-              UnitMark(3, 1, UnitType.port),
-              UnitMark(1, 1, UnitType.cruiser),
               ArrowMark(1, 1, 3, 1),
-              UnitMark(6, 0, UnitType.fort),
-              UnitMark(7, 0, UnitType.army, player: 1),
-              UnitMark(6, 1, UnitType.army, player: 1),
+              UnitMark(5, 1, UnitType.heavyArtillery),
+              ArrowMark(5, 1, 7, 2),
             ],
           ),
-          [l.manualFortsText],
+          [l.manualTruck],
         ),
-      ],
       if (air)
         (
           Icons.flight,
@@ -380,6 +447,7 @@ class _ManualScreenState extends State<ManualScreen> {
                     padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                     child: RulesChoice(
                       _rules,
+                      withOptions: false,
                       onChanged: (r) => setState(() => _rules = r),
                     ),
                   ),
@@ -391,14 +459,7 @@ class _ManualScreenState extends State<ManualScreen> {
                       childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                       expandedCrossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        if (figure != null)
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 16),
-                            child: ConstrainedBox(
-                              constraints: const BoxConstraints(maxWidth: 440),
-                              child: figure,
-                            ),
-                          ),
+                        if (figure != null) _picture(figure),
                         Text(texts.join('\n\n')),
                       ],
                     ),
@@ -406,6 +467,16 @@ class _ManualScreenState extends State<ManualScreen> {
                     if (title == l.manualCities) _units(l),
                     if (title == l.helpOrders && _rules.usesGround)
                       _GroundChapter(_rules),
+                  ],
+                  if (_rules.isExpert) ...[
+                    ListTile(
+                      title: Text(
+                        l.manualOptions,
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
+                      subtitle: Text(l.manualOptionsHint),
+                    ),
+                    for (final o in RuleOption.values) _option(l, o),
                   ],
                 ],
               ),

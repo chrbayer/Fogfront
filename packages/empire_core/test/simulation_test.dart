@@ -203,7 +203,7 @@ Command simpleCommand(PlayerView v, Set<int> done) {
 }
 
 void main() {
-  for (final rules in [RuleSet.standard, RuleSet.expert]) {
+  for (final rules in [RuleSet.standard, RuleSet.fullExpert]) {
     test('random games never break the basic rules, ${rules.id}', () {
       var built = 0, roads = 0;
       for (var seed = 0; seed < 12; seed++) {

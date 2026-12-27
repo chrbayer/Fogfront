@@ -209,28 +209,57 @@ extension GameTexts on AppLocalizations {
     Lesson.specialty => lessonSpecialty,
     Lesson.crowd => lessonCrowd,
     Lesson.ground => lessonGround,
+    Lesson.arsenal => lessonArsenal,
+    Lesson.fire => lessonFire,
+    Lesson.truck => lessonTruck,
+    Lesson.dig => lessonDig,
+    Lesson.tired => lessonTired,
+    Lesson.airborne => lessonAirborne,
+    Lesson.drop => lessonDrop,
+    Lesson.deepSea => lessonDeepSea,
+    Lesson.dive => lessonDive,
+    Lesson.building => lessonBuilding,
+    Lesson.construct => lessonConstruct,
     Lesson.graduate => lessonGraduate(
-      rulesName(RuleSet.finished[RuleSet.finished.indexOf(rules) + 1]),
+      rulesName(RuleSet.all[RuleSet.all.indexOf(rules.plain) + 1]),
     ),
   };
 
   String rulesName(RuleSet rules) => switch (rules) {
     RuleSet.basic => rulesBasic,
     RuleSet.advanced => rulesAdvanced,
-    RuleSet.expert => rulesExpert,
+    _ when rules.isExpert => rulesExpert,
     _ => rulesOriginal,
+  };
+
+  /// The name together with the options, if any.
+  String rulesTitle(RuleSet rules) => rules.options.isEmpty
+      ? rulesName(rules)
+      : rulesWith(rulesName(rules), rules.options.map(optionName).join(', '));
+
+  String optionName(RuleOption option) => switch (option) {
+    RuleOption.airborne => optionAirborne,
+    RuleOption.deepSea => optionDeepSea,
+    RuleOption.building => optionBuilding,
+  };
+
+  String optionHint(RuleOption option) => switch (option) {
+    RuleOption.airborne => optionAirborneHint,
+    RuleOption.deepSea => optionDeepSeaHint,
+    RuleOption.building => optionBuildingHint,
   };
 
   String rulesHint(RuleSet rules) => switch (rules) {
     RuleSet.basic => rulesBasicHint,
     RuleSet.advanced => rulesAdvancedHint,
-    RuleSet.expert => rulesExpertHint,
+    _ when rules.isExpert => rulesExpertHint,
     _ => rulesOriginalHint,
   };
 
   String guidedHint(RuleSet rules) => switch (rules) {
     RuleSet.basic => guidedBasicHint,
     RuleSet.advanced => guidedAdvancedHint,
+    _ when rules.isExpert => guidedExpertHint,
     _ => guidedOriginalHint,
   };
 

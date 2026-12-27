@@ -170,7 +170,7 @@ Gezeichnet wird in `terrain_art.dart` (`_GroundArt`), jede Art mit eigener Form.
 
 ## Fernkampf, Gräben, Erfahrung
 
-Bisher nur in *Experte* (`expert-2`). `RuleSet.inProgress` kennzeichnet einen unfertigen Satz: Er ist wählbar, fehlt aber in `RuleSet.finished` und damit bei den geführten Spielen.
+Nur in *Experte*. Optionen (`RuleOption`) sind Teil der Kennung, zum Beispiel `expert-3+deepSea+building`. `RuleSet.expertWith` nimmt aus `fullExpert` heraus, was nicht gewählt ist, und liefert für dieselbe Auswahl immer dasselbe Objekt. Engine, KI und App fragen nur Merkmale (`depths`, `builds`) und `rules.has`, nie die Option selbst. `RuleSet.plain` ist der Satz ohne Optionen, etwa für Namen und die Reihenfolge der geführten Spiele. Die Anleitung zeigt jede Option immer als eigenes Kapitel.
 
 - `Fire` beschießt ein Feld, `Shelled` berichtet davon. Das Ereignis wird je Spieler gebaut: Den Standort des Schützen und ein verfehltes Ziel erfährt nur, wer sie sieht. Auch Ablehnungen dürfen nichts verraten, etwa eine unbekannte Stadt.
 - `_answer` lässt nach jedem Schritt Einheiten mit `firesBack` schießen. Eine Einheit kann also mitten in ihrem Befehl verschwinden; `_runOrder` prüft das nach jedem Schritt.

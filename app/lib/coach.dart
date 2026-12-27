@@ -82,6 +82,8 @@ class Coach extends ChangeNotifier {
           } else {
             _guide.done.add(Lesson.scout);
           }
+        case Shelled(:final shooterOwner) when shooterOwner == view.player:
+          _guide.done.add(Lesson.fire);
         default:
       }
     }
@@ -143,6 +145,13 @@ class Coach extends ChangeNotifier {
       ),
       Lesson.airbase => units.any((u) => u.type == UnitType.airbase),
       Lesson.quality => cities.any((c) => c.resting),
+      Lesson.dig => units.any((u) => u.isDugIn),
+      Lesson.dive => units.any(
+        (u) => rules.depths && u.type == UnitType.submarine,
+      ),
+      Lesson.construct => units.any(
+        (u) => u.order is Construct || u.order is RoadTo,
+      ),
       _ => false,
     };
   }
@@ -176,7 +185,46 @@ class Coach extends ChangeNotifier {
         );
       case Lesson.graduate:
         // After the last one there is nothing to go on with.
-        return (_conquered && rules != RuleSet.finished.last, null);
+        return (_conquered && rules.plain != RuleSet.all.last, null);
+      case Lesson.fire:
+        return (selected != null && view.canFire(selected), null);
+      case Lesson.truck:
+        return at(unit((u) => u.type == UnitType.truck));
+      case Lesson.drop:
+        return at(unit((u) => RuleOption.airborne.units.contains(u.type)));
+      case Lesson.dive:
+        return at(
+          unit(
+            (u) =>
+                u.type == UnitType.surfacedSub &&
+                !view.ownCities.containsKey(u.pos),
+          ),
+        );
+      case Lesson.construct:
+        return (idle && _controller.works.isNotEmpty, null);
+      case Lesson.tired:
+        return at(
+          unit(
+            (u) =>
+                rules.tires &&
+                !rules[u.type].isBuilding &&
+                u.readiness < RuleSet.startReadiness,
+          ),
+        );
+      case Lesson.arsenal:
+        return at(_builder(rules.has(UnitType.lightArtillery)));
+      case Lesson.airborne || Lesson.deepSea || Lesson.building:
+        return at(
+          _builder(
+            rules.options.contains(switch (l) {
+              Lesson.airborne => RuleOption.airborne,
+              Lesson.deepSea => RuleOption.deepSea,
+              _ => RuleOption.building,
+            }),
+          ),
+        );
+      case Lesson.dig:
+        return (idle && _controller.canDigIn, null);
       case Lesson.fighter:
         return at(unit((u) => u.type == UnitType.fighter));
       case Lesson.scout:
@@ -322,6 +370,12 @@ class Coach extends ChangeNotifier {
       case Lesson.units:
         return (units.length > 5, null);
     }
+  }
+
+  /// A city for telling what else can be built, once there are a few.
+  int? _builder(bool possible) {
+    final cities = _session.view.ownCities;
+    return possible && cities.length > 1 ? cities.keys.first : null;
   }
 
   @override

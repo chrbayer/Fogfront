@@ -60,4 +60,4 @@ Zusätzlich zu allem aus *Erweitert*:
 4. **Städte:** Effizienz, Spezialisierung, Produktionsbremse mit Anzeige in Stadt und Städteliste.
 5. **KI und Balance** für *Erweitert*, geprüft mit `compare.dart`.
    Zu jedem Satz gehören ein geführtes Spiel und eigene Kapitel in der Anleitung.
-6. *Experte* Block für Block, Fernkampf, Transport und See sowie Bauen sind fertig. Bis alle gewünschten Blöcke da sind, ist der Satz als „im Aufbau“ gekennzeichnet und hat kein geführtes Spiel. Jeder der fünf Blöcke ist etwa so groß wie eine Etappe, und die KI muss jeden lernen.
+6. *Experte*: Grundgerüst und die Optionen *Luftlandung*, *Tiefsee* und *Bauen* sind seit 0.33.0 fertig, mit geführtem Spiel. Als Nächstes lernt die KI Häfen, Forts und Seepioniere, danach folgen die Optionen *Raketen* (mit Atomwaffen als eigenem Schalter, anfangs aus) und *Wirtschaft* (braucht *Bauen*, weitgehend automatisch).

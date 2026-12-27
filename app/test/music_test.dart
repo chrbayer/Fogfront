@@ -267,7 +267,7 @@ void main() {
         width: 40,
         height: 30,
         landPercent: 30,
-        rules: RuleSet.expert,
+        rules: RuleSet.fullExpert,
         sight: Sight.map,
       ),
     );

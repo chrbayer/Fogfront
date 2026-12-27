@@ -1880,7 +1880,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get rulesExpertHint =>
-      'Noch im Aufbau, die Regeln können sich ändern. Wie „Erweitert“, dazu Artillerie, Schützengräben, Erfahrung, Lastwagen, Hubschrauber, tauchende U-Boote und Pioniere, die Straßen, Minen, Häfen und Forts bauen.';
+      'Wie „Erweitert“, dazu Artillerie, Flugabwehr, Schützengräben, Erfahrung und Lastwagen. Mehr gibt es als Optionen.';
 
   @override
   String get guideRange => 'Reichweite';
@@ -2057,7 +2057,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get rise => 'Auftauchen';
 
   @override
-  String get manualCarriers => 'Lastwagen und Lufttransport';
+  String get manualCarriers => 'Lastwagen';
 
   @override
   String get manualTruck =>
@@ -2069,7 +2069,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get manualHelicopter =>
-      'Hubschrauber fliegen 8 Züge weit und tragen eine Armee oder eine leichte Artillerie. Auf Ebene und Wüste landen sie von selbst: Dort verbrauchen sie keinen Treibstoff, und ihre Ladung steigt ganz normal ein und aus. Vollgetankt wird nur in Städten, Fliegerhorsten und auf Trägern.';
+      'Hubschrauber fliegen 8 Züge weit und tragen eine Armee oder eine leichte Artillerie. Über Gipfel kommen sie nicht. Auf Ebene und Wüste landen sie von selbst: Dort verbrauchen sie keinen Treibstoff, und ihre Ladung steigt ganz normal ein und aus. Vollgetankt wird nur in Städten, Fliegerhorsten und auf Trägern.';
 
   @override
   String get manualDepths => 'Tiefsee und U-Boote';
@@ -2223,4 +2223,114 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get unitsWorking => 'Beim Bauen';
+
+  @override
+  String get optionAirborne => 'Luftlandung';
+
+  @override
+  String get optionAirborneHint =>
+      'Hubschrauber und Lufttransporter bringen Truppen durch die Luft';
+
+  @override
+  String get optionDeepSea => 'Tiefsee';
+
+  @override
+  String get optionDeepSeaHint =>
+      'U-Boote, die in drei Stufen tauchen, und Patrouillenboote für flaches Wasser';
+
+  @override
+  String get optionBuilding => 'Bauen';
+
+  @override
+  String get optionBuildingHint =>
+      'Pioniere und Seepioniere bauen Straßen, Minen, Häfen und Forts';
+
+  @override
+  String get options => 'Optionen';
+
+  @override
+  String get optionsHint => 'Jede für sich zuschaltbar, das Buch erklärt sie';
+
+  @override
+  String get manualOptions => 'Optionen für Experte';
+
+  @override
+  String get manualOptionsHint =>
+      'Was eine Option zusätzlich bringt, steht vollständig in ihrem Kapitel.';
+
+  @override
+  String get optionOn => 'In dieser Partie eingeschaltet';
+
+  @override
+  String get optionOff => 'In dieser Partie nicht eingeschaltet';
+
+  @override
+  String aboutOption(String option) {
+    return 'Anleitung: $option';
+  }
+
+  @override
+  String rulesWith(String rules, String options) {
+    return '$rules mit $options';
+  }
+
+  @override
+  String get guidedExpertHint =>
+      'Dazu kommen Artillerie, Flugabwehr, Schützengräben, Erfahrung und Lastwagen, auf Wunsch auch Optionen';
+
+  @override
+  String get lessonArsenal =>
+      'Neu in deinen Städten: Artillerie trifft aus der Ferne, Flugabwehr schützt vor Flugzeugen, und Lastwagen bringen beide voran. Lass eine Stadt leichte Artillerie bauen, sobald du genug Armeen hast.';
+
+  @override
+  String get lessonFire =>
+      'Diese Einheit kann schießen, solange sie nicht gezogen ist und im Freien steht. „Feuern“ zeigt die Felder in Reichweite. Niemand schießt zurück.';
+
+  @override
+  String get lessonTruck =>
+      'Fahr den Lastwagen aus der Stadt, dann nimmt er Einheiten ohne Befehl mit: zwei Armeen oder eine schwere wie die Artillerie. „Ausladen“ lässt sie aussteigen.';
+
+  @override
+  String get lessonDig =>
+      'Bleibt diese Armee hier? Dann lass sie sich eingraben. Wer sie angreift, trifft nur noch mit 33 statt 50 %.';
+
+  @override
+  String get lessonTired =>
+      'Kämpfen macht müde, und Müde treffen schlechter. Ein ganzer Zug Ruhe hilft eine Stufe auf. Wer Schaden anrichtet, sammelt dafür Erfahrung.';
+
+  @override
+  String get lessonAirborne =>
+      'Mit der Option „Luftlandung“ bauen deine Städte Hubschrauber und Lufttransporter. Sie bringen Armeen übers Meer, ganz ohne Hafen.';
+
+  @override
+  String get lessonDrop =>
+      'Belade das Flugzeug in der Stadt und flieg los. „Ausladen“ setzt die Truppen auf ein freies Feld daneben ab. Kämpfen können sie erst im nächsten Zug.';
+
+  @override
+  String get lessonDeepSea =>
+      'Mit der Option „Tiefsee“ laufen U-Boote aufgetaucht aus und können tauchen. Dunkles Wasser ist tief. Ein Patrouillenboot bringt eine Armee auch über Flüsse.';
+
+  @override
+  String get lessonDive =>
+      'Dieses U-Boot ist für alle zu sehen. „Tauchen“ versteckt es, kostet aber den ganzen Zug. In dunklem Wasser kann es noch tiefer.';
+
+  @override
+  String get lessonBuilding =>
+      'Mit der Option „Bauen“ gibt es Pioniere. Sie erobern Städte wie eine Armee und bauen Straßen, Minen, Häfen und Forts.';
+
+  @override
+  String get lessonConstruct =>
+      'Dein Pionier steht im Freien. „Bauen“ zeigt, was hier möglich ist und wie lange es dauert. Solange er arbeitet, bleibt er stehen.';
+
+  @override
+  String get manualAirborneText =>
+      'Ohne diese Option kommen Truppen nur mit Schiffen über das Meer. Mit ihr bauen Städte zwei Flugzeuge, die Truppen tragen.';
+
+  @override
+  String get manualDeepSeaText =>
+      'Ohne diese Option ist alles Wasser gleich, und U-Boote sind immer unter Wasser. Mit ihr gibt es drei Tauchstufen und ein kleines Boot für Küste und Flüsse.';
+
+  @override
+  String get manualBuildingText =>
+      'Ohne diese Option bleibt die Karte, wie sie ist. Mit ihr bauen Städte Pioniere und Seepioniere, die sie verändern.';
 }

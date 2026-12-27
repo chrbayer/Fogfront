@@ -141,21 +141,50 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Gelände'));
     await tester.pumpAndSettle();
-    // Without deep water, which only the last rules know.
+    // Without deep water, which belongs to an option.
     expect(find.byType(MapFigure), findsNWidgets(2 + Ground.values.length));
     await tester.tap(find.text('Experte'));
     await tester.pumpAndSettle();
-    expect(find.byType(MapFigure), findsNWidgets(3 + Ground.values.length));
-    expect(find.text('Tiefsee'), findsOneWidget);
-    for (final chapter in [
-      'Lastwagen und Lufttransport',
-      'Tiefsee und U-Boote',
-    ]) {
+    expect(find.byType(MapFigure), findsNWidgets(2 + Ground.values.length));
+    for (final chapter in ['Lastwagen', 'Luftlandung', 'Tiefsee', 'Bauen']) {
       await tester.ensureVisible(find.text(chapter));
       await tester.tap(find.text(chapter));
       await tester.pumpAndSettle();
     }
-    expect(find.byType(MapFigure), findsNWidgets(5 + Ground.values.length));
+    expect(find.byType(MapFigure), findsNWidgets(7 + Ground.values.length));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('options are explained where they are chosen', (tester) async {
+    await start(tester, size: const Size(400, 3000));
+    await tester.tap(find.text('Neues Spiel'));
+    await tester.pumpAndSettle();
+    expect(find.text('Tiefsee'), findsNothing);
+    await tester.tap(find.text('Experte'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Tiefsee'));
+    await tester.pumpAndSettle();
+    // Choosing the same rules again keeps the options.
+    await tester.tap(find.text('Experte'));
+    await tester.pumpAndSettle();
+    final on = tester
+        .widgetList<SwitchListTile>(find.byType(SwitchListTile))
+        .where((t) => t.value)
+        .map((t) => (t.title! as Text).data);
+    expect(on, contains('Tiefsee'));
+    expect(on, isNot(contains('Bauen')));
+    await tester.tap(find.byTooltip('Anleitung: Bauen'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ManualScreen), findsOneWidget);
+    // Told completely, although the option is off.
+    expect(find.textContaining('Pioniere bauen Straßen'), findsOneWidget);
+    expect(
+      tester
+          .widgetList<UnitDetails>(find.byType(UnitDetails))
+          .map((u) => u.type)
+          .toSet(),
+      RuleOption.building.units,
+    );
     expect(tester.takeException(), isNull);
   });
 

@@ -3068,7 +3068,7 @@ abstract class AppLocalizations {
   /// No description provided for @rulesExpertHint.
   ///
   /// In en, this message translates to:
-  /// **'Still being built, the rules may change. Like “Advanced”, plus artillery, trenches, experience, trucks, helicopters, submarines that dive and engineers who build roads, mines, ports and forts.'**
+  /// **'Like “Advanced”, plus artillery, anti-air batteries, trenches, experience and trucks. There is more in the options.'**
   String get rulesExpertHint;
 
   /// No description provided for @guideRange.
@@ -3350,7 +3350,7 @@ abstract class AppLocalizations {
   /// No description provided for @manualCarriers.
   ///
   /// In en, this message translates to:
-  /// **'Trucks and transport by air'**
+  /// **'Trucks'**
   String get manualCarriers;
 
   /// No description provided for @manualTruck.
@@ -3368,7 +3368,7 @@ abstract class AppLocalizations {
   /// No description provided for @manualHelicopter.
   ///
   /// In en, this message translates to:
-  /// **'Helicopters stay in the air for 8 turns and carry one army or light artillery. On plains and desert they land by themselves: there they use no fuel, and their load gets on and off as usual. They only refuel in cities, air bases and on carriers.'**
+  /// **'Helicopters stay in the air for 8 turns and carry one army or light artillery. They cannot cross peaks. On plains and desert they land by themselves: there they use no fuel, and their load gets on and off as usual. They only refuel in cities, air bases and on carriers.'**
   String get manualHelicopter;
 
   /// No description provided for @manualDepths.
@@ -3634,6 +3634,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Building'**
   String get unitsWorking;
+
+  /// No description provided for @optionAirborne.
+  ///
+  /// In en, this message translates to:
+  /// **'Airborne'**
+  String get optionAirborne;
+
+  /// No description provided for @optionAirborneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Helicopters and air transports carry troops through the air'**
+  String get optionAirborneHint;
+
+  /// No description provided for @optionDeepSea.
+  ///
+  /// In en, this message translates to:
+  /// **'Deep sea'**
+  String get optionDeepSea;
+
+  /// No description provided for @optionDeepSeaHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Submarines that dive in three steps, and patrol boats for shallow water'**
+  String get optionDeepSeaHint;
+
+  /// No description provided for @optionBuilding.
+  ///
+  /// In en, this message translates to:
+  /// **'Construction'**
+  String get optionBuilding;
+
+  /// No description provided for @optionBuildingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Engineers and Sea Bees build roads, mines, ports and forts'**
+  String get optionBuildingHint;
+
+  /// No description provided for @options.
+  ///
+  /// In en, this message translates to:
+  /// **'Options'**
+  String get options;
+
+  /// No description provided for @optionsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Each can be added on its own, the book explains it'**
+  String get optionsHint;
+
+  /// No description provided for @manualOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Options for Expert'**
+  String get manualOptions;
+
+  /// No description provided for @manualOptionsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything an option adds is in its own chapter.'**
+  String get manualOptionsHint;
+
+  /// No description provided for @optionOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Switched on in this game'**
+  String get optionOn;
+
+  /// No description provided for @optionOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Not switched on in this game'**
+  String get optionOff;
+
+  /// No description provided for @aboutOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual: {option}'**
+  String aboutOption(String option);
+
+  /// No description provided for @rulesWith.
+  ///
+  /// In en, this message translates to:
+  /// **'{rules} with {options}'**
+  String rulesWith(String rules, String options);
+
+  /// No description provided for @guidedExpertHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Adds artillery, anti-air batteries, trenches, experience and trucks, and options if you like'**
+  String get guidedExpertHint;
+
+  /// No description provided for @lessonArsenal.
+  ///
+  /// In en, this message translates to:
+  /// **'New in your cities: artillery hits from a distance, anti-air batteries protect from aircraft, and trucks move both along. Let a city build light artillery once you have enough armies.'**
+  String get lessonArsenal;
+
+  /// No description provided for @lessonFire.
+  ///
+  /// In en, this message translates to:
+  /// **'This unit can fire as long as it has not moved and is in the open. “Fire” shows the fields in range. Nobody fires back.'**
+  String get lessonFire;
+
+  /// No description provided for @lessonTruck.
+  ///
+  /// In en, this message translates to:
+  /// **'Drive the truck out of the city and it takes along units without an order: two armies or a heavy one such as artillery. “Unload” lets them get out.'**
+  String get lessonTruck;
+
+  /// No description provided for @lessonDig.
+  ///
+  /// In en, this message translates to:
+  /// **'Will this army stay here? Then let it dig in. Whoever attacks it only hits with 33 instead of 50 %.'**
+  String get lessonDig;
+
+  /// No description provided for @lessonTired.
+  ///
+  /// In en, this message translates to:
+  /// **'Fighting makes tired, and the tired hit less well. A whole turn of rest brings back one step. Those who do damage gain experience in return.'**
+  String get lessonTired;
+
+  /// No description provided for @lessonAirborne.
+  ///
+  /// In en, this message translates to:
+  /// **'With the option “Airborne” your cities build helicopters and air transports. They take armies across the sea without any port.'**
+  String get lessonAirborne;
+
+  /// No description provided for @lessonDrop.
+  ///
+  /// In en, this message translates to:
+  /// **'Load the aircraft in the city and take off. “Unload” drops the troops onto a free field next to it. They cannot fight before the next turn.'**
+  String get lessonDrop;
+
+  /// No description provided for @lessonDeepSea.
+  ///
+  /// In en, this message translates to:
+  /// **'With the option “Deep sea” submarines leave port on the surface and can dive. Dark water is deep. A patrol boat takes an army along rivers, too.'**
+  String get lessonDeepSea;
+
+  /// No description provided for @lessonDive.
+  ///
+  /// In en, this message translates to:
+  /// **'Everybody can see this submarine. “Dive” hides it but takes the whole turn. In dark water it can go even deeper.'**
+  String get lessonDive;
+
+  /// No description provided for @lessonBuilding.
+  ///
+  /// In en, this message translates to:
+  /// **'With the option “Construction” there are engineers. They capture cities like an army and build roads, mines, ports and forts.'**
+  String get lessonBuilding;
+
+  /// No description provided for @lessonConstruct.
+  ///
+  /// In en, this message translates to:
+  /// **'Your engineer is in the open. “Build” shows what is possible here and how long it takes. It stays put while it works.'**
+  String get lessonConstruct;
+
+  /// No description provided for @manualAirborneText.
+  ///
+  /// In en, this message translates to:
+  /// **'Without this option troops only cross the sea on ships. With it, cities build two kinds of aircraft that carry troops.'**
+  String get manualAirborneText;
+
+  /// No description provided for @manualDeepSeaText.
+  ///
+  /// In en, this message translates to:
+  /// **'Without this option all water is alike and submarines are always under water. With it there are three depths and a small boat for coasts and rivers.'**
+  String get manualDeepSeaText;
+
+  /// No description provided for @manualBuildingText.
+  ///
+  /// In en, this message translates to:
+  /// **'Without this option the map stays as it is. With it, cities build engineers and Sea Bees who change it.'**
+  String get manualBuildingText;
 }
 
 class _AppLocalizationsDelegate

@@ -11,7 +11,7 @@ GameState draw(String map, {int seed = 3}) {
   );
   final grid = Grid(rows.first.length, rows.length);
   final s = GameState(
-    rules: RuleSet.expert,
+    rules: RuleSet.fullExpert,
     grid: grid,
     terrain: [
       for (final c in cells) c == '.' || c == '~' ? Terrain.sea : Terrain.land,

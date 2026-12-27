@@ -29,6 +29,7 @@ class _GuidedSheetState extends State<GuidedSheet> {
   bool _hasLearned = knownLessons.all.isNotEmpty;
   bool _onlyNew = true;
   bool _wasReset = false;
+  Set<RuleOption> _options = const {};
 
   @override
   Widget build(BuildContext context) {
@@ -45,17 +46,38 @@ class _GuidedSheetState extends State<GuidedSheet> {
             ),
             subtitle: Text(l.guidedGameHint),
           ),
-          for (final (i, rules) in RuleSet.finished.indexed)
+          for (final (i, rules) in RuleSet.all.indexed) ...[
             ListTile(
               leading: CircleAvatar(child: Text('${i + 1}')),
               title: Text(l.rulesName(rules)),
               subtitle: Text(l.guidedHint(rules)),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => Navigator.pop(context, (
-                rules: rules,
+                rules: rules.isExpert ? RuleSet.expertWith(_options) : rules,
                 onlyNew: _hasLearned && _onlyNew,
               )),
             ),
+            if (rules.isExpert)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(72, 0, 16, 8),
+                child: Wrap(
+                  spacing: 8,
+                  children: [
+                    for (final o in RuleOption.values)
+                      FilterChip(
+                        label: Text(l.optionName(o)),
+                        tooltip: l.optionHint(o),
+                        selected: _options.contains(o),
+                        onSelected: (on) => setState(
+                          () => _options = on
+                              ? {..._options, o}
+                              : ({..._options}..remove(o)),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+          ],
           if (_hasLearned)
             SwitchListTile(
               title: Text(l.guidedOnlyNew),

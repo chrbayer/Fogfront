@@ -1875,7 +1875,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rulesExpertHint =>
-      'Still being built, the rules may change. Like “Advanced”, plus artillery, trenches, experience, trucks, helicopters, submarines that dive and engineers who build roads, mines, ports and forts.';
+      'Like “Advanced”, plus artillery, anti-air batteries, trenches, experience and trucks. There is more in the options.';
 
   @override
   String get guideRange => 'Range';
@@ -2051,7 +2051,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rise => 'Rise';
 
   @override
-  String get manualCarriers => 'Trucks and transport by air';
+  String get manualCarriers => 'Trucks';
 
   @override
   String get manualTruck =>
@@ -2063,7 +2063,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get manualHelicopter =>
-      'Helicopters stay in the air for 8 turns and carry one army or light artillery. On plains and desert they land by themselves: there they use no fuel, and their load gets on and off as usual. They only refuel in cities, air bases and on carriers.';
+      'Helicopters stay in the air for 8 turns and carry one army or light artillery. They cannot cross peaks. On plains and desert they land by themselves: there they use no fuel, and their load gets on and off as usual. They only refuel in cities, air bases and on carriers.';
 
   @override
   String get manualDepths => 'Deep water and submarines';
@@ -2216,4 +2216,115 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get unitsWorking => 'Building';
+
+  @override
+  String get optionAirborne => 'Airborne';
+
+  @override
+  String get optionAirborneHint =>
+      'Helicopters and air transports carry troops through the air';
+
+  @override
+  String get optionDeepSea => 'Deep sea';
+
+  @override
+  String get optionDeepSeaHint =>
+      'Submarines that dive in three steps, and patrol boats for shallow water';
+
+  @override
+  String get optionBuilding => 'Construction';
+
+  @override
+  String get optionBuildingHint =>
+      'Engineers and Sea Bees build roads, mines, ports and forts';
+
+  @override
+  String get options => 'Options';
+
+  @override
+  String get optionsHint =>
+      'Each can be added on its own, the book explains it';
+
+  @override
+  String get manualOptions => 'Options for Expert';
+
+  @override
+  String get manualOptionsHint =>
+      'Everything an option adds is in its own chapter.';
+
+  @override
+  String get optionOn => 'Switched on in this game';
+
+  @override
+  String get optionOff => 'Not switched on in this game';
+
+  @override
+  String aboutOption(String option) {
+    return 'Manual: $option';
+  }
+
+  @override
+  String rulesWith(String rules, String options) {
+    return '$rules with $options';
+  }
+
+  @override
+  String get guidedExpertHint =>
+      'Adds artillery, anti-air batteries, trenches, experience and trucks, and options if you like';
+
+  @override
+  String get lessonArsenal =>
+      'New in your cities: artillery hits from a distance, anti-air batteries protect from aircraft, and trucks move both along. Let a city build light artillery once you have enough armies.';
+
+  @override
+  String get lessonFire =>
+      'This unit can fire as long as it has not moved and is in the open. “Fire” shows the fields in range. Nobody fires back.';
+
+  @override
+  String get lessonTruck =>
+      'Drive the truck out of the city and it takes along units without an order: two armies or a heavy one such as artillery. “Unload” lets them get out.';
+
+  @override
+  String get lessonDig =>
+      'Will this army stay here? Then let it dig in. Whoever attacks it only hits with 33 instead of 50 %.';
+
+  @override
+  String get lessonTired =>
+      'Fighting makes tired, and the tired hit less well. A whole turn of rest brings back one step. Those who do damage gain experience in return.';
+
+  @override
+  String get lessonAirborne =>
+      'With the option “Airborne” your cities build helicopters and air transports. They take armies across the sea without any port.';
+
+  @override
+  String get lessonDrop =>
+      'Load the aircraft in the city and take off. “Unload” drops the troops onto a free field next to it. They cannot fight before the next turn.';
+
+  @override
+  String get lessonDeepSea =>
+      'With the option “Deep sea” submarines leave port on the surface and can dive. Dark water is deep. A patrol boat takes an army along rivers, too.';
+
+  @override
+  String get lessonDive =>
+      'Everybody can see this submarine. “Dive” hides it but takes the whole turn. In dark water it can go even deeper.';
+
+  @override
+  String get lessonBuilding =>
+      'With the option “Construction” there are engineers. They capture cities like an army and build roads, mines, ports and forts.';
+
+  @override
+  String get lessonConstruct =>
+      'Your engineer is in the open. “Build” shows what is possible here and how long it takes. It stays put while it works.';
+
+  @override
+  String get manualAirborneText =>
+      'Without this option troops only cross the sea on ships. With it, cities build two kinds of aircraft that carry troops.';
+
+  @override
+  String get manualDeepSeaText =>
+      'Without this option all water is alike and submarines are always under water. With it there are three depths and a small boat for coasts and rivers.';
+
+  @override
+  String get manualBuildingText =>
+      'Without this option the map stays as it is. With it, cities build engineers and Sea Bees who change it.';
 }

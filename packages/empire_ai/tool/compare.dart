@@ -231,7 +231,9 @@ _Result _play(
 RuleSet _rules(String changes) {
   if (changes == 'basic') return RuleSet.basic;
   if (changes == 'advanced') return RuleSet.advanced;
-  if (changes == 'expert') return RuleSet.expert;
+  if (changes == 'expert') return RuleSet.fullExpert;
+  // For example "expert-3+airborne", with only one of the options.
+  if (changes.startsWith('expert-')) return RuleSet.byId(changes);
   const r = RuleSet.standard;
   final times = {
     for (final c in changes.split(','))

@@ -100,7 +100,7 @@ class _LobbyState extends State<Lobby> {
                     ),
                     trailing: i == info.seat ? Text(l.seatYou) : null,
                   ),
-                Text('${l.rules}: ${l.rulesName(info.rules)}'),
+                Text('${l.rules}: ${l.rulesTitle(info.rules)}'),
                 Text('${l.sight}: ${l.sightName(info.sight)}'),
                 Text('${l.timeForTurn}: ${l.limit(info.limitSeconds)}'),
                 const SizedBox(height: 24),

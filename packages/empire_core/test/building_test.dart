@@ -280,7 +280,7 @@ void main() {
     });
     expect(beaten, isPositive);
     // As from a trench.
-    expect(won, closeTo(RuleSet.expert.coverHitChance, 3));
+    expect(won, closeTo(RuleSet.fullExpert.coverHitChance, 3));
   });
 
   test('the crew of a tank can go on as an army', () {
@@ -307,12 +307,12 @@ void main() {
       UnitType.port,
       UnitType.fort,
     ]) {
-      expect(RuleSet.expert.canCarry(host, UnitType.engineer), isTrue);
+      expect(RuleSet.fullExpert.canCarry(host, UnitType.engineer), isTrue);
     }
-    expect(RuleSet.expert.buildable, contains(UnitType.engineer));
-    expect(RuleSet.expert.buildable, contains(UnitType.seaBee));
-    expect(RuleSet.expert.buildable, isNot(contains(UnitType.port)));
-    expect(RuleSet.expert.buildable, isNot(contains(UnitType.fort)));
+    expect(RuleSet.fullExpert.buildable, contains(UnitType.engineer));
+    expect(RuleSet.fullExpert.buildable, contains(UnitType.seaBee));
+    expect(RuleSet.fullExpert.buildable, isNot(contains(UnitType.port)));
+    expect(RuleSet.fullExpert.buildable, isNot(contains(UnitType.fort)));
   });
 
   test('all of it survives being saved and sent', () {

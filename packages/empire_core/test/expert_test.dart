@@ -144,12 +144,13 @@ void main() {
   });
 
   test('cover helps against guns, a trench as well, both most', () {
-    int chance(Ground g, {bool dug = false}) => RuleSet.expert.fireChanceFor(
-      UnitType.lightArtillery,
-      UnitType.army,
-      ground: g,
-      dugIn: dug,
-    );
+    int chance(Ground g, {bool dug = false}) =>
+        RuleSet.fullExpert.fireChanceFor(
+          UnitType.lightArtillery,
+          UnitType.army,
+          ground: g,
+          dugIn: dug,
+        );
     expect(chance(Ground.clear), 50);
     expect(chance(Ground.forest), 33);
     expect(chance(Ground.swamp), 50);
@@ -157,7 +158,7 @@ void main() {
     expect(chance(Ground.forest, dug: true), 25);
     // Ships do not aim any worse at a wood.
     expect(
-      RuleSet.expert.fireChanceFor(
+      RuleSet.fullExpert.fireChanceFor(
         UnitType.cruiser,
         UnitType.army,
         ground: Ground.forest,
@@ -165,7 +166,11 @@ void main() {
       isNot(33),
     );
     expect(
-      RuleSet.expert.hitChanceFor(UnitType.army, UnitType.army, dugIn: true),
+      RuleSet.fullExpert.hitChanceFor(
+        UnitType.army,
+        UnitType.army,
+        dugIn: true,
+      ),
       33,
     );
   });
@@ -341,8 +346,11 @@ void main() {
     put(s, 0, UnitType.fighter, 4);
     updateKnowledge(s);
     expect(refuse(s, MoveUnit(truck.id, 6)), Violation.cannotAttack);
-    expect(RuleSet.expert.hitChanceFor(UnitType.army, UnitType.truck), 67);
-    expect(RuleSet.expert.canCarry(UnitType.truck, UnitType.truck), isFalse);
+    expect(RuleSet.fullExpert.hitChanceFor(UnitType.army, UnitType.truck), 67);
+    expect(
+      RuleSet.fullExpert.canCarry(UnitType.truck, UnitType.truck),
+      isFalse,
+    );
   });
 
   test('a loaded truck takes up more room on a ship', () {
@@ -442,22 +450,22 @@ void main() {
     s = act(s, MoveUnit(out.id, 6));
     expect(s.units[out.id]!.movesLeft, 0);
     expect(viewFor(s, 0).routes.turnsFor(s.units[out.id]!, [7]), 1);
-    int chance(Ground g) => RuleSet.expert.hitChanceFor(
+    int chance(Ground g) => RuleSet.fullExpert.hitChanceFor(
       UnitType.destroyer,
       UnitType.patrolBoat,
       ground: g,
     );
     expect((chance(Ground.clear), chance(Ground.deep)), (50, 67));
     expect(
-      RuleSet.expert.canAttack(UnitType.patrolBoat, UnitType.army),
+      RuleSet.fullExpert.canAttack(UnitType.patrolBoat, UnitType.army),
       isTrue,
     );
   });
 
   test('submarines leave the port on the surface and dive in steps', () {
-    expect(RuleSet.expert.buildable, contains(UnitType.surfacedSub));
-    expect(RuleSet.expert.buildable, isNot(contains(UnitType.submarine)));
-    expect(RuleSet.expert.buildable, isNot(contains(UnitType.deepSub)));
+    expect(RuleSet.fullExpert.buildable, contains(UnitType.surfacedSub));
+    expect(RuleSet.fullExpert.buildable, isNot(contains(UnitType.submarine)));
+    expect(RuleSet.fullExpert.buildable, isNot(contains(UnitType.deepSub)));
     expect(RuleSet.advanced.buildable, contains(UnitType.submarine));
     var s = draw('0..~~~.1');
     final sub = put(s, 0, UnitType.surfacedSub, 1)..xp = 3;
@@ -544,7 +552,7 @@ void main() {
 
   test('the sea is deep three fields from land, also in older games', () {
     final s = newGame(
-      const GameConfig(seed: 3, landPercent: 30, rules: RuleSet.expert),
+      const GameConfig(seed: 3, landPercent: 30, rules: RuleSet.fullExpert),
     );
     for (var pos = 0; pos < s.grid.size; pos++) {
       final far = s.grid
@@ -558,7 +566,7 @@ void main() {
     old['ground'] = (old['ground'] as String).replaceAll('8', '0');
     final back = GameState.fromJson(old);
     expect(back.ground, s.ground);
-    expect(back.rules.id, RuleSet.expert.id);
+    expect(back.rules.id, RuleSet.fullExpert.id);
     // The land is the same as in other rules.
     final other = newGame(
       const GameConfig(seed: 3, landPercent: 30, rules: RuleSet.advanced),
@@ -577,9 +585,76 @@ void main() {
       expect(rules.types.any((t) => rules[t].fireRange > 0), isFalse);
       expect(rules.canDigIn(UnitType.army), isFalse);
       expect(rules.readinessShift(5, 0), 0);
-      expect(RuleSet.finished, contains(rules));
+      expect(RuleSet.all, contains(rules));
     }
-    expect(RuleSet.finished, isNot(contains(RuleSet.expert)));
+    expect(RuleSet.all, isNot(contains(RuleSet.fullExpert)));
+  });
+
+  group('options', () {
+    final all = [
+      for (var i = 0; i < 1 << RuleOption.values.length; i++)
+        {
+          for (final o in RuleOption.values)
+            if (i & 1 << o.index != 0) o,
+        },
+    ];
+
+    test('every choice is a rule set of its own', () {
+      final ids = <String>{};
+      for (final options in all) {
+        final rules = RuleSet.expertWith(options);
+        expect(ids.add(rules.id), isTrue);
+        expect(rules.options, options);
+        expect(RuleSet.byId(rules.id), same(rules));
+        expect(RuleSet.expertWith({...options.toList().reversed}), same(rules));
+        expect(rules.isExpert, isTrue);
+        expect(rules.plain, same(RuleSet.expert));
+        for (final o in RuleOption.values) {
+          for (final type in o.units) {
+            expect(rules.has(type), options.contains(o));
+          }
+        }
+        expect(rules.has(UnitType.truck), isTrue);
+        expect(rules.has(UnitType.submarine), isTrue);
+        expect(rules.canDigIn(UnitType.army), isTrue);
+        expect(rules.canAbandon(UnitType.tank), isTrue);
+      }
+      expect(ids, hasLength(8));
+      expect(RuleSet.advanced.isExpert, isFalse);
+      expect(RuleSet.advanced.plain, same(RuleSet.advanced));
+    });
+
+    test('unknown options are refused, older games keep everything', () {
+      for (final id in ['expert-3+moon', 'expert-3+deepSea+deepSea', 'x']) {
+        expect(() => RuleSet.byId(id), throwsFormatException);
+      }
+      for (final id in ['expert-0', 'expert-1', 'expert-2']) {
+        expect(RuleSet.byId(id), same(RuleSet.fullExpert));
+      }
+      final full = RuleSet.fullExpert;
+      expect(RuleSet.expertWith({...RuleOption.values}), same(full));
+      expect(RuleSet.byId(full.id), same(full));
+    });
+
+    test('without them a map has no deep sea and nothing to dive', () {
+      GameState game(Set<RuleOption> options) => newGame(
+        GameConfig(
+          seed: 4,
+          width: 40,
+          height: 40,
+          landPercent: 25,
+          rules: RuleSet.expertWith(options),
+        ),
+      );
+      final plain = game({});
+      final deep = game({RuleOption.deepSea});
+      expect(plain.ground, isNot(contains(Ground.deep)));
+      expect(deep.ground, contains(Ground.deep));
+      final again = GameState.fromJson(
+        jsonDecode(jsonEncode(deep.toJson())) as Map<String, dynamic>,
+      );
+      expect(again.rules, same(deep.rules));
+    });
   });
 
   test('events and commands survive being sent', () {

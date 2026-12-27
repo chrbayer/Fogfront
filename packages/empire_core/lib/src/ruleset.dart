@@ -200,6 +200,18 @@ class UnitStats {
   int? get range => fuel == null ? null : fuel! * speed;
 }
 
+/// What can be added to the expert rules, each on its own.
+enum RuleOption {
+  airborne({UnitType.helicopter, UnitType.airTransport}),
+  deepSea({UnitType.patrolBoat, UnitType.surfacedSub, UnitType.deepSub}),
+  building({UnitType.engineer, UnitType.seaBee, UnitType.port, UnitType.fort});
+
+  const RuleOption(this.units);
+
+  /// The units that only exist with it.
+  final Set<UnitType> units;
+}
+
 /// All adjustable numbers of the game. See docs/regelwerk.md.
 class RuleSet {
   const RuleSet({
@@ -223,7 +235,7 @@ class RuleSet {
     this.tires = false,
     this.depths = false,
     this.builds = false,
-    this.inProgress = false,
+    this.options = const {},
   });
 
   /// Stored in saved games. Change it whenever a rule changes.
@@ -276,8 +288,8 @@ class RuleSet {
   /// Whether engineers change the map with roads, mines and buildings.
   final bool builds;
 
-  /// Whether something is still missing. Such rules may change any time.
-  final bool inProgress;
+  /// What was added to the expert rules.
+  final Set<RuleOption> options;
 
   /// All types that exist in these rules: troops, aircraft, then ships.
   Iterable<UnitType> get types => units.keys;
@@ -308,7 +320,7 @@ class RuleSet {
   }
 
   /// Whether its crew can go on without it, as an army.
-  bool canAbandon(UnitType type) => builds && type == UnitType.tank;
+  bool canAbandon(UnitType type) => digsIn && type == UnitType.tank;
 
   /// Turns [type] needs for [work] on such a field, null if it cannot do it.
   int? workTime(UnitType type, Work work, Terrain terrain, Ground ground) {
@@ -622,15 +634,77 @@ class RuleSet {
     'standard-2' || 'standard-1' => standard,
     'basic-1' => basic,
     'advanced-0' => advanced,
-    'expert-2' || 'expert-1' || 'expert-0' => expert,
-    _ => throw FormatException('Unknown rule set "$id"'),
+    // From before there were options.
+    'expert-2' || 'expert-1' || 'expert-0' => fullExpert,
+    _ => _expertById(id),
   };
 
-  /// From the simplest to the richest.
-  static const all = [basic, standard, advanced, expert];
+  static const _expertId = 'expert-3';
 
-  /// Those that will not change any more.
-  static final finished = [...all.where((r) => !r.inProgress)];
+  static RuleSet _expertById(String id) {
+    final [name, ...added] = id.split('+');
+    final options = {
+      for (final o in RuleOption.values)
+        if (added.contains(o.name)) o,
+    };
+    if (name != _expertId || options.length != added.length) {
+      throw FormatException('Unknown rule set "$id"');
+    }
+    return expertWith(options);
+  }
+
+  static final _experts = <int, RuleSet>{};
+
+  /// The expert rules with these options. Always the same object for the same
+  /// ones, so that rule sets can be compared.
+  static RuleSet expertWith(Set<RuleOption> options) {
+    if (options.length == RuleOption.values.length) return fullExpert;
+    var key = 0;
+    for (final o in options) {
+      key |= 1 << o.index;
+    }
+    return _experts[key] ??= _strip(options);
+  }
+
+  static RuleSet _strip(Set<RuleOption> options) {
+    const all = fullExpert;
+    final missing = {
+      for (final o in RuleOption.values)
+        if (!options.contains(o)) ...o.units,
+    };
+    return RuleSet(
+      id: [
+        _expertId,
+        for (final o in RuleOption.values)
+          if (options.contains(o)) o.name,
+      ].join('+'),
+      units: {
+        for (final e in all.units.entries)
+          if (!missing.contains(e.key)) e.key: e.value,
+      },
+      options: Set.unmodifiable(options),
+      citySight: all.citySight,
+      usesGround: all.usesGround,
+      citiesDiffer: all.citiesDiffer,
+      damageWeakens: all.damageWeakens,
+      digsIn: all.digsIn,
+      tires: all.tires,
+      depths: options.contains(RuleOption.deepSea),
+      builds: options.contains(RuleOption.building),
+    );
+  }
+
+  /// What all expert games have in common.
+  static final expert = expertWith(const {});
+
+  /// Whether options can be added.
+  bool get isExpert => id.startsWith(_expertId);
+
+  /// The rule set without its options.
+  RuleSet get plain => isExpert ? expert : this;
+
+  /// From the simplest to the richest, without options.
+  static final all = [basic, standard, advanced, expert];
 
   static const _army = UnitStats(
     domain: Domain.land,
@@ -857,8 +931,9 @@ class RuleSet {
   };
 
   /// Fights from a distance and in trenches, and units learn from them.
-  static const expert = RuleSet(
-    id: 'expert-2',
+  /// With all options.
+  static const fullExpert = RuleSet(
+    id: '$_expertId+airborne+deepSea+building',
     citySight: 2,
     usesGround: true,
     citiesDiffer: true,
@@ -867,7 +942,7 @@ class RuleSet {
     tires: true,
     depths: true,
     builds: true,
-    inProgress: true,
+    options: {...RuleOption.values},
     units: {
       ..._troops,
       UnitType.engineer: UnitStats(
