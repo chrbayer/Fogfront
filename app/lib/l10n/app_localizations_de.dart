@@ -1583,7 +1583,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get rulesAdvancedHint =>
-      'In Arbeit: Gelände, unterschiedlich gute Städte, Panzer, Bomber und Fliegerhorste. Die Computergegner lernen noch, und Zahlen können sich noch ändern.';
+      'Gelände, Panzer, Bomber und Fliegerhorste. Städte bauen unterschiedlich gut, und zu viele Einheiten bremsen den Bau.';
 
   @override
   String get manualGround => 'Gelände';
@@ -1766,4 +1766,42 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get manualAdvancedDamage =>
       'Wer die Hälfte seiner Trefferpunkte oder mehr verloren hat, kämpft schlechter und kommt nur noch 1 Feld weit.';
+
+  @override
+  String get guidedAdvancedHint =>
+      'Dazu kommen Gelände, Panzer, Bomber, Fliegerhorste und Städte, die sich unterscheiden';
+
+  @override
+  String get lessonGround =>
+      'Hier zählt das Gelände. Gipfel sind gesperrt, Panzer mögen nur Ebenen, und Wald, Hügel oder Gebirge schützen vor Flugzeugen. Alles dazu steht in der Anleitung unter „Gelände“.';
+
+  @override
+  String get lessonTank =>
+      'Ein Panzer zieht auf Ebenen 2 Felder weit und erobert Städte mit 75 %. Durch Sumpf und Gebirge kommt er nicht.';
+
+  @override
+  String get lessonBomber =>
+      'Bomber treffen hart, auch Schiffe. Jeder Treffer auf eine feindliche Stadt lässt sie auf Dauer langsamer bauen. Halte sie von Jägern fern.';
+
+  @override
+  String get lessonAirbase =>
+      'Diese Einheit steht auf gutem Boden. „Fliegerhorst bauen“ macht aus ihr einen Landeplatz für deine Flugzeuge. Das lohnt sich fern deiner Städte.';
+
+  @override
+  String get lessonSpecialty =>
+      'Diese Stadt hat eine Spezialität. Diese Einheit baut sie um ein Viertel schneller, alle anderen langsamer. Tippe sie an, um zu sehen, welche.';
+
+  @override
+  String get lessonQuality =>
+      'Diese Stadt arbeitet nicht mit voller Kraft, deshalb dauert dort alles länger. Mit „Ruhen“ erholt sie sich um 1 % pro Zug, baut solange aber nichts.';
+
+  @override
+  String get lessonCrowd =>
+      'Du hast mehr Einheiten, als deine Städte versorgen können. Neue dauern jetzt länger. Erobere Städte, statt noch mehr Einheiten zu sammeln. Den Stand zeigt die Städteliste.';
+
+  @override
+  String get manualCityWork => 'Effizienz der Städte';
+
+  @override
+  String get manualAirBases => 'Bomber und Fliegerhorste';
 }

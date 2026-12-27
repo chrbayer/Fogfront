@@ -11,19 +11,26 @@ enum Lesson {
   scout,
   submarine,
   carrier,
+  tank,
+  bomber,
+  airbase,
   enemy,
   damaged,
   captured,
+  specialty,
+  quality,
   capture,
   sail,
   ship,
   move,
+  ground,
   fog,
   journey,
   explore,
   next,
   fastForward,
   repeat,
+  crowd,
   units,
 }
 
@@ -90,6 +97,9 @@ bool _suits(GameState state) {
   final others = state.cities.values.where(
     (c) => c.pos != start && island.contains(c.pos),
   );
+  final near = others.where((c) => state.grid.distance(start, c.pos) <= 10);
   return others.every((c) => c.owner == null) &&
-      others.where((c) => state.grid.distance(start, c.pos) <= 10).length >= 2;
+      near.length >= 2 &&
+      // What there is to learn should also turn up.
+      (!state.rules.citiesDiffer || near.any((c) => c.specialty != null));
 }

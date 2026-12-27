@@ -416,7 +416,7 @@
   "lessonExplore": "„Erkunden“ lässt eine Einheit selbst auf die Suche gehen, bis sie etwas findet.",
   "lessonRepeat": "Baut eine Stadt dasselbe noch einmal, geht es ein Sechstel schneller. Wechsle also nicht ohne Grund.",
   "rulesAdvanced": "Erweitert",
-  "rulesAdvancedHint": "In Arbeit: Gelände, unterschiedlich gute Städte, Panzer, Bomber und Fliegerhorste. Die Computergegner lernen noch, und Zahlen können sich noch ändern.",
+  "rulesAdvancedHint": "Gelände, Panzer, Bomber und Fliegerhorste. Städte bauen unterschiedlich gut, und zu viele Einheiten bremsen den Bau.",
   "manualGround": "Gelände",
   "manualGroundText": "Land ist nicht überall gleich. Tippe in der Partie auf ein leeres Feld, um zu sehen, was dort gilt. Ist gerade eine Einheit gewählt, halte das Feld gedrückt.\n\nDeckung zählt für den, der angegriffen wird. Städte liegen immer auf Ebenen.",
   "groundClear": "Ebene",
@@ -461,5 +461,15 @@
   "evRaidEfficiency": "Bomber: Produktion zurückgeworfen, Effizienz der Stadt um {loss} Prozentpunkte gesenkt",
   "evRecovered": "Ausgeruht: Diese Stadt hat wieder {percent} % Effizienz",
   "manualAdvancedCities": "Nicht jede Stadt baut gleich gut. Bei 80 % Effizienz dauert alles ein Viertel länger, über 100 % geht es schneller. Beim Erobern verliert eine Stadt ein Zehntel, jeder Treffer eines Bombers kostet sie 10 Prozentpunkte.\n\nReparieren lässt sich das mit „Ruhen“: Die Stadt baut nichts und erholt sich um 1 % pro Zug, ab 103 % nur noch jeden vierten Zug, höchstens bis 120 %. Sie meldet sich von selbst, wenn sie bei 100 % ist. Das lohnt sich vor allem bei stark beschädigten Städten und wenn du ohnehin zu viele Einheiten hast.\n\nManche Städte haben eine Spezialität. Diese Einheit bauen sie um ein Viertel schneller, alle anderen um ein Viertel langsamer.\n\nZu viele Einheiten bremsen den Bau. Versorgt sind 4, dazu 2 für jede bauende und 4 für jede andere Stadt. Darüber dauert Neues entsprechend länger. Wie es steht, zeigt die Liste der Städte.",
-  "manualAdvancedDamage": "Wer die Hälfte seiner Trefferpunkte oder mehr verloren hat, kämpft schlechter und kommt nur noch 1 Feld weit."
+  "manualAdvancedDamage": "Wer die Hälfte seiner Trefferpunkte oder mehr verloren hat, kämpft schlechter und kommt nur noch 1 Feld weit.",
+  "guidedAdvancedHint": "Dazu kommen Gelände, Panzer, Bomber, Fliegerhorste und Städte, die sich unterscheiden",
+  "lessonGround": "Hier zählt das Gelände. Gipfel sind gesperrt, Panzer mögen nur Ebenen, und Wald, Hügel oder Gebirge schützen vor Flugzeugen. Alles dazu steht in der Anleitung unter „Gelände“.",
+  "lessonTank": "Ein Panzer zieht auf Ebenen 2 Felder weit und erobert Städte mit 75 %. Durch Sumpf und Gebirge kommt er nicht.",
+  "lessonBomber": "Bomber treffen hart, auch Schiffe. Jeder Treffer auf eine feindliche Stadt lässt sie auf Dauer langsamer bauen. Halte sie von Jägern fern.",
+  "lessonAirbase": "Diese Einheit steht auf gutem Boden. „Fliegerhorst bauen“ macht aus ihr einen Landeplatz für deine Flugzeuge. Das lohnt sich fern deiner Städte.",
+  "lessonSpecialty": "Diese Stadt hat eine Spezialität. Diese Einheit baut sie um ein Viertel schneller, alle anderen langsamer. Tippe sie an, um zu sehen, welche.",
+  "lessonQuality": "Diese Stadt arbeitet nicht mit voller Kraft, deshalb dauert dort alles länger. Mit „Ruhen“ erholt sie sich um 1 % pro Zug, baut solange aber nichts.",
+  "lessonCrowd": "Du hast mehr Einheiten, als deine Städte versorgen können. Neue dauern jetzt länger. Erobere Städte, statt noch mehr Einheiten zu sammeln. Den Stand zeigt die Städteliste.",
+  "manualCityWork": "Effizienz der Städte",
+  "manualAirBases": "Bomber und Fliegerhorste"
 }

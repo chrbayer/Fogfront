@@ -1037,7 +1037,7 @@
     }
   },
   "rulesAdvanced": "Advanced",
-  "rulesAdvancedHint": "In progress: ground, cities of different quality, tanks, bombers and air bases. The computer players are still learning, and numbers may still change.",
+  "rulesAdvancedHint": "Ground, tanks, bombers and air bases. Cities build differently well, and too many units slow building down.",
   "manualGround": "Ground",
   "manualGroundText": "Land is not alike everywhere. During a game, tap an empty field to see what applies there. If a unit is selected, touch and hold the field.\n\nCover counts for whoever is attacked. Cities always lie on plains.",
   "groundClear": "Plain",
@@ -1168,5 +1168,15 @@
         "type": "int"
       }
     }
-  }
+  },
+  "guidedAdvancedHint": "Adds ground, tanks, bombers, air bases and cities that differ",
+  "lessonGround": "Here the ground matters. Peaks are closed, tanks only like plains, and forests, hills or mountains protect from aircraft. The manual tells everything under “Ground”.",
+  "lessonTank": "A tank moves 2 fields on plains and captures cities with 75%. It cannot cross swamps and mountains.",
+  "lessonBomber": "Bombers hit hard, even ships. Every hit on an enemy city makes it build more slowly for good. Keep them away from fighters.",
+  "lessonAirbase": "This unit stands on good ground. “Build air base” turns it into a place for your aircraft to land. That pays off far from your cities.",
+  "lessonSpecialty": "This city has a specialty. It builds that unit a quarter faster and all others more slowly. Tap it to see which.",
+  "lessonQuality": "This city does not work at full strength, so everything takes longer there. With “Rest” it recovers by 1% per turn, but builds nothing meanwhile.",
+  "lessonCrowd": "You have more units than your cities can support. New ones take longer now. Capture cities instead of gathering even more units. The list of cities shows where you stand.",
+  "manualCityWork": "Efficiency of cities",
+  "manualAirBases": "Bombers and air bases"
 }

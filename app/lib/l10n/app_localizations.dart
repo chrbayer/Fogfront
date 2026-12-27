@@ -2594,7 +2594,7 @@ abstract class AppLocalizations {
   /// No description provided for @rulesAdvancedHint.
   ///
   /// In en, this message translates to:
-  /// **'In progress: ground, cities of different quality, tanks, bombers and air bases. The computer players are still learning, and numbers may still change.'**
+  /// **'Ground, tanks, bombers and air bases. Cities build differently well, and too many units slow building down.'**
   String get rulesAdvancedHint;
 
   /// No description provided for @manualGround.
@@ -2866,6 +2866,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Whoever has lost half of their hit points or more fights worse and only gets 1 field far.'**
   String get manualAdvancedDamage;
+
+  /// No description provided for @guidedAdvancedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Adds ground, tanks, bombers, air bases and cities that differ'**
+  String get guidedAdvancedHint;
+
+  /// No description provided for @lessonGround.
+  ///
+  /// In en, this message translates to:
+  /// **'Here the ground matters. Peaks are closed, tanks only like plains, and forests, hills or mountains protect from aircraft. The manual tells everything under “Ground”.'**
+  String get lessonGround;
+
+  /// No description provided for @lessonTank.
+  ///
+  /// In en, this message translates to:
+  /// **'A tank moves 2 fields on plains and captures cities with 75%. It cannot cross swamps and mountains.'**
+  String get lessonTank;
+
+  /// No description provided for @lessonBomber.
+  ///
+  /// In en, this message translates to:
+  /// **'Bombers hit hard, even ships. Every hit on an enemy city makes it build more slowly for good. Keep them away from fighters.'**
+  String get lessonBomber;
+
+  /// No description provided for @lessonAirbase.
+  ///
+  /// In en, this message translates to:
+  /// **'This unit stands on good ground. “Build air base” turns it into a place for your aircraft to land. That pays off far from your cities.'**
+  String get lessonAirbase;
+
+  /// No description provided for @lessonSpecialty.
+  ///
+  /// In en, this message translates to:
+  /// **'This city has a specialty. It builds that unit a quarter faster and all others more slowly. Tap it to see which.'**
+  String get lessonSpecialty;
+
+  /// No description provided for @lessonQuality.
+  ///
+  /// In en, this message translates to:
+  /// **'This city does not work at full strength, so everything takes longer there. With “Rest” it recovers by 1% per turn, but builds nothing meanwhile.'**
+  String get lessonQuality;
+
+  /// No description provided for @lessonCrowd.
+  ///
+  /// In en, this message translates to:
+  /// **'You have more units than your cities can support. New ones take longer now. Capture cities instead of gathering even more units. The list of cities shows where you stand.'**
+  String get lessonCrowd;
+
+  /// No description provided for @manualCityWork.
+  ///
+  /// In en, this message translates to:
+  /// **'Efficiency of cities'**
+  String get manualCityWork;
+
+  /// No description provided for @manualAirBases.
+  ///
+  /// In en, this message translates to:
+  /// **'Bombers and air bases'**
+  String get manualAirBases;
 }
 
 class _AppLocalizationsDelegate

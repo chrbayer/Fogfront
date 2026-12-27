@@ -141,7 +141,6 @@ class RuleSet {
     this.clumsyHitChance = 33,
     this.citiesDiffer = false,
     this.damageWeakens = false,
-    this.inProgress = false,
   });
 
   /// Stored in saved games. Change it whenever a rule changes.
@@ -181,9 +180,6 @@ class RuleSet {
 
   /// Whether units that are half destroyed fight worse, and tanks drive slower.
   final bool damageWeakens;
-
-  /// Whether something is still missing. Such rules may change any time.
-  final bool inProgress;
 
   /// All types that exist in these rules: troops, aircraft, then ships.
   Iterable<UnitType> get types => units.keys;
@@ -369,9 +365,6 @@ class RuleSet {
   /// From the simplest to the richest.
   static const all = [basic, standard, advanced];
 
-  /// Those that will not change any more.
-  static final finished = [...all.where((r) => !r.inProgress)];
-
   static const _army = UnitStats(
     domain: Domain.land,
     buildTime: 6,
@@ -484,7 +477,6 @@ class RuleSet {
     usesGround: true,
     citiesDiffer: true,
     damageWeakens: true,
-    inProgress: true,
     units: {
       UnitType.army: UnitStats(
         domain: Domain.land,

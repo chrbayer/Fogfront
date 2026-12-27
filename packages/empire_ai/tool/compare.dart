@@ -57,6 +57,9 @@ Strategy _variant(String name) {
     tankShare: number('tanks', _hard.tankShare),
     citiesPerBomber: number('bomber', _hard.citiesPerBomber),
     crowd: number('crowd', _hard.crowd),
+    brakedTanks: parts.contains('braked') || _hard.brakedTanks,
+    wreckValue: number('wreck', _hard.wreckValue),
+    airBases: number('bases', _hard.airBases),
     usesSpecialties: parts.contains('special') || _hard.usesSpecialties,
   );
 }
@@ -76,18 +79,18 @@ typedef _Result = ({
 
 /// Units that a side gets for free in turn 80. "gift-cruiser" is as many
 /// cruisers as 150 turns of work bring.
-List<UnitType> _gift(String variant) {
+List<UnitType> _gift(String variant, RuleSet rules) {
   for (final p in variant.split('+')) {
     if (!p.startsWith('gift-')) continue;
     final type = UnitType.values.byName(p.substring(5));
-    final cost = RuleSet.standard.buildTime(type, repeat: true);
+    final cost = rules.buildTime(type, repeat: true);
     return List.filled((150 / cost).round(), type);
   }
   return const [];
 }
 
 void _give(GameState s, int player, String variant) {
-  final gift = _gift(variant);
+  final gift = _gift(variant, s.rules);
   final port = s.cities.values
       .where((c) => c.owner == player && s.isCoastal(c.pos))
       .firstOrNull;
@@ -148,7 +151,7 @@ _Result _play(
       clear = max2(own[0], own[1]) >= 2 * min(own[0], own[1]);
     }
     // Reading a game back in would also bring back the usual build times.
-    if (s.turn >= 80 && !given[p] && _gift(names[p]).isNotEmpty) {
+    if (s.turn >= 80 && !given[p] && _gift(names[p], rules).isNotEmpty) {
       given[p] = true;
       s = GameState.fromJson(s.toJson());
       _give(s, p, names[p]);

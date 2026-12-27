@@ -1579,7 +1579,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rulesAdvancedHint =>
-      'In progress: ground, cities of different quality, tanks, bombers and air bases. The computer players are still learning, and numbers may still change.';
+      'Ground, tanks, bombers and air bases. Cities build differently well, and too many units slow building down.';
 
   @override
   String get manualGround => 'Ground';
@@ -1762,4 +1762,42 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get manualAdvancedDamage =>
       'Whoever has lost half of their hit points or more fights worse and only gets 1 field far.';
+
+  @override
+  String get guidedAdvancedHint =>
+      'Adds ground, tanks, bombers, air bases and cities that differ';
+
+  @override
+  String get lessonGround =>
+      'Here the ground matters. Peaks are closed, tanks only like plains, and forests, hills or mountains protect from aircraft. The manual tells everything under “Ground”.';
+
+  @override
+  String get lessonTank =>
+      'A tank moves 2 fields on plains and captures cities with 75%. It cannot cross swamps and mountains.';
+
+  @override
+  String get lessonBomber =>
+      'Bombers hit hard, even ships. Every hit on an enemy city makes it build more slowly for good. Keep them away from fighters.';
+
+  @override
+  String get lessonAirbase =>
+      'This unit stands on good ground. “Build air base” turns it into a place for your aircraft to land. That pays off far from your cities.';
+
+  @override
+  String get lessonSpecialty =>
+      'This city has a specialty. It builds that unit a quarter faster and all others more slowly. Tap it to see which.';
+
+  @override
+  String get lessonQuality =>
+      'This city does not work at full strength, so everything takes longer there. With “Rest” it recovers by 1% per turn, but builds nothing meanwhile.';
+
+  @override
+  String get lessonCrowd =>
+      'You have more units than your cities can support. New ones take longer now. Capture cities instead of gathering even more units. The list of cities shows where you stand.';
+
+  @override
+  String get manualCityWork => 'Efficiency of cities';
+
+  @override
+  String get manualAirBases => 'Bombers and air bases';
 }

@@ -59,7 +59,7 @@ class Coach extends ChangeNotifier {
         case UnitMoved(:final owner, :final type, :final from?)
             when owner == view.player:
           _guide.done.add(Lesson.move);
-          if (type == UnitType.army && view.terrain[from] == Terrain.sea) {
+          if (rules[type].capturesCities && view.terrain[from] == Terrain.sea) {
             _guide.done.add(Lesson.land);
           }
         case CityAttacked(
@@ -69,7 +69,7 @@ class Coach extends ChangeNotifier {
               :final previousOwner,
             )
             when attackerOwner == view.player:
-          if (attacker == UnitType.army) {
+          if (rules[attacker].capturesCities) {
             _failed = !view.ownCities.containsKey(city);
             _conquered |= !_failed && previousOwner != null;
           } else {
@@ -130,10 +130,12 @@ class Coach extends ChangeNotifier {
             cities.any((c) => c.production == UnitType.transport),
       Lesson.sail => units.any(
         (u) =>
-            u.type == UnitType.army &&
+            rules[u.type].capturesCities &&
             u.host != null &&
             !view.ownCities.containsKey(u.pos),
       ),
+      Lesson.airbase => units.any((u) => u.type == UnitType.airbase),
+      Lesson.quality => cities.any((c) => c.resting),
       _ => false,
     };
   }
@@ -167,7 +169,7 @@ class Coach extends ChangeNotifier {
         );
       case Lesson.graduate:
         // After the last one there is nothing to go on with.
-        return (_conquered && rules != RuleSet.finished.last, null);
+        return (_conquered && rules != RuleSet.all.last, null);
       case Lesson.fighter:
         return at(unit((u) => u.type == UnitType.fighter));
       case Lesson.scout:
@@ -188,6 +190,39 @@ class Coach extends ChangeNotifier {
         return at(unit((u) => u.type == UnitType.submarine));
       case Lesson.carrier:
         return at(unit((u) => u.type == UnitType.carrier));
+      case Lesson.tank:
+        return at(unit((u) => u.type == UnitType.tank));
+      case Lesson.bomber:
+        return at(unit((u) => u.type == UnitType.bomber));
+      case Lesson.airbase:
+        return (
+          _controller.canSettle &&
+              units.any((u) => rules[u.type].domain == Domain.air),
+          null,
+        );
+      case Lesson.specialty:
+        return at(
+          view.ownCities.values
+              .where((c) => c.specialty != null)
+              .firstOrNull
+              ?.pos,
+        );
+      case Lesson.quality:
+        return at(
+          view.ownCities.values
+              .where((c) => c.efficiency < RuleSet.fullCity)
+              .firstOrNull
+              ?.pos,
+        );
+      case Lesson.crowd:
+        return (view.drain > 100, null);
+      case Lesson.ground:
+        return (
+          idle &&
+              rules.usesGround &&
+              rules[selected.type].domain == Domain.land,
+          null,
+        );
       case Lesson.enemy:
         // If everything is in sight, only who comes close is of interest.
         final all = view.visible.length == view.grid.size;

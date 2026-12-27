@@ -101,6 +101,7 @@ class ComputerPlayer {
       MoveUnit(:final unit) => unit,
       SetOrder(:final unit) => unit,
       Board(:final unit) => unit,
+      BuildAirbase(:final unit) => unit,
       _ => null,
     };
     if (unit != null) _done.add(unit);
@@ -159,7 +160,8 @@ class ComputerPlayer {
           // Free cities are a race, for which armies are ready sooner.
           land.isContested &&
           armies >= 2 &&
-          tanks * 12 < (armies - 2 * tanks) * _s.tankShare
+          (tanks * 12 < (armies - 2 * tanks) * _s.tankShare ||
+              _s.brakedTanks && _v.unitsToSpare < 0 && tanks * 3 < armies)
       ? UnitType.tank
       : UnitType.army;
 
@@ -253,6 +255,7 @@ class ComputerPlayer {
   Command? _army(Unit u) {
     final strike = _strike(u);
     if (strike != null) return strike;
+    if (_wantsAirBase(u)) return BuildAirbase(u.id);
     if (_idle.contains(u.id)) return _embark(u);
 
     final reach = _w.distances([
@@ -304,6 +307,26 @@ class ComputerPlayer {
     if (goal == null) return null;
     _claims[u.id] = goal;
     return _move(u, _w.stepTo(u, (pos) => pos == goal));
+  }
+
+  /// Whether aircraft need a place to land where [u] stands.
+  bool _wantsAirBase(Unit u) {
+    if (_s.airBases == 0 ||
+        !_rules.has(UnitType.airbase) ||
+        !_rules[u.type].canSettle ||
+        u.movesLeft < _rules.speed(u.type, u.hp) ||
+        _v.knownCities.containsKey(u.pos) ||
+        !_rules.canSettleOn(_v.groundAt(u.pos)) ||
+        _w.near[u.pos].any(_v.contacts.contains)) {
+      return false;
+    }
+    final bases = _v.units.values.where((o) => o.type == UnitType.airbase);
+    return bases.length < _s.airBases &&
+        _v.units.values.where((o) => _isAircraft(o.type)).length >= 3 &&
+        _nearEnemyCity(u.pos, 10) &&
+        !_nearEnemyCity(u.pos, 2) &&
+        _v.ownCities.keys.every((c) => _grid.distance(c, u.pos) > 7) &&
+        bases.every((b) => _grid.distance(b.pos, u.pos) > 7);
   }
 
   /// Attacks something worthwhile next to an army.
@@ -916,7 +939,8 @@ class ComputerPlayer {
           // On average half of it is done; every other attack fails.
           final built = report.production;
           final time = built == null ? 0 : _rules[built].buildTime;
-          final worth = (time / 2 - stats.buildTime) / (d + 2);
+          final harm = stats.wrecksCities ? _s.wreckValue : 0;
+          final worth = (time / 2 + harm - stats.buildTime) / (d + 2);
           if (worth > bestRaid) {
             bestRaid = worth;
             raid = e.key;
@@ -971,7 +995,12 @@ class ComputerPlayer {
 
     int? base;
     var bestBase = never * 2;
-    for (final c in _v.ownCities.keys) {
+    for (final c in [
+      ..._v.ownCities.keys,
+      if (_s.airBases > 0)
+        for (final o in _v.units.values)
+          if (o.type == UnitType.airbase) o.pos,
+    ]) {
       if (reach[c] < 0 || reach[c] > range) continue;
       // In doubt the nearest one counts, not the most interesting.
       final cost = reach[c] > range - reserve ? never + reach[c] : interest(c);

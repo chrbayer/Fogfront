@@ -11,6 +11,7 @@ import 'package:empire_app/session/guide.dart';
 import 'package:empire_app/session/known_lessons.dart';
 import 'package:empire_app/session/save_store.dart';
 import 'package:empire_core/empire_core.dart';
+import 'package:empire_core/src/engine.dart' show updateKnowledge;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -35,7 +36,7 @@ void main() {
     for (var seed = 0; seed < 20; seed++) {
       final state = guidedGame((
         seed: seed * 1000003,
-        rules: RuleSet.all[seed % 2],
+        rules: RuleSet.all[seed % 3],
       ));
       expect(state.players, hasLength(2));
       expect(state.cities.values.where((c) => c.owner == 0), hasLength(1));
@@ -168,6 +169,96 @@ void main() {
     expect(next.lesson, anyOf(Lesson.explore, Lesson.capture));
     next.dispose();
     other.dispose();
+  });
+
+  test('the last guided game explains the advanced rules', () async {
+    final known = Lesson.values.where(
+      (l) => l.index < Lesson.tank.index || l == Lesson.capture,
+    );
+    final session = guided(
+      rules: RuleSet.advanced,
+      guide: Guide(
+        known: [
+          ...known,
+          Lesson.captured,
+          Lesson.enemy,
+          Lesson.move,
+          Lesson.ship,
+        ],
+      ),
+    );
+    final json = session.toJson();
+    final state = GameState.fromJson(json['state'] as Map<String, dynamic>);
+    final home = state.cities.values.firstWhere((c) => c.owner == 0);
+    final special = state.cities.values.firstWhere(
+      (c) =>
+          c.owner == null &&
+          c.specialty != null &&
+          state.grid.distance(c.pos, home.pos) <= 10,
+    );
+    special
+      ..owner = 0
+      ..efficiency = 81;
+    final field = state.grid
+        .neighbors(home.pos)
+        .followedBy(state.grid.within(home.pos, 4))
+        .firstWhere(
+          (p) =>
+              state.terrain[p] == Terrain.land &&
+              state.groundAt(p) == Ground.clear &&
+              !state.cities.containsKey(p),
+        );
+    void add(int id, UnitType type, int pos, {bool guards = false}) =>
+        state.units[id] = Unit(
+          id: id,
+          owner: 0,
+          type: type,
+          pos: pos,
+          hp: state.rules[type].hp,
+          movesLeft: state.rules[type].speed,
+          fuel: state.rules[type].fuel,
+          order: guards ? const Sentry() : null,
+        );
+    add(1000, UnitType.army, field);
+    add(1004, UnitType.tank, home.pos, guards: true);
+    add(1008, UnitType.bomber, home.pos, guards: true);
+    for (var i = 0; i < 12; i++) {
+      add(1100 + 4 * i, UnitType.army, home.pos, guards: true);
+    }
+    updateKnowledge(state);
+    final rich = LocalSession.start(
+      id: 'test',
+      names: session.names,
+      computers: session.computers,
+      state: state,
+      guide: session.guide,
+    );
+    final controller = GameController(rich, advanceDelay: Duration.zero);
+    final coach = Coach(controller, rich, rich.guide!);
+    final told = <Lesson>[];
+    coach.addListener(() {
+      if (coach.lesson case final l? when !told.contains(l)) told.add(l);
+    });
+    await controller.startTurn();
+    controller.select(1000);
+    while (coach.lesson != null) {
+      coach.dismiss();
+    }
+    expect(
+      told,
+      containsAllInOrder([
+        Lesson.tank,
+        Lesson.bomber,
+        Lesson.airbase,
+        Lesson.specialty,
+        Lesson.quality,
+        Lesson.ground,
+        Lesson.crowd,
+      ]),
+    );
+    expect(told, isNot(contains(Lesson.graduate)));
+    coach.dispose();
+    controller.dispose();
   });
 
   test('what was learned is remembered on the device', () async {

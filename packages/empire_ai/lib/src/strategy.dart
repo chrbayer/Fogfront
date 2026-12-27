@@ -32,6 +32,9 @@ class Strategy {
     this.citiesPerBomber = 0,
     this.crowd = 0,
     this.usesSpecialties = false,
+    this.brakedTanks = false,
+    this.wreckValue = 0,
+    this.airBases = 0,
   });
 
   /// Lets units idle now and then.
@@ -94,6 +97,16 @@ class Strategy {
   /// Whether cities prefer what they build fastest.
   final bool usesSpecialties;
 
+  /// Whether it builds more tanks when there are too many units: one of them
+  /// does the work of two armies.
+  final bool brakedTanks;
+
+  /// What lasting damage to a city is worth to a bomber, in turns of work.
+  final int wreckValue;
+
+  /// Up to how many air bases armies build near enemy cities.
+  final int airBases;
+
   static const easy = Strategy(hesitates: true, warships: false);
   static const normal = Strategy(tankShare: 3);
   static const hard = Strategy(
@@ -111,6 +124,9 @@ class Strategy {
     citiesPerCarrier: 12,
     airRoutes: true,
     tankShare: 4,
-    citiesPerBomber: 8,
+    citiesPerBomber: 4,
+    usesSpecialties: true,
+    wreckValue: 20,
+    airBases: 2,
   );
 }

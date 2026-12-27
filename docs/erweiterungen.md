@@ -1,6 +1,6 @@
 # Vorschlag: weitere Regelsätze
 
-Stand Dezember 2026. Etappe 1 ist seit 0.25.0 umgesetzt, Etappe 2 seit 0.26.0, Etappe 3 seit 0.27.0, Etappe 4 seit 0.28.0, die Sätze heißen in der App *Basis* und *Original*. Grundlage ist das Handbuch der *Empire Deluxe Combined Edition* und die mitgelieferten Vorgaben der vier Spielarten. Dort bauen die Sätze aufeinander auf: Basic, Standard, Advanced, Enhanced.
+Stand Dezember 2026. Etappe 1 ist seit 0.25.0 umgesetzt, Etappe 2 seit 0.26.0, Etappe 3 seit 0.27.0, Etappe 4 seit 0.28.0, Etappe 5 seit 0.29.0, die Sätze heißen in der App *Basis* und *Original*. Grundlage ist das Handbuch der *Empire Deluxe Combined Edition* und die mitgelieferten Vorgaben der vier Spielarten. Dort bauen die Sätze aufeinander auf: Basic, Standard, Advanced, Enhanced.
 
 ## Was die Sätze unterscheidet
 

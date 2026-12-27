@@ -33,13 +33,13 @@ class Landmass {
   /// Armies wanted while something is left to discover here.
   int explorers = 2;
 
-  /// Armies that have something to do here.
   /// Whether enemies have cities here or were seen on land.
   bool isContested = false;
 
   /// Those among them that count twice.
   int tanks = 0;
 
+  /// Armies that have something to do here.
   int get need =>
       foreignCities * perCity + (unexplored ? explorers : 0) + enemies;
   bool get wantsArmies =>

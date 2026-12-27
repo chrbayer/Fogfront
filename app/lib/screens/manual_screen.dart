@@ -123,12 +123,23 @@ class _ManualScreenState extends State<ManualScreen> {
             ArrowMark(5, 1, 4, 0),
           ],
         ),
-        [
-          l.manualCitiesText,
-          if (_rules.fasterRepeats) l.manualRepeat,
-          if (_rules.citiesDiffer) l.manualAdvancedCities,
-        ],
+        [l.manualCitiesText, if (_rules.fasterRepeats) l.manualRepeat],
       ),
+      if (_rules.citiesDiffer)
+        (
+          Icons.speed,
+          l.manualCityWork,
+          const MapFigure(
+            ['##f##m#', '#0##0##', '###f#0#'],
+            usesGround: true,
+            marks: [
+              LabelMark(1, 1, '110 %'),
+              LabelMark(4, 1, '64 %'),
+              LabelMark(5, 2, '90 %'),
+            ],
+          ),
+          [l.manualAdvancedCities],
+        ),
       (
         Icons.route,
         l.helpOrders,
@@ -193,10 +204,24 @@ class _ManualScreenState extends State<ManualScreen> {
               ArrowMark(7, 1, 3, 2, dashed: true),
             ],
           ),
-          [
-            l.helpFightersText,
-            if (_rules.has(UnitType.bomber)) l.manualAdvancedAir,
-          ],
+          [l.helpFightersText],
+        ),
+      if (_rules.has(UnitType.airbase))
+        (
+          Icons.connecting_airports,
+          l.manualAirBases,
+          const MapFigure(
+            ['0f....##', '##...f#1', '#.....##'],
+            usesGround: true,
+            marks: [
+              UnitMark(6, 0, UnitType.airbase),
+              UnitMark(3, 0, UnitType.bomber),
+              ArrowMark(0, 0, 3, 0, dashed: true),
+              ArrowMark(3, 0, 6, 0),
+              ArrowMark(6, 0, 7, 1),
+            ],
+          ),
+          [l.manualAdvancedAir],
         ),
       (
         Icons.visibility_outlined,
@@ -247,8 +272,7 @@ class _ManualScreenState extends State<ManualScreen> {
                       onChanged: (r) => setState(() => _rules = r),
                     ),
                   ),
-                  for (final (i, (icon, title, figure, texts))
-                      in chapters.indexed) ...[
+                  for (final (icon, title, figure, texts) in chapters) ...[
                     ExpansionTile(
                       key: ValueKey(title),
                       leading: Icon(icon),
@@ -268,8 +292,9 @@ class _ManualScreenState extends State<ManualScreen> {
                       ],
                     ),
                     // Right after the cities, which build them.
-                    if (i == 1) _units(l),
-                    if (i == 2 && _rules.usesGround) _GroundChapter(_rules),
+                    if (title == l.manualCities) _units(l),
+                    if (title == l.helpOrders && _rules.usesGround)
+                      _GroundChapter(_rules),
                   ],
                 ],
               ),

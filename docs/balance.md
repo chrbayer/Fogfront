@@ -84,3 +84,23 @@ Beides nur simuliert, nicht im Spiel. 44 x 32, 35 % Land, je 160 Partien, rund �
 | dasselbe mit Panzern gegen dasselbe ohne | 54 % |
 
 Auch wenn Kreuzer und Schlachtschiffe die Besatzung beschießen dürfen, bleiben reine Schlachtschiff-Flotten schwach (42 %) und Träger ohne Gewinn (50 %). Wer in Zug 100 führt, gewinnt weiter rund 90 %.
+
+# Balance von *Erweitert*
+
+Stand Dezember 2026, Version 0.29.0, *Schwer* gegen fast gleich starke Varianten von sich, 44 x 32, 35 % Land, sechs Vergleiche zusammen.
+
+- **Fair:** Wer anfängt, gewinnt 536 von 1129 Partien (47 %).
+- **Länge:** im Schnitt rund 240 Züge gegen 210 im *Original*. Etwa 7 % sind nach 400 Zügen noch offen. Das sind keine Hänger: Die Führung wechselt in den angesehenen Partien hin und her.
+- **Vorsprünge halten:** Wer in Zug 100 mehr Städte hat, gewinnt 878 von 999 Partien (88 %, wie im *Original*).
+
+Geschenke für 150 Züge Bauzeit in Zug 80, je 90 Partien, rund ± 7:
+
+| Geschenk | Siege |
+|---|---:|
+| Kreuzer | 83 % |
+| Bomber | 69 % |
+| Jäger | 67 % |
+| Panzer | 55 % |
+| Armeen | 55 % |
+
+Bomber sind so viel wert wie Jäger, Panzer so viel wie Armeen. Beide neuen Einheiten sind also weder Pflicht noch nutzlos. Landeinheiten bringen auf einmal weniger als im *Original* (63 %), weil sie die Produktionsbremse auslösen. An den Zahlen der Regeln wird deshalb nichts geändert.

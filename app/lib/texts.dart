@@ -135,8 +135,15 @@ extension GameTexts on AppLocalizations {
     Lesson.repeat => lessonRepeat,
     Lesson.fastForward => lessonFastForward,
     Lesson.units => lessonUnits,
+    Lesson.tank => lessonTank,
+    Lesson.bomber => lessonBomber,
+    Lesson.airbase => lessonAirbase,
+    Lesson.quality => lessonQuality,
+    Lesson.specialty => lessonSpecialty,
+    Lesson.crowd => lessonCrowd,
+    Lesson.ground => lessonGround,
     Lesson.graduate => lessonGraduate(
-      rulesName(RuleSet.finished[RuleSet.finished.indexOf(rules) + 1]),
+      rulesName(RuleSet.all[RuleSet.all.indexOf(rules) + 1]),
     ),
   };
 
@@ -152,8 +159,11 @@ extension GameTexts on AppLocalizations {
     _ => rulesOriginalHint,
   };
 
-  String guidedHint(RuleSet rules) =>
-      rules == RuleSet.basic ? guidedBasicHint : guidedOriginalHint;
+  String guidedHint(RuleSet rules) => switch (rules) {
+    RuleSet.basic => guidedBasicHint,
+    RuleSet.advanced => guidedAdvancedHint,
+    _ => guidedOriginalHint,
+  };
 
   String groundName(Ground ground) => switch (ground) {
     Ground.clear => groundClear,
