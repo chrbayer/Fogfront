@@ -131,6 +131,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     if (_online != null) return _openOnline();
     await _session.resume();
     if (mounted && _session.isSolo && _session.locked) await _startTurn();
+    if (mounted && (_coach?.skipsAtOnce ?? false)) await _skipAhead();
   }
 
   void _openOnline() {
@@ -367,7 +368,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     ];
   }
 
-  void _openSettings() => _sheet((_) => const SettingsSheet());
+  void _openSettings() => SettingsSheet.open(context);
 
   void _openPlayers() => _sheet((_) => PlayersSheet(session: _online!));
 
@@ -497,7 +498,48 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   }
 
   /// Computers play the rest. Returns whether they came to an end.
-  Future<bool> _playOut(LocalSession session) async {
+  Future<bool> _playOut(LocalSession session) => _whilePlaying(
+    session,
+    (l) => (title: l.playingOut, stop: l.cancel),
+    session.playOut,
+  );
+
+  /// In a guided game, a computer moves until there is something to learn.
+  Future<void> _skipAhead() async {
+    final session = _session;
+    final coach = _coach;
+    if (session is! LocalSession || coach == null || !coach.canSkip) return;
+    final from = session.turn;
+    final found = await _whilePlaying(
+      session,
+      (l) => (title: l.skipping, stop: l.skipStop),
+      coach.skip,
+    );
+    if (!mounted || session.isOver) return;
+    final pos =
+        _controller.selected?.pos ??
+        coach.place ??
+        session.view.ownCities.keys.firstOrNull;
+    if (pos != null) _controller.onFocus?.call(pos, center: true);
+    final l = AppLocalizations.of(context);
+    if (session.turn > from) {
+      final to = session.turn - 1;
+      _hint(from == to ? l.skippedOne(to) : l.skipped(from, to));
+    }
+    if (!found && session.view.surrenderOffers.isEmpty) _hint(l.skipNothing);
+    await _answerSurrender();
+  }
+
+  /// Shows which turn it is while [play] runs, and a way to end it.
+  Future<bool> _whilePlaying(
+    LocalSession session,
+    ({String title, String stop}) Function(AppLocalizations l) texts,
+    Future<bool> Function({
+      required void Function(int turn) onTurn,
+      required bool Function() cancelled,
+    })
+    play,
+  ) async {
     final turn = ValueNotifier(session.turn);
     var open = true;
     final dialog = showDialog<void>(
@@ -506,7 +548,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       builder: (context) {
         final l = AppLocalizations.of(context);
         return AlertDialog(
-          title: Text(l.playingOut),
+          title: Text(texts(l).title),
           content: Row(
             children: [
               const CircularProgressIndicator(),
@@ -520,14 +562,14 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: Text(l.cancel),
+              child: Text(texts(l).stop),
             ),
           ],
         );
       },
     ).whenComplete(() => open = false);
     final navigator = Navigator.of(context);
-    final done = await session.playOut(
+    final done = await play(
       onTurn: (n) => turn.value = n,
       cancelled: () => !open,
     );
@@ -622,7 +664,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     final pos = await _controller.startTurn(newMap: newMap);
     // The map must not show the outcome before the fights.
     _controller.beginReplay(attacksOn(_session.view.player, _session.report));
-    sounds.play(_turnSound());
+    sounds.play(turnSound(_session.report, _session.view.player));
     vibrate(Vibration.turn);
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
@@ -653,18 +695,6 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       }
       _openReport();
     });
-  }
-
-  /// The worst or best news of the report, otherwise the signal to begin.
-  Sound _turnSound() {
-    final report = _session.report;
-    final me = _session.view.player;
-    if (report.any((e) => e is CityAttacked && e.previousOwner == me)) {
-      return Sound.alarm;
-    }
-    return report.any((e) => e is UnitBuilt || e is WorkDone)
-        ? Sound.built
-        : Sound.turn;
   }
 
   Future<void> _endTurn({bool untilEvent = false}) async {
@@ -998,6 +1028,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     final coach => LessonCard(
       coach,
       onShow: (pos) => _controller.onFocus?.call(pos, center: true),
+      onSkip: _skipAhead,
     ),
   };
 

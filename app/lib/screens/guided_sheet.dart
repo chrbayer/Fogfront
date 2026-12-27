@@ -5,8 +5,9 @@ import '../l10n/app_localizations.dart';
 import '../session/known_lessons.dart';
 import '../texts.dart';
 
-/// Which guided game to play, and whether hints already known are left out.
-typedef GuidedChoice = ({RuleSet rules, bool onlyNew});
+/// Which guided game to play, whether hints already known are left out, and
+/// whether a computer plays what lies between the topics.
+typedef GuidedChoice = ({RuleSet rules, bool onlyNew, bool skips});
 
 /// The guided games, which build on each other.
 class GuidedSheet extends StatefulWidget {
@@ -28,6 +29,7 @@ class GuidedSheet extends StatefulWidget {
 class _GuidedSheetState extends State<GuidedSheet> {
   bool _hasLearned = knownLessons.all.isNotEmpty;
   bool _onlyNew = true;
+  bool _skips = true;
   bool _wasReset = false;
   Set<RuleOption> _options = const {};
 
@@ -55,6 +57,7 @@ class _GuidedSheetState extends State<GuidedSheet> {
               onTap: () => Navigator.pop(context, (
                 rules: rules.isExpert ? RuleSet.expertWith(_options) : rules,
                 onlyNew: _hasLearned && _onlyNew,
+                skips: _skips && rules != RuleSet.basic,
               )),
             ),
             if (rules.isExpert)
@@ -83,6 +86,12 @@ class _GuidedSheetState extends State<GuidedSheet> {
                 ),
               ),
           ],
+          SwitchListTile(
+            title: Text(l.guidedSkips),
+            subtitle: Text(l.guidedSkipsHint),
+            value: _skips,
+            onChanged: (on) => setState(() => _skips = on),
+          ),
           if (_hasLearned)
             SwitchListTile(
               title: Text(l.guidedOnlyNew),

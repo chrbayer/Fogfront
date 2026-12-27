@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # Builds the server with the web app and packs both into a Docker image.
 # Usage: server/build_docker.sh [--push] [TAG]
-#   TAG     defaults to chrbayer/empire-server:latest
+#   TAG     defaults to chrbayer/fogfront-server:latest
 #   --push  also uploads the image to its registry
 # How to run it: docs/server.md
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
-tag=chrbayer/empire-server:latest
+tag=chrbayer/fogfront-server:latest
 push=false
 for arg in "$@"; do
   case "$arg" in

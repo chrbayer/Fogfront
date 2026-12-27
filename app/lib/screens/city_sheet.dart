@@ -106,9 +106,13 @@ class CitySheet extends StatelessWidget {
             if (view.rules.citiesDiffer && view.drain > 100)
               Text(l.unitLimit(view)),
             if (c.progress > 0 && view.isMyTurn) Text(l.progressWarning),
-            for (final type in view.rules.buildable)
-              if (view.turnsLeft(c, type) case final left
-                  when coastal || view.rules[type].domain != Domain.sea)
+            for (final (group, type) in _grouped(l, view.rules, coastal)) ...[
+              if (group != null)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(8, 12, 8, 0),
+                  child: Text(group, style: theme.textTheme.labelLarge),
+                ),
+              if (view.turnsLeft(c, type) case final left)
                 ListTile(
                   contentPadding: const EdgeInsets.symmetric(horizontal: 8),
                   leading: UnitBadge(type, color),
@@ -137,6 +141,7 @@ class CitySheet extends StatelessWidget {
                           Navigator.pop(context);
                         },
                 ),
+            ],
             ListTile(
               contentPadding: const EdgeInsets.symmetric(horizontal: 8),
               leading: SizedBox.square(
@@ -199,6 +204,31 @@ class CitySheet extends StatelessWidget {
       );
     },
   );
+
+  /// What can be built here. If that is much, the first of each kind comes with
+  /// a heading.
+  static List<(String?, UnitType)> _grouped(
+    AppLocalizations l,
+    RuleSet rules,
+    bool coastal,
+  ) {
+    final types = [
+      for (final t in rules.buildable)
+        if (coastal || rules[t].domain != Domain.sea) t,
+    ];
+    if (!rules.isExpert) return [for (final t in types) (null, t)];
+    return [
+      for (final (domain, name) in [
+        (Domain.land, l.domainLand),
+        (Domain.air, l.domainAir),
+        (Domain.sea, l.domainSea),
+        (Domain.orbit, l.domainOrbit),
+      ])
+        for (final (i, t)
+            in types.where((t) => rules[t].domain == domain).indexed)
+          (i == 0 ? name : null, t),
+    ];
+  }
 
   /// What is in store, and what it is used for.
   List<Widget> _supplies(BuildContext context, City c) {

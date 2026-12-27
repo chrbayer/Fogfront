@@ -3371,12 +3371,6 @@ abstract class AppLocalizations {
   /// **'Helicopters stay in the air for 8 turns and carry one army or light artillery. They cannot cross peaks. On plains and desert they land by themselves: there they use no fuel, and their load gets on and off as usual. They only refuel in cities, air bases and on carriers.'**
   String get manualHelicopter;
 
-  /// No description provided for @manualDepths.
-  ///
-  /// In en, this message translates to:
-  /// **'Deep water and submarines'**
-  String get manualDepths;
-
   /// No description provided for @manualDepthsText.
   ///
   /// In en, this message translates to:
@@ -3599,12 +3593,6 @@ abstract class AppLocalizations {
   /// **'Only engineers get through.'**
   String get groundEngineers;
 
-  /// No description provided for @manualBuilding.
-  ///
-  /// In en, this message translates to:
-  /// **'Roads and mines'**
-  String get manualBuilding;
-
   /// No description provided for @manualRoadsText.
   ///
   /// In en, this message translates to:
@@ -3616,12 +3604,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A mine is only seen by those who laid it, who ran into it before or who have engineers next to it. It hits anybody who moves onto the field, your own units as well, and fights like an army. After two fights it is used up. Aircraft, submarines deep down and engineers do not set it off. Units with a destination go around mines they know of.'**
   String get manualMinesText;
-
-  /// No description provided for @manualForts.
-  ///
-  /// In en, this message translates to:
-  /// **'Ports and forts'**
-  String get manualForts;
 
   /// No description provided for @manualFortsText.
   ///
@@ -4252,6 +4234,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'If you disband a unit in a city, scrap is left, the more the longer it takes to build. 6 scrap turn into one supply the next turn.'**
   String get manualScrapText;
+
+  /// No description provided for @volume.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume'**
+  String get volume;
+
+  /// No description provided for @licenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Licenses'**
+  String get licenses;
+
+  /// No description provided for @licensesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Free software and sounds that are part of this app'**
+  String get licensesHint;
+
+  /// No description provided for @domainLand.
+  ///
+  /// In en, this message translates to:
+  /// **'On land'**
+  String get domainLand;
+
+  /// No description provided for @domainAir.
+  ///
+  /// In en, this message translates to:
+  /// **'In the air'**
+  String get domainAir;
+
+  /// No description provided for @domainSea.
+  ///
+  /// In en, this message translates to:
+  /// **'At sea'**
+  String get domainSea;
+
+  /// No description provided for @domainOrbit.
+  ///
+  /// In en, this message translates to:
+  /// **'In space'**
+  String get domainOrbit;
+
+  /// No description provided for @guidedGame.
+  ///
+  /// In en, this message translates to:
+  /// **'Guided: {rules}'**
+  String guidedGame(String rules);
+
+  /// No description provided for @guidedSkips.
+  ///
+  /// In en, this message translates to:
+  /// **'The computer plays in between'**
+  String get guidedSkips;
+
+  /// No description provided for @guidedSkipsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'From “Original” on: you take over as soon as there is something new to try.'**
+  String get guidedSkipsHint;
+
+  /// No description provided for @skipTry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try it as long as you like.'**
+  String get skipTry;
+
+  /// No description provided for @skipNext.
+  ///
+  /// In en, this message translates to:
+  /// **'To the next topic'**
+  String get skipNext;
+
+  /// No description provided for @skipping.
+  ///
+  /// In en, this message translates to:
+  /// **'The computer goes on for you …'**
+  String get skipping;
+
+  /// No description provided for @skipStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Play on myself'**
+  String get skipStop;
+
+  /// No description provided for @skipped.
+  ///
+  /// In en, this message translates to:
+  /// **'The computer played turns {from} to {to} for you. Units without a task stand guard.'**
+  String skipped(int from, int to);
+
+  /// No description provided for @skipNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing new so far. It is your turn, or you let the computer go on.'**
+  String get skipNothing;
+
+  /// No description provided for @newUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'New: {unit}. {guide}'**
+  String newUnit(String unit, String guide);
+
+  /// No description provided for @skippedOne.
+  ///
+  /// In en, this message translates to:
+  /// **'The computer played turn {turn} for you. Units without a task stand guard.'**
+  String skippedOne(int turn);
 }
 
 class _AppLocalizationsDelegate

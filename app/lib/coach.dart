@@ -34,6 +34,8 @@ class Coach extends ChangeNotifier {
   /// What the hint is about, for showing it on the map.
   int? place;
 
+  UnitType? _told;
+
   /// The turn in which [lesson] appeared.
   int _since = 0;
   bool _failed = false;
@@ -43,11 +45,170 @@ class Coach extends ChangeNotifier {
 
   bool get on => _guide.on;
 
+  /// Whether a computer moves for the player at the moment.
+  bool _away = false;
+
+  /// What to begin with after a computer has moved.
+  Lesson? _topic;
+
+  /// A unit the player has never had before, for trying it.
+  UnitType? newUnit;
+
+  /// What is still to come in this game.
+  List<Lesson> get _open => [
+    for (final l in topicsOf(rules))
+      if (!_guide.done.contains(l)) l,
+  ];
+
+  /// Whether the player may have a computer go on to the next topic.
+  bool get canSkip =>
+      _guide.skips &&
+      _guide.on &&
+      !_away &&
+      newUnit == null &&
+      lesson == null &&
+      _session.view.isMyTurn &&
+      !_session.locked &&
+      !_session.isOver &&
+      _open.isNotEmpty;
+
+  /// Whether the game begins with moves of the computer.
+  bool get skipsAtOnce => canSkip && _session.view.turn == 1;
+
+  /// Topics that depend on which unit is active.
+  static const _aboutActive = {
+    Lesson.move,
+    Lesson.journey,
+    Lesson.explore,
+    Lesson.fog,
+    Lesson.ground,
+    Lesson.fire,
+    Lesson.land,
+    Lesson.airbase,
+    Lesson.dig,
+    Lesson.construct,
+  };
+
+  /// Lets a computer move until there is something new to learn, or until
+  /// [cancelled]. Returns false if nothing came up for a long time.
+  Future<bool> skip({
+    required void Function(int turn) onTurn,
+    required bool Function() cancelled,
+  }) async {
+    _away = true;
+    var found = false;
+    try {
+      for (var rounds = 0; rounds < _patience; rounds++) {
+        if (!await _session.standIn(_wishes) || cancelled()) break;
+        onTurn(_session.view.turn);
+        if (found = _findTopic()) break;
+      }
+    } finally {
+      // Seen often enough by now.
+      _guide.done.add(Lesson.endTurn);
+      _guide.byComputer.addAll(
+        Lesson.values.where((l) => !_guide.done.contains(l) && _known(l)),
+      );
+      _away = false;
+    }
+    if (_session.isOver) return true;
+    if (!found) _controller.select(null);
+    final about = _controller.selected?.id;
+    await _park(about);
+    await _controller.startTurn();
+    _controller.select(about);
+    _update();
+    return found || cancelled();
+  }
+
+  /// Rounds without anything new after which the player is asked again.
+  static const _patience = 60;
+
+  /// What to build for the topics to come.
+  List<UnitType> get _wishes {
+    final own = {for (final u in _session.view.units.values) u.type};
+    return {
+      for (final l in _open)
+        if (unitsForTopics[l] case final type? when !own.contains(type)) type,
+    }.toList();
+  }
+
+  /// Looks for something new and selects the unit it is about.
+  bool _findTopic() {
+    final view = _session.view;
+    final units = [
+      for (final u in view.units.values)
+        if (view.canAct(u)) u,
+    ];
+    bool found(Unit? about, Lesson topic) {
+      _controller.select(about?.id);
+      _topic = topic;
+      if (unitsForTopics[topic] case final type?) _guide.shown.add(type);
+      return true;
+    }
+
+    for (final l in _open) {
+      if (_aboutActive.contains(l)) {
+        for (final u in units) {
+          _controller.select(u.id);
+          if (_moment(l).$1) return found(u, l);
+        }
+      } else if (_moment(l) case (true, final pos)) {
+        return found(_unitFor(l, pos, units), l);
+      }
+      // Its lesson may only come once it is where it can be used.
+      final type = unitsForTopics[l];
+      if (type == null || _guide.shown.contains(type)) continue;
+      if (units.where((u) => u.type == type).firstOrNull case final u?) {
+        newUnit = type;
+        return found(u, l);
+      }
+    }
+    _controller.select(null);
+    return false;
+  }
+
+  /// Who can do at [pos] what [topic] is about.
+  Unit? _unitFor(Lesson topic, int? pos, List<Unit> units) {
+    if (pos == null) return null;
+    final able = units.where(
+      (u) => switch (topic) {
+        Lesson.capture => rules[u.type].capturesCities && u.host == null,
+        Lesson.scout => u.type == UnitType.fighter,
+        _ => u.pos == pos,
+      },
+    );
+    int far(Unit u) => _session.view.grid.distance(u.pos, pos);
+    return able.fold(
+      null,
+      (best, u) => best == null || far(u) < far(best) ? u : best,
+    );
+  }
+
+  /// Has all units stand guard but [about], so nobody asks for them.
+  Future<void> _park(int? about) async {
+    final view = _session.view;
+    for (final u in view.units.values.toList()) {
+      final flies =
+          view.rules[u.type].domain != Domain.land &&
+          view.rules[u.type].domain != Domain.sea;
+      // Whoever flies has to land first.
+      if (flies && !view.ownCities.containsKey(u.pos)) continue;
+      if (u.id != about && u.order == null && u.host == null) {
+        await _session.send(SetOrder(u.id, const Sentry()));
+      }
+    }
+  }
+
   RuleSet get rules => _session.view.rules;
 
   /// The player has read the hint.
   void dismiss() {
-    if (lesson case final l?) _guide.done.add(l);
+    if (newUnit != null) {
+      newUnit = null;
+    } else if (lesson case final l?) {
+      _guide.done.add(l);
+    }
     _remember();
     _session.guideChanged();
   }
@@ -95,6 +256,7 @@ class Coach extends ChangeNotifier {
   }
 
   void _update() {
+    if (_away) return;
     Lesson? found;
     int? at;
     if (!_session.locked && _session.view.isMyTurn && !_session.isOver) {
@@ -103,12 +265,19 @@ class Coach extends ChangeNotifier {
           when turn != _since) {
         _guide.done.add(lesson!);
       }
+      _guide.byComputer.removeWhere((l) => !_known(l));
       _guide.done.addAll(
-        Lesson.values.where((l) => !_guide.done.contains(l) && _known(l)),
+        Lesson.values.where(
+          (l) =>
+              !_guide.done.contains(l) &&
+              !_guide.byComputer.contains(l) &&
+              _known(l),
+        ),
       );
+      if (_guide.done.contains(_topic)) _topic = null;
       _remember();
       if (_guide.on && _controller.mode == TapMode.normal) {
-        for (final l in Lesson.values) {
+        for (final l in [?_topic, ...Lesson.values]) {
           if (_guide.done.contains(l)) continue;
           final (applies, pos) = _moment(l);
           if (!applies) continue;
@@ -118,7 +287,8 @@ class Coach extends ChangeNotifier {
         }
       }
     }
-    if (found == lesson && at == place) return;
+    if (found == lesson && at == place && newUnit == _told) return;
+    _told = newUnit;
     if (found != lesson) _since = _session.view.turn;
     lesson = found;
     place = at;

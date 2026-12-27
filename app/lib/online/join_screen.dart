@@ -35,6 +35,8 @@ class _JoinScreenState extends State<JoinScreen> {
   );
   late final _code = TextEditingController(text: widget.link?.code);
   final _name = TextEditingController();
+  final _nameFocus = FocusNode();
+  bool _nameMissing = false;
   bool _busy = false;
 
   @override
@@ -72,6 +74,7 @@ class _JoinScreenState extends State<JoinScreen> {
     _server.dispose();
     _code.dispose();
     _name.dispose();
+    _nameFocus.dispose();
     super.dispose();
   }
 
@@ -85,7 +88,8 @@ class _JoinScreenState extends State<JoinScreen> {
       return _open(OnlineTicket(server, ticket));
     }
     final name = _name.text.trim();
-    if (name.isEmpty) return showMessage(context, l.nameMissing);
+    setState(() => _nameMissing = name.isEmpty);
+    if (_nameMissing) return askFor(_nameFocus);
     setState(() => _busy = true);
     await widget.store.remember(server, name);
     if (!mounted) return;
@@ -133,7 +137,7 @@ class _JoinScreenState extends State<JoinScreen> {
             ),
           ),
         ),
-        NameField(_name),
+        NameField(_name, focusNode: _nameFocus, isMissing: _nameMissing),
       ],
     );
   }

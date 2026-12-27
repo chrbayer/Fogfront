@@ -78,11 +78,16 @@ class MapCamera extends ChangeNotifier {
             .clamp(8, 44)
             .toDouble();
 
-  /// Called during layout, so it must not notify.
-  void resize(Size size) {
+  /// Called during layout, so it must not notify. Returns whether [resized]
+  /// has to follow.
+  bool resize(Size size) {
+    if (size == _size) return false;
     _size = size;
     _tile = _tile.clamp(_minTile, maxTile);
+    return true;
   }
+
+  void resized() => notifyListeners();
 
   Offset toScreen(double x, double y) =>
       Offset(x - _center.dx, y - _center.dy) * _tile +

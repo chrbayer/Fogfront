@@ -2,7 +2,7 @@
 
 Rundenbasiertes Strategiespiel nach dem Vorbild von *Empire: Wargame of the Century*.
 
-**Status:** Einzelspieler, Hotseat für 2 bis 4 Spieler und Online-Partien sind spielbar. Intern heißt das Projekt weiter `empire` (Pakete, Server, Docker-Image).
+**Status:** Einzelspieler, Hotseat für 2 bis 4 Spieler und Online-Partien sind spielbar. Intern heißt das Projekt weiter `empire` (Dart-Pakete).
 
 - [Regelwerk](docs/regelwerk.md)
 - [Architektur](docs/architektur.md)

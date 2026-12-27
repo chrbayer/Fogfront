@@ -160,7 +160,12 @@ class _MapViewState extends State<MapView>
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
-      _camera.resize(constraints.biggest);
+      if (_camera.resize(constraints.biggest)) {
+        // The overview was built before the new size was known.
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _camera.resized();
+        });
+      }
       return Listener(
         onPointerSignal: (signal) {
           if (signal is PointerScrollEvent) {

@@ -142,7 +142,7 @@ Reines Dart (`server/`), ein Prozess, eine SQLite-Datei. Betrieb: [server.md](se
 - **Kein Firebase.** Benachrichtigungen siehe unten.
 - Keine Werbung, kein Tracking.
 - Grafik, Ton und Schriften selbst erstellt oder frei lizenziert. Material aus Empire Deluxe scheidet aus, es darf nur nichtkommerziell genutzt werden.
-- Name: **Fogfront**, denn *Empire Deluxe* ist laut Lizenztext eine eingetragene Marke. Android-Kennung `io.github.chrbayer.fogfront`. Pakete, Server und Docker-Image heißen intern weiter `empire`.
+- Name: **Fogfront**, denn *Empire Deluxe* ist laut Lizenztext eine eingetragene Marke. Android-Kennung `io.github.chrbayer.fogfront`. Nur die Dart-Pakete heißen intern weiter `empire_…`.
 
 ## Beitreten mit der Kamera
 
@@ -222,6 +222,8 @@ Nur in *Experte*. Optionen (`RuleOption`) sind Teil der Kennung, zum Beispiel `e
 
 Es gibt eins je Regelsatz, und sie bauen aufeinander auf: `KnownLessons` merkt sich auf dem Gerät, was schon gelernt wurde, und das nächste lässt es weg.
 
+**Der Computer spielt dazwischen** (`Guide.skips`, abschaltbar, nicht in *Basis*): `topicsOf` listet, worum es in einem Regelsatz geht. „Zum nächsten Thema“ lässt über `LocalSession.standIn` und `playForPlayer` (`stand_in.dart`) einen Computer der Stufe *Schwer* für den Spieler ziehen, bis eines davon ausprobiert werden kann, höchstens 60 Runden. Er baut dabei bevorzugt, was für offene Themen fehlt (`unitsForTopics`). Bei der Übergabe ist die Einheit ausgewählt, um die es geht, alle anderen halten Wache. Was der Computer getan hat, gilt nicht als gelernt (`Guide.byComputer`). In 32 Probepartien kam jedes Thema vor; *Erweitert* war nach 41 bis 97, *Experte* nach 67 bis 131 Zügen durch.
+
 ## Rückblick
 
 `GameState.history` enthält pro Runde einen `Frame` (`packages/empire_core/lib/src/history.dart`): Besitzer aller Städte, Einheiten auf der Karte und je Spieler Städte, Einheiten und Verluste. Er verrät alles, steht deshalb in keiner `PlayerView` und wird erst nach dem Ende herausgegeben (`LocalSession.review`, online `api/review`). Der Server legt die Bilder in der Tabelle `frames` ab, damit nicht jeder Befehl den ganzen Verlauf neu schreibt. Partien von vor 0.17.0 zeichnen ab der ersten Runde nach dem Update auf.
@@ -246,7 +248,7 @@ Nur auf Android, und dort ganz in Kotlin (`Alerts.kt`), damit im Hintergrund kei
 
 - **Regelmäßig:** Android ruft etwa alle 15 Minuten den Status aller Partien ab, bei ruhendem Handy seltener.
 - **Sofort:** Ist eine UnifiedPush-App wie ntfy installiert, bekommt der Server deren Adresse (`/api/notify`) und schickt bei Zugbeginn ein Wecksignal. Es ist immer gleich und enthält nichts; die App fragt danach selbst beim Server nach. Der Push-Dienst erfährt so nichts über die Partie.
-- Der Server verbindet sich nur mit öffentlichen Adressen, weil Spieler die Adresse frei wählen (`push.dart`). Für einen Dienst im eigenen Netz gibt es `EMPIRE_LOCAL_PUSH`.
+- Der Server verbindet sich nur mit öffentlichen Adressen, weil Spieler die Adresse frei wählen (`push.dart`). Für einen Dienst im eigenen Netz gibt es `FOGFRONT_LOCAL_PUSH`.
 - Je Zug gibt es höchstens einen Hinweis, und keinen, solange die App offen ist oder der Zug schon gesehen wurde.
 
 ## Bekannte Grenzen
@@ -292,9 +294,11 @@ Alles außer der Titelmusik ist selbst gemacht, damit eine Veröffentlichung auf
   `app/assets/sounds`. `app/lib/sound/sounds.dart` entscheidet, was wann zu
   hören ist, und spielt sie mit `audioplayers` ab (MIT-Lizenz). Unter Linux
   braucht der Bau dafür die Entwicklerpakete von GStreamer.
-- **Titelmusik:** mit Stable Audio 3 Medium erzeugt (Stability AI Community
-  License, keine freie Lizenz). Vor einer Veröffentlichung auf F-Droid klären
-  oder ersetzen. `tool/art/make_music.sh` macht aus dem Original in
+- **Lautstärke:** je ein Regler für Töne, Musik und Landschaft (`Volume` in
+  `settings.dart`). Die Töne liegen zwischen etwa -22 und -15 LUFS.
+- **Titelmusik:** mit Stable Audio 3 Medium erzeugt. Laut Stability AI gehört
+  das Ergebnis dem, der es erzeugt hat; die Herkunft steht in der App unter
+  „Lizenzen“. `tool/art/make_music.sh` macht aus dem Original in
   `tool/art/music`, einer nahtlosen Schleife, die Dateien in
   `app/assets/music`: Ogg, dazu MP3 für Windows und ältere Safari-Versionen. `app/lib/sound/music.dart`
   spielt sie auf dem Startbildschirm, blendet sie zu Beginn einer Partie aus

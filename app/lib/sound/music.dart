@@ -67,6 +67,9 @@ class Music with WidgetsBindingObserver {
   /// volume is the square root of it: then the loudness stays the same while
   /// one goes over into the other.
   final Map<Track, double> _levels = {};
+
+  /// How loud the player wanted each of them when it was last set.
+  final Map<Track, double> _gains = {};
   bool _paused = false;
   bool _visible = true;
   bool _busy = false;
@@ -91,6 +94,15 @@ class Music with WidgetsBindingObserver {
   bool _isOff(Track track) =>
       !sounds.on ||
       !settings[track == Track.title ? Setting.music : Setting.ambience];
+
+  /// Sets how much of [track] is heard, as far as the player wants it loud.
+  Future<void> _setLevel(MusicOutput out, Track track, double level) {
+    final gain = _gains[track] = _gainOf(track);
+    return out.setVolume(track, math.sqrt(level) * gain);
+  }
+
+  double _gainOf(Track track) =>
+      settings.gain(track == Track.title ? Volume.music : Volume.ambience);
 
   /// Call it once the settings are known, or it is heard although it is off.
   void start([MusicOutput? output]) {
@@ -208,11 +220,14 @@ class Music with WidgetsBindingObserver {
         if (wanted.containsKey(t) || _levels.containsKey(t))
           t: wanted[t] ?? 0.0,
     };
+    for (final MapEntry(key: track, value: level) in {..._levels}.entries) {
+      if (_gains[track] != _gainOf(track)) await _setLevel(out, track, level);
+    }
     var steps = 0;
     for (final MapEntry(key: track, value: goal) in goals.entries) {
       if (!_levels.containsKey(track)) {
         // None of them has a soft beginning of its own.
-        await out.setVolume(track, 0);
+        await _setLevel(out, track, 0);
         await out.play(track);
         _levels[track] = 0;
       }
@@ -228,7 +243,7 @@ class Music with WidgetsBindingObserver {
         // All of them arrive at the same time.
         final next = steps <= 1 ? goal : now + (goal - now) / steps;
         _levels[track] = next;
-        await out.setVolume(track, math.sqrt(next));
+        await _setLevel(out, track, next);
       }
     }
     if (steps > 0) await Future<void>.delayed(_stepTime);

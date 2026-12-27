@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:empire_ai/empire_ai.dart';
+import 'package:empire_core/empire_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -15,6 +16,7 @@ import '../session/known_lessons.dart';
 import '../session/save_store.dart';
 import '../settings.dart';
 import '../sound/sounds.dart';
+import '../texts.dart';
 import '../theme.dart';
 import 'dialogs.dart';
 import 'game_screen.dart';
@@ -22,6 +24,7 @@ import 'guided_sheet.dart';
 import 'manual_screen.dart';
 import 'new_game_screen.dart';
 import 'scenery.dart';
+import 'settings_sheet.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key, required this.store, required this.online});
@@ -85,7 +88,10 @@ class _HomeScreenState extends State<HomeScreen> {
           names: [l.playerN(1), l.computerN(2)],
           computers: const [null, ComputerLevel.easy],
           state: state,
-          guide: Guide(known: choice.onlyNew ? knownLessons.all : const []),
+          guide: Guide(
+            known: choice.onlyNew ? knownLessons.all : const [],
+            skips: choice.skips,
+          ),
         ),
       );
     } finally {
@@ -100,6 +106,15 @@ class _HomeScreenState extends State<HomeScreen> {
       showMessage(context, AppLocalizations.of(context).loadFailed);
     } else {
       await _play(session);
+    }
+  }
+
+  /// Null for games saved by older or newer versions.
+  RuleSet? _rulesOf(SaveInfo info) {
+    try {
+      return info.rules == null ? null : RuleSet.byId(info.rules!);
+    } on Object {
+      return null;
     }
   }
 
@@ -235,6 +250,10 @@ class _HomeScreenState extends State<HomeScreen> {
                             title: Text(info.names.join(', ')),
                             subtitle: Text(
                               [
+                                if (_rulesOf(info) case final rules?)
+                                  info.isGuided
+                                      ? l.guidedGame(l.rulesName(rules))
+                                      : l.rulesName(rules),
                                 info.isOver ? l.finished : l.turnN(info.turn),
                                 MaterialLocalizations.of(context)
                                     .formatShortDate(info.savedAt),
@@ -263,6 +282,11 @@ class _HomeScreenState extends State<HomeScreen> {
                               label: Text(l.guidedGames),
                               onPressed: _guidedGame,
                             ),
+                          TextButton.icon(
+                            icon: const Icon(Icons.settings),
+                            label: Text(l.settings),
+                            onPressed: () => SettingsSheet.open(context),
+                          ),
                           TextButton.icon(
                             icon: const Icon(Icons.save_alt),
                             label: Text(l.backUp),

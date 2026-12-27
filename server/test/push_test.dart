@@ -18,7 +18,7 @@ void main() {
     final server = await EmpireServer.start(
       ServerConfig(
         port: 0,
-        database: '${folder.path}/empire.db',
+        database: '${folder.path}/fogfront.db',
         localPush: localPush,
       ),
     );
@@ -174,7 +174,7 @@ void main() {
   });
 
   test('databases of older versions are brought up to date', () async {
-    sqlite3.open('${folder.path}/empire.db')
+    sqlite3.open('${folder.path}/fogfront.db')
       ..execute('''
         CREATE TABLE games (id INTEGER PRIMARY KEY AUTOINCREMENT,
           status TEXT NOT NULL, code TEXT UNIQUE, request TEXT NOT NULL,

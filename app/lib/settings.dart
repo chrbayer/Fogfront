@@ -34,11 +34,36 @@ enum Setting {
   String get _key => 'settings.$name';
 }
 
+/// How loud something is, on this device.
+enum Volume {
+  effects,
+  music,
+  ambience;
+
+  /// Quieter than this, the switch is meant for.
+  static const min = 0.1;
+  String get _key => 'volume.$name';
+}
+
 class Settings extends ChangeNotifier {
   TextStorage? _storage;
   final Map<Setting, bool> _values = {};
+  final Map<Volume, double> _volumes = {};
 
   bool operator [](Setting s) => _values[s] ?? s.initially;
+
+  /// Where the slider stands, up to 1.
+  double volume(Volume v) => _volumes[v] ?? 1;
+
+  /// What the sound is multiplied with. Ears judge in ratios, so half way
+  /// down is much less than half.
+  double gain(Volume v) => volume(v) * volume(v);
+
+  void setVolume(Volume v, double value) {
+    _volumes[v] = value;
+    notifyListeners();
+    unawaited(_storage?.write(v._key, '$value').catchError((_) {}));
+  }
 
   Future<void> start(TextStorage storage) async {
     _storage = storage;
@@ -46,6 +71,10 @@ class Settings extends ChangeNotifier {
       for (final s in Setting.values) {
         final text = await storage.read(s._key);
         if (text != null) _values[s] = text != 'off';
+      }
+      for (final v in Volume.values) {
+        final value = double.tryParse(await storage.read(v._key) ?? '');
+        if (value != null) _volumes[v] = value.clamp(Volume.min, 1);
       }
       notifyListeners();
     } on Object catch (e) {

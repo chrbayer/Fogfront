@@ -12,6 +12,7 @@ import 'package:empire_app/session/game_session.dart';
 import 'package:empire_app/session/guide.dart';
 import 'package:empire_app/session/known_lessons.dart';
 import 'package:empire_app/session/save_store.dart';
+import 'package:empire_app/session/stand_in.dart';
 import 'package:empire_core/empire_core.dart';
 import 'package:empire_core/src/engine.dart' show updateKnowledge;
 import 'package:flutter_test/flutter_test.dart';
@@ -182,6 +183,109 @@ void main() {
     },
   );
 
+  test('a computer moves until there is something new', () async {
+    final play = runStandIn;
+    runStandIn = (task) async => playForPlayer(task);
+    addTearDown(() => runStandIn = play);
+    final session = LocalSession.start(
+      id: 'test',
+      names: ['Anna', 'Computer'],
+      computers: const [null, ComputerLevel.easy],
+      state: guidedGame((seed: 100003, rules: RuleSet.expert)),
+      guide: Guide(
+        known: Lesson.values.where((l) => l != Lesson.fire && l != Lesson.dig),
+        skips: true,
+      ),
+    );
+    final controller = GameController(session, advanceDelay: Duration.zero);
+    final coach = Coach(controller, session, session.guide!);
+    await controller.startTurn();
+    expect(coach.skipsAtOnce, isTrue);
+    Future<bool> skip() => coach.skip(onTurn: (_) {}, cancelled: () => false);
+
+    expect(await skip(), isTrue);
+    expect(coach.lesson, Lesson.dig);
+    expect(coach.canSkip, isFalse);
+    expect(controller.canDigIn, isTrue);
+    coach.dismiss();
+    expect(coach.canSkip, isTrue);
+
+    // Artillery is of no use in a city, so there is a word about it first.
+    expect(await skip(), isTrue);
+    expect(coach.newUnit, UnitType.lightArtillery);
+    expect(controller.selected!.type, UnitType.lightArtillery);
+    expect(controller.waiting.map((u) => u.id), [controller.selected!.id]);
+    coach.dismiss();
+    expect(coach.newUnit, isNull);
+
+    // Survives saving.
+    final again = LocalSession.fromJson(session.toJson()).guide!;
+    expect(again.skips, isTrue);
+    expect(again.shown, contains(UnitType.lightArtillery));
+
+    expect(await skip(), isTrue);
+    expect(coach.lesson, Lesson.fire);
+    expect(session.view.canFire(controller.selected!), isTrue);
+    coach.dismiss();
+    expect(coach.canSkip, isFalse);
+    coach.dispose();
+    controller.dispose();
+  });
+
+  test('the army next to a free city is the one to go on with', () async {
+    final play = runStandIn;
+    runStandIn = (task) async => playForPlayer(task);
+    addTearDown(() => runStandIn = play);
+    for (var seed = 1; seed < 6; seed++) {
+      final session = LocalSession.start(
+        id: 'test',
+        names: ['Anna', 'Computer'],
+        computers: const [null, ComputerLevel.easy],
+        state: guidedGame((seed: seed * 1009, rules: RuleSet.standard)),
+        guide: Guide(
+          known: Lesson.values.where((l) => l != Lesson.capture),
+          skips: true,
+        ),
+      );
+      final controller = GameController(session, advanceDelay: Duration.zero);
+      final coach = Coach(controller, session, session.guide!);
+      await controller.startTurn();
+      await coach.skip(onTurn: (_) {}, cancelled: () => false);
+      expect(coach.lesson, Lesson.capture);
+      final army = controller.selected!;
+      expect(session.view.rules[army.type].capturesCities, isTrue);
+      expect(army.order, isNull);
+      expect(session.view.grid.distance(army.pos, coach.place!), lessThan(12));
+      coach.dispose();
+      controller.dispose();
+    }
+  });
+
+  test('what the computer did is not taken for learned', () async {
+    final play = runStandIn;
+    runStandIn = (task) async => playForPlayer(task);
+    addTearDown(() => runStandIn = play);
+    final session = LocalSession.start(
+      id: 'test',
+      names: ['Anna', 'Computer'],
+      computers: const [null, ComputerLevel.easy],
+      state: guidedGame((seed: 100003, rules: RuleSet.advanced)),
+      guide: Guide(
+        known: Lesson.values.where((l) => l != Lesson.airbase),
+        skips: true,
+      ),
+    );
+    final controller = GameController(session, advanceDelay: Duration.zero);
+    final coach = Coach(controller, session, session.guide!);
+    await controller.startTurn();
+    var rounds = 0;
+    await coach.skip(onTurn: (_) => rounds++, cancelled: () => rounds >= 20);
+    expect(session.guide!.done, isNot(contains(Lesson.airbase)));
+    expect(session.report, isEmpty);
+    coach.dispose();
+    controller.dispose();
+  });
+
   testWidgets('options can be added to the guided expert game', (tester) async {
     tester.view
       ..physicalSize = const Size(360, 1400)
@@ -208,6 +312,7 @@ void main() {
     await tester.tap(find.text('Experte'));
     await tester.pumpAndSettle();
     expect(choice!.rules, same(RuleSet.expertWith({RuleOption.building})));
+    expect(choice!.skips, isTrue);
   });
 
   test('one guided game builds on the other', () async {

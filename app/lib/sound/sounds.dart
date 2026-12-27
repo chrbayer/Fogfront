@@ -5,6 +5,7 @@ import 'package:empire_core/empire_core.dart';
 import 'package:flutter/foundation.dart';
 
 import '../session/save_store.dart';
+import '../settings.dart';
 
 /// Every sound of the app; the files in assets/sounds have the same names.
 enum Sound {
@@ -19,6 +20,8 @@ enum Sound {
   launch,
   nuke,
   built,
+  supply,
+  shortage,
   turn,
   sighted,
   alarm,
@@ -99,6 +102,7 @@ class Sounds extends ChangeNotifier {
       } else {
         await player.stop();
       }
+      await player.setVolume(settings.gain(Volume.effects));
       await player.resume();
     } on Object catch (e) {
       debugPrint('Sound ${sound.name} failed: $e');
@@ -218,4 +222,15 @@ bool _isMissile(UnitType type) =>
     }
   }
   return (noise, outcome);
+}
+
+/// The worst or best news of the [report], otherwise the signal to begin.
+Sound turnSound(List<GameEvent> report, int player) {
+  bool any(bool Function(GameEvent e) test) => report.any(test);
+  if (any((e) => e is CityAttacked && e.previousOwner == player)) {
+    return Sound.alarm;
+  }
+  if (any((e) => e is SuppliesLost)) return Sound.shortage;
+  if (any((e) => e is UnitBuilt || e is WorkDone)) return Sound.built;
+  return any((e) => e is SupplyUsed) ? Sound.supply : Sound.turn;
 }

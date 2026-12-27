@@ -28,6 +28,8 @@ class _CreateScreenState extends State<CreateScreen> {
 
   final _server = TextEditingController();
   final _name = TextEditingController();
+  final _nameFocus = FocusNode();
+  bool _nameMissing = false;
   final _password = TextEditingController();
   final List<Opponent> _others = List.filled(3, Opponent.human);
   final List<Efficiency> _efficiencies = List.filled(
@@ -58,6 +60,7 @@ class _CreateScreenState extends State<CreateScreen> {
   void dispose() {
     _server.dispose();
     _name.dispose();
+    _nameFocus.dispose();
     _password.dispose();
     super.dispose();
   }
@@ -67,7 +70,8 @@ class _CreateScreenState extends State<CreateScreen> {
     final server = serverAddress(_server.text);
     if (server == null) return showMessage(context, l.serverInvalid);
     final name = _name.text.trim();
-    if (name.isEmpty) return showMessage(context, l.nameMissing);
+    setState(() => _nameMissing = name.isEmpty);
+    if (_nameMissing) return askFor(_nameFocus);
     setState(() => _busy = true);
     await widget.store.remember(server, name);
     if (!mounted) return;
@@ -131,7 +135,7 @@ class _CreateScreenState extends State<CreateScreen> {
               ),
             ),
           ),
-        NameField(_name),
+        NameField(_name, focusNode: _nameFocus, isMissing: _nameMissing),
         FormHeading(l.rules),
         RulesChoice(
           _map.rules,

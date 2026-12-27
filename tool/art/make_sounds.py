@@ -197,24 +197,42 @@ def nuke():
     return fade(x, 0.002, 0.7)
 
 
+def supply():
+    # Two crates are set down.
+    own = np.random.default_rng(47)
+    def crate(low):
+        t = time(0.3)
+        f = np.fft.rfftfreq(len(t), 1 / RATE)
+        wood = np.fft.irfft(np.fft.rfft(own.standard_normal(len(t))) / (1 + (f / 1500) ** 4), len(t))
+        return fade(sweep(low * 1.6, low, 0.3, 16) + 0.5 * wood / np.abs(wood).max() * np.exp(-50 * t), 0.002, 0.05)
+    return echo(mix(0.75, (0, 0.8, crate(150)), (0.24, 1, crate(120))), 0.1, 0.2)
+
+
+def shortage():
+    # The same two notes as a question that goes down.
+    return melody(1.1, [(0, E4, 0.22, 0.9), (0.26, C4, 0.6, 1)])
+
+
 SOUNDS = {
     "tap": (0.35, lambda: fade(tone(880, 0.07, (1, 0.4), 60), 0.001, 0.01)),
-    "march": (0.5, march),
+    "march": (0.7, march),
     "drive": (0.5, drive),
     "sail": (0.45, sail),
     "fly": (0.45, fly),
     "guns": (0.7, guns),
     "cannon": (0.9, cannon),
     "explosion": (0.9, explosion),
-    "built": (0.4, built),
-    "turn": (0.55, horn),
+    "built": (0.5, built),
+    "supply": (0.6, supply),
+    "shortage": (0.4, shortage),
+    "turn": (0.35, horn),
     "sighted": (0.45, sonar),
-    "alarm": (0.5, alarm),
-    "capture": (0.7, lambda: melody(1.25, [(0, G4, 0.14, 0.8), (0.15, C5, 0.14, 0.9), (0.3, E5, 0.6, 1), (0.3, C5, 0.6, 0.5)])),
-    "victory": (0.75, lambda: melody(2.9, [
+    "alarm": (0.32, alarm),
+    "capture": (0.5, lambda: melody(1.25, [(0, G4, 0.14, 0.8), (0.15, C5, 0.14, 0.9), (0.3, E5, 0.6, 1), (0.3, C5, 0.6, 0.5)])),
+    "victory": (0.55, lambda: melody(2.9, [
         (0, G4, 0.18, 0.8), (0.2, G4, 0.18, 0.8), (0.4, C5, 0.38, 1), (0.8, E5, 0.38, 1),
         (1.2, D5, 0.18, 0.9), (1.4, E5, 0.18, 0.9), (1.6, G5, 1.0, 1), (1.6, C5, 1.0, 0.6), (1.6, E5, 1.0, 0.6)])),
-    "defeat": (0.65, lambda: melody(2.7, [
+    "defeat": (0.55, lambda: melody(2.7, [
         (0, A4, 0.45, 0.8), (0.5, G4, 0.45, 0.8), (1.0, E4, 0.45, 0.8), (1.5, 220.0, 1.0, 1), (1.5, C4, 1.0, 0.6)])),
     "launch": (0.7, launch),
     "nuke": (0.95, nuke),

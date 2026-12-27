@@ -7,14 +7,14 @@ RUN apt-get update \
  && rm -rf /var/lib/apt/lists/*
 
 # Never root. The folder for /data on the host has to belong to 10001:10001.
-RUN useradd --system --uid 10001 --home-dir /data --shell /usr/sbin/nologin empire \
+RUN useradd --system --uid 10001 --home-dir /data --shell /usr/sbin/nologin fogfront \
  && install -d -o 10001 -g 10001 /data
 
 # Owned by root, so the server cannot change its own files.
 COPY server /app
 COPY web /app/web
 
-ENV EMPIRE_PORT=8080 EMPIRE_DATA=/data EMPIRE_WEB=/app/web
+ENV FOGFRONT_PORT=8080 FOGFRONT_DATA=/data FOGFRONT_WEB=/app/web
 VOLUME /data
 EXPOSE 8080
 USER 10001:10001

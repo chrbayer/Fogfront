@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 
 import 'computers.dart';
 import 'guide.dart';
+import 'stand_in.dart';
 
 /// A running game as the interface sees it, no matter where it is played.
 ///
@@ -215,6 +216,36 @@ class LocalSession extends GameSession {
         }
         return null;
     }
+  }
+
+  /// Has a computer play one round for the only human. What happened in it is
+  /// not told. Returns false if the player is needed: the game is over, or the
+  /// opponent wants to give up.
+  Future<bool> standIn(List<UnitType> wishes) async {
+    if (_busy || _locked || isOver || !isSolo) return false;
+    _busy = true;
+    try {
+      final result = await runStandIn((
+        state: _state,
+        levels: computers,
+        wishes: wishes,
+      ));
+      if (_disposed) return false;
+      _state = result;
+    } finally {
+      _busy = false;
+    }
+    if (surrenderOffer(_state, [for (final c in computers) c != null])
+        case final offer?) {
+      _state = offer.state;
+    }
+    _pending[_viewer].clear();
+    _view = null;
+    if (!isOver) _beginTurn();
+    _report = const [];
+    _view = null;
+    notifyListeners();
+    return !isOver && view.surrenderOffers.isEmpty;
   }
 
   /// Rounds after which even computers will hardly come to a decision.

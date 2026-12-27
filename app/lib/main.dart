@@ -31,6 +31,14 @@ void main() {
       'Oswald',
     ], await rootBundle.loadString('assets/fonts/OFL.txt'));
   });
+  LicenseRegistry.addLicense(() async* {
+    yield const LicenseEntryWithLineBreaks(
+      ['Fogfront: music and sounds'],
+      'The title music was generated with Stable Audio 3 Medium by '
+      'Stability AI.\n\nAll other sounds, the pictures and the icon are '
+      'computed by programs that belong to the source code.',
+    );
+  });
   final alerts = TurnAlerts.forThisDevice();
   final online = OnlineStore(storage, alerts: alerts);
   final navigator = GlobalKey<NavigatorState>();

@@ -2066,9 +2066,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Helicopters stay in the air for 8 turns and carry one army or light artillery. They cannot cross peaks. On plains and desert they land by themselves: there they use no fuel, and their load gets on and off as usual. They only refuel in cities, air bases and on carriers.';
 
   @override
-  String get manualDepths => 'Deep water and submarines';
-
-  @override
   String get manualDepthsText =>
       'More than 2 fields away from land the sea is deep. The map shows it darker.\n\nSubmarines leave the city on the surface: fast, but everybody can see them. “Dive” turns them into the hunters under water you know. In deep water they can go deeper still. Nobody sees them there and aircraft cannot reach them, but they attack with half their strength only.\n\nEvery level takes the whole turn: the submarine must not have moved before.';
 
@@ -2197,18 +2194,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get groundEngineers => 'Only engineers get through.';
 
   @override
-  String get manualBuilding => 'Roads and mines';
-
-  @override
   String get manualRoadsText =>
       'Engineers build roads: 2 turns on plains, 3 in forests and hills, up to 12 on peaks. “Road to …” goes on field by field. Sea Bees also build in shallow water.\n\nOn a road every field costs just one move, and tanks and trucks get through swamps and mountains on it. Into such ground, though, the road only leads if it is connected, and only along it can one get out again.\n\nRoads belong to nobody, your opponent may use them as well. Land units can destroy the road under them, and artillery fire at an empty field sometimes hits it, too.';
 
   @override
   String get manualMinesText =>
       'A mine is only seen by those who laid it, who ran into it before or who have engineers next to it. It hits anybody who moves onto the field, your own units as well, and fights like an army. After two fights it is used up. Aircraft, submarines deep down and engineers do not set it off. Units with a destination go around mines they know of.';
-
-  @override
-  String get manualForts => 'Ports and forts';
 
   @override
   String get manualFortsText =>
@@ -2659,4 +2650,69 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get manualScrapText =>
       'If you disband a unit in a city, scrap is left, the more the longer it takes to build. 6 scrap turn into one supply the next turn.';
+
+  @override
+  String get volume => 'Volume';
+
+  @override
+  String get licenses => 'Licenses';
+
+  @override
+  String get licensesHint =>
+      'Free software and sounds that are part of this app';
+
+  @override
+  String get domainLand => 'On land';
+
+  @override
+  String get domainAir => 'In the air';
+
+  @override
+  String get domainSea => 'At sea';
+
+  @override
+  String get domainOrbit => 'In space';
+
+  @override
+  String guidedGame(String rules) {
+    return 'Guided: $rules';
+  }
+
+  @override
+  String get guidedSkips => 'The computer plays in between';
+
+  @override
+  String get guidedSkipsHint =>
+      'From “Original” on: you take over as soon as there is something new to try.';
+
+  @override
+  String get skipTry => 'Try it as long as you like.';
+
+  @override
+  String get skipNext => 'To the next topic';
+
+  @override
+  String get skipping => 'The computer goes on for you …';
+
+  @override
+  String get skipStop => 'Play on myself';
+
+  @override
+  String skipped(int from, int to) {
+    return 'The computer played turns $from to $to for you. Units without a task stand guard.';
+  }
+
+  @override
+  String get skipNothing =>
+      'Nothing new so far. It is your turn, or you let the computer go on.';
+
+  @override
+  String newUnit(String unit, String guide) {
+    return 'New: $unit. $guide';
+  }
+
+  @override
+  String skippedOne(int turn) {
+    return 'The computer played turn $turn for you. Units without a task stand guard.';
+  }
 }

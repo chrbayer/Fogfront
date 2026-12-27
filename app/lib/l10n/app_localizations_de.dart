@@ -2072,9 +2072,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Hubschrauber fliegen 8 Züge weit und tragen eine Armee oder eine leichte Artillerie. Über Gipfel kommen sie nicht. Auf Ebene und Wüste landen sie von selbst: Dort verbrauchen sie keinen Treibstoff, und ihre Ladung steigt ganz normal ein und aus. Vollgetankt wird nur in Städten, Fliegerhorsten und auf Trägern.';
 
   @override
-  String get manualDepths => 'Tiefsee und U-Boote';
-
-  @override
   String get manualDepthsText =>
       'Mehr als 2 Felder vom Land entfernt ist das Meer tief. Die Karte zeigt es dunkler.\n\nU-Boote verlassen die Stadt aufgetaucht: schnell, aber für alle zu sehen. „Tauchen“ macht sie zu den bekannten Jägern unter Wasser. In der Tiefsee können sie noch tiefer. Dort sieht sie niemand, und Flugzeuge erreichen sie nicht, aber sie greifen nur mit halber Stärke an.\n\nJede Stufe kostet den ganzen Zug: Das U-Boot darf vorher nicht gefahren sein.';
 
@@ -2204,18 +2201,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get groundEngineers => 'Nur Pioniere kommen hier durch.';
 
   @override
-  String get manualBuilding => 'Straßen und Minen';
-
-  @override
   String get manualRoadsText =>
       'Pioniere bauen Straßen: 2 Züge auf Ebenen, 3 in Wald und Hügeln, bis zu 12 auf Gipfeln. „Straße bis …“ baut Feld für Feld weiter. Seepioniere bauen auch im flachen Wasser.\n\nAuf einer Straße kostet jedes Feld nur eine Bewegung, und Panzer und Lastwagen kommen damit durch Sumpf und Gebirge. In solches Gelände führt die Straße aber nur, wenn sie zusammenhängt, und nur auf ihr geht es wieder hinaus.\n\nStraßen gehören niemandem, auch der Gegner darf sie benutzen. Landeinheiten können die Straße unter sich zerstören, und Artilleriefeuer auf ein leeres Feld trifft sie manchmal auch.';
 
   @override
   String get manualMinesText =>
       'Eine Mine sieht nur, wer sie gelegt hat, wer schon hineingelaufen ist und wer Pioniere daneben hat. Sie trifft jeden, der auf das Feld zieht, auch die eigenen Einheiten, und kämpft wie eine Armee. Nach zwei Kämpfen ist sie verbraucht. Flugzeuge, U-Boote in der Tiefe und Pioniere lösen sie nicht aus. Einheiten mit einem Ziel gehen um bekannte Minen herum.';
-
-  @override
-  String get manualForts => 'Häfen und Forts';
 
   @override
   String get manualFortsText =>
@@ -2659,4 +2650,69 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get manualScrapText =>
       'Löst du eine Einheit in einer Stadt auf, bleibt Schrott übrig, umso mehr, je länger ihr Bau dauert. Aus 6 Schrott wird im nächsten Zug ein Nachschub.';
+
+  @override
+  String get volume => 'Lautstärke';
+
+  @override
+  String get licenses => 'Lizenzen';
+
+  @override
+  String get licensesHint =>
+      'Freie Software und Klänge, die in der App stecken';
+
+  @override
+  String get domainLand => 'An Land';
+
+  @override
+  String get domainAir => 'In der Luft';
+
+  @override
+  String get domainSea => 'Auf See';
+
+  @override
+  String get domainOrbit => 'Im All';
+
+  @override
+  String guidedGame(String rules) {
+    return 'Geführt: $rules';
+  }
+
+  @override
+  String get guidedSkips => 'Dazwischen spielt der Computer';
+
+  @override
+  String get guidedSkipsHint =>
+      'Ab „Original“: Du übernimmst, sobald es etwas Neues auszuprobieren gibt.';
+
+  @override
+  String get skipTry => 'Probiere es aus, so lange du magst.';
+
+  @override
+  String get skipNext => 'Zum nächsten Thema';
+
+  @override
+  String get skipping => 'Der Computer spielt für dich weiter …';
+
+  @override
+  String get skipStop => 'Selbst weiterspielen';
+
+  @override
+  String skipped(int from, int to) {
+    return 'Der Computer hat Zug $from bis $to für dich gespielt. Einheiten ohne Aufgabe halten Wache.';
+  }
+
+  @override
+  String get skipNothing =>
+      'Bisher gab es nichts Neues. Du bist dran, oder du lässt den Computer noch weiterspielen.';
+
+  @override
+  String newUnit(String unit, String guide) {
+    return 'Neu bei dir: $unit. $guide';
+  }
+
+  @override
+  String skippedOne(int turn) {
+    return 'Der Computer hat Zug $turn für dich gespielt. Einheiten ohne Aufgabe halten Wache.';
+  }
 }

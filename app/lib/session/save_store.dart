@@ -6,14 +6,24 @@ import 'game_session.dart';
 
 /// What the list of saved games shows.
 class SaveInfo {
-  const SaveInfo(this.id, this.names, this.turn, this.savedAt, this.isOver);
+  const SaveInfo(
+    this.id,
+    this.names,
+    this.turn,
+    this.savedAt,
+    this.isOver, {
+    this.rules,
+    this.isGuided = false,
+  });
 
   SaveInfo.fromJson(Map<String, dynamic> j)
     : id = j['id'] as String,
       names = (j['names'] as List).cast<String>(),
       turn = j['turn'] as int,
       savedAt = DateTime.fromMillisecondsSinceEpoch(j['savedAt'] as int),
-      isOver = j['over'] as bool;
+      isOver = j['over'] as bool,
+      rules = j['rules'] as String?,
+      isGuided = j['guided'] as bool? ?? false;
 
   final String id;
   final List<String> names;
@@ -21,12 +31,18 @@ class SaveInfo {
   final DateTime savedAt;
   final bool isOver;
 
+  /// The id of the rule set. Missing until an old game is saved again.
+  final String? rules;
+  final bool isGuided;
+
   Map<String, dynamic> toJson() => {
     'id': id,
     'names': names,
     'turn': turn,
     'savedAt': savedAt.millisecondsSinceEpoch,
     'over': isOver,
+    'rules': ?rules,
+    if (isGuided) 'guided': true,
   };
 }
 
@@ -95,6 +111,8 @@ class SaveStore {
       session.turn,
       DateTime.now(),
       session.isOver,
+      rules: session.view.rules.id,
+      isGuided: session.guide != null,
     );
     final done = _last.then((_) async {
       await _storage.write('game.${session.id}', game);

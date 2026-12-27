@@ -1361,7 +1361,6 @@
   "manualTruck": "A truck takes two armies or one heavier unit along. When it leaves the city, units without an order get on by themselves. In the open, move them onto its field. That way even heavy artillery gets around. “Unload” lets them get off one by one.",
   "manualLift": "Air transports load in cities and air bases only. In the air they drop units onto a free field next to them. Whoever was dropped has to wait for the next turn, and cannot land on enemies or foreign cities.",
   "manualHelicopter": "Helicopters stay in the air for 8 turns and carry one army or light artillery. They cannot cross peaks. On plains and desert they land by themselves: there they use no fuel, and their load gets on and off as usual. They only refuel in cities, air bases and on carriers.",
-  "manualDepths": "Deep water and submarines",
   "manualDepthsText": "More than 2 fields away from land the sea is deep. The map shows it darker.\n\nSubmarines leave the city on the surface: fast, but everybody can see them. “Dive” turns them into the hunters under water you know. In deep water they can go deeper still. Nobody sees them there and aircraft cannot reach them, but they attack with half their strength only.\n\nEvery level takes the whole turn: the submarine must not have moved before.",
   "manualBoats": "Patrol boats also go up rivers and through swamps and take one army along. In deep water they are slow and easier to hit.",
   "manualFarSight": "With these rules cities, air bases, aircraft and anti-air batteries see 2 fields far, a truck only its own field. Submarines are still only noticed right next to somebody.",
@@ -1430,10 +1429,8 @@
     }
   },
   "groundEngineers": "Only engineers get through.",
-  "manualBuilding": "Roads and mines",
   "manualRoadsText": "Engineers build roads: 2 turns on plains, 3 in forests and hills, up to 12 on peaks. “Road to …” goes on field by field. Sea Bees also build in shallow water.\n\nOn a road every field costs just one move, and tanks and trucks get through swamps and mountains on it. Into such ground, though, the road only leads if it is connected, and only along it can one get out again.\n\nRoads belong to nobody, your opponent may use them as well. Land units can destroy the road under them, and artillery fire at an empty field sometimes hits it, too.",
   "manualMinesText": "A mine is only seen by those who laid it, who ran into it before or who have engineers next to it. It hits anybody who moves onto the field, your own units as well, and fights like an army. After two fights it is used up. Aircraft, submarines deep down and engineers do not set it off. Units with a destination go around mines they know of.",
-  "manualForts": "Ports and forts",
   "manualFortsText": "Engineers also build air bases (9 turns), ports and forts (12 turns each). Work goes on every turn as long as the engineer stays, who is then inside the new building.\n\nA port takes in ships and land units and repairs ships. It can be on land or in shallow water, but not on hills and mountains. Several ports side by side connect two seas.\n\nA fort protects land units: an attacker first has to beat everybody inside. Without a garrison it falls easily.",
   "unitsWorking": "Building",
   "optionAirborne": "Airborne",
@@ -1685,5 +1682,57 @@
   "manualEconomyText": "Some fields have resources, also in shallow water. You see them as soon as the field is explored. There is at least one near every starting city.\n\nEngineers and Sea Bees build an oil field there in 12 turns.",
   "manualOilText": "An oil field works by itself. If you have more units than your cities can support, it supports 4 of them. Otherwise it pumps supplies, the first after 12 turns, then every 10, and sends them to the nearest city. Tap it to choose another one.\n\nIt counts as a unit itself and defends itself poorly. Enemies can destroy it, but not take it over.",
   "manualSupplyText": "Supplies are in store in a city and used at the beginning of your turn. If you have too many units, each supports 4 of them for one turn, whatever city it is in. What is left saves the city one turn of building each.\n\nYou can change that in the city window: “Save” keeps them for later, “Send on” takes everything to another city. They travel 4 fields per turn. If the destination falls, they are lost.\n\nCities can also make supplies themselves. That pays off when a quiet city is to work for one at the front.",
-  "manualScrapText": "If you disband a unit in a city, scrap is left, the more the longer it takes to build. 6 scrap turn into one supply the next turn."
+  "manualScrapText": "If you disband a unit in a city, scrap is left, the more the longer it takes to build. 6 scrap turn into one supply the next turn.",
+  "volume": "Volume",
+  "licenses": "Licenses",
+  "licensesHint": "Free software and sounds that are part of this app",
+  "domainLand": "On land",
+  "domainAir": "In the air",
+  "domainSea": "At sea",
+  "domainOrbit": "In space",
+  "guidedGame": "Guided: {rules}",
+  "@guidedGame": {
+    "placeholders": {
+      "rules": {
+        "type": "String"
+      }
+    }
+  },
+  "guidedSkips": "The computer plays in between",
+  "guidedSkipsHint": "From “Original” on: you take over as soon as there is something new to try.",
+  "skipTry": "Try it as long as you like.",
+  "skipNext": "To the next topic",
+  "skipping": "The computer goes on for you …",
+  "skipStop": "Play on myself",
+  "skipped": "The computer played turns {from} to {to} for you. Units without a task stand guard.",
+  "@skipped": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  },
+  "skipNothing": "Nothing new so far. It is your turn, or you let the computer go on.",
+  "newUnit": "New: {unit}. {guide}",
+  "@newUnit": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      },
+      "guide": {
+        "type": "String"
+      }
+    }
+  },
+  "skippedOne": "The computer played turn {turn} for you. Units without a task stand guard.",
+  "@skippedOne": {
+    "placeholders": {
+      "turn": {
+        "type": "int"
+      }
+    }
+  }
 }

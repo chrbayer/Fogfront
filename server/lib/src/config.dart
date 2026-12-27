@@ -2,7 +2,7 @@
 class ServerConfig {
   const ServerConfig({
     this.port = 8080,
-    this.database = 'empire.db',
+    this.database = 'fogfront.db',
     this.web,
     this.password = '',
     this.maxGames = 200,
@@ -15,7 +15,7 @@ class ServerConfig {
 
   /// Throws a [FormatException] for values that make no sense.
   factory ServerConfig.fromEnvironment(Map<String, String> env) {
-    String? text(String name) => switch (env['EMPIRE_$name']) {
+    String? text(String name) => switch (env['FOGFRONT_$name']) {
       null || '' => null,
       final value => value,
     };
@@ -24,7 +24,7 @@ class ServerConfig {
       if (value == null) return fallback;
       return switch (int.tryParse(value)) {
         final n? when n >= 0 => n,
-        _ => throw FormatException('EMPIRE_$name must be a number: $value'),
+        _ => throw FormatException('FOGFRONT_$name must be a number: $value'),
       };
     }
 
@@ -32,19 +32,19 @@ class ServerConfig {
       null || 'false' || '0' => false,
       'true' || '1' => true,
       final other => throw FormatException(
-        'EMPIRE_$name must be true or false: $other',
+        'FOGFRONT_$name must be true or false: $other',
       ),
     };
 
     final certificate = text('TLS_CERT'), key = text('TLS_KEY');
     if ((certificate == null) != (key == null)) {
       throw const FormatException(
-        'EMPIRE_TLS_CERT and EMPIRE_TLS_KEY belong together',
+        'FOGFRONT_TLS_CERT and FOGFRONT_TLS_KEY belong together',
       );
     }
     return ServerConfig(
       port: number('PORT', 8080),
-      database: '${text('DATA') ?? '.'}/empire.db',
+      database: '${text('DATA') ?? '.'}/fogfront.db',
       web: text('WEB'),
       password: text('PASSWORD') ?? '',
       maxGames: number('MAX_GAMES', 200),

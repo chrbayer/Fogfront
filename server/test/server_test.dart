@@ -83,7 +83,7 @@ void main() {
     final server = await EmpireServer.start(
       ServerConfig(
         port: port,
-        database: '${folder.path}/empire.db',
+        database: '${folder.path}/fogfront.db',
         password: password,
         maxGames: maxGames,
         web: web,
@@ -403,7 +403,7 @@ void main() {
     await anna.untilMyTurn();
     final port = server.port;
     await server.stop();
-    final db = sqlite3.open('${folder.path}/empire.db')
+    final db = sqlite3.open('${folder.path}/fogfront.db')
       ..execute('DROP TABLE frames')
       ..execute('ALTER TABLE games DROP COLUMN said')
       ..execute('PRAGMA user_version = 2');
@@ -456,7 +456,7 @@ void main() {
       await server.stop();
 
       // Everything but one city belongs to Anna.
-      final db = sqlite3.open('${folder.path}/empire.db');
+      final db = sqlite3.open('${folder.path}/fogfront.db');
       final row = db.select('SELECT * FROM games ORDER BY id DESC').first;
       final state = jsonDecode(row['state'] as String) as Map<String, dynamic>;
       for (final c in (state['cities'] as List).cast<Map<String, dynamic>>()) {
@@ -497,7 +497,7 @@ void main() {
   group('time', () {
     Future<void> expire(EmpireServer server) async {
       // The limit is at least ten seconds; tests move the clock instead.
-      final db = sqlite3.open('${folder.path}/empire.db');
+      final db = sqlite3.open('${folder.path}/fogfront.db');
       db.execute('UPDATE games SET deadline = 1 WHERE deadline IS NOT NULL');
       db.close();
     }
@@ -696,8 +696,8 @@ void main() {
 
     expect(await status('/'), 200);
     expect(await status('/api/health'), 200);
-    expect(await status('/../empire.db'), isNot(200));
-    expect(await status('/%2e%2e/empire.db'), isNot(200));
-    expect(await status('/..%2fempire.db'), isNot(200));
+    expect(await status('/../fogfront.db'), isNot(200));
+    expect(await status('/%2e%2e/fogfront.db'), isNot(200));
+    expect(await status('/..%2ffogfront.db'), isNot(200));
   });
 }
