@@ -12,7 +12,8 @@ import 'session/known_lessons.dart';
 ///
 /// What the player already does without help is never explained.
 class Coach extends ChangeNotifier {
-  Coach(this._controller, this._session, this._guide) {
+  Coach(this._controller, this._session, this._guide)
+    : _before = {..._guide.done} {
     _controller.addListener(_update);
     _events = _session.events.listen(_learnFrom);
     _update();
@@ -21,6 +22,10 @@ class Coach extends ChangeNotifier {
   final GameController _controller;
   final LocalSession _session;
   final Guide _guide;
+
+  /// What was done before in this game, maybe long ago. The player may have
+  /// chosen to be told again since.
+  final Set<Lesson> _before;
   late final StreamSubscription<List<GameEvent>> _events;
 
   /// The hint to show, if any.
@@ -43,9 +48,11 @@ class Coach extends ChangeNotifier {
   /// The player has read the hint.
   void dismiss() {
     if (lesson case final l?) _guide.done.add(l);
-    knownLessons.addAll(_guide.done);
+    _remember();
     _session.guideChanged();
   }
+
+  void _remember() => knownLessons.addAll(_guide.done.difference(_before));
 
   void toggle() {
     _guide.on = !_guide.on;
@@ -93,7 +100,7 @@ class Coach extends ChangeNotifier {
       _guide.done.addAll(
         Lesson.values.where((l) => !_guide.done.contains(l) && _known(l)),
       );
-      knownLessons.addAll(_guide.done);
+      _remember();
       if (_guide.on && _controller.mode == TapMode.normal) {
         for (final l in Lesson.values) {
           if (_guide.done.contains(l)) continue;

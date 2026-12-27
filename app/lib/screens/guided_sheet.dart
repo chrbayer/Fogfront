@@ -26,8 +26,9 @@ class GuidedSheet extends StatefulWidget {
 }
 
 class _GuidedSheetState extends State<GuidedSheet> {
-  final _hasLearned = knownLessons.all.isNotEmpty;
+  bool _hasLearned = knownLessons.all.isNotEmpty;
   bool _onlyNew = true;
+  bool _wasReset = false;
 
   @override
   Widget build(BuildContext context) {
@@ -61,6 +62,22 @@ class _GuidedSheetState extends State<GuidedSheet> {
               subtitle: Text(l.guidedOnlyNewHint),
               value: _onlyNew,
               onChanged: (on) => setState(() => _onlyNew = on),
+            ),
+          if (_hasLearned)
+            ListTile(
+              leading: const Icon(Icons.restart_alt),
+              title: Text(l.guidedReset),
+              subtitle: Text(l.guidedResetHint),
+              onTap: () => setState(() {
+                knownLessons.clear();
+                _hasLearned = false;
+                _wasReset = true;
+              }),
+            ),
+          if (_wasReset)
+            ListTile(
+              leading: const Icon(Icons.check),
+              title: Text(l.guidedResetDone),
             ),
         ],
       ),

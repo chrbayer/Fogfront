@@ -1800,4 +1800,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get manualAirBases => 'Bombers and air bases';
+
+  @override
+  String get guidedReset => 'Start over';
+
+  @override
+  String get guidedResetHint =>
+      'Forgets what you already know. All hints appear again.';
+
+  @override
+  String get guidedResetDone => 'Reset. All hints appear again.';
 }

@@ -1804,4 +1804,15 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get manualAirBases => 'Bomber und Fliegerhorste';
+
+  @override
+  String get guidedReset => 'Von vorn beginnen';
+
+  @override
+  String get guidedResetHint =>
+      'Vergisst, was du schon kennst. Alle Hinweise erscheinen wieder.';
+
+  @override
+  String get guidedResetDone =>
+      'Zurückgesetzt. Alle Hinweise erscheinen wieder.';
 }

@@ -471,5 +471,8 @@
   "lessonQuality": "Diese Stadt arbeitet nicht mit voller Kraft, deshalb dauert dort alles länger. Mit „Ruhen“ erholt sie sich um 1 % pro Zug, baut solange aber nichts.",
   "lessonCrowd": "Du hast mehr Einheiten, als deine Städte versorgen können. Neue dauern jetzt länger. Erobere Städte, statt noch mehr Einheiten zu sammeln. Den Stand zeigt die Städteliste.",
   "manualCityWork": "Effizienz der Städte",
-  "manualAirBases": "Bomber und Fliegerhorste"
+  "manualAirBases": "Bomber und Fliegerhorste",
+  "guidedReset": "Von vorn beginnen",
+  "guidedResetHint": "Vergisst, was du schon kennst. Alle Hinweise erscheinen wieder.",
+  "guidedResetDone": "Zurückgesetzt. Alle Hinweise erscheinen wieder."
 }

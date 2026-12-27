@@ -6,6 +6,7 @@ import 'package:empire_app/map/camera.dart';
 import 'package:empire_app/map/map_view.dart';
 import 'package:empire_app/online/online_store.dart';
 import 'package:empire_app/screens/lesson_card.dart';
+import 'package:empire_app/screens/guided_sheet.dart';
 import 'package:empire_app/session/game_session.dart';
 import 'package:empire_app/session/guide.dart';
 import 'package:empire_app/session/known_lessons.dart';
@@ -257,6 +258,66 @@ void main() {
       ]),
     );
     expect(told, isNot(contains(Lesson.graduate)));
+    coach.dispose();
+    controller.dispose();
+  });
+
+  testWidgets('what was learned can be forgotten again', (tester) async {
+    tester.view
+      ..physicalSize = const Size(320, 640)
+      ..devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+    final storage = MemoryStorage();
+    await knownLessons.start(storage);
+    addTearDown(() => knownLessons.start(MemoryStorage()));
+    knownLessons.addAll([Lesson.move, Lesson.capture]);
+    await tester.pumpWidget(
+      EmpireApp(
+        store: SaveStore(MemoryStorage()),
+        online: OnlineStore(MemoryStorage()),
+        locale: const Locale('de'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Geführte Spiele'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Geführte Spiele'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Von vorn beginnen'),
+      100,
+      scrollable: find
+          .descendant(
+            of: find.byType(GuidedSheet),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    expect(find.text('Nur Neues erklären'), findsOneWidget);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Von vorn beginnen'));
+    await tester.pumpAndSettle();
+    expect(find.text('Nur Neues erklären'), findsNothing);
+    expect(find.textContaining('Zurückgesetzt'), findsOneWidget);
+    expect(knownLessons.all, isEmpty);
+    // Also after the next start.
+    final again = KnownLessons();
+    await again.start(storage);
+    expect(again.all, isEmpty);
+    expect(tester.takeException(), isNull);
+  });
+
+  test('going on with an old game does not undo starting over', () async {
+    final session = guided(guide: Guide(known: [Lesson.ship, Lesson.fog]));
+    final controller = GameController(session, advanceDelay: Duration.zero);
+    final coach = Coach(controller, session, session.guide!);
+    await controller.startTurn(newMap: true);
+    await controller.send(
+      SetProduction(session.view.ownCities.keys.first, UnitType.army),
+    );
+    expect(knownLessons.all, {Lesson.production});
     coach.dispose();
     controller.dispose();
   });

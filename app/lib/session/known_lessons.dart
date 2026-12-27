@@ -17,8 +17,12 @@ class KnownLessons {
 
   Set<Lesson> get all => {..._known};
 
-  @visibleForTesting
-  void clear() => _known.clear();
+  /// Forgets everything, so that all hints are shown again.
+  void clear() {
+    if (_known.isEmpty) return;
+    _known.clear();
+    _save();
+  }
 
   Future<void> start(TextStorage storage) async {
     _storage = storage;
@@ -33,7 +37,10 @@ class KnownLessons {
   void addAll(Iterable<Lesson> lessons) {
     final before = _known.length;
     _known.addAll(lessons);
-    if (_known.length == before) return;
+    if (_known.length != before) _save();
+  }
+
+  void _save() {
     final text = _known.map((l) => l.name).join(' ');
     unawaited(_storage?.write(_key, text).catchError((_) {}));
   }

@@ -1178,5 +1178,8 @@
   "lessonQuality": "This city does not work at full strength, so everything takes longer there. With “Rest” it recovers by 1% per turn, but builds nothing meanwhile.",
   "lessonCrowd": "You have more units than your cities can support. New ones take longer now. Capture cities instead of gathering even more units. The list of cities shows where you stand.",
   "manualCityWork": "Efficiency of cities",
-  "manualAirBases": "Bombers and air bases"
+  "manualAirBases": "Bombers and air bases",
+  "guidedReset": "Start over",
+  "guidedResetHint": "Forgets what you already know. All hints appear again.",
+  "guidedResetDone": "Reset. All hints appear again."
 }

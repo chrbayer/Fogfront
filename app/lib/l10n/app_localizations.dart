@@ -2926,6 +2926,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Bombers and air bases'**
   String get manualAirBases;
+
+  /// No description provided for @guidedReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Start over'**
+  String get guidedReset;
+
+  /// No description provided for @guidedResetHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgets what you already know. All hints appear again.'**
+  String get guidedResetHint;
+
+  /// No description provided for @guidedResetDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset. All hints appear again.'**
+  String get guidedResetDone;
 }
 
 class _AppLocalizationsDelegate
