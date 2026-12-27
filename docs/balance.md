@@ -160,3 +160,16 @@ Version 0.32.0, *Schwer* gegen dieselbe KI ohne Pioniere, 44 x 32 mit 35 % Land.
 | je 2 Städte, ohne Straßen | 48 % ± 2,1 | 200 |
 
 Im Schnitt entstehen nur 0,3 bis 0,4 Pioniere je Partie. Geschenkte Pioniere für 150 Züge Bauzeit bringen 46 % ± 5 (80 Partien, viele offen). Stärker wird die KI also nicht, sie nutzt nur, was es gibt. Häfen, Forts und Seepioniere baut sie nicht.
+
+# Balance von *Experte*, Häfen, Forts und U-Boote
+
+Version 0.33.1. *Schwer* baut jetzt jedes zweite Kriegsschiff als U-Boot (vorher jedes vierte), bis zu 2 Forts und je 12 Städte einen Hafen. Gegen dieselbe KI in der Fassung von 0.33.0, frische Karten:
+
+| Karte | Siege | Partien |
+|---|---:|---:|
+| 44 x 32, 35 % Land | 48,6 % ± 1,6 | 360 |
+| 40 x 28, 50 % Land | 51,1 % ± 1,5 | 180 |
+| nur Forts, 40 x 28, 50 % Land | 51,4 % ± 1,4 | 180 |
+| 44 x 32, 25 % Land (Forts noch ohne Besatzung) | 47,5 % ± 3,0 | 180 |
+
+Mehr davon schadet: Häfen schon ab 8 Städten und U-Boote im strengen Wechsel mit Kreuzern 45 % ± 2,6. Je Partie entstehen im Schnitt 0,3 bis 0,8 U-Boote, 0,1 bis 0,2 Forts und auf Karten mit viel Meer 0,1 Häfen. Dass geschenkte U-Boote 73 % brachten, heißt also nicht, dass sich ihr Bau anstelle von Kreuzern lohnt.

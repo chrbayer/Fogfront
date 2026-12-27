@@ -47,6 +47,8 @@ class Strategy {
     this.citiesPerEngineer = 0,
     this.mines = true,
     this.roads = false,
+    this.forts = 0,
+    this.citiesPerPort = 0,
   });
 
   /// Lets units idle now and then.
@@ -157,6 +159,13 @@ class Strategy {
   /// Whether they build roads through difficult land to such cities.
   final bool roads;
 
+  /// Up to how many forts engineers build in front of cities.
+  final int forts;
+
+  /// How many cities it takes for one port each that Sea Bees build close to
+  /// the enemy, 0 for none.
+  final int citiesPerPort;
+
   static const easy = Strategy(hesitates: true, warships: false);
   static const normal = Strategy(tankShare: 3, gunShare: 1);
   static const hard = Strategy(
@@ -184,8 +193,10 @@ class Strategy {
     trucks: true,
     boats: true,
     citiesPerLift: 12,
-    divers: 4,
+    divers: 2,
     citiesPerEngineer: 6,
     roads: true,
+    forts: 2,
+    citiesPerPort: 12,
   );
 }

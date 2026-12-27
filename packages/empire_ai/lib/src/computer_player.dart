@@ -73,6 +73,7 @@ class ComputerPlayer {
         in <(bool Function(Unit), Command? Function(Unit))>[
           ((u) => _w.isTroop(u.type) && u.host == null, _army),
           ((u) => u.type == UnitType.engineer, _engineer),
+          ((u) => u.type == UnitType.seaBee, _seaBee),
           ((u) => u.type == UnitType.truck, _truck),
           ((u) => _isGun(u.type), _gun),
           ((u) => _isFerry(u.type), _transport),
@@ -174,7 +175,9 @@ class ComputerPlayer {
       t == UnitType.deepSub;
 
   bool _isWarship(UnitType t) =>
-      _rules[t].domain == Domain.sea && _rules[t].hosts.isEmpty;
+      _rules[t].domain == Domain.sea &&
+      _rules[t].hosts.isEmpty &&
+      !_rules[t].engineers;
 
   bool _isGun(UnitType t) =>
       _rules[t].domain == Domain.land && _rules[t].fireRange > 0;
@@ -284,6 +287,14 @@ class ComputerPlayer {
     if (coastal) {
       final wanted = _min(1 + _idle.length ~/ 6, 1 + cities ~/ 2);
       if (transports < wanted) return UnitType.transport;
+      if (_s.citiesPerPort > 0 &&
+          _rules.has(UnitType.seaBee) &&
+          count((t) => t == UnitType.seaBee) == 0 &&
+          _own(UnitType.port).length < cities ~/ _s.citiesPerPort &&
+          count(_isWarship) > 0 &&
+          _portSite(city.pos) != null) {
+        return UnitType.seaBee;
+      }
       if (_rules.has(UnitType.carrier) &&
           _s.citiesPerCarrier > 0 &&
           carriers < cities ~/ _s.citiesPerCarrier &&
@@ -502,7 +513,12 @@ class ComputerPlayer {
     final strike = _strike(u);
     if (strike != null) return strike;
     if (_wantsAirBase(u)) return BuildAirbase(u.id);
-    if (_idle.contains(u.id)) return _embark(u);
+    if (_idle.contains(u.id)) return _garrison(u) ?? _embark(u);
+    final land = _w.landAt(u.pos)!;
+    // Enough others are left to attack.
+    if (land.armies.length > land.perCity) {
+      if (_garrison(u, 4) case final step?) return step;
+    }
 
     final reach = _w.distances([
       u.pos,
@@ -551,8 +567,10 @@ class ComputerPlayer {
     }
     final goal = target;
     if (goal == null) {
+      if (_garrison(u) case final step?) return step;
       return _s.digsIn &&
               !u.isDugIn &&
+              u.host == null &&
               _rules.canDigIn(u.type) &&
               !_v.ownCities.containsKey(u.pos)
           ? SetOrder(u.id, const DigIn())
@@ -631,6 +649,10 @@ class ComputerPlayer {
 
   Command? _cargo(Unit u) {
     if (_v.ownCities.containsKey(u.pos)) return null;
+    if (_v.units[u.host]!.type == UnitType.fort) {
+      // Out again once the enemy is gone.
+      return _strike(u) ?? (_front(u.pos) <= 12 ? null : _army(u));
+    }
     // Nobody attacks while jumping out of an aircraft.
     if (!_isLift(_v.units[u.host]!.type)) {
       final strike = _strike(u);
@@ -728,6 +750,12 @@ class ComputerPlayer {
             : _move(u, _w.stepTo(u, (pos) => pos == target));
       }
     }
+    if (_fortSite(u, fronts) case final site?) {
+      _claims[u.id] = site;
+      return site == u.pos
+          ? SetOrder(u.id, const Construct(Work.fort))
+          : _move(u, _w.stepTo(u, (pos) => pos == site));
+    }
     if (_s.roads && _rules.has(UnitType.tank)) {
       for (final city in fronts) {
         if (_claimed(u.id, (p) => p == city) > 0) continue;
@@ -750,6 +778,137 @@ class ComputerPlayer {
         ? null
         : _move(u, _w.stepTo(u, _v.ownCities.containsKey));
   }
+
+  Iterable<Unit> _own(UnitType type) =>
+      _v.units.values.where((u) => u.type == type);
+
+  /// Where a fort would stand in the way of those who come for a city.
+  int? _fortSite(Unit u, List<int> fronts) {
+    if (_own(UnitType.fort).length >= _s.forts || u.host != null) return null;
+    final reach = _w.distances([
+      u.pos,
+    ], (pos) => _w.passable(Domain.land, pos, u.type));
+    int? site;
+    var best = 1 << 20;
+    for (final city in fronts) {
+      if (_front(city) < 4) continue;
+      for (final pos in _grid.within(city, 2)) {
+        if (_grid.distance(pos, city) != 2 || reach[pos] < 0) continue;
+        if (!_w.isWalkable(pos) || _v.knownCities.containsKey(pos)) continue;
+        if (pos != u.pos && _w.occupied.contains(pos)) continue;
+        if (_own(UnitType.fort).any((f) => _grid.distance(f.pos, pos) <= 5)) {
+          continue;
+        }
+        final cost = 4 * _front(pos) + reach[pos];
+        if (cost < best) {
+          best = cost;
+          site = pos;
+        }
+      }
+    }
+    return site;
+  }
+
+  /// Leads an army without work into an empty fort nearby.
+  Command? _garrison(Unit u, [int within = 8]) {
+    if (_s.forts == 0 || !_rules.has(UnitType.fort) || u.isDugIn) return null;
+    if (u.host != null) return null;
+    for (final fort in _own(UnitType.fort)) {
+      if (_w.landOf[fort.pos] != _w.landOf[u.pos] ||
+          _grid.distance(fort.pos, u.pos) > within ||
+          _front(fort.pos) > 12 ||
+          _claimed(u.id, (p) => p == fort.pos) > 0 ||
+          _v.units.values.any((o) => o.host == fort.id && _w.isTroop(o.type))) {
+        continue;
+      }
+      _claims[u.id] = fort.pos;
+      if (_grid.distance(fort.pos, u.pos) == 1) return MoveUnit(u.id, fort.pos);
+      return _move(
+        u,
+        _w.stepTo(
+          u,
+          (pos) =>
+              _grid.distance(pos, fort.pos) == 1 &&
+              _w.passable(Domain.land, pos, u.type) &&
+              !_w.occupied.contains(pos),
+        ),
+      );
+    }
+    return null;
+  }
+
+  /// The place at sea for a port that is closest to the enemy without being
+  /// next to them, far from all that is there already.
+  int? _portSite(int from) {
+    final reach = _w.distances([from], (p) => _w.passable(Domain.sea, p));
+    final docks = [
+      ..._v.ownCities.keys.where(_v.isCoastal),
+      for (final p in _own(UnitType.port)) p.pos,
+    ];
+    int? site;
+    var best = 1 << 20;
+    for (var pos = 0; pos < reach.length; pos++) {
+      if (reach[pos] < 0 || reach[pos] > 25) continue;
+      if (_v.terrain[pos] != Terrain.sea || _v.groundAt(pos) == Ground.deep) {
+        continue;
+      }
+      if (pos != from && _w.occupied.contains(pos)) continue;
+      if (docks.any((d) => _grid.distance(d, pos) < 7)) continue;
+      if (_nearEnemyCity(pos, 3) || !_nearEnemyCity(pos, 10)) continue;
+      final cost = reach[pos] + 6 * _dangerCount(pos, 4);
+      if (cost < best) {
+        best = cost;
+        site = pos;
+      }
+    }
+    return site;
+  }
+
+  Command? _seaBee(Unit u) {
+    if (_isBuilding(u)) return null;
+    final city = _v.ownCities.containsKey(u.pos);
+    if (_s.citiesPerPort > 0 &&
+        _own(UnitType.port).length < _v.ownCities.length ~/ _s.citiesPerPort) {
+      if (_portSite(u.pos) case final site?) {
+        return site == u.pos
+            ? SetOrder(u.id, const Construct(Work.port))
+            : _move(u, _w.stepTo(u, (pos) => pos == site));
+      }
+    }
+    // Inside the port it built it is as safe as at home.
+    return city || u.host != null
+        ? null
+        : _move(u, _w.stepTo(u, _v.ownCities.containsKey));
+  }
+
+  /// Whether ships are repaired there.
+  bool _isDock(int pos) =>
+      _v.ownCities.containsKey(pos) ||
+      _own(UnitType.port).any((p) => p.pos == pos);
+
+  /// Takes a damaged ship to the closest city or port.
+  Command? _toDock(Unit u) {
+    for (final n in _w.near[u.pos]) {
+      if (_isDock(n) && (_v.ownCities.containsKey(n) || _portTakes(n, u))) {
+        return MoveUnit(u.id, n);
+      }
+    }
+    return _move(
+      u,
+      _w.stepTo(
+        u,
+        (pos) =>
+            _v.ownCities.containsKey(pos) ||
+            _w.near[pos].any((n) => _portTakes(n, u)) &&
+                _w.passable(Domain.sea, pos) &&
+                !_w.occupied.contains(pos),
+      ),
+    );
+  }
+
+  bool _portTakes(int pos, Unit ship) =>
+      _own(UnitType.port)
+          .any((p) => p.pos == pos && _v.routes.canHost(p, ship));
 
   // ------------------------------------------------------------------- By air
 
@@ -1078,7 +1237,8 @@ class ComputerPlayer {
   /// Dives where enemies are and rises to get ahead, null to stay as it is.
   UnitType? _depth(Unit u) {
     final (:up, :down) = _rules.depthsOf(u.type);
-    if ((up ?? down) == null || _v.knownCities.containsKey(u.pos)) return null;
+    if ((up ?? down) == null || _isDock(u.pos)) return null;
+    if (_v.knownCities.containsKey(u.pos)) return null;
     if (u.fired || u.movesLeft < _rules.speed(u.type, u.hp)) return null;
     bool near(int within, [bool Function(UnitType)? wanted]) => _v.contacts.any(
       (c) =>
@@ -1107,7 +1267,7 @@ class ComputerPlayer {
     if (_depth(u) case final to?) return ChangeDepth(u.id, to);
     if (stats.deep) return null;
     final reach = _w.distances([u.pos], (p) => _w.passable(Domain.sea, p));
-    final inPort = _v.ownCities.containsKey(u.pos);
+    final inPort = _isDock(u.pos);
 
     int? prey;
     var bestWorth = 0.0;
@@ -1139,8 +1299,7 @@ class ComputerPlayer {
       return _move(u, _w.stepTo(u, (p) => p == prey));
     }
     if (u.hp < stats.hp && (inPort || u.hp * 2 <= stats.hp)) {
-      if (inPort) return null;
-      return _move(u, _w.stepTo(u, _v.ownCities.containsKey));
+      return inPort ? null : _toDock(u);
     }
     if (_s.escorts > 0) {
       if (_isEscorting(u)) return null;

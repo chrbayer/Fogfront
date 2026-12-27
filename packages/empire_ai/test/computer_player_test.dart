@@ -471,6 +471,56 @@ void main() {
     expect(roads(s), greaterThanOrEqualTo(before + 3));
   });
 
+  test('engineers build a fort in front of a city and an army moves in', () {
+    var s = drawn([
+      '##############',
+      '##############',
+      '#0#########1##',
+      '##############',
+      '##############',
+    ]);
+    final home = s.grid.at(1, 2);
+    put(s, UnitType.engineer, home);
+    Unit? fort(GameState s) =>
+        s.unitsOf(0).where((u) => u.type == UnitType.fort).firstOrNull;
+    bool manned(GameState s) =>
+        s.unitsOf(0).any((u) => u.type == UnitType.army && u.host != null);
+    s = alone(s, 80, (s) {
+      // Otherwise the enemy would be beaten much too soon.
+      s.units.removeWhere(
+        (_, u) => u.type != UnitType.engineer && u.type != UnitType.fort,
+      );
+      return fort(s) != null;
+    });
+    expect(fort(s), isNotNull);
+    expect(s.grid.distance(home, fort(s)!.pos), 2);
+    // Its garrison only comes from those who have nothing to attack.
+    final near = s.grid
+        .neighbors(fort(s)!.pos)
+        .firstWhere((p) => s.units.values.every((u) => u.pos != p));
+    for (var i = 0; i < 8; i++) {
+      put(s, UnitType.army, i == 0 ? near : home);
+    }
+    s = alone(s, s.turn + 12, manned);
+    expect(manned(s), isTrue);
+  });
+
+  test('a port close to the enemy repairs ships', () {
+    var s = drawn([
+      '0##..............###',
+      '###..............#1#',
+      '###..............###',
+      '###..............###',
+    ]);
+    final sea = s.grid.at(12, 1);
+    put(s, UnitType.port, sea);
+    final ship = put(s, UnitType.cruiser, s.grid.at(9, 1))..hp = 2;
+    s = alone(s, 20, (s) => s.units[ship.id]?.pos == sea);
+    expect(s.units[ship.id]!.host, isNotNull);
+    s = alone(s, 40, (s) => s.units[ship.id]?.hp == s.rules[ship.type].hp);
+    expect(s.units[ship.id]!.hp, s.rules[ship.type].hp);
+  });
+
   test('computers use tanks and bombers without trouble', () {
     var refused = 0, applied = 0, crashed = 0;
     final built = <UnitType>{};
