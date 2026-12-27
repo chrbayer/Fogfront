@@ -19,6 +19,7 @@ sealed class Command {
       j['unit'] as int,
       UnitType.values.byName(j['to'] as String),
     ),
+    'raze' => RazeRoad(j['unit'] as int),
     'fire' => Fire(j['unit'] as int, j['at'] as int),
     'disband' => Disband(j['unit'] as int),
     'settle' => BuildAirbase(j['unit'] as int),
@@ -96,7 +97,16 @@ class BuildAirbase extends Command {
   Map<String, dynamic> toJson() => {'cmd': 'settle', 'unit': unit};
 }
 
-/// Let a submarine dive or rise by one level.
+/// Destroy the road a unit stands on.
+class RazeRoad extends Command {
+  const RazeRoad(this.unit);
+  final int unit;
+  @override
+  Map<String, dynamic> toJson() => {'cmd': 'raze', 'unit': unit};
+}
+
+/// Let a submarine dive or rise by one level, or the crew of a tank go on as
+/// an army.
 class ChangeDepth extends Command {
   const ChangeDepth(this.unit, this.to);
   final int unit;

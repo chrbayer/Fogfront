@@ -238,6 +238,46 @@ final Map<UnitType, _Glyph> _glyphs = {
     'M5.4 16.7 H20.6 V17.4 H5.4 Z M10.4 11.8 H13 V12.6 H10.4 Z '
         'M17.4 15 H18.4 V15.8 H17.4 Z M15.4 15 H16.4 V15.8 H15.4 Z',
   ),
+  // Helmet above a crossed spade and pickaxe.
+  UnitType.engineer: _Glyph(
+    'M6.4 7.6 Q6.6 1.8 12 1.6 Q17.4 1.8 17.6 7.6 H19.6 V9.2 H4.4 V7.6 Z '
+        'M4 11.4 L5.6 10.6 L17.4 19.6 L16.4 20.8 Z '
+        'M16.8 18.2 Q21.4 18 22.4 22.6 Q17.6 23 15.4 19.8 Z '
+        'M19.8 11.4 L18.4 10.6 L6.8 19.4 L7.8 20.8 Z '
+        'M2 17 Q5 16.8 8 19.2 Q9.6 20.8 9.8 23.4 Q7.4 20.8 5.6 20 '
+        'Q4 18.6 2 17 Z',
+    'M7.6 7.6 H16.4 V6.6 H7.6 Z M11.4 2.4 H12.6 V6 H11.4 Z',
+  ),
+  // Landing barge with a crane.
+  UnitType.seaBee: _Glyph(
+    'M1.2 13.2 H20 L22.8 10.6 V13.4 Q21.8 17.4 19.4 18.6 H4.6 '
+        'Q2 17.4 1.2 13.2 Z '
+        'M3.2 13.4 V8.2 H8 V13.4 Z M10.4 13.4 V3 H12 V13.4 Z '
+        'M10.8 3 L20.4 5.4 V6.8 L11 5 Z M18.6 6 H19.4 V9 H18.6 Z '
+        'M17.4 9 H20.6 V11.4 H17.4 Z '
+        'M7.6 3.4 L10.8 2.4 V5 L7.6 5.6 Z',
+    'M2.8 15 H21 L20.6 15.8 H3.2 Z M4.4 9.4 H6.8 V11 H4.4 Z',
+  ),
+  // Anchor above a quay.
+  UnitType.port: _Glyph(
+    'M9.4 3.8 C9.4 0.4 14.6 0.4 14.6 3.8 C14.6 5.2 13.8 6 13 6.3 V7.6 H16.4 '
+        'V9.4 H13 V14.6 Q16.2 14.2 17 11.6 L15.4 11.8 L18.6 8.6 L20.6 12.6 '
+        'L18.9 12.1 Q17.6 16.6 12 16.8 Q6.4 16.6 5.1 12.1 L3.4 12.6 '
+        'L5.4 8.6 L8.6 11.8 L7 11.6 Q7.8 14.2 11 14.6 V9.4 H7.6 V7.6 H11 '
+        'V6.3 Q9.4 5.6 9.4 3.8 Z '
+        'M1 18.2 H23 V20.2 H21 V23 H18.4 V20.2 H13.3 V23 H10.7 V20.2 H5.6 '
+        'V23 H3 V20.2 H1 Z',
+    'M11 3.8 C11 2.5 13 2.5 13 3.8 C13 5.1 11 5.1 11 3.8 Z',
+  ),
+  // Battlements with two towers and a gate.
+  UnitType.fort: _Glyph(
+    'M1.6 21.4 V5.6 H3.4 V7.4 H4.8 V5.6 H6.6 V7.4 H8 V5.6 H9.4 V11.4 H10.6 '
+        'V9.8 H13.4 V11.4 H14.6 V5.6 H16 V7.4 H17.4 V5.6 H19.2 V7.4 H20.6 '
+        'V5.6 H22.4 V21.4 H14.4 V17.4 Q14.2 15 12 15 Q9.8 15 9.6 17.4 '
+        'V21.4 Z M11.6 9.8 V2 H12.2 L16 3.2 L12.4 4.6 V9.8 Z',
+    'M4.8 10 H6.2 V13.2 H4.8 Z M17.8 10 H19.2 V13.2 H17.8 Z '
+        'M2.4 16.4 H8 V17.1 H2.4 Z M16 16.4 H21.6 V17.1 H16 Z',
+  ),
   // Heavy, with two large towers ahead and one behind.
   UnitType.battleship: _Glyph(
     'M0.6 13 H17.6 L23.4 11.8 Q22.6 17.4 20.4 19 H3.6 Q1.2 17.4 0.6 13 Z '
@@ -343,6 +383,41 @@ void paintUnitBadge(
   );
   _cornerSign(canvas, player, area);
   if (faint) canvas.restore();
+}
+
+/// A mine, small enough to be seen beside whoever stands on it.
+void paintMine(Canvas canvas, Rect field) {
+  final w = field.width;
+  final center = field.bottomRight - Offset(w * 0.24, w * 0.24);
+  final radius = w * 0.13;
+  final spikes = Path();
+  for (var i = 0; i < 8; i++) {
+    final way = Offset.fromDirection(i * math.pi / 4);
+    final from = center + way * radius * 0.8, to = center + way * radius * 1.6;
+    spikes
+      ..moveTo(from.dx, from.dy)
+      ..lineTo(to.dx, to.dy);
+  }
+  for (final (color, more) in [
+    (const Color(0xCCFFFFFF), w * 0.05),
+    (const Color(0xFF20262B), 0.0),
+  ]) {
+    canvas
+      ..drawPath(
+        spikes,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeCap = StrokeCap.round
+          ..strokeWidth = w * 0.05 + more
+          ..color = color,
+      )
+      ..drawCircle(center, radius + more / 2, Paint()..color = color);
+  }
+  canvas.drawCircle(
+    center - Offset(radius * 0.35, radius * 0.35),
+    radius * 0.28,
+    Paint()..color = const Color(0xFFD9534A),
+  );
 }
 
 /// A walled town on ground in the colour of its owner.

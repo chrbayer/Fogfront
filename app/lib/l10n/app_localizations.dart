@@ -2756,7 +2756,7 @@ abstract class AppLocalizations {
   /// No description provided for @violWrongGround.
   ///
   /// In en, this message translates to:
-  /// **'No air base can be built here.'**
+  /// **'The ground here is not suitable for that.'**
   String get violWrongGround;
 
   /// No description provided for @groundSlow.
@@ -3068,7 +3068,7 @@ abstract class AppLocalizations {
   /// No description provided for @rulesExpertHint.
   ///
   /// In en, this message translates to:
-  /// **'Still being built, the rules may change. Like “Advanced”, plus artillery, anti-air batteries, trenches, experience, trucks, helicopters and submarines that dive.'**
+  /// **'Still being built, the rules may change. Like “Advanced”, plus artillery, trenches, experience, trucks, helicopters, submarines that dive and engineers who build roads, mines, ports and forts.'**
   String get rulesExpertHint;
 
   /// No description provided for @guideRange.
@@ -3394,6 +3394,246 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'With these rules cities, air bases, aircraft and anti-air batteries see 2 fields far, a truck only its own field. Submarines are still only noticed right next to somebody.'**
   String get manualFarSight;
+
+  /// No description provided for @engineer.
+  ///
+  /// In en, this message translates to:
+  /// **'Engineer'**
+  String get engineer;
+
+  /// No description provided for @seaBee.
+  ///
+  /// In en, this message translates to:
+  /// **'Sea Bee'**
+  String get seaBee;
+
+  /// No description provided for @port.
+  ///
+  /// In en, this message translates to:
+  /// **'Port'**
+  String get port;
+
+  /// No description provided for @fort.
+  ///
+  /// In en, this message translates to:
+  /// **'Fort'**
+  String get fort;
+
+  /// No description provided for @guideEngineer.
+  ///
+  /// In en, this message translates to:
+  /// **'Fights and captures cities like an army, but also crosses peaks. Builds roads, mines, air bases, ports and forts. Sees mines on the fields around it, does not set them off and can clear them.'**
+  String get guideEngineer;
+
+  /// No description provided for @guideSeaBee.
+  ///
+  /// In en, this message translates to:
+  /// **'Sails on any sea and also goes ashore: onto plains, rivers and into swamps. Builds roads there, ports in shallow water, lays and clears mines. Attacks units on the coast but cannot capture cities.'**
+  String get guideSeaBee;
+
+  /// No description provided for @guidePort.
+  ///
+  /// In en, this message translates to:
+  /// **'Built by engineers and Sea Bees, on land or in shallow water. Takes in any number of ships and land units and repairs ships like a city. Ports side by side are a canal through the land. If it is destroyed, everybody inside is lost.'**
+  String get guidePort;
+
+  /// No description provided for @guideFort.
+  ///
+  /// In en, this message translates to:
+  /// **'Built by engineers, takes in any number of land units. An attacker meets a random unit inside each time, which defends itself as if from a trench. Only when all of them are beaten can the fort itself fall.'**
+  String get guideFort;
+
+  /// No description provided for @build.
+  ///
+  /// In en, this message translates to:
+  /// **'Build'**
+  String get build;
+
+  /// No description provided for @buildWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'What is to be built here?'**
+  String get buildWhat;
+
+  /// No description provided for @buildHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The engineer stays here until then. If it moves on, the work is lost.'**
+  String get buildHint;
+
+  /// No description provided for @workRoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Road'**
+  String get workRoad;
+
+  /// No description provided for @workRoadTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Road to …'**
+  String get workRoadTo;
+
+  /// No description provided for @workRoadToHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Builds field by field up to the destination'**
+  String get workRoadToHint;
+
+  /// No description provided for @workMine.
+  ///
+  /// In en, this message translates to:
+  /// **'Lay a mine'**
+  String get workMine;
+
+  /// No description provided for @workClearMine.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear the mine'**
+  String get workClearMine;
+
+  /// No description provided for @chooseRoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the field the road is to lead to.'**
+  String get chooseRoad;
+
+  /// No description provided for @orderWork.
+  ///
+  /// In en, this message translates to:
+  /// **'Building: {work}'**
+  String orderWork(String work);
+
+  /// No description provided for @orderClears.
+  ///
+  /// In en, this message translates to:
+  /// **'Clearing the mine'**
+  String get orderClears;
+
+  /// No description provided for @orderLays.
+  ///
+  /// In en, this message translates to:
+  /// **'Laying a mine'**
+  String get orderLays;
+
+  /// No description provided for @orderRoadTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Building a long road'**
+  String get orderRoadTo;
+
+  /// No description provided for @razeRoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Destroy road'**
+  String get razeRoad;
+
+  /// No description provided for @razeRoadQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'This costs one move and cannot be undone.'**
+  String get razeRoadQuestion;
+
+  /// No description provided for @abandonTank.
+  ///
+  /// In en, this message translates to:
+  /// **'Go on by foot'**
+  String get abandonTank;
+
+  /// No description provided for @abandonTankQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'The crew leaves the tank behind and is an army from now on. This takes the whole turn and cannot be undone.'**
+  String get abandonTankQuestion;
+
+  /// No description provided for @hasRoad.
+  ///
+  /// In en, this message translates to:
+  /// **'There is a road here.'**
+  String get hasRoad;
+
+  /// No description provided for @hasMine.
+  ///
+  /// In en, this message translates to:
+  /// **'There is a mine here. It hits anybody, including you.'**
+  String get hasMine;
+
+  /// No description provided for @evRoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Road finished'**
+  String get evRoad;
+
+  /// No description provided for @evMineLaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Mine laid'**
+  String get evMineLaid;
+
+  /// No description provided for @evMineCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'Mine cleared'**
+  String get evMineCleared;
+
+  /// No description provided for @evMineLost.
+  ///
+  /// In en, this message translates to:
+  /// **'{unit} ran into a mine and was destroyed'**
+  String evMineLost(String unit);
+
+  /// No description provided for @evMineSurvived.
+  ///
+  /// In en, this message translates to:
+  /// **'{unit} ran into a mine and got through'**
+  String evMineSurvived(String unit);
+
+  /// No description provided for @evMineSeen.
+  ///
+  /// In en, this message translates to:
+  /// **'{unit} of {enemy} ran into a mine'**
+  String evMineSeen(String unit, String enemy);
+
+  /// No description provided for @groundEngineers.
+  ///
+  /// In en, this message translates to:
+  /// **'Only engineers get through.'**
+  String get groundEngineers;
+
+  /// No description provided for @manualBuilding.
+  ///
+  /// In en, this message translates to:
+  /// **'Roads and mines'**
+  String get manualBuilding;
+
+  /// No description provided for @manualRoadsText.
+  ///
+  /// In en, this message translates to:
+  /// **'Engineers build roads: 2 turns on plains, 3 in forests and hills, up to 12 on peaks. “Road to …” goes on field by field. Sea Bees also build in shallow water.\n\nOn a road every field costs just one move, and tanks and trucks get through swamps and mountains on it. Into such ground, though, the road only leads if it is connected, and only along it can one get out again.\n\nRoads belong to nobody, your opponent may use them as well. Land units can destroy the road under them, and artillery fire at an empty field sometimes hits it, too.'**
+  String get manualRoadsText;
+
+  /// No description provided for @manualMinesText.
+  ///
+  /// In en, this message translates to:
+  /// **'A mine is only seen by those who laid it, who ran into it before or who have engineers next to it. It hits anybody who moves onto the field, your own units as well, and fights like an army. After two fights it is used up. Aircraft, submarines deep down and engineers do not set it off. Units with a destination go around mines they know of.'**
+  String get manualMinesText;
+
+  /// No description provided for @manualForts.
+  ///
+  /// In en, this message translates to:
+  /// **'Ports and forts'**
+  String get manualForts;
+
+  /// No description provided for @manualFortsText.
+  ///
+  /// In en, this message translates to:
+  /// **'Engineers also build air bases (9 turns), ports and forts (12 turns each). Work goes on every turn as long as the engineer stays, who is then inside the new building.\n\nA port takes in ships and land units and repairs ships. It can be on land or in shallow water, but not on hills and mountains. Several ports side by side connect two seas.\n\nA fort protects land units: an attacker first has to beat everybody inside. Without a garrison it falls easily.'**
+  String get manualFortsText;
+
+  /// No description provided for @unitsWorking.
+  ///
+  /// In en, this message translates to:
+  /// **'Building'**
+  String get unitsWorking;
 }
 
 class _AppLocalizationsDelegate

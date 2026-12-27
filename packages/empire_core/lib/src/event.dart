@@ -1,4 +1,5 @@
 import 'ruleset.dart';
+import 'work.dart';
 
 /// Something a particular player noticed.
 ///
@@ -48,6 +49,17 @@ sealed class GameEvent {
         hpLeft: number('hp'),
         defensive: j['defensive'] == true,
       ),
+      'worked' => WorkDone(
+        number('unit'),
+        Work.values.byName(j['work'] as String),
+        number('pos'),
+      ),
+      'mine' => MineStruck(
+        pos: number('pos'),
+        owner: number('owner'),
+        type: type('type'),
+        hpLeft: number('hp'),
+      ),
       'recovered' => CityRecovered(number('city'), number('efficiency')),
       'built' => UnitBuilt(number('unit'), type('type'), number('city')),
       'lost' => UnitLost(
@@ -71,6 +83,49 @@ sealed class GameEvent {
       final other => throw FormatException('Unknown event "$other"'),
     };
   }
+}
+
+/// An own engineer has finished a road or something with a mine. Buildings are
+/// told as [UnitBuilt].
+class WorkDone extends GameEvent {
+  const WorkDone(this.unit, this.work, this.pos);
+  final int unit;
+  final Work work;
+  final int pos;
+  @override
+  Map<String, dynamic> toJson() => {
+    'event': 'worked',
+    'unit': unit,
+    'work': work.name,
+    'pos': pos,
+  };
+}
+
+/// A unit has run into a mine.
+class MineStruck extends GameEvent {
+  const MineStruck({
+    required this.pos,
+    required this.owner,
+    required this.type,
+    required this.hpLeft,
+  });
+  final int pos;
+  final int owner;
+  final UnitType type;
+
+  /// 0 if it is destroyed.
+  final int hpLeft;
+
+  bool get destroyed => hpLeft <= 0;
+
+  @override
+  Map<String, dynamic> toJson() => {
+    'event': 'mine',
+    'pos': pos,
+    'owner': owner,
+    'type': type.name,
+    'hp': hpLeft,
+  };
 }
 
 /// Somebody fired at a field from a distance.

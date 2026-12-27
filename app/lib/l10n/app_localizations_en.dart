@@ -1681,7 +1681,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'The unit becomes a fixed place for fighters and bombers to land. This cannot be undone.';
 
   @override
-  String get violWrongGround => 'No air base can be built here.';
+  String get violWrongGround => 'The ground here is not suitable for that.';
 
   @override
   String get groundSlow => 'Takes tanks 2 moves.';
@@ -1875,7 +1875,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rulesExpertHint =>
-      'Still being built, the rules may change. Like “Advanced”, plus artillery, anti-air batteries, trenches, experience, trucks, helicopters and submarines that dive.';
+      'Still being built, the rules may change. Like “Advanced”, plus artillery, trenches, experience, trucks, helicopters, submarines that dive and engineers who build roads, mines, ports and forts.';
 
   @override
   String get guideRange => 'Range';
@@ -2079,4 +2079,141 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get manualFarSight =>
       'With these rules cities, air bases, aircraft and anti-air batteries see 2 fields far, a truck only its own field. Submarines are still only noticed right next to somebody.';
+
+  @override
+  String get engineer => 'Engineer';
+
+  @override
+  String get seaBee => 'Sea Bee';
+
+  @override
+  String get port => 'Port';
+
+  @override
+  String get fort => 'Fort';
+
+  @override
+  String get guideEngineer =>
+      'Fights and captures cities like an army, but also crosses peaks. Builds roads, mines, air bases, ports and forts. Sees mines on the fields around it, does not set them off and can clear them.';
+
+  @override
+  String get guideSeaBee =>
+      'Sails on any sea and also goes ashore: onto plains, rivers and into swamps. Builds roads there, ports in shallow water, lays and clears mines. Attacks units on the coast but cannot capture cities.';
+
+  @override
+  String get guidePort =>
+      'Built by engineers and Sea Bees, on land or in shallow water. Takes in any number of ships and land units and repairs ships like a city. Ports side by side are a canal through the land. If it is destroyed, everybody inside is lost.';
+
+  @override
+  String get guideFort =>
+      'Built by engineers, takes in any number of land units. An attacker meets a random unit inside each time, which defends itself as if from a trench. Only when all of them are beaten can the fort itself fall.';
+
+  @override
+  String get build => 'Build';
+
+  @override
+  String get buildWhat => 'What is to be built here?';
+
+  @override
+  String get buildHint =>
+      'The engineer stays here until then. If it moves on, the work is lost.';
+
+  @override
+  String get workRoad => 'Road';
+
+  @override
+  String get workRoadTo => 'Road to …';
+
+  @override
+  String get workRoadToHint => 'Builds field by field up to the destination';
+
+  @override
+  String get workMine => 'Lay a mine';
+
+  @override
+  String get workClearMine => 'Clear the mine';
+
+  @override
+  String get chooseRoad => 'Tap the field the road is to lead to.';
+
+  @override
+  String orderWork(String work) {
+    return 'Building: $work';
+  }
+
+  @override
+  String get orderClears => 'Clearing the mine';
+
+  @override
+  String get orderLays => 'Laying a mine';
+
+  @override
+  String get orderRoadTo => 'Building a long road';
+
+  @override
+  String get razeRoad => 'Destroy road';
+
+  @override
+  String get razeRoadQuestion => 'This costs one move and cannot be undone.';
+
+  @override
+  String get abandonTank => 'Go on by foot';
+
+  @override
+  String get abandonTankQuestion =>
+      'The crew leaves the tank behind and is an army from now on. This takes the whole turn and cannot be undone.';
+
+  @override
+  String get hasRoad => 'There is a road here.';
+
+  @override
+  String get hasMine => 'There is a mine here. It hits anybody, including you.';
+
+  @override
+  String get evRoad => 'Road finished';
+
+  @override
+  String get evMineLaid => 'Mine laid';
+
+  @override
+  String get evMineCleared => 'Mine cleared';
+
+  @override
+  String evMineLost(String unit) {
+    return '$unit ran into a mine and was destroyed';
+  }
+
+  @override
+  String evMineSurvived(String unit) {
+    return '$unit ran into a mine and got through';
+  }
+
+  @override
+  String evMineSeen(String unit, String enemy) {
+    return '$unit of $enemy ran into a mine';
+  }
+
+  @override
+  String get groundEngineers => 'Only engineers get through.';
+
+  @override
+  String get manualBuilding => 'Roads and mines';
+
+  @override
+  String get manualRoadsText =>
+      'Engineers build roads: 2 turns on plains, 3 in forests and hills, up to 12 on peaks. “Road to …” goes on field by field. Sea Bees also build in shallow water.\n\nOn a road every field costs just one move, and tanks and trucks get through swamps and mountains on it. Into such ground, though, the road only leads if it is connected, and only along it can one get out again.\n\nRoads belong to nobody, your opponent may use them as well. Land units can destroy the road under them, and artillery fire at an empty field sometimes hits it, too.';
+
+  @override
+  String get manualMinesText =>
+      'A mine is only seen by those who laid it, who ran into it before or who have engineers next to it. It hits anybody who moves onto the field, your own units as well, and fights like an army. After two fights it is used up. Aircraft, submarines deep down and engineers do not set it off. Units with a destination go around mines they know of.';
+
+  @override
+  String get manualForts => 'Ports and forts';
+
+  @override
+  String get manualFortsText =>
+      'Engineers also build air bases (9 turns), ports and forts (12 turns each). Work goes on every turn as long as the engineer stays, who is then inside the new building.\n\nA port takes in ships and land units and repairs ships. It can be on land or in shallow water, but not on hills and mountains. Several ports side by side connect two seas.\n\nA fort protects land units: an attacker first has to beat everybody inside. Without a garrison it falls easily.';
+
+  @override
+  String get unitsWorking => 'Building';
 }

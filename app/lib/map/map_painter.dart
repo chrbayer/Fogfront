@@ -180,6 +180,10 @@ class MapPainter extends CustomPainter {
       }
     }
 
+    for (final pos in view.mines) {
+      if (onScreen(pos)) paintMine(canvas, rectOf(pos));
+    }
+
     for (final e in view.sightings.entries) {
       if (!onScreen(e.key)) continue;
       paintUnitBadge(
@@ -233,6 +237,7 @@ class MapPainter extends CustomPainter {
           Patrol() => '↔',
           Escort() => '&',
           DigIn() => null,
+          Construct() || RoadTo() => '⚒',
         };
         if (sign != null) {
           _badge(canvas, area.topLeft, sign, Colors.black87);

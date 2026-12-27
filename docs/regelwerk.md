@@ -57,7 +57,21 @@ Seit 0.31.0 außerdem:
 - **U-Boote** in drei Formen. Aufgetaucht: Bauzeit 24, Bewegung 3, Trefferpunkte 2, Schaden 1, nur diese Form wird gebaut. Getaucht: wie das bekannte U-Boot. Tiefsee: Bewegung 2, Schaden 3, nur in der Tiefsee. [H] Das tiefe greift mit halber Stärke an und verteidigt sich voll. [E] Niemand sieht es, Flugzeuge und Geschütze erreichen es nicht, ein Schiff stößt nur zufällig darauf. [H] Jede Stufe kostet den ganzen Zug. [E] Unter einem Flugzeug kann es nicht auftauchen. [A]
 - **Fliegerhorst:** nimmt auch Landeinheiten auf, alle gehen mit ihm verloren. [H] **Träger:** auch Hubschrauber, deren Ladung mitzählt. [H]
 
-Noch offen aus diesem Block: Panzer werden zu Infanterie, Lastwagen laden im Stehen auf demselben Feld.
+Noch offen aus diesem Block: Lastwagen laden im Stehen auf demselben Feld.
+
+Seit 0.32.0 außerdem:
+
+- **Pionier:** Bauzeit 18, Bewegung 1, Trefferpunkte 1, Schaden 1, Platzbedarf 1. Baut Straßen, Minen, Häfen, Forts und Fliegerhorste, sieht und räumt Minen, kommt über Gipfel und kämpft wie eine Armee. [H] Erobert Städte. [E]
+- **Seepionier:** Bauzeit 24, Bewegung 1, Trefferpunkte 1, Schaden 1. Schiff, das auch auf Ebenen, Flüsse und in Sümpfe geht und dort 1 Bewegung zahlt. Greift Einheiten an der Küste an, erobert keine Städte. [H] Er baut alles, was sein Gelände zulässt, außer Fliegerhorsten und Forts im Wasser. [A]
+- **Bauen** dauert immer gleich lang, egal wie gut man produziert, und der Erbauer sitzt danach im neuen Bau. [H] Fliegerhorst 9, Hafen und Fort 12 Züge. Straße des Pioniers: Ebene und Wüste 2, Wald und Hügel 3, Fluss und Sumpf 4, Gebirge 6, Gipfel 12. Straße des Seepioniers: Fluss und Sumpf 2, Ebene 3, flaches Meer 8. Mine legen oder räumen: Seepionier 4 [E], Pionier 2. [A] Es zählt jeder Zug, in dem die Einheit weder gezogen ist noch gefeuert hat. Wird die Arbeit unterbrochen, bleibt der Fortschritt, solange sie auf dem Feld steht. [A]
+- **Wo:** Fliegerhorst nur auf Ebene und Wüste, Hafen nicht auf Hügeln, Gebirge, Gipfeln und in der Tiefsee, Fort nur an Land, Straße nicht in der Tiefsee, Mine überall im Freien. [H]
+- **Straßen:** Jedes Feld kostet Landeinheiten 1. Panzer und Lastwagen kommen damit auch durch gesperrtes Gelände, aber nur von Straße zu Straße, und nur über sie wieder hinaus. [H/E] Eine Stadt gehört immer zum Straßennetz. [A] Landeinheiten können die Straße unter sich für 1 Bewegung zerstören. [H] Wer dann in gesperrtem Gelände steht, darf es trotzdem verlassen. [A] Artillerie auf ein leeres Feld zerstört zu 50 % die Mine dort, sonst die Straße. [H, Wert A] Straßen gehören niemandem.
+- **Minen** kämpfen wie eine Armee auf Ebene, zweimal, dann sind sie verbraucht. Sie gehören niemandem und treffen alle am Boden und auf dem Wasser. Man sieht sie nur als Erbauer, nachdem man hineingelaufen ist oder mit Pionieren daneben. [H] Pioniere, Seepioniere, Flugzeuge und U-Boote in der Tiefsee lösen sie nicht aus. [A]
+- **Hafen:** Trefferpunkte 1, Schaden 1, Sicht 2, nimmt beliebig viele Schiffe und Landeinheiten auf und geht mit allen verloren. Häfen nebeneinander sind ein Wasserweg. [H] Repariert Schiffe um 1 Punkt je Ruhezug. [E]
+- **Fort:** Trefferpunkte 1, Schaden 1, Sicht 2, nimmt beliebig viele Landeinheiten auf. Jeder Angriff trifft eine zufällige davon, das Fort selbst erst, wenn keine mehr übrig ist. [H] Truppen darin verteidigen sich wie eingegraben. [E]
+- **Panzer** können zu einer Armee werden. [H] Das kostet den ganzen Zug. [A]
+
+Weggelassen, damit nie zwei Einheiten auf einem Feld stehen: Im Original passen auf ein Straßenfeld zwei Landeinheiten. Nicht umgesetzt sind auch das Reparieren eines Forts von innen, das Anlegen einer Straße unter einer Stadt (nicht nötig, siehe oben) und Straßen auf Gipfeln nur aus Städten.
 
 ## Ziel und Ablauf
 

@@ -1,4 +1,5 @@
 import 'ground.dart';
+import 'work.dart';
 
 enum Terrain { sea, land }
 
@@ -29,6 +30,10 @@ enum UnitType {
   /// Submarines change between these two and [submarine], in the middle.
   surfacedSub,
   deepSub,
+  engineer,
+  seaBee,
+  port,
+  fort,
 }
 
 /// How well a player builds and fights, in percent. Original handicap: 50 is
@@ -88,6 +93,11 @@ class UnitStats {
     this.landsOutside = false,
     this.shallow = false,
     this.deep = false,
+    this.engineers = false,
+    this.climbs = false,
+    this.amphibious = false,
+    this.repairsShips = false,
+    this.shields = false,
   });
 
   final Domain domain;
@@ -127,6 +137,21 @@ class UnitStats {
 
   /// Whether nobody ever sees it, and it needs deep water.
   final bool deep;
+
+  /// Whether it builds roads and other things, and sees mines.
+  final bool engineers;
+
+  /// Whether no mountain is too steep for it.
+  final bool climbs;
+
+  /// Whether a ship also goes ashore where the land is flat.
+  final bool amphibious;
+
+  /// Whether a building repairs ships like a city.
+  final bool repairsShips;
+
+  /// Whether nobody can take or destroy it before all its guests are beaten.
+  final bool shields;
 
   /// Whether it is good at fighting other aircraft.
   final bool dogfights;
@@ -197,6 +222,7 @@ class RuleSet {
     this.digsIn = false,
     this.tires = false,
     this.depths = false,
+    this.builds = false,
     this.inProgress = false,
   });
 
@@ -247,6 +273,9 @@ class RuleSet {
   /// Whether the sea is shallow near land and deep elsewhere.
   final bool depths;
 
+  /// Whether engineers change the map with roads, mines and buildings.
+  final bool builds;
+
   /// Whether something is still missing. Such rules may change any time.
   final bool inProgress;
 
@@ -257,7 +286,7 @@ class RuleSet {
   /// What cities can build.
   Iterable<UnitType> get buildable => types.where(
     (t) =>
-        t != UnitType.airbase &&
+        !this[t].isBuilding &&
         t != UnitType.deepSub &&
         // It leaves the port on the surface and dives later.
         (t != UnitType.submarine || !has(UnitType.surfacedSub)),
@@ -277,6 +306,43 @@ class RuleSet {
       down: i >= 0 && i < 2 ? _levels[i + 1] : null,
     );
   }
+
+  /// Whether its crew can go on without it, as an army.
+  bool canAbandon(UnitType type) => builds && type == UnitType.tank;
+
+  /// Turns [type] needs for [work] on such a field, null if it cannot do it.
+  int? workTime(UnitType type, Work work, Terrain terrain, Ground ground) {
+    if (!this[type].engineers) return null;
+    final afloat = this[type].amphibious, sea = terrain == Terrain.sea;
+    return switch (work) {
+      Work.road when sea => afloat && ground != Ground.deep ? 8 : null,
+      Work.road => switch (ground) {
+        Ground.clear || Ground.desert => afloat ? 3 : 2,
+        Ground.forest || Ground.hills => afloat ? null : 3,
+        Ground.river || Ground.swamp => afloat ? 2 : 4,
+        Ground.mountain => afloat ? null : 6,
+        Ground.peak => afloat ? null : 12,
+        Ground.deep => null,
+      },
+      Work.mine || Work.clearMine => afloat ? 4 : 2,
+      Work.airbase => !sea && !afloat && canSettleOn(ground) ? 9 : null,
+      Work.port => switch (ground) {
+        Ground.deep || Ground.hills || Ground.mountain || Ground.peak => null,
+        _ => 12,
+      },
+      Work.fort => sea ? null : 12,
+    };
+  }
+
+  /// How often a mine goes off.
+  static const mineCharges = 2;
+
+  /// Whether mines go off under it.
+  bool strikesMines(UnitType type) =>
+      this[type].domain != Domain.air &&
+      !this[type].deep &&
+      !this[type].engineers &&
+      !this[type].isBuilding;
 
   /// Whether others can get on and off where the unit is, outside of cities
   /// and air bases. From other aircraft they can only be dropped.
@@ -473,7 +539,7 @@ class RuleSet {
   int? moveCost(UnitType type, Ground ground) {
     final stats = this[type];
     if (!usesGround || stats.domain != Domain.land) return 1;
-    if (ground == Ground.peak) return null;
+    if (ground == Ground.peak) return stats.climbs ? 1 : null;
     if (!stats.wheels || ground == Ground.clear) return 1;
     return ground == Ground.swamp || ground == Ground.mountain ? null : 2;
   }
@@ -493,6 +559,10 @@ class RuleSet {
         ground == Ground.deep
             ? (stats.shallow ? 2 : 1)
             : (stats.deep ? null : 1),
+      Domain.sea when stats.amphibious => switch (ground) {
+        Ground.clear || Ground.river || Ground.swamp => 1,
+        _ => null,
+      },
       Domain.sea =>
         stats.shallow && (ground == Ground.river || ground == Ground.swamp)
             ? 2
@@ -552,7 +622,7 @@ class RuleSet {
     'standard-2' || 'standard-1' => standard,
     'basic-1' => basic,
     'advanced-0' => advanced,
-    'expert-1' || 'expert-0' => expert,
+    'expert-2' || 'expert-1' || 'expert-0' => expert,
     _ => throw FormatException('Unknown rule set "$id"'),
   };
 
@@ -782,11 +852,13 @@ class RuleSet {
     UnitType.lightArtillery,
     UnitType.heavyArtillery,
     UnitType.antiAir,
+    UnitType.engineer,
+    UnitType.seaBee,
   };
 
   /// Fights from a distance and in trenches, and units learn from them.
   static const expert = RuleSet(
-    id: 'expert-1',
+    id: 'expert-2',
     citySight: 2,
     usesGround: true,
     citiesDiffer: true,
@@ -794,9 +866,21 @@ class RuleSet {
     digsIn: true,
     tires: true,
     depths: true,
+    builds: true,
     inProgress: true,
     units: {
       ..._troops,
+      UnitType.engineer: UnitStats(
+        domain: Domain.land,
+        buildTime: 18,
+        speed: 1,
+        hp: 1,
+        damage: 1,
+        capturesCities: true,
+        shelledDefense: 50,
+        engineers: true,
+        climbs: true,
+      ),
       UnitType.lightArtillery: UnitStats(
         domain: Domain.land,
         buildTime: 12,
@@ -867,7 +951,7 @@ class RuleSet {
         damage: 1,
         sight: 2,
         fuel: 8,
-        hosts: {UnitType.army, UnitType.lightArtillery},
+        hosts: {UnitType.army, UnitType.engineer, UnitType.lightArtillery},
         capacity: 2,
         maxGuests: 1,
         landsOutside: true,
@@ -901,6 +985,49 @@ class RuleSet {
           UnitType.airTransport,
         },
         capacity: 999,
+      ),
+      UnitType.port: UnitStats(
+        domain: Domain.land,
+        buildTime: 12,
+        speed: 0,
+        hp: 1,
+        damage: 1,
+        sight: 2,
+        repairsShips: true,
+        hosts: {
+          ..._cargo,
+          UnitType.truck,
+          UnitType.patrolBoat,
+          UnitType.destroyer,
+          UnitType.surfacedSub,
+          UnitType.submarine,
+          UnitType.transport,
+          UnitType.cruiser,
+          UnitType.carrier,
+          UnitType.battleship,
+        },
+        capacity: 999,
+      ),
+      UnitType.fort: UnitStats(
+        domain: Domain.land,
+        buildTime: 12,
+        speed: 0,
+        hp: 1,
+        damage: 1,
+        sight: 2,
+        shields: true,
+        hosts: {..._cargo, UnitType.truck},
+        capacity: 999,
+      ),
+      UnitType.seaBee: UnitStats(
+        domain: Domain.sea,
+        buildTime: 24,
+        speed: 1,
+        hp: 1,
+        damage: 1,
+        attacksLand: true,
+        engineers: true,
+        amphibious: true,
       ),
       UnitType.patrolBoat: UnitStats(
         domain: Domain.sea,

@@ -307,12 +307,15 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       _hint(l.seenInTurn(l.unitName(s.type), names[s.owner], s.turn));
     } else if (view.knownCities.containsKey(pos)) {
       _hint(l.cityInfo(view, pos, names));
-    } else if (view.ground.isNotEmpty &&
-        view.terrain[pos] != null &&
-        (view.terrain[pos] == Terrain.land ||
-            view.groundAt(pos) == Ground.deep)) {
+    } else if (view.ground.isNotEmpty && view.terrain[pos] != null) {
       final ground = view.groundAt(pos);
-      _hint('${l.groundName(ground)}: ${l.groundEffect(ground, view.rules)}');
+      final text = [
+        if (view.terrain[pos] == Terrain.land || ground == Ground.deep)
+          '${l.groundName(ground)}: ${l.groundEffect(ground, view.rules)}',
+        if (view.roads.contains(pos)) l.hasRoad,
+        if (view.mines.contains(pos)) l.hasMine,
+      ].join(' ');
+      if (text.isNotEmpty) _hint(text);
     }
   }
 
@@ -647,7 +650,9 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     if (report.any((e) => e is CityAttacked && e.previousOwner == me)) {
       return Sound.alarm;
     }
-    return report.any((e) => e is UnitBuilt) ? Sound.built : Sound.turn;
+    return report.any((e) => e is UnitBuilt || e is WorkDone)
+        ? Sound.built
+        : Sound.turn;
   }
 
   Future<void> _endTurn({bool untilEvent = false}) async {

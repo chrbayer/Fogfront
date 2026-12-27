@@ -50,6 +50,9 @@ enum TapMode {
 
   /// Choosing the field to fire at.
   fire,
+
+  /// Choosing where a road is to end.
+  road,
 }
 
 /// Things worth asking about before a turn ends.
@@ -252,7 +255,10 @@ class GameController extends ChangeNotifier {
           routes.route(u, target),
           back: routes.route(u.clone()..pos = target, back),
         );
-      case Sentry() || DigIn() || Loading() || null:
+      case RoadTo(:final target):
+        // It takes much longer than going there.
+        return PlannedRoute(target, routes.route(u, target));
+      case Sentry() || DigIn() || Loading() || Construct() || null:
         return null;
     }
   }
@@ -308,7 +314,7 @@ class GameController extends ChangeNotifier {
   int? _latestIncident() {
     for (final e in session.report.reversed) {
       final pos = switch (e) {
-        UnitBuilt() || UnitMoved() => null,
+        UnitBuilt() || UnitMoved() || WorkDone() => null,
         _ => positionOf(e),
       };
       if (pos != null) return pos;
@@ -547,6 +553,54 @@ class GameController extends ChangeNotifier {
   Future<void> settle() async {
     final u = selected;
     if (u != null && await send(BuildAirbase(u.id))) _advanceSoon();
+  }
+
+  /// What the active engineer could begin here, and how long it takes.
+  Map<Work, int> get works {
+    final u = selected;
+    if (u == null || !view.isMyTurn) return const {};
+    return {for (final work in Work.values) work: ?view.turnsForWork(u, work)};
+  }
+
+  /// Whether the active unit can build a road field by field.
+  bool get canBuildRoads {
+    final u = selected;
+    return u != null && view.isMyTurn && view.rules[u.type].engineers;
+  }
+
+  void chooseRoad() {
+    _advance?.cancel();
+    mode = TapMode.road;
+    preview = null;
+    notifyListeners();
+  }
+
+  /// Whether the active unit could destroy the road it stands on.
+  bool get canRaze {
+    final u = selected;
+    return u != null &&
+        view.isMyTurn &&
+        view.rules[u.type].domain == Domain.land &&
+        view.roads.contains(u.pos) &&
+        !view.knownCities.containsKey(u.pos) &&
+        u.host == null &&
+        !u.isDugIn &&
+        u.movesLeft > 0;
+  }
+
+  Future<void> raze() async {
+    final u = selected;
+    if (u != null && await send(RazeRoad(u.id))) _advanceSoon();
+  }
+
+  /// Whether the crew of the active tank could go on as an army.
+  bool get canAbandon {
+    final u = selected;
+    return u != null &&
+        view.isMyTurn &&
+        view.rules.canAbandon(u.type) &&
+        !u.isDugIn &&
+        view.canChangeTo(u, UnitType.army);
   }
 
   /// Whether the active unit could fire from where it is.
@@ -789,6 +843,9 @@ class GameController extends ChangeNotifier {
     switch (mode) {
       case TapMode.patrol when u != null:
         if (pos != u.pos) await order(Patrol(pos, u.pos));
+        return;
+      case TapMode.road when u != null:
+        await order(RoadTo(pos));
         return;
       case TapMode.escort when u != null:
         final ships = _otherShips.where((o) => o.pos == pos).toList();

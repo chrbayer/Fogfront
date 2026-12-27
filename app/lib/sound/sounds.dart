@@ -129,6 +129,9 @@ class Sounds extends ChangeNotifier {
     UnitType.antiAir ||
     UnitType.truck ||
     UnitType.helicopter ||
+    UnitType.engineer ||
+    UnitType.port ||
+    UnitType.fort ||
     UnitType.airTransport => false,
     _ => true,
   };
@@ -164,13 +167,15 @@ class Sounds extends ChangeNotifier {
             result(Sound.alarm, 4);
           }
         }
+      case MineStruck():
+        hear(Sound.explosion, 7);
       case UnitLost():
         hear(Sound.explosion, 4);
       case EnemySighted() || CityDiscovered():
         hear(Sound.sighted, 3);
       case UnitMoved(:final owner, :final type) when owner == player:
         hear(switch (type) {
-          UnitType.army => Sound.march,
+          UnitType.army || UnitType.engineer => Sound.march,
           UnitType.tank ||
           UnitType.lightArtillery ||
           UnitType.heavyArtillery ||

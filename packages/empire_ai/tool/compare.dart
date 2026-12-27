@@ -69,6 +69,9 @@ Strategy _variant(String name) {
     boats: !parts.contains('noboats'),
     citiesPerLift: number('lift', _hard.citiesPerLift),
     divers: number('divers', _hard.divers),
+    citiesPerEngineer: number('engineers', _hard.citiesPerEngineer),
+    mines: !parts.contains('nomines'),
+    roads: !parts.contains('noroads') && _hard.roads,
     usesSpecialties: parts.contains('special') || _hard.usesSpecialties,
   );
 }

@@ -231,7 +231,14 @@ void main() {
     final heard = landscape(camera, view);
     expect(heard.keys.toSet(), {
       for (final t in Track.values)
-        if (t != Track.title && t != Track.fog) t,
+        if (!const {
+          Track.title,
+          Track.fog,
+          Track.deep,
+          Track.port,
+          Track.work,
+        }.contains(t))
+          t,
     });
     expect(heard.values.fold(0.0, (a, b) => a + b), closeTo(1, 1e-9));
     int count(Ground g) => state.ground.where((x) => x == g).length;
@@ -251,5 +258,57 @@ void main() {
       ).keys.toSet().difference({Track.sea, Track.land, Track.fog}),
       isEmpty,
     );
+  });
+
+  test('deep water, ports and building sites are heard', () {
+    final state = newGame(
+      const GameConfig(
+        seed: 12,
+        width: 40,
+        height: 30,
+        landPercent: 30,
+        rules: RuleSet.expert,
+        sight: Sight.map,
+      ),
+    );
+    final home = state.cities.values.firstWhere((c) => c.owner == 0).pos;
+    final site = state.grid
+        .neighbors(home)
+        .firstWhere(
+          (p) =>
+              state.terrain[p] == Terrain.land && !state.cities.containsKey(p),
+        );
+    Unit put(int id, UnitType type) => state.units[id] = Unit(
+      id: id,
+      owner: 0,
+      type: type,
+      pos: site,
+      hp: 1,
+      movesLeft: 1,
+    );
+    final camera = MapCamera(state.grid)..resize(const Size(400, 300));
+    Map<Track, double> hear() => landscape(camera, viewFor(state, 0));
+    void seeAll() => camera
+      ..zoom(0.01, Offset.zero)
+      ..moveTo(const Offset(20, 15));
+    seeAll();
+    expect(hear().keys, contains(Track.deep));
+
+    camera
+      ..zoom(4, const Offset(200, 150))
+      ..moveTo(camera.centerOf(site));
+    final engineer = put(1000, UnitType.engineer);
+    expect(hear().keys, isNot(contains(Track.work)));
+    engineer.order = const Construct(Work.road);
+    final heard = hear();
+    expect(heard[Track.work], inInclusiveRange(0.04, 0.4));
+    expect(heard.values.fold(0.0, (a, b) => a + b), closeTo(1, 1e-9));
+    state.units.clear();
+    put(1000, UnitType.port);
+    expect(hear().keys, contains(Track.port));
+    expect(hear().keys, isNot(contains(Track.work)));
+    // With the whole world in view nothing of it is left.
+    seeAll();
+    expect(hear()[Track.port], lessThan(0.03));
   });
 }

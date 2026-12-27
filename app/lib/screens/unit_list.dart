@@ -50,7 +50,7 @@ class _UnitListState extends State<UnitList> {
       }
       final type = counts.containsKey(_type) ? _type : null;
 
-      final idle = <Unit>[], moving = <Unit>[];
+      final idle = <Unit>[], moving = <Unit>[], working = <Unit>[];
       final resting = <Unit>[], aboard = <Unit>[];
       for (final u in view.units.values) {
         if (type != null && u.type != type) continue;
@@ -59,6 +59,7 @@ class _UnitListState extends State<UnitList> {
             : switch (u.order) {
                 null => idle,
                 Sentry() || DigIn() || Loading() => resting,
+                Construct() || RoadTo() => working,
                 GoTo() ||
                 GoHome() ||
                 Patrol() ||
@@ -78,6 +79,7 @@ class _UnitListState extends State<UnitList> {
         final order = _arrival(a).compareTo(_arrival(b));
         return order != 0 ? order : byType(a, b);
       });
+      working.sort(byType);
       resting.sort(byType);
       aboard.sort((a, b) => a.host != b.host ? a.host! - b.host! : a.id - b.id);
 
@@ -85,6 +87,7 @@ class _UnitListState extends State<UnitList> {
         for (final (title, units) in [
           (l.unitsIdle, idle),
           (l.orderGoTo, moving),
+          (l.unitsWorking, working),
           (l.unitsResting, resting),
           (l.onBoard, aboard),
         ])

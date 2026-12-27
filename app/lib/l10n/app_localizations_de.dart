@@ -1685,7 +1685,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die Einheit wird hier zu einem festen Landeplatz für Jäger und Bomber. Das lässt sich nicht rückgängig machen.';
 
   @override
-  String get violWrongGround => 'Hier lässt sich kein Fliegerhorst bauen.';
+  String get violWrongGround => 'Dieses Gelände ist dafür nicht geeignet.';
 
   @override
   String get groundSlow => 'Kostet Panzer 2 Bewegungen.';
@@ -1880,7 +1880,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get rulesExpertHint =>
-      'Noch im Aufbau, die Regeln können sich ändern. Wie „Erweitert“, dazu Artillerie, Flugabwehr, Schützengräben, Erfahrung, Lastwagen, Hubschrauber und U-Boote, die tauchen.';
+      'Noch im Aufbau, die Regeln können sich ändern. Wie „Erweitert“, dazu Artillerie, Schützengräben, Erfahrung, Lastwagen, Hubschrauber, tauchende U-Boote und Pioniere, die Straßen, Minen, Häfen und Forts bauen.';
 
   @override
   String get guideRange => 'Reichweite';
@@ -2085,4 +2085,142 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get manualFarSight =>
       'In diesen Regeln sehen Städte, Fliegerhorste, Flugzeuge und die Flugabwehr 2 Felder weit, ein Lastwagen nur sein eigenes Feld. U-Boote bemerkt man weiterhin nur direkt daneben.';
+
+  @override
+  String get engineer => 'Pionier';
+
+  @override
+  String get seaBee => 'Seepionier';
+
+  @override
+  String get port => 'Hafen';
+
+  @override
+  String get fort => 'Fort';
+
+  @override
+  String get guideEngineer =>
+      'Kämpft und erobert Städte wie eine Armee, kommt aber auch über Gipfel. Baut Straßen, Minen, Fliegerhorste, Häfen und Forts. Sieht Minen auf den Feldern um sich, löst sie nicht aus und kann sie räumen.';
+
+  @override
+  String get guideSeaBee =>
+      'Fährt auf jedem Meer und geht auch an Land: auf Ebenen, Flüsse und in Sümpfe. Baut dort Straßen, an der Küste Häfen, legt und räumt Minen. Greift Einheiten an der Küste an, kann aber keine Städte erobern.';
+
+  @override
+  String get guidePort =>
+      'Wird von Pionieren und Seepionieren gebaut, an Land oder in flachem Wasser. Nimmt Schiffe und Landeinheiten in beliebiger Zahl auf und repariert Schiffe wie eine Stadt. Häfen nebeneinander sind ein Kanal durch das Land. Wird er zerstört, gehen alle darin mit unter.';
+
+  @override
+  String get guideFort =>
+      'Wird von Pionieren gebaut und nimmt beliebig viele Landeinheiten auf. Ein Angreifer trifft jedes Mal auf eine zufällige Einheit darin, die sich wie aus einem Schützengraben verteidigt. Erst wenn alle besiegt sind, kann das Fort selbst fallen.';
+
+  @override
+  String get build => 'Bauen';
+
+  @override
+  String get buildWhat => 'Was soll hier entstehen?';
+
+  @override
+  String get buildHint =>
+      'Der Pionier bleibt so lange hier. Zieht er weiter, ist die Arbeit verloren.';
+
+  @override
+  String get workRoad => 'Straße';
+
+  @override
+  String get workRoadTo => 'Straße bis …';
+
+  @override
+  String get workRoadToHint => 'Baut Feld für Feld bis zum Ziel';
+
+  @override
+  String get workMine => 'Mine legen';
+
+  @override
+  String get workClearMine => 'Mine räumen';
+
+  @override
+  String get chooseRoad => 'Tippe auf das Feld, zu dem die Straße führen soll.';
+
+  @override
+  String orderWork(String work) {
+    return 'Baut: $work';
+  }
+
+  @override
+  String get orderClears => 'Räumt die Mine';
+
+  @override
+  String get orderLays => 'Legt eine Mine';
+
+  @override
+  String get orderRoadTo => 'Baut eine lange Straße';
+
+  @override
+  String get razeRoad => 'Straße zerstören';
+
+  @override
+  String get razeRoadQuestion =>
+      'Das kostet eine Bewegung und lässt sich nicht rückgängig machen.';
+
+  @override
+  String get abandonTank => 'Zu Fuß weiter';
+
+  @override
+  String get abandonTankQuestion =>
+      'Die Besatzung lässt den Panzer stehen und ist ab jetzt eine Armee. Das kostet den ganzen Zug und lässt sich nicht rückgängig machen.';
+
+  @override
+  String get hasRoad => 'Hier führt eine Straße entlang.';
+
+  @override
+  String get hasMine => 'Hier liegt eine Mine. Sie trifft jeden, auch dich.';
+
+  @override
+  String get evRoad => 'Straße fertig';
+
+  @override
+  String get evMineLaid => 'Mine gelegt';
+
+  @override
+  String get evMineCleared => 'Mine geräumt';
+
+  @override
+  String evMineLost(String unit) {
+    return '$unit auf eine Mine gelaufen und zerstört';
+  }
+
+  @override
+  String evMineSurvived(String unit) {
+    return '$unit auf eine Mine gelaufen und durchgekommen';
+  }
+
+  @override
+  String evMineSeen(String unit, String enemy) {
+    return '$unit von $enemy auf eine Mine gelaufen';
+  }
+
+  @override
+  String get groundEngineers => 'Nur Pioniere kommen hier durch.';
+
+  @override
+  String get manualBuilding => 'Straßen und Minen';
+
+  @override
+  String get manualRoadsText =>
+      'Pioniere bauen Straßen: 2 Züge auf Ebenen, 3 in Wald und Hügeln, bis zu 12 auf Gipfeln. „Straße bis …“ baut Feld für Feld weiter. Seepioniere bauen auch im flachen Wasser.\n\nAuf einer Straße kostet jedes Feld nur eine Bewegung, und Panzer und Lastwagen kommen damit durch Sumpf und Gebirge. In solches Gelände führt die Straße aber nur, wenn sie zusammenhängt, und nur auf ihr geht es wieder hinaus.\n\nStraßen gehören niemandem, auch der Gegner darf sie benutzen. Landeinheiten können die Straße unter sich zerstören, und Artilleriefeuer auf ein leeres Feld trifft sie manchmal auch.';
+
+  @override
+  String get manualMinesText =>
+      'Eine Mine sieht nur, wer sie gelegt hat, wer schon hineingelaufen ist und wer Pioniere daneben hat. Sie trifft jeden, der auf das Feld zieht, auch die eigenen Einheiten, und kämpft wie eine Armee. Nach zwei Kämpfen ist sie verbraucht. Flugzeuge, U-Boote in der Tiefe und Pioniere lösen sie nicht aus. Einheiten mit einem Ziel gehen um bekannte Minen herum.';
+
+  @override
+  String get manualForts => 'Häfen und Forts';
+
+  @override
+  String get manualFortsText =>
+      'Pioniere bauen auch Fliegerhorste (9 Züge), Häfen und Forts (je 12 Züge). Die Arbeit läuft jeden Zug weiter, solange der Pionier stehen bleibt, und er ist danach in dem neuen Bau.\n\nEin Hafen nimmt Schiffe und Landeinheiten auf und repariert Schiffe. Er kann an Land oder in flachem Wasser stehen, aber nicht auf Hügeln und Bergen. Mehrere Häfen nebeneinander verbinden zwei Meere.\n\nEin Fort schützt Landeinheiten: Der Angreifer muss erst jeden darin besiegen. Ohne Besatzung fällt es leicht.';
+
+  @override
+  String get unitsWorking => 'Beim Bauen';
 }

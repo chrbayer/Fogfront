@@ -27,6 +27,10 @@ extension GameTexts on AppLocalizations {
     UnitType.patrolBoat => patrolBoat,
     UnitType.surfacedSub => surfacedSub,
     UnitType.deepSub => deepSub,
+    UnitType.engineer => engineer,
+    UnitType.seaBee => seaBee,
+    UnitType.port => port,
+    UnitType.fort => fort,
   };
 
   /// What is special about a unit.
@@ -56,6 +60,10 @@ extension GameTexts on AppLocalizations {
     UnitType.patrolBoat => guidePatrolBoat,
     UnitType.surfacedSub => guideSurfacedSub,
     UnitType.deepSub => guideDeepSub,
+    UnitType.engineer => guideEngineer,
+    UnitType.seaBee => guideSeaBee,
+    UnitType.port => guidePort,
+    UnitType.fort => guideFort,
     UnitType.destroyer => guideDestroyer,
     UnitType.submarine => guideSubmarine,
     UnitType.transport => guideTransport,
@@ -70,12 +78,25 @@ extension GameTexts on AppLocalizations {
   String orderName(Order order) => switch (order) {
     Sentry() => orderSentry,
     DigIn() => orderDugIn,
+    Construct(work: Work.clearMine) => orderClears,
+    Construct(work: Work.mine) => orderLays,
+    Construct(:final work) => orderWork(workName(work)),
+    RoadTo() => orderRoadTo,
     Explore() => orderExplore,
     GoTo() => orderGoTo,
     Escort() => orderEscort,
     GoHome() => orderHome,
     Loading() => orderLoading,
     Patrol() => orderPatrol,
+  };
+
+  String workName(Work work) => switch (work) {
+    Work.road => workRoad,
+    Work.mine => workMine,
+    Work.clearMine => workClearMine,
+    Work.airbase => airbase,
+    Work.port => port,
+    Work.fort => fort,
   };
 
   String readinessName(int readiness) => switch (readiness) {
@@ -230,7 +251,10 @@ extension GameTexts on AppLocalizations {
     if (ground == Ground.deep) return groundDeepHint;
     final effects = [
       if (rules.moveCost(UnitType.army, ground) == null)
-        groundBlocked
+        rules.has(UnitType.engineer) &&
+                rules.moveCost(UnitType.engineer, ground) != null
+            ? groundEngineers
+            : groundBlocked
       else if (rules.has(UnitType.tank))
         if (rules.moveCost(UnitType.tank, ground) case final cost?)
           ?(cost > 1 ? groundSlow : null)
@@ -391,6 +415,20 @@ extension GameTexts on AppLocalizations {
             : event.damage > 0
             ? evShelledHit(victim, gun, enemy, event.hpLeft, rules[target].hp)
             : evShelledMissed(victim, gun, enemy);
+      case WorkDone(:final work):
+        return switch (work) {
+          Work.road => evRoad,
+          Work.mine => evMineLaid,
+          Work.clearMine => evMineCleared,
+          _ => evBuilt(workName(work)),
+        };
+      case MineStruck(:final owner, :final type, :final destroyed):
+        final unit = unitName(type);
+        return owner != viewer
+            ? evMineSeen(unit, names[owner])
+            : destroyed
+            ? evMineLost(unit)
+            : evMineSurvived(unit);
       case CityRecovered(:final efficiency):
         return evRecovered(efficiency);
       case UnitBuilt(:final type):
@@ -439,7 +477,9 @@ typedef ReportLine = ({String text, int? pos, int? unit});
 
 /// The own unit an event is about, if it may still be there.
 int? unitOf(GameEvent event) => switch (event) {
-  UnitBuilt(:final unit) || OrderHalted(:final unit) => unit,
+  UnitBuilt(:final unit) ||
+  WorkDone(:final unit) ||
+  OrderHalted(:final unit) => unit,
   _ => null,
 };
 
@@ -448,6 +488,8 @@ int? positionOf(GameEvent event) => switch (event) {
   UnitMoved(:final from, :final to) => to ?? from,
   Combat(:final pos) => pos,
   Shelled(:final pos) => pos,
+  WorkDone(:final pos) => pos,
+  MineStruck(:final pos) => pos,
   CityAttacked(:final city) => city,
   UnitBuilt(:final city) => city,
   CityRecovered(:final city) => city,

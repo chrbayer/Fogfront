@@ -172,6 +172,7 @@ class TerrainArt {
             view.knownCities.containsKey(view.grid.at(x, y))) {
           code.write('c');
         }
+        if (_hasRoad(view, x, y)) code.write('/');
         code.write(switch (_terrain(view, x, y)) {
           null => '?',
           Terrain.land =>
@@ -207,6 +208,9 @@ class TerrainArt {
   static bool _isDeep(PlayerView view, int x, int y) =>
       _terrain(view, x, y) == Terrain.sea &&
       view.groundAt(view.grid.at(x, y)) == Ground.deep;
+
+  static bool _hasRoad(PlayerView view, int x, int y) =>
+      _terrain(view, x, y) != null && view.roads.contains(view.grid.at(x, y));
 
   static Terrain? _terrain(PlayerView view, int x, int y) {
     final grid = view.grid;
@@ -288,8 +292,63 @@ class _Ground {
     canvas.restore();
     if (view.ground.isNotEmpty) {
       _GroundArt(this).paint(canvas);
+      if (view.roads.isNotEmpty) _roads(canvas);
     } else if (detailed) {
       _plants(canvas);
+    }
+  }
+
+  /// Connects every road with those next to it and with cities.
+  void _roads(Canvas canvas) {
+    final path = Path();
+    Offset middle(int x, int y) => Offset(
+      x + 0.5 + 0.12 * (_random(x, y, 211) - 0.5),
+      y + 0.5 + 0.12 * (_random(x, y, 212) - 0.5),
+    );
+    for (var y = top - 1; y <= top + count; y++) {
+      for (var x = left - 1; x <= left + count; x++) {
+        if (!TerrainArt._hasRoad(view, x, y)) continue;
+        final from = middle(x, y);
+        // Also a road all by itself is to be seen.
+        var alone = true;
+        for (var dy = -1; dy <= 1; dy++) {
+          for (var dx = -1; dx <= 1; dx++) {
+            if (dx == 0 && dy == 0 || _at(x + dx, y + dy) == null) continue;
+            bool goesOn(int dx, int dy) =>
+                TerrainArt._hasRoad(view, x + dx, y + dy) ||
+                _at(x + dx, y + dy) != null &&
+                    view.knownCities.containsKey(view.grid.at(x + dx, y + dy));
+            if (!goesOn(dx, dy)) continue;
+            // Around a corner instead of across it.
+            if (dx != 0 && dy != 0 && (goesOn(dx, 0) || goesOn(0, dy))) {
+              continue;
+            }
+            alone = false;
+            final to = middle(x + dx, y + dy);
+            path
+              ..moveTo(from.dx, from.dy)
+              ..lineTo(to.dx, to.dy);
+          }
+        }
+        if (!alone) continue;
+        path
+          ..moveTo(from.dx - 0.25, from.dy)
+          ..lineTo(from.dx + 0.25, from.dy);
+      }
+    }
+    for (final (color, width) in const [
+      (Color(0xFF6B5A3C), 0.2),
+      (Color(0xFFD8C49A), 0.13),
+    ]) {
+      canvas.drawPath(
+        path,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round
+          ..strokeWidth = width
+          ..color = color,
+      );
     }
   }
 

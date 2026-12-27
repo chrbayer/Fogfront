@@ -12,7 +12,20 @@ import 'ogg.dart';
 import 'sounds.dart';
 
 /// What goes on and on; the files in assets/music have the same names.
-enum Track { title, sea, land, fog, forest, mountain, desert, river, swamp }
+enum Track {
+  title,
+  sea,
+  deep,
+  land,
+  fog,
+  forest,
+  mountain,
+  desert,
+  river,
+  swamp,
+  port,
+  work,
+}
 
 /// What plays the tracks; replaced in tests.
 abstract interface class MusicOutput {

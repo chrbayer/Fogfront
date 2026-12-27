@@ -40,6 +40,11 @@ Vibration? vibrationFor(List<GameEvent> events, int player) {
         } else if (e.shooterOwner == player) {
           result = Vibration.fight;
         }
+      case MineStruck():
+        if (e.owner == player) {
+          if (e.destroyed) return Vibration.loss;
+          result = Vibration.fight;
+        }
       case CityAttacked():
         if (e.previousOwner == player && e.attackerOwner != player) {
           if (e.result != CityAttackResult.repelled) return Vibration.loss;

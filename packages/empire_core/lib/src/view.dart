@@ -4,6 +4,7 @@ import 'odds.dart';
 import 'route.dart';
 import 'ruleset.dart';
 import 'state.dart';
+import 'work.dart';
 
 /// Everything one player is allowed to know.
 ///
@@ -29,6 +30,8 @@ class PlayerView {
     required this.scouted,
     required this.autoCargo,
     required this.surrenderOffers,
+    required this.roads,
+    required this.mines,
   });
 
   final int player;
@@ -77,6 +80,10 @@ class PlayerView {
   /// What aircraft last saw being built in foreign cities, by position.
   final Map<int, ScoutReport> scouted;
 
+  /// Known roads and mines. Mines belong to nobody and hurt everybody.
+  final Set<int> roads;
+  final Set<int> mines;
+
   /// Whether own transports load and unload by themselves in own cities.
   final bool autoCargo;
 
@@ -101,6 +108,21 @@ class PlayerView {
           : null;
     }
     final enemy = contacts.contains(pos) ? sightings[pos] : null;
+    if (enemy == null &&
+        mines.contains(pos) &&
+        rules.strikesMines(unit.type) &&
+        routes.hostAt(unit, pos) == null &&
+        !units.values.any((u) => u.pos == pos)) {
+      // A mine fights like an army.
+      return winChance(
+        rules,
+        unit.type,
+        unit.hp,
+        UnitType.army,
+        attack: rules.strength(unit.type, unit.hp, efficiency.combat),
+        shift: _shift(unit),
+      );
+    }
     if (enemy == null || !rules.canAttack(unit.type, enemy.type)) return null;
     return winChance(
       rules,
@@ -123,10 +145,28 @@ class PlayerView {
   bool canAct(Unit unit) =>
       rules[unit.type].towed ? !unit.fired : unit.movesLeft > 0;
 
+  /// Turns [unit] still needs for [work] where it is, null if it cannot do it.
+  int? turnsForWork(Unit unit, Work work) {
+    final pos = unit.pos, ground = terrain[pos];
+    if (unit.host != null || knownCities.containsKey(pos) || ground == null) {
+      return null;
+    }
+    final sensible = switch (work) {
+      Work.road => !roads.contains(pos),
+      Work.clearMine => mines.contains(pos),
+      _ => !mines.contains(pos),
+    };
+    final time = rules.workTime(unit.type, work, ground, groundAt(pos));
+    if (!sensible || time == null) return null;
+    return unit.work == work ? time - unit.worked : time;
+  }
+
   /// Whether [unit] can dive or rise to become a [type] now.
   bool canChangeTo(Unit unit, UnitType type) {
     final (:up, :down) = rules.depthsOf(unit.type);
-    return (type == up || type == down) &&
+    return (type == up ||
+            type == down ||
+            type == UnitType.army && rules.canAbandon(unit.type)) &&
         unit.host == null &&
         !unit.fired &&
         !knownCities.containsKey(unit.pos) &&
@@ -214,6 +254,8 @@ class PlayerView {
     groundAt: groundAt,
     knownCities: knownCities,
     contacts: contacts,
+    roads: roads,
+    mines: mines,
     units: units.values.toList(),
   );
 
@@ -277,6 +319,8 @@ class PlayerView {
       },
       autoCargo: j['autoCargo'] as bool,
       surrenderOffers: {...(j['surrender'] as List? ?? const []).cast<int>()},
+      roads: {...(j['roads'] as List? ?? const []).cast<int>()},
+      mines: {...(j['mines'] as List? ?? const []).cast<int>()},
     );
   }
 
@@ -314,6 +358,8 @@ class PlayerView {
       for (final e in scouted.entries) {'pos': e.key, ...e.value.toJson()},
     ],
     'autoCargo': autoCargo,
+    if (roads.isNotEmpty) 'roads': [...roads],
+    if (mines.isNotEmpty) 'mines': [...mines],
     if (surrenderOffers.isNotEmpty) 'surrender': [...surrenderOffers],
   };
 
@@ -359,6 +405,8 @@ PlayerView viewFor(GameState state, int player) {
     contacts: state.contactsOf(player),
     scouted: {...me.scouted},
     autoCargo: me.autoCargo,
+    roads: {...me.roads},
+    mines: {...me.mines},
     surrenderOffers: {
       for (final (i, p) in state.players.indexed)
         if (i != player && p.alive && p.surrender == Surrender.offered) i,

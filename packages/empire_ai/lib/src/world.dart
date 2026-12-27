@@ -81,7 +81,13 @@ class World {
   bool isWalkable(int pos, [UnitType type = UnitType.army]) =>
       isLand(pos) && view.rules.moveCost(type, view.groundAt(pos)) != null;
 
-  bool isTroop(UnitType type) => view.rules[type].capturesCities;
+  /// Those who conquer. Engineers could, but have better things to do.
+  bool isTroop(UnitType type) =>
+      view.rules[type].capturesCities && !view.rules[type].engineers;
+
+  /// Whether [type] had better not step onto [pos].
+  bool isMined(int pos, UnitType type) =>
+      view.mines.contains(pos) && view.rules.strikesMines(type);
   bool isUnknown(int pos) => view.terrain[pos] == null;
   bool isForeignCity(int pos) =>
       view.knownCities.containsKey(pos) && !view.ownCities.containsKey(pos);
@@ -153,6 +159,7 @@ class World {
     if (view.knownCities.containsKey(pos)) {
       return view.ownCities.containsKey(pos);
     }
+    if (domain != Domain.air && isMined(pos, troop)) return false;
     return switch (domain) {
       Domain.air => true,
       Domain.land => isWalkable(pos, troop),
@@ -179,6 +186,23 @@ class World {
     return result;
   }
 
+  bool _hasRoad(int pos) =>
+      view.roads.contains(pos) &&
+      isLand(pos) &&
+      !view.mines.contains(pos) &&
+      !view.contacts.contains(pos);
+
+  /// Difficult land can only be entered and left along a road.
+  bool _leadsTo(UnitType type, int from, int to) {
+    if (view.knownCities.containsKey(from) ||
+        view.knownCities.containsKey(to)) {
+      return true;
+    }
+    return view.roads.contains(to)
+        ? view.roads.contains(from) || isWalkable(to, type)
+        : isWalkable(from, type) || !view.roads.contains(from);
+  }
+
   /// The first step of [unit] towards the nearest [goal], or null. A goal may
   /// be a field the unit can only attack. Walks around own units if possible.
   int? stepTo(Unit unit, bool Function(int) goal) {
@@ -192,9 +216,15 @@ class World {
           unit.pos,
           (n) =>
               goal(n) ||
-              passable(domain, n, troop) && !(around && occupied.contains(n)),
+              (passable(domain, n, troop) || _hasRoad(n)) &&
+                  !(around && occupied.contains(n)),
           goal,
-          cost: (n) => view.rules.moveCost(unit.type, view.groundAt(n)) ?? 1,
+          cost: (n) => view.roads.contains(n)
+              ? 1
+              : view.rules.moveCost(unit.type, view.groundAt(n)) ?? 1,
+          link: view.roads.isEmpty
+              ? null
+              : (from, to) => _leadsTo(unit.type, from, to),
         );
         if (path == null) continue;
         return occupied.contains(path.first) ? null : path.first;

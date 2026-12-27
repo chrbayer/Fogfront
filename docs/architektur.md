@@ -65,6 +65,7 @@ viewFor(Zustand, Spieler) -> Spielersicht
 - Ohne Nutzen und deshalb abgeschaltet: Städte ruhen lassen, sobald es 50 % zu viele Einheiten sind (`crowd`, 49,5 % ± 3,0), mehr Panzer bei Produktionsbremse (`brakedTanks`, 50,0 % ± 2,8).
 - Die Produktionsbremse (40 Partien) greift bis Zug 50 kaum, ab Zug 100 bei gut der Hälfte der Spieler. Im Schnitt dauert der Bau dann 20 bis 27 % länger.
 - In *Experte* baut *Schwer* 2 leichte Geschütze je 12 Armeen, wo Gegner auf derselben Landmasse sind, eine Flugabwehr je 6 Städte, sobald Flugzeuge gesehen wurden, und eine schwere Artillerie neben feindlichen Städten. Kreuzer feuern, wenn das mehr bringt als ein Angriff, Armeen ohne Aufgabe graben sich ein. Stärker wird die KI dadurch nicht: 50,0 % (± 8,5, 72 Partien) gegen sich selbst ohne all das. Mehr Geschütze (`guns5`) und keine Flugabwehr (`flak0`, 50,8 % ± 3,1 in 120 Partien) ändern ebenso wenig.
+- *Schwer* baut in *Experte* einen Pionier je 6 Städte (`_engineer`): Minen um frontnahe Städte, Straßen durch schweres Gelände. Alle Stufen gehen um bekannte Minen herum. Häfen, Forts und Seepioniere baut keine, erobern und zerstören können sie sie.
 - Patrouillen benutzt keine Stufe.
 - Wie ausgewogen die Einheiten sind, steht in [balance.md](balance.md).
 - `packages/empire_ai/tool/arena.dart` lässt Stufen gegeneinander antreten, `tool/compare.dart` Varianten von *Schwer* auf mehreren Kernen und mit vertauschten Seiten.
@@ -169,7 +170,7 @@ Gezeichnet wird in `terrain_art.dart` (`_GroundArt`), jede Art mit eigener Form.
 
 ## Fernkampf, Gräben, Erfahrung
 
-Bisher nur in *Experte* (`expert-1`). `RuleSet.inProgress` kennzeichnet einen unfertigen Satz: Er ist wählbar, fehlt aber in `RuleSet.finished` und damit bei den geführten Spielen.
+Bisher nur in *Experte* (`expert-2`). `RuleSet.inProgress` kennzeichnet einen unfertigen Satz: Er ist wählbar, fehlt aber in `RuleSet.finished` und damit bei den geführten Spielen.
 
 - `Fire` beschießt ein Feld, `Shelled` berichtet davon. Das Ereignis wird je Spieler gebaut: Den Standort des Schützen und ein verfehltes Ziel erfährt nur, wer sie sieht. Auch Ablehnungen dürfen nichts verraten, etwa eine unbekannte Stadt.
 - `_answer` lässt nach jedem Schritt Einheiten mit `firesBack` schießen. Eine Einheit kann also mitten in ihrem Befehl verschwinden; `_runOrder` prüft das nach jedem Schritt.
@@ -184,6 +185,13 @@ Bisher nur in *Experte* (`expert-1`). `RuleSet.inProgress` kennzeichnet einen un
 - `canLandOn` entscheidet, ob man bei einem Flugzeug normal ein- und aussteigt. Sonst wird abgesetzt (`_isDropped`).
 - Ein tiefes U-Boot (`UnitStats.deep`) darf nie in einer Spieleransicht auftauchen. Dafür fragt der Regelkern `notices` statt `sees`. Flugzeuge dürfen auf demselben Feld stehen (`_met`).
 - `ChangeDepth` ersetzt die Einheit durch eine mit derselben Nummer.
+
+## Bauen, Straßen, Minen
+
+- `RuleSet.workTime` sagt, was eine Einheit auf welchem Gelände bauen kann und wie lange. Der Befehl `Construct` (oder `RoadTo` für viele Felder) läuft über `_work` am Zugende; `Unit.worked` zählt die Züge.
+- `GameState.roads` und `mines` sind die Wahrheit, `PlayerState.roads` und `mines` das Wissen eines Spielers. Nur dieses steht in der `PlayerView`. `_survey` gleicht es ab: Straßen in Sichtweite, Minen neben Pionieren.
+- Ob ein Schritt erlaubt ist, hängt bei Straßen auch vom Feld davor ab. Regelkern: `_costFor`. Wegsuche: der Parameter `link`. KI: `World._leadsTo`. Alle drei müssen dasselbe sagen.
+- Häfen und Forts sind Einheiten mit `isBuilding` wie der Fliegerhorst. `repairsShips` und `shields` machen den Unterschied.
 
 ## Anleitung
 
@@ -274,10 +282,11 @@ Alles außer der Titelmusik ist selbst gemacht, damit eine Veröffentlichung auf
   und schweigt, wenn auf Android schon eine andere App Musik spielt. Auf
   Android übernimmt das `Music.kt` mit `AudioTrack`, denn `MediaPlayer`
   (`audioplayers`) macht bei jeder Wiederholung eine hörbare Pause.
-- **Landschaft:** `tool/art/make_ambience.py` berechnet Wellen, Wind mit Vögeln,
-  Wald, Gebirge, Wüste, Fluss, Sumpf und ein dumpfes Rauschen für Unbekanntes
-  als nahtlose Schleifen.
-  `landscape.dart` misst, was im Bild ist, und `music.dart` mischt danach.
+- **Landschaft:** `tool/art/make_ambience.py` berechnet Wellen, Dünung der Tiefsee, Wind mit Vögeln,
+  Wald, Gebirge, Wüste, Fluss, Sumpf, Hafen, Baustelle und ein dumpfes Rauschen
+  für Unbekanntes als nahtlose Schleifen.
+  `landscape.dart` misst, was im Bild ist (Häfen in Sicht und eigene
+  Baustellen zählen dabei wie zehn Felder), und `music.dart` mischt danach.
   Beim Überblenden bleibt die Summe der Leistungen gleich, damit weder Stufen
   noch Löcher zu hören sind. Bei der Übergabe des Geräts ist es still.
 - **Schrift:** Oswald für Überschriften, SIL Open Font License, Text in

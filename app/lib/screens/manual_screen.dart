@@ -265,6 +265,42 @@ class _ManualScreenState extends State<ManualScreen> {
           ),
           [l.manualDepthsText, l.manualBoats],
         ),
+      if (_rules.builds) ...[
+        (
+          Icons.construction,
+          l.manualBuilding,
+          const MapFigure(
+            ['0###f##', '##sssm#', '####s#1'],
+            usesGround: true,
+            roads: [(1, 0), (2, 1), (3, 1), (4, 1), (5, 1)],
+            mines: [(1, 1)],
+            marks: [
+              UnitMark(5, 1, UnitType.engineer),
+              UnitMark(3, 1, UnitType.tank),
+              UnitMark(3, 2, UnitType.army, player: 1),
+              ArrowMark(3, 2, 1, 1, dashed: true),
+            ],
+          ),
+          [l.manualRoadsText, l.manualMinesText],
+        ),
+        (
+          Icons.anchor,
+          l.manualForts,
+          const MapFigure(
+            ['...#####', '...##f#.', '..0####.'],
+            usesGround: true,
+            marks: [
+              UnitMark(3, 1, UnitType.port),
+              UnitMark(1, 1, UnitType.cruiser),
+              ArrowMark(1, 1, 3, 1),
+              UnitMark(6, 0, UnitType.fort),
+              UnitMark(7, 0, UnitType.army, player: 1),
+              UnitMark(6, 1, UnitType.army, player: 1),
+            ],
+          ),
+          [l.manualFortsText],
+        ),
+      ],
       if (air)
         (
           Icons.flight,

@@ -146,3 +146,17 @@ Geschenke für 150 Züge Bauzeit in Zug 80, je 80 Partien bis Zug 250, vor diese
 | Lastwagen | 29 % ± 5 |
 
 30 geschenkte Lastwagen schaden, weil sie die Produktionsbremse auslösen und die KI nur einen je schwerem Geschütz gebraucht. Das sagt also wenig über einen einzelnen. Die KI baut U-Boote selten (0,1 bis 0,2 je Partie), obwohl sie als Geschenk viel wert sind: ein Ansatz für später.
+
+# Balance von *Experte*, dritter Block
+
+Version 0.32.0, *Schwer* gegen dieselbe KI ohne Pioniere, 44 x 32 mit 35 % Land. *Schwer* baut einen Pionier je 6 Städte, wo Gegner auf derselben Landmasse sind. Er legt Minen auf jedes zweite Feld um frontnahe Städte und baut Straßen durch schweres Gelände dorthin.
+
+| Einstellung | Siege | Partien |
+|---|---:|---:|
+| ein Pionier je 6 Städte (gewählt, frische Karten, bis Zug 300) | 49 % ± 1,3 | 360 |
+| je 4 Städte | 49 % ± 1,5 | 200 |
+| je 2 Städte | 48 % ± 2,2 | 200 |
+| je 2 Städte, ohne Minen | 47 % ± 2,1 | 200 |
+| je 2 Städte, ohne Straßen | 48 % ± 2,1 | 200 |
+
+Im Schnitt entstehen nur 0,3 bis 0,4 Pioniere je Partie. Geschenkte Pioniere für 150 Züge Bauzeit bringen 46 % ± 5 (80 Partien, viele offen). Stärker wird die KI also nicht, sie nutzt nur, was es gibt. Häfen, Forts und Seepioniere baut sie nicht.

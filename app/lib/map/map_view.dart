@@ -108,6 +108,7 @@ class _MapViewState extends State<MapView>
         if (e
             case Combat(:final pos) ||
                 Shelled(:final pos) ||
+                MineStruck(:final pos) ||
                 CityAttacked(city: final pos))
           pos,
     };

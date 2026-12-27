@@ -54,11 +54,17 @@ class MapFigure extends StatefulWidget {
     super.key,
     this.marks = const [],
     this.label,
+    this.roads = const [],
+    this.mines = const [],
     this.usesGround = false,
   });
 
   final List<String> map;
   final List<Mark> marks;
+
+  /// Fields with roads and mines, as column and row.
+  final List<(int, int)> roads;
+  final List<(int, int)> mines;
 
   /// For those who cannot see it.
   final String? label;
@@ -111,6 +117,12 @@ class _MapFigureState extends State<MapFigure> {
           explored: Uint8List.fromList([
             for (final c in cells) c == '?' ? 0 : 1,
           ]),
+          roads: {
+            for (final (x, y) in widget.roads) y * widget.map.first.length + x,
+          },
+          mines: {
+            for (final (x, y) in widget.mines) y * widget.map.first.length + x,
+          },
         ),
       ],
       rng: Rng(1),
@@ -182,6 +194,9 @@ class _FigurePainter extends CustomPainter {
         field(grid.x(pos).toDouble(), grid.y(pos).toDouble()),
         player: owner,
       );
+    }
+    for (final pos in view.mines) {
+      paintMine(canvas, field(grid.x(pos).toDouble(), grid.y(pos).toDouble()));
     }
     for (final m in marks.whereType<UnitMark>()) {
       paintUnitBadge(

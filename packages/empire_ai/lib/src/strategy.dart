@@ -44,6 +44,9 @@ class Strategy {
     this.boats = false,
     this.citiesPerLift = 0,
     this.divers = 0,
+    this.citiesPerEngineer = 0,
+    this.mines = true,
+    this.roads = false,
   });
 
   /// Lets units idle now and then.
@@ -145,6 +148,15 @@ class Strategy {
   /// Every how many warships one is a submarine that dives, 0 for never.
   final int divers;
 
+  /// How many cities it takes for one engineer each, 0 for none.
+  final int citiesPerEngineer;
+
+  /// Whether engineers lay mines around cities close to the enemy.
+  final bool mines;
+
+  /// Whether they build roads through difficult land to such cities.
+  final bool roads;
+
   static const easy = Strategy(hesitates: true, warships: false);
   static const normal = Strategy(tankShare: 3, gunShare: 1);
   static const hard = Strategy(
@@ -173,5 +185,7 @@ class Strategy {
     boats: true,
     citiesPerLift: 12,
     divers: 4,
+    citiesPerEngineer: 6,
+    roads: true,
   );
 }

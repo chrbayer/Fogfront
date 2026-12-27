@@ -1,3 +1,5 @@
+import 'work.dart';
+
 /// A standing order that a unit follows over several turns.
 ///
 /// Orders never attack. They end when an enemy comes into the unit's sight.
@@ -9,6 +11,8 @@ sealed class Order {
   static Order fromJson(Map<String, dynamic> j) => switch (j['order']) {
     'sentry' => const Sentry(),
     'digIn' => const DigIn(),
+    'work' => Construct(Work.values.byName(j['work'] as String)),
+    'roadTo' => RoadTo(j['target'] as int),
     'explore' => const Explore(),
     'home' => const GoHome(),
     'load' => const Loading(),
@@ -32,6 +36,22 @@ class DigIn extends Order {
   const DigIn();
   @override
   Map<String, dynamic> toJson() => {'order': 'digIn'};
+}
+
+/// Stay and work on this field. Takes several whole turns.
+class Construct extends Order {
+  const Construct(this.work);
+  final Work work;
+  @override
+  Map<String, dynamic> toJson() => {'order': 'work', 'work': work.name};
+}
+
+/// Build a road on every field from here to [target].
+class RoadTo extends Order {
+  const RoadTo(this.target);
+  final int target;
+  @override
+  Map<String, dynamic> toJson() => {'order': 'roadTo', 'target': target};
 }
 
 /// Move to the nearest place that borders unexplored territory.

@@ -133,6 +133,7 @@ class _Hint extends StatelessWidget {
             TapMode.patrol => l.choosePatrol,
             TapMode.escort => l.chooseEscorted,
             TapMode.fire => l.chooseTarget,
+            TapMode.road => l.chooseRoad,
             TapMode.airRoute => l.chooseAirRoute(
               controller.view.rules[UnitType.fighter].range!,
             ),
@@ -169,6 +170,13 @@ class _Info extends StatelessWidget {
                 view.rules.capacity(unit.type, unit.hp),
               ),
       if (unit.order != null) l.orderName(unit.order!),
+      if (switch (unit.order) {
+            Construct(:final work) => view.turnsForWork(unit, work),
+            RoadTo() => view.turnsForWork(unit, Work.road),
+            _ => null,
+          }
+          case final turns?)
+        l.turnsLeft(turns),
       if (view.rules.tires && !stats.isBuilding) ...[
         l.readinessName(unit.readiness),
         l.experienceName(unit.xp),
@@ -272,6 +280,58 @@ class _Actions extends StatelessWidget {
   final GameController controller;
   final Unit unit;
 
+  /// Lets the player choose what an engineer builds.
+  Future<void> _build(BuildContext context) async {
+    final l = AppLocalizations.of(context);
+    final works = controller.works;
+    IconData icon(Work work) => switch (work) {
+      Work.road => Icons.add_road,
+      Work.mine => Icons.brightness_high,
+      Work.clearMine => Icons.cleaning_services_outlined,
+      Work.airbase => Icons.connecting_airports,
+      Work.port => Icons.anchor,
+      Work.fort => Icons.fort_outlined,
+    };
+    final choice = await showModalBottomSheet<VoidCallback>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      constraints: const BoxConstraints(maxWidth: 640),
+      builder: (context) => SafeArea(
+        child: ListView(
+          shrinkWrap: true,
+          children: [
+            ListTile(
+              title: Text(
+                l.buildWhat,
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              subtitle: Text(l.buildHint),
+            ),
+            for (final MapEntry(key: work, value: turns) in works.entries)
+              ListTile(
+                leading: Icon(icon(work)),
+                title: Text(l.workName(work)),
+                trailing: Text(l.turns(turns)),
+                onTap: () => Navigator.pop(
+                  context,
+                  () => controller.order(Construct(work)),
+                ),
+              ),
+            ListTile(
+              leading: const Icon(Icons.route),
+              title: Text(l.workRoadTo),
+              subtitle: Text(l.workRoadToHint),
+              onTap: () => Navigator.pop(context, controller.chooseRoad),
+            ),
+          ],
+        ),
+      ),
+    );
+    // Something else may have been selected in the meantime.
+    if (controller.selected?.id == unit.id) choice?.call();
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
@@ -333,6 +393,8 @@ class _Actions extends StatelessWidget {
           l.goHome,
           () => controller.order(const GoHome()),
         ),
+      if (controller.canBuildRoads)
+        action(Icons.construction, l.build, () => _build(context)),
       if (controller.canSettle)
         action(Icons.connecting_airports, l.buildAirbase, () async {
           final sure = await confirm(
@@ -363,6 +425,26 @@ class _Actions extends StatelessWidget {
           l.explore,
           () => controller.order(const Explore()),
         ),
+      if (controller.canRaze)
+        action(Icons.remove_road, l.razeRoad, () async {
+          final sure = await confirm(
+            context,
+            title: l.razeRoad,
+            text: l.razeRoadQuestion,
+            action: l.razeRoad,
+          );
+          if (sure) await controller.raze();
+        }),
+      if (controller.canAbandon)
+        action(Icons.hiking, l.abandonTank, () async {
+          final sure = await confirm(
+            context,
+            title: l.abandonTank,
+            text: l.abandonTankQuestion,
+            action: l.abandonTank,
+          );
+          if (sure) await controller.changeDepth(UnitType.army);
+        }),
       if (moves) action(Icons.sync_alt, l.patrol, controller.choosePatrol),
       if (controller.canEscort)
         action(Icons.group_outlined, l.escort, controller.chooseEscorted),

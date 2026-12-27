@@ -30,6 +30,8 @@ class RoutePlanner {
     required this.contacts,
     required this.units,
     this.groundAt = _clear,
+    this.roads = const {},
+    this.mines = const {},
   });
 
   static Ground _clear(int pos) => Ground.clear;
@@ -48,6 +50,10 @@ class RoutePlanner {
   /// Fields where an enemy is in sight right now. Outdated sightings do not
   /// block: the enemy has probably moved on.
   final Set<int> contacts;
+
+  /// Known roads and mines.
+  final Set<int> roads;
+  final Set<int> mines;
 
   /// The player's own units.
   final List<Unit> units;
@@ -76,13 +82,32 @@ class RoutePlanner {
             )
             .firstOrNull;
 
-  bool _terrainAllows(Unit unit, int pos, Terrain terrain) =>
-      rules.enterCost(unit.type, terrain, groundAt(pos)) != null;
+  /// Without roads.
+  bool _terrainAllows(Unit unit, int pos) => switch (terrainAt(pos)) {
+    null => true,
+    final t => rules.enterCost(unit.type, t, groundAt(pos)) != null,
+  };
+
+  bool _drives(Unit unit) =>
+      roads.isNotEmpty && rules[unit.type].domain == Domain.land;
+
+  /// Difficult land can only be entered and left along a road.
+  bool Function(int, int)? _link(Unit unit) => !_drives(unit)
+      ? null
+      : (from, to) =>
+            knownCities.containsKey(to) ||
+            knownCities.containsKey(from) ||
+            from == unit.pos && unit.host != null ||
+            (roads.contains(to)
+                ? roads.contains(from) || _terrainAllows(unit, to)
+                : _terrainAllows(unit, from) || !roads.contains(from));
 
   /// Null if every step takes one move, which is much faster to search.
   int Function(int)? _cost(Unit unit) => rules.hasCosts(unit.type)
       ? (pos) => switch (terrainAt(pos)) {
-          final t? when !knownCities.containsKey(pos) =>
+          final t?
+              when !knownCities.containsKey(pos) &&
+                  !(roads.contains(pos) && _drives(unit)) =>
             rules.enterCost(unit.type, t, groundAt(pos)) ?? 1,
           _ => 1,
         }
@@ -107,14 +132,26 @@ class RoutePlanner {
     final occupied = {
       if (avoidOwn && rules[unit.type].domain != Domain.air)
         for (final o in units)
-          if (o.host == null && !knownCities.containsKey(o.pos)) o.pos,
+          if (o.host == null &&
+              !knownCities.containsKey(o.pos) &&
+              !(rules[o.type].isBuilding && canHost(o, unit)))
+            o.pos,
     };
+    final stops = {
+      if (rules[unit.type].domain != Domain.air)
+        for (final o in units)
+          if (rules[o.type].isBuilding && canHost(o, unit)) o.pos,
+    };
+    final dreads = mines.isNotEmpty && rules.strikesMines(unit.type);
+    final drives = _drives(unit);
     return (pos) {
       final terrain = terrainAt(pos);
       if (terrain == null) return true;
       if (contacts.contains(pos) || occupied.contains(pos)) return false;
       if (knownCities.containsKey(pos)) return knownCities[pos] == player;
-      return _terrainAllows(unit, pos, terrain);
+      if (stops.contains(pos)) return true;
+      if (dreads && mines.contains(pos)) return false;
+      return drives && roads.contains(pos) || _terrainAllows(unit, pos);
     };
   }
 
@@ -130,6 +167,7 @@ class RoutePlanner {
         target,
         (pos) => (boards && pos == target) || passable(pos),
         cost: _cost(unit),
+        link: _link(unit),
       );
       if (path != null) return path;
     }
@@ -185,6 +223,7 @@ class RoutePlanner {
       // On board the journey is over.
       through: (pos) => flies || !ships.contains(pos),
       cost: _cost(unit),
+      link: _link(unit),
     )..remove(unit.pos);
     final now = {
       for (final e in steps.entries)
@@ -237,6 +276,7 @@ class RoutePlanner {
         _passable(unit, avoidOwn: avoidOwn),
         near,
         cost: _cost(unit),
+        link: _link(unit),
       );
       if (path != null) return path;
     }
@@ -252,6 +292,7 @@ class RoutePlanner {
       (pos) => terrainAt(pos) != null && passable(pos),
       (pos) => grid.neighbors(pos).any((n) => terrainAt(n) == null),
       cost: _cost(unit),
+      link: _link(unit),
     );
   }
 }

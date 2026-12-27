@@ -1064,7 +1064,7 @@
   "guideAirbase": "Made from an army or a tank, on plains or in deserts. Does not move. Any number of fighters and bombers land and refuel here. If it falls, they are lost with it.",
   "buildAirbase": "Build air base",
   "buildAirbaseQuestion": "The unit becomes a fixed place for fighters and bombers to land. This cannot be undone.",
-  "violWrongGround": "No air base can be built here.",
+  "violWrongGround": "The ground here is not suitable for that.",
   "groundSlow": "Takes tanks 2 moves.",
   "groundNoTanks": "Closed to tanks.",
   "groundCoverTanks": "Cover against tanks: they hit land units here with only 33% instead of 50%.",
@@ -1202,7 +1202,7 @@
   "violNotInTheOpen": "Only possible in the open, not in a city or on board.",
   "violDugIn": "This unit is dug in. It has to leave its trench first.",
   "rulesExpert": "Expert",
-  "rulesExpertHint": "Still being built, the rules may change. Like “Advanced”, plus artillery, anti-air batteries, trenches, experience, trucks, helicopters and submarines that dive.",
+  "rulesExpertHint": "Still being built, the rules may change. Like “Advanced”, plus artillery, trenches, experience, trucks, helicopters, submarines that dive and engineers who build roads, mines, ports and forts.",
   "guideRange": "Range",
   "guideFireDamage": "Damage per ranged shot",
   "guideDigsIn": "Can dig in and is then harder to hit.",
@@ -1364,5 +1364,76 @@
   "manualDepths": "Deep water and submarines",
   "manualDepthsText": "More than 2 fields away from land the sea is deep. The map shows it darker.\n\nSubmarines leave the city on the surface: fast, but everybody can see them. “Dive” turns them into the hunters under water you know. In deep water they can go deeper still. Nobody sees them there and aircraft cannot reach them, but they attack with half their strength only.\n\nEvery level takes the whole turn: the submarine must not have moved before.",
   "manualBoats": "Patrol boats also go up rivers and through swamps and take one army along. In deep water they are slow and easier to hit.",
-  "manualFarSight": "With these rules cities, air bases, aircraft and anti-air batteries see 2 fields far, a truck only its own field. Submarines are still only noticed right next to somebody."
+  "manualFarSight": "With these rules cities, air bases, aircraft and anti-air batteries see 2 fields far, a truck only its own field. Submarines are still only noticed right next to somebody.",
+  "engineer": "Engineer",
+  "seaBee": "Sea Bee",
+  "port": "Port",
+  "fort": "Fort",
+  "guideEngineer": "Fights and captures cities like an army, but also crosses peaks. Builds roads, mines, air bases, ports and forts. Sees mines on the fields around it, does not set them off and can clear them.",
+  "guideSeaBee": "Sails on any sea and also goes ashore: onto plains, rivers and into swamps. Builds roads there, ports in shallow water, lays and clears mines. Attacks units on the coast but cannot capture cities.",
+  "guidePort": "Built by engineers and Sea Bees, on land or in shallow water. Takes in any number of ships and land units and repairs ships like a city. Ports side by side are a canal through the land. If it is destroyed, everybody inside is lost.",
+  "guideFort": "Built by engineers, takes in any number of land units. An attacker meets a random unit inside each time, which defends itself as if from a trench. Only when all of them are beaten can the fort itself fall.",
+  "build": "Build",
+  "buildWhat": "What is to be built here?",
+  "buildHint": "The engineer stays here until then. If it moves on, the work is lost.",
+  "workRoad": "Road",
+  "workRoadTo": "Road to …",
+  "workRoadToHint": "Builds field by field up to the destination",
+  "workMine": "Lay a mine",
+  "workClearMine": "Clear the mine",
+  "chooseRoad": "Tap the field the road is to lead to.",
+  "orderWork": "Building: {work}",
+  "@orderWork": {
+    "placeholders": {
+      "work": {
+        "type": "String"
+      }
+    }
+  },
+  "orderClears": "Clearing the mine",
+  "orderLays": "Laying a mine",
+  "orderRoadTo": "Building a long road",
+  "razeRoad": "Destroy road",
+  "razeRoadQuestion": "This costs one move and cannot be undone.",
+  "abandonTank": "Go on by foot",
+  "abandonTankQuestion": "The crew leaves the tank behind and is an army from now on. This takes the whole turn and cannot be undone.",
+  "hasRoad": "There is a road here.",
+  "hasMine": "There is a mine here. It hits anybody, including you.",
+  "evRoad": "Road finished",
+  "evMineLaid": "Mine laid",
+  "evMineCleared": "Mine cleared",
+  "evMineLost": "{unit} ran into a mine and was destroyed",
+  "@evMineLost": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "evMineSurvived": "{unit} ran into a mine and got through",
+  "@evMineSurvived": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "evMineSeen": "{unit} of {enemy} ran into a mine",
+  "@evMineSeen": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      },
+      "enemy": {
+        "type": "String"
+      }
+    }
+  },
+  "groundEngineers": "Only engineers get through.",
+  "manualBuilding": "Roads and mines",
+  "manualRoadsText": "Engineers build roads: 2 turns on plains, 3 in forests and hills, up to 12 on peaks. “Road to …” goes on field by field. Sea Bees also build in shallow water.\n\nOn a road every field costs just one move, and tanks and trucks get through swamps and mountains on it. Into such ground, though, the road only leads if it is connected, and only along it can one get out again.\n\nRoads belong to nobody, your opponent may use them as well. Land units can destroy the road under them, and artillery fire at an empty field sometimes hits it, too.",
+  "manualMinesText": "A mine is only seen by those who laid it, who ran into it before or who have engineers next to it. It hits anybody who moves onto the field, your own units as well, and fights like an army. After two fights it is used up. Aircraft, submarines deep down and engineers do not set it off. Units with a destination go around mines they know of.",
+  "manualForts": "Ports and forts",
+  "manualFortsText": "Engineers also build air bases (9 turns), ports and forts (12 turns each). Work goes on every turn as long as the engineer stays, who is then inside the new building.\n\nA port takes in ships and land units and repairs ships. It can be on land or in shallow water, but not on hills and mountains. Several ports side by side connect two seas.\n\nA fort protects land units: an attacker first has to beat everybody inside. Without a garrison it falls easily.",
+  "unitsWorking": "Building"
 }

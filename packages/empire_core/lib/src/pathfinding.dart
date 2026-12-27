@@ -1,6 +1,7 @@
 import 'grid.dart';
 
-/// Shortest path from [from] to [to], without the start field.
+/// Shortest path from [from] to [to], without the start field. [link] tells
+/// whether one can get from a field to the one next to it.
 ///
 /// [passable] decides about every field in between and the destination.
 /// Returns null if there is no path. With [cost], entering a field takes that
@@ -11,9 +12,17 @@ List<int>? findPath(
   int to,
   bool Function(int) passable, {
   int Function(int)? cost,
+  bool Function(int, int)? link,
 }) {
   if (from == to) return const [];
-  return findNearest(grid, from, passable, (pos) => pos == to, cost: cost);
+  return findNearest(
+    grid,
+    from,
+    passable,
+    (pos) => pos == to,
+    cost: cost,
+    link: link,
+  );
 }
 
 /// The number of steps from the nearest of [starts] to every field that can be
@@ -28,6 +37,7 @@ Map<int, int> distances(
   bool Function(int) passable, {
   bool Function(int)? through,
   int Function(int)? cost,
+  bool Function(int, int)? link,
 }) {
   if (cost != null) {
     final (:steps, from: _) = _spread(
@@ -37,6 +47,7 @@ Map<int, int> distances(
       cost,
       limit: limit,
       through: through,
+      link: link,
     );
     return steps;
   }
@@ -49,6 +60,7 @@ Map<int, int> distances(
     if (steps > 0 && through != null && !through(current)) continue;
     for (final next in grid.neighbors(current)) {
       if (result.containsKey(next) || !passable(next)) continue;
+      if (link != null && !link(current, next)) continue;
       result[next] = steps + 1;
       queue.add(next);
     }
@@ -63,6 +75,7 @@ List<int>? findNearest(
   bool Function(int) passable,
   bool Function(int) wanted, {
   int Function(int)? cost,
+  bool Function(int, int)? link,
 }) {
   if (cost != null) {
     int? found;
@@ -71,6 +84,7 @@ List<int>? findNearest(
       [from],
       passable,
       cost,
+      link: link,
       stop: (pos) {
         if (pos == from || !wanted(pos)) return false;
         found = pos;
@@ -91,6 +105,7 @@ List<int>? findNearest(
     final current = queue[head];
     for (final next in grid.neighbors(current)) {
       if (cameFrom[next] != -1 || !passable(next)) continue;
+      if (link != null && !link(current, next)) continue;
       cameFrom[next] = current;
       if (wanted(next)) {
         final path = <int>[];
@@ -114,6 +129,7 @@ List<int>? findNearest(
   int? limit,
   bool Function(int)? through,
   bool Function(int)? stop,
+  bool Function(int, int)? link,
 }) {
   final steps = {for (final s in starts) s: 0};
   final from = <int, int>{};
@@ -130,6 +146,7 @@ List<int>? findNearest(
       if (now > 0 && through != null && !through(current)) continue;
       for (final next in grid.neighbors(current)) {
         if (done.contains(next) || !passable(next)) continue;
+        if (link != null && !link(current, next)) continue;
         final then = now + cost(next);
         if (limit != null && then > limit) continue;
         if (steps[next] case final known? when known <= then) continue;

@@ -6,6 +6,7 @@ import 'history.dart';
 import 'order.dart';
 import 'rng.dart';
 import 'ruleset.dart';
+import 'work.dart';
 
 class Unit {
   Unit({
@@ -22,6 +23,8 @@ class Unit {
     this.fired = false,
     this.readiness = RuleSet.startReadiness,
     this.xp = 0,
+    this.work,
+    this.worked = 0,
   });
 
   Unit.fromJson(Map<String, dynamic> j)
@@ -40,7 +43,12 @@ class Unit {
       stays = j['stays'] as bool? ?? false,
       fired = j['fired'] as bool? ?? false,
       readiness = j['readiness'] as int? ?? RuleSet.startReadiness,
-      xp = j['xp'] as int? ?? 0;
+      xp = j['xp'] as int? ?? 0,
+      work = switch (j['work']) {
+        null => null,
+        final w => Work.values.byName(w as String),
+      },
+      worked = j['worked'] as int? ?? 0;
 
   final int id;
   final int owner;
@@ -69,15 +77,20 @@ class Unit {
   /// Hit points taken from others so far.
   int xp;
 
+  /// What it has begun on this field, and the turns spent on it. Kept if it
+  /// is interrupted, but not if it leaves.
+  Work? work;
+  int worked;
+
   bool get isDugIn => order is DigIn;
 
   /// The same unit after it has become a [type].
-  Unit changedTo(UnitType type, {required int movesLeft}) => Unit(
+  Unit changedTo(UnitType type, {required int movesLeft, int? hp}) => Unit(
     id: id,
     owner: owner,
     type: type,
     pos: pos,
-    hp: hp,
+    hp: hp ?? this.hp,
     movesLeft: movesLeft,
     readiness: readiness,
     xp: xp,
@@ -97,6 +110,8 @@ class Unit {
     fired: fired,
     readiness: readiness,
     xp: xp,
+    work: work,
+    worked: worked,
   );
 
   Map<String, dynamic> toJson() => {
@@ -113,6 +128,7 @@ class Unit {
     if (fired) 'fired': true,
     if (readiness != RuleSet.startReadiness) 'readiness': readiness,
     if (xp > 0) 'xp': xp,
+    if (work case final w?) ...{'work': w.name, 'worked': worked},
   };
 }
 
@@ -378,7 +394,11 @@ class PlayerState {
     this.autoCargo = true,
     this.surrender = Surrender.none,
     this.efficiency = const Efficiency(),
-  }) : sightings = sightings ?? {},
+    Set<int>? roads,
+    Set<int>? mines,
+  }) : roads = roads ?? {},
+       mines = mines ?? {},
+       sightings = sightings ?? {},
        knownCities = knownCities ?? {},
        scouted = scouted ?? {};
 
@@ -400,6 +420,8 @@ class PlayerState {
         for (final e in j['scouted'] as List? ?? const [])
           (e as Map<String, dynamic>)['pos'] as int: ScoutReport.fromJson(e),
       },
+      roads: {...(j['roads'] as List? ?? const []).cast<int>()},
+      mines: {...(j['mines'] as List? ?? const []).cast<int>()},
       alive: j['alive'] as bool,
       nextUnit: j['nextUnit'] as int,
       untilEvent: j['untilEvent'] as bool? ?? false,
@@ -425,6 +447,10 @@ class PlayerState {
   /// Foreign cities whose production is known, as long as they are not known
   /// to have changed hands.
   final Map<int, ScoutReport> scouted;
+
+  /// Roads and mines as far as they are known.
+  final Set<int> roads;
+  final Set<int> mines;
   bool alive;
   int nextUnit;
 
@@ -452,6 +478,8 @@ class PlayerState {
     sightings: {...sightings},
     knownCities: {...knownCities},
     scouted: {...scouted},
+    roads: {...roads},
+    mines: {...mines},
     alive: alive,
     nextUnit: nextUnit,
     untilEvent: untilEvent,
@@ -477,6 +505,8 @@ class PlayerState {
       'scouted': [
         for (final e in scouted.entries) {'pos': e.key, ...e.value.toJson()},
       ],
+    if (roads.isNotEmpty) 'roads': [...roads],
+    if (mines.isNotEmpty) 'mines': [...mines],
     'alive': alive,
     'nextUnit': nextUnit,
     'untilEvent': untilEvent,
@@ -521,7 +551,10 @@ class GameState {
     this.sight = Sight.fog,
     this.ground = const [],
     this.history = const [],
-  });
+    Set<int>? roads,
+    Map<int, int>? mines,
+  }) : roads = roads ?? {},
+       mines = mines ?? {};
 
   factory GameState.fromJson(Map<String, dynamic> j) {
     if (j['format'] != formatVersion) {
@@ -562,6 +595,11 @@ class GameState {
       skipIdle: j['skipIdle'] as bool? ?? true,
       sight: Sight.values.byName(j['sight'] as String? ?? Sight.fog.name),
       ground: ground,
+      roads: {...(j['roads'] as List? ?? const []).cast<int>()},
+      mines: {
+        for (final m in j['mines'] as List? ?? const [])
+          (m as List)[0] as int: m[1] as int,
+      },
       // Missing in games from before 0.17.0.
       history: [
         for (final f in j['history'] as List? ?? const [])
@@ -596,6 +634,12 @@ class GameState {
   /// What the land is like, for every field. Empty if it does not matter.
   final List<Ground> ground;
 
+  /// Fields with a road. Cities need none.
+  final Set<int> roads;
+
+  /// How often the mine on a field can still go off. Mines belong to nobody.
+  final Map<int, int> mines;
+
   Ground groundAt(int pos) => ground.isEmpty ? Ground.clear : ground[pos];
   int turn;
   int currentPlayer;
@@ -619,6 +663,8 @@ class GameState {
     sight: sight,
     ground: ground,
     history: history,
+    roads: {...roads},
+    mines: {...mines},
   );
 
   /// Servers keep the history apart from the rest.
@@ -638,6 +684,11 @@ class GameState {
     'skipIdle': skipIdle,
     if (sight != Sight.fog) 'sight': sight.name,
     if (ground.isNotEmpty) 'ground': groundToText(ground),
+    if (roads.isNotEmpty) 'roads': [...roads],
+    if (mines.isNotEmpty)
+      'mines': [
+        for (final m in mines.entries) [m.key, m.value],
+      ],
     if (withHistory && history.isNotEmpty)
       'history': [for (final f in history) f.toJson()],
   };

@@ -72,6 +72,7 @@ class ComputerPlayer {
     for (final (group, decide)
         in <(bool Function(Unit), Command? Function(Unit))>[
           ((u) => _w.isTroop(u.type) && u.host == null, _army),
+          ((u) => u.type == UnitType.engineer, _engineer),
           ((u) => u.type == UnitType.truck, _truck),
           ((u) => _isGun(u.type), _gun),
           ((u) => _isFerry(u.type), _transport),
@@ -95,6 +96,7 @@ class ComputerPlayer {
         if (u.order != null &&
             !u.isDugIn &&
             !_isEscorting(u) &&
+            !_isBuilding(u) &&
             !_isTransferring(u)) {
           return SetOrder(u.id, null);
         }
@@ -247,6 +249,12 @@ class ComputerPlayer {
       if (best == UnitType.army) return UnitType.army;
       if (best == UnitType.tank && land.foreignCities > 0) return best;
       return _troops(land, armies, tanks);
+    }
+    if (_s.citiesPerEngineer > 0 &&
+        _rules.has(UnitType.engineer) &&
+        land.isContested &&
+        count((t) => t == UnitType.engineer) < cities ~/ _s.citiesPerEngineer) {
+      return UnitType.engineer;
     }
     final fighters = count((t) => t == UnitType.fighter);
     if (_rules.has(UnitType.fighter) &&
@@ -655,11 +663,92 @@ class ComputerPlayer {
         _v.terrain[to] != null &&
         !_v.contacts.contains(to) &&
         !_w.isForeignCity(to) &&
+        !_v.roads.contains(to) &&
         (_rules.enterCost(u.type, _v.terrain[to]!, _v.groundAt(to)) ?? 1) >
             u.movesLeft) {
       return null;
     }
     return MoveUnit(u.id, to);
+  }
+
+  // --------------------------------------------------------------- Engineers
+
+  static bool _isBuilding(Unit u) => u.order is Construct || u.order is RoadTo;
+
+  /// Steps from [city] to the closest known enemy.
+  int _front(int city) => [
+    for (final e in _v.knownCities.entries)
+      if (e.value != null && e.value != _v.player) _grid.distance(city, e.key),
+    for (final pos in _v.contacts)
+      if (_w.isLand(pos)) _grid.distance(city, pos),
+  ].fold(1 << 20, _min);
+
+  /// Fields next to [city] that should have a mine. Every other one stays free
+  /// for own units, and nothing is closed off completely.
+  Iterable<int> _minefield(int city) => _w.near[city].where(
+    (n) =>
+        (_grid.x(n) + _grid.y(n)).isEven &&
+        _w.isWalkable(n) &&
+        !_v.knownCities.containsKey(n) &&
+        !_v.contacts.contains(n) &&
+        !_v.mines.contains(n) &&
+        !_v.roads.contains(n) &&
+        _w.near[n].where(_w.isWalkable).length >= 6,
+  );
+
+  Command? _engineer(Unit u) {
+    if (_s.citiesPerEngineer == 0) {
+      return u.host == null ? _army(u) : _cargo(u);
+    }
+    if (_isBuilding(u)) return null;
+    final fronts = [
+      for (final c in _v.ownCities.keys)
+        if (_w.landOf[c] == _w.landOf[u.pos] && _front(c) <= 12) c,
+    ]..sort((a, b) => _front(a) != _front(b) ? _front(a) - _front(b) : a - b);
+    if (_s.mines) {
+      final reach = _w.distances([
+        u.pos,
+      ], (pos) => _w.passable(Domain.land, pos, u.type));
+      int? target;
+      var best = 20;
+      for (final city in fronts) {
+        for (final pos in _minefield(city)) {
+          final steps = reach[pos] + _front(city);
+          if (reach[pos] < 0 || steps >= best) continue;
+          if (pos != u.pos && _w.occupied.contains(pos)) continue;
+          if (_claimed(u.id, (p) => p == pos) > 0) continue;
+          best = steps;
+          target = pos;
+        }
+      }
+      if (target != null) {
+        _claims[u.id] = target;
+        return target == u.pos
+            ? SetOrder(u.id, const Construct(Work.mine))
+            : _move(u, _w.stepTo(u, (pos) => pos == target));
+      }
+    }
+    if (_s.roads && _rules.has(UnitType.tank)) {
+      for (final city in fronts) {
+        if (_claimed(u.id, (p) => p == city) > 0) continue;
+        final path = _v.routes.route(u, city);
+        if (path == null || path.length < 3 || path.length > 14) continue;
+        // Only where it helps those on wheels.
+        final slow = path.where(
+          (p) =>
+              !_v.roads.contains(p) &&
+              !_v.knownCities.containsKey(p) &&
+              _rules.moveCost(UnitType.tank, _v.groundAt(p)) != 1,
+        );
+        if (slow.length < 3) continue;
+        _claims[u.id] = city;
+        return SetOrder(u.id, RoadTo(city));
+      }
+    }
+    // The next road begins where it is, so it had better be in a city.
+    return _v.ownCities.containsKey(u.pos) || u.host != null
+        ? null
+        : _move(u, _w.stepTo(u, _v.ownCities.containsKey));
   }
 
   // ------------------------------------------------------------------- By air

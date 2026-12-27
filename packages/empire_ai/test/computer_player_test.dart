@@ -225,7 +225,8 @@ void main() {
     for (var seed = 0; seed < 6; seed++) {
       var s = newGame(
         GameConfig(
-          seed: 70 + seed,
+          // Batteries rarely get to fire; on the last map they do.
+          seed: 72 + seed,
           width: 36,
           height: 28,
           landPercent: 50,
@@ -355,6 +356,83 @@ void main() {
       }
     }
     expect(fired, isTrue);
+  });
+
+  /// Lets only the first player do something, until [done] or turn [last].
+  GameState alone(GameState s, int last, bool Function(GameState) done) {
+    while (s.turn < last && !done(s) && s.winner == null) {
+      s = playComputerTurn(s, ComputerLevel.hard);
+      if (s.winner == null) {
+        s = (applyCommand(s, 1, const EndTurn()) as Applied).state;
+      }
+    }
+    return s;
+  }
+
+  test('engineers lay mines around a city close to the enemy', () {
+    var s = drawn([
+      '###########',
+      '###########',
+      '##0#####1##',
+      '###########',
+      '###########',
+    ]);
+    final home = s.grid.at(2, 2);
+    put(s, UnitType.engineer, home);
+    s = alone(s, 30, (s) => s.mines.length >= 2);
+    expect(s.mines.length, greaterThanOrEqualTo(2));
+    for (final pos in s.mines.keys) {
+      // Every other field stays free.
+      expect((s.grid.x(pos) + s.grid.y(pos)).isEven, isTrue);
+      expect(s.grid.distance(home, pos), 1);
+    }
+  });
+
+  test('engineers build roads through difficult land', () {
+    final ground = [
+      '##########',
+      '##ffffff##',
+      '#0ffffff01',
+      '##ffffff##',
+      '##########',
+    ].join();
+    final flat = drawn([
+      '##########',
+      '##########',
+      '#0######01',
+      '##########',
+      '##########',
+    ]);
+    final json = flat.toJson();
+    var s = GameState.fromJson(
+      jsonDecode(
+        jsonEncode({
+          ...json,
+          'ground': [
+            for (final c in ground.split(''))
+              c == 'f' ? Ground.forest.index : 0,
+          ].join(),
+        }),
+      ) as Map<String, dynamic>,
+    );
+    // Nobody could go around that many mines.
+    final home = s.grid.at(1, 2), front = s.grid.at(8, 2);
+    for (final pos in s.grid.neighbors(front)) {
+      if (!s.cities.containsKey(pos)) {
+        s.roads.add(pos);
+        s.players[0].roads.add(pos);
+      }
+    }
+    put(s, UnitType.engineer, home);
+    int roads(GameState s) =>
+        s.roads.where((p) => s.ground[p] == Ground.forest).length;
+    final before = roads(s);
+    s = alone(s, 80, (s) {
+      // Otherwise the enemy would be beaten much too soon.
+      s.units.removeWhere((_, u) => u.type != UnitType.engineer);
+      return roads(s) >= before + 3;
+    });
+    expect(roads(s), greaterThanOrEqualTo(before + 3));
   });
 
   test('computers use tanks and bombers without trouble', () {

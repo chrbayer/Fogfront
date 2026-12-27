@@ -37,6 +37,17 @@ Command randomCommand(GameState s, Rng rng) {
   }
   final u = units[rng.nextInt(units.length)];
   final near = s.grid.neighbors(u.pos).toList();
+  if (s.rules.builds && rng.chance(20)) {
+    if (s.rules[u.type].engineers) {
+      return SetOrder(
+        u.id,
+        rng.chance(30)
+            ? RoadTo(any)
+            : Construct(Work.values[rng.nextInt(Work.values.length)]),
+      );
+    }
+    return rng.chance(20) ? RazeRoad(u.id) : ChangeDepth(u.id, UnitType.army);
+  }
   if (s.rules.digsIn && rng.chance(25)) {
     final far = s.grid.within(u.pos, 3).toList();
     final (:up, :down) = s.rules.depthsOf(u.type);
@@ -88,10 +99,13 @@ void checkInvariants(GameState s) {
       expect(city.owner, u.owner);
       continue;
     }
-    expect(
-      s.rules.enterCost(u.type, s.terrain[u.pos], s.groundAt(u.pos)),
-      isNotNull,
-    );
+    // Roads lead anywhere.
+    if (!s.rules.builds || stats.domain != Domain.land) {
+      expect(
+        s.rules.enterCost(u.type, s.terrain[u.pos], s.groundAt(u.pos)),
+        isNotNull,
+      );
+    }
     // Aircraft may be above other own units during their own turn.
     // Deep down there is room below them.
     if (!stats.deep &&
@@ -105,6 +119,29 @@ void checkInvariants(GameState s) {
 GameState playRandomly(GameConfig config, int commands, {bool check = false}) {
   var s = newGame(config);
   final rng = Rng(config.seed + 1);
+  if (config.rules.builds) {
+    // Engineers would come too late to do much.
+    for (final city in s.cities.values.where((c) => c.owner != null)) {
+      for (final type in [
+        for (var i = 0; i < 4; i++) UnitType.engineer,
+        if (s.isCoastal(city.pos)) UnitType.seaBee,
+        UnitType.tank,
+        UnitType.army,
+      ]) {
+        final id =
+            s.players[city.owner!].nextUnit++ * GameState.maxPlayers +
+            city.owner!;
+        s.units[id] = Unit(
+          id: id,
+          owner: city.owner!,
+          type: type,
+          pos: city.pos,
+          hp: s.rules[type].hp,
+          movesLeft: s.rules[type].speed,
+        );
+      }
+    }
+  }
   for (var i = 0; i < commands && s.winner == null; i++) {
     final command = randomCommand(s, rng);
     final wire = Command.fromJson(
@@ -168,8 +205,9 @@ Command simpleCommand(PlayerView v, Set<int> done) {
 void main() {
   for (final rules in [RuleSet.standard, RuleSet.expert]) {
     test('random games never break the basic rules, ${rules.id}', () {
+      var built = 0, roads = 0;
       for (var seed = 0; seed < 12; seed++) {
-        playRandomly(
+        final s = playRandomly(
           GameConfig(
             seed: seed,
             players: 2 + seed % 3,
@@ -182,7 +220,10 @@ void main() {
           2500,
           check: true,
         );
+        roads += s.roads.length;
+        built += s.units.values.where((u) => rules[u.type].isBuilding).length;
       }
+      expect((built > 0, roads > 0), (rules.builds, rules.builds));
     }, timeout: const Timeout(Duration(minutes: 3)));
   }
 

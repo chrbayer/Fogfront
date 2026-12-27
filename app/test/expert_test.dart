@@ -273,4 +273,91 @@ void main() {
       'Einheit verloren: Armee durch Kreuzer (Anna)',
     );
   });
+
+  for (final (size, scale) in [
+    (const Size(400, 860), 1.0),
+    (const Size(320, 568), 1.3),
+    (const Size(740, 360), 1.0),
+  ]) {
+    testWidgets('building at $size', (tester) async {
+      tester.view
+        ..physicalSize = size
+        ..devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearAllTestValues);
+      final s = _plain();
+      _add(s, 1000, UnitType.engineer, 4, 5);
+      _add(s, 1004, UnitType.engineer, 5, 8);
+      _add(s, 1008, UnitType.tank, 6, 11);
+      _add(s, 1012, UnitType.army, 7, 14);
+      s.roads.add(s.grid.at(7, 14));
+      final c = await _start(tester, s);
+
+      c.select(1000);
+      await tester.pumpAndSettle();
+      await _press(tester, 'Bauen');
+      expect(find.text('Mine räumen'), findsNothing);
+      await tester.scrollUntilVisible(
+        find.text('Fort'),
+        100,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await _press(tester, 'Fort');
+      expect(
+        c.view.units[1000]!.order,
+        isA<Construct>().having((o) => o.work, 'work', Work.fort),
+      );
+      c.select(1000);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Baut: Fort · noch 12 Züge'), findsOneWidget);
+
+      c.select(1004);
+      await tester.pumpAndSettle();
+      await _press(tester, 'Bauen');
+      await tester.scrollUntilVisible(
+        find.text('Straße bis …'),
+        100,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await _press(tester, 'Straße bis …');
+      expect(c.mode, TapMode.road);
+      expect(find.textContaining('Tippe auf das Feld'), findsOneWidget);
+      await c.tap(s.grid.at(5, 10));
+      await tester.pumpAndSettle(const Duration(seconds: 1));
+      expect(c.view.units[1004]!.order, isA<RoadTo>());
+      expect(c.planOf(c.view.units[1004]!)!.path, hasLength(2));
+
+      c.select(1008);
+      await tester.pumpAndSettle();
+      expect(find.text('Straße zerstören'), findsNothing);
+      await _press(tester, 'Zu Fuß weiter');
+      await tester.tap(find.widgetWithText(FilledButton, 'Zu Fuß weiter'));
+      await tester.pumpAndSettle(const Duration(seconds: 1));
+      expect(c.view.units[1008]!.type, UnitType.army);
+
+      c.select(1012);
+      await tester.pumpAndSettle();
+      expect(find.text('Bauen'), findsNothing);
+      await _press(tester, 'Straße zerstören');
+      await tester.tap(find.widgetWithText(FilledButton, 'Straße zerstören'));
+      await tester.pumpAndSettle(const Duration(seconds: 1));
+      expect(c.view.roads, isEmpty);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  test('mines and finished work in the report', () {
+    final l = lookupAppLocalizations(const Locale('de'));
+    const names = ['Anna', 'Ben'];
+    String? tell(GameEvent e, int by) =>
+        l.describe(e, by, names, RuleSet.expert);
+    const mine = MineStruck(pos: 4, owner: 0, type: UnitType.tank, hpLeft: 0);
+    expect(tell(mine, 0), 'Panzer auf eine Mine gelaufen und zerstört');
+    expect(tell(mine, 1), 'Panzer von Anna auf eine Mine gelaufen');
+    expect(tell(const WorkDone(1, Work.road, 3), 0), 'Straße fertig');
+    for (final work in Work.values) {
+      expect(l.orderName(Construct(work)), isNotEmpty);
+    }
+  });
 }

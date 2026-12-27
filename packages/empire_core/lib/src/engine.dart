@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'command.dart';
 import 'event.dart';
 import 'ground.dart';
@@ -6,6 +8,7 @@ import 'order.dart';
 import 'route.dart';
 import 'ruleset.dart';
 import 'state.dart';
+import 'work.dart';
 
 sealed class CommandResult {
   const CommandResult();
@@ -103,6 +106,7 @@ class _Engine {
       attackerOwner == player && result == CityAttackResult.repelled,
     Shelled(:final targetOwner, :final destroyed) =>
       destroyed && targetOwner == player,
+    MineStruck(:final owner, :final destroyed) => destroyed && owner == player,
     UnitLost(:final reason) => reason != LossReason.disbanded,
     _ => false,
   };
@@ -146,6 +150,11 @@ class _Engine {
             if (_sheltered(u)) _reject(Violation.notInTheOpen);
             if (u.isDugIn) return;
             if (u.movesLeft < 1) _reject(Violation.noMovesLeft);
+          case Construct(:final work):
+            _checkWork(u, work);
+          case RoadTo(:final target):
+            _checkPos(target);
+            if (!rules[u.type].engineers) _reject(Violation.invalidTarget);
           case GoTo(:final target):
             _checkPos(target);
             if (target == u.pos) _reject(Violation.invalidTarget);
@@ -196,6 +205,8 @@ class _Engine {
         u
           ..host = inCity ? null : base!.id
           ..stays = true;
+      case RazeRoad(:final unit):
+        _razeRoad(_ownUnit(player, unit));
       case ChangeDepth(:final unit, :final to):
         _changeDepth(_ownUnit(player, unit), to);
       case Fire(:final unit, :final at):
@@ -353,6 +364,135 @@ class _Engine {
 
   // ------------------------------------------------------ Movement and combat
 
+  void _checkWork(Unit u, Work work) {
+    if (!rules[u.type].engineers) _reject(Violation.invalidTarget);
+    if (_sheltered(u)) _reject(Violation.notInTheOpen);
+    final pos = u.pos, me = s.players[u.owner];
+    if (rules.workTime(u.type, work, s.terrain[pos], s.groundAt(pos)) == null) {
+      _reject(Violation.wrongGround);
+    }
+    final sensible = switch (work) {
+      Work.road => !s.roads.contains(pos),
+      Work.clearMine => me.mines.contains(pos),
+      _ => !me.mines.contains(pos),
+    };
+    if (!sensible) _reject(Violation.invalidTarget);
+  }
+
+  void _razeRoad(Unit u) {
+    if (!s.roads.contains(u.pos) || rules[u.type].domain != Domain.land) {
+      _reject(Violation.invalidTarget);
+    }
+    if (_sheltered(u)) _reject(Violation.notInTheOpen);
+    if (u.isDugIn) _reject(Violation.dugIn);
+    if (u.movesLeft < 1) _reject(Violation.noMovesLeft);
+    u
+      ..movesLeft -= 1
+      ..order = null;
+    s.roads.remove(u.pos);
+    look();
+  }
+
+  /// What [u] works on where it is, if anything.
+  Work? _workOf(Unit u) => switch (u.order) {
+    Construct(:final work) => work,
+    RoadTo() when _wantsRoad(u) => Work.road,
+    _ => null,
+  };
+
+  bool _wantsRoad(Unit u) =>
+      !_sheltered(u) &&
+      !s.roads.contains(u.pos) &&
+      rules.workTime(u.type, Work.road, s.terrain[u.pos], s.groundAt(u.pos)) !=
+          null;
+
+  /// One turn of work, for those who stayed all the time.
+  void _work(Unit u) {
+    final work = _workOf(u);
+    if (work == null || u.fired || u.movesLeft < s.speedOf(u)) return;
+    if (u.work != work) {
+      u
+        ..work = work
+        ..worked = 0;
+    }
+    u.worked++;
+    final pos = u.pos;
+    final time = rules.workTime(u.type, work, s.terrain[pos], s.groundAt(pos));
+    if (time == null || u.worked < time) return;
+    u
+      ..work = null
+      ..worked = 0;
+    if (u.order is Construct) u.order = null;
+    switch (work) {
+      case Work.road:
+        s.roads.add(pos);
+        // Whoever builds a longer one tells at the end.
+        if (u.order case RoadTo(:final target) when target != pos) return;
+        u.order = null;
+      case Work.mine:
+        s.mines[pos] = RuleSet.mineCharges;
+        s.players[u.owner].mines.add(pos);
+      case Work.clearMine:
+        s.mines.remove(pos);
+      case Work.airbase || Work.port || Work.fort:
+        final type = work.building!;
+        final id =
+            s.players[u.owner].nextUnit++ * GameState.maxPlayers + u.owner;
+        s.mines.remove(pos);
+        s.units[id] = Unit(
+          id: id,
+          owner: u.owner,
+          type: type,
+          pos: pos,
+          hp: rules[type].hp,
+          movesLeft: 0,
+        );
+        u.host = id;
+        _tell(u.owner, UnitBuilt(id, type, pos));
+        s.players[u.owner].news = true;
+        return;
+    }
+    _tell(u.owner, WorkDone(u.id, work, pos));
+  }
+
+  /// A mine under [u] goes off, if there is one. It fights like an army.
+  void _strikeMine(Unit u) {
+    final pos = u.pos, charges = s.mines[pos];
+    if (charges == null || _sheltered(u) || !rules.strikesMines(u.type)) return;
+    final speed = s.speedOf(u);
+    final chance = rules.hitChanceFor(
+      u.type,
+      UnitType.army,
+      attack: _combat(u),
+      shift: rules.readinessShift(u.readiness, RuleSet.startReadiness),
+    );
+    while (u.hp > 0 && !s.rng.chance(chance)) {
+      u.hp -= rules[UnitType.army].damage;
+    }
+    if (charges > 1) {
+      s.mines[pos] = charges - 1;
+      s.players[u.owner].mines.add(pos);
+    } else {
+      s.mines.remove(pos);
+      s.players[u.owner].mines.remove(pos);
+    }
+    final event = MineStruck(
+      pos: pos,
+      owner: u.owner,
+      type: u.type,
+      hpLeft: u.hp,
+    );
+    for (var p = 0; p < s.players.length; p++) {
+      if (p != u.owner && !s.notices(p, u.type, pos, near: true)) continue;
+      _tell(p, event);
+      if (u.hp <= 0) _forget(p, u);
+    }
+    if (u.hp <= 0) return _destroy(u);
+    _tire(u);
+    _slowDown(u, speed);
+    _dropExcess(u);
+  }
+
   /// Whether [u] leaves an aircraft in the air. It can do no more this turn.
   bool _isDropped(Unit u) {
     final host = s.units[u.host];
@@ -399,6 +539,8 @@ class _Engine {
     u.movesLeft = u.movesLeft > cost && !dropped ? u.movesLeft - cost : 0;
     if (dropped) u.fired = true;
     _relocate(u, to, host);
+    _strikeMine(u);
+    if (!s.units.containsKey(u.id)) return look();
     if (city != null && _loadsAlone(u) && _staysAt(u, to)) {
       // Ashore they ask for new orders, whatever they had on board.
       for (final c in s.cargoOf(u).toList()) {
@@ -413,7 +555,8 @@ class _Engine {
 
   void _changeDepth(Unit u, UnitType to) {
     final (:up, :down) = rules.depthsOf(u.type);
-    if (to != up && to != down) _reject(Violation.invalidTarget);
+    final abandons = to == UnitType.army && rules.canAbandon(u.type);
+    if (to != up && to != down && !abandons) _reject(Violation.invalidTarget);
     if (_sheltered(u)) _reject(Violation.notInTheOpen);
     // It takes the whole turn.
     if (u.fired || u.movesLeft < s.speedOf(u)) _reject(Violation.noMovesLeft);
@@ -422,7 +565,9 @@ class _Engine {
     }
     // Only aircraft can be above.
     if (s.unitsAt(u.pos).length > 1) _reject(Violation.occupied);
-    s.units[u.id] = u.changedTo(to, movesLeft: 0)..fired = true;
+    if (u.isDugIn) _reject(Violation.dugIn);
+    final hp = u.hp < rules[to].hp ? u.hp : rules[to].hp;
+    s.units[u.id] = u.changedTo(to, movesLeft: 0, hp: hp)..fired = true;
     look();
   }
 
@@ -478,7 +623,7 @@ class _Engine {
   /// Fires at the field [at] until a shot misses. Nobody shoots back.
   void _shell(Unit u, int at, {bool defensive = false}) {
     final city = s.cities[at];
-    final target = city != null
+    final aim = city != null
         ? null
         : s
               .unitsAt(at)
@@ -486,6 +631,11 @@ class _Engine {
                 (o) => o.owner != u.owner && rules.canFireAt(u.type, o.type),
               )
               .firstOrNull;
+    final target = aim == null ? null : _defenderOf(aim);
+    // Shells also break up what is on the ground.
+    if (city == null && aim == null && s.rng.chance(rules.hitChance)) {
+      if (s.mines.remove(at) == null) s.roads.remove(at);
+    }
     final noticed = target != null && s.sees(u.owner, at);
     var damage = 0;
     if (target != null) {
@@ -496,7 +646,7 @@ class _Engine {
         attack: _combat(u),
         defense: _combat(target),
         ground: s.groundAt(at),
-        dugIn: target.isDugIn,
+        dugIn: _isCovered(target),
         shift: rules.readinessShift(u.readiness, target.readiness),
       );
       final before = target.hp;
@@ -591,13 +741,25 @@ class _Engine {
             )
             .firstOrNull;
 
-  bool _terrainAllows(Unit u, int pos) =>
-      s.cities[pos]?.owner == u.owner ||
-      rules.enterCost(u.type, s.terrain[pos], s.groundAt(pos)) != null;
+  bool _terrainAllows(Unit u, int pos) => _costFor(u, pos) != null;
 
-  int _costOf(Unit u, int to) => s.cities.containsKey(to)
-      ? 1
-      : rules.enterCost(u.type, s.terrain[to], s.groundAt(to)) ?? 1;
+  int _costOf(Unit u, int to) => _costFor(u, to) ?? 1;
+
+  /// What [u] needs for the step to [to], null if it cannot take it. Difficult
+  /// land can only be entered and left along a road.
+  int? _costFor(Unit u, int to) {
+    int? without(int pos) =>
+        rules.enterCost(u.type, s.terrain[pos], s.groundAt(pos));
+    if (s.cities.containsKey(to)) {
+      return s.cities[to]!.owner == u.owner ? 1 : without(to);
+    }
+    final cost = without(to);
+    if (s.roads.isEmpty || rules[u.type].domain != Domain.land) return cost;
+    final starts = _sheltered(u) || s.roads.contains(u.pos);
+    if (s.roads.contains(to)) return cost != null || starts ? 1 : null;
+    // Whoever lost the road under them gets out wherever they can.
+    return starts && !_sheltered(u) && without(u.pos) == null ? null : cost;
+  }
 
   /// Whoever [u] meets at [pos]. Aircraft pass over submarines down there
   /// without noticing them.
@@ -626,7 +788,9 @@ class _Engine {
     ];
     u
       ..pos = to
-      ..host = host?.id;
+      ..host = host?.id
+      ..work = null
+      ..worked = 0;
     for (final c in _aboard(u)) {
       c.pos = to;
     }
@@ -655,7 +819,23 @@ class _Engine {
     s.cities.values.where((c) => c.owner == player),
   );
 
-  void _attackUnit(Unit att, Unit def) {
+  /// Whoever has to be beaten first: the guests of a fort, in any order.
+  Unit _defenderOf(Unit target) {
+    if (!rules[target.type].shields) return target;
+    final inside = s.cargoOf(target).toList();
+    return inside.isEmpty ? target : inside[s.rng.nextInt(inside.length)];
+  }
+
+  /// Troops in a fort fight as if from a trench.
+  bool _isCovered(Unit u) =>
+      u.isDugIn ||
+      rules[u.type].capturesCities &&
+          (rules[s.units[u.host]?.type ?? u.type].shields);
+
+  void _attackUnit(Unit att, Unit target) {
+    final def = rules.canAttack(att.type, target.type)
+        ? _defenderOf(target)
+        : target;
     if (!rules.canAttack(att.type, def.type)) {
       // Must not give away a submarine the player does not see.
       _reject(
@@ -672,7 +852,7 @@ class _Engine {
       attack: _combat(att),
       defense: _combat(def),
       ground: s.groundAt(def.pos),
-      dugIn: def.isDugIn,
+      dugIn: _isCovered(def),
       shift: rules.readinessShift(att.readiness, def.readiness),
     );
     final attHp = att.hp, defHp = def.hp;
@@ -716,7 +896,8 @@ class _Engine {
     _dropExcess(won ? att : def);
     if (won && _terrainAllows(att, pos) && s.unitsAt(pos).isEmpty) {
       _relocate(att, pos, null);
-      _answer(att);
+      _strikeMine(att);
+      if (s.units.containsKey(att.id)) _answer(att);
     }
     look();
   }
@@ -931,8 +1112,17 @@ class _Engine {
     while (u.movesLeft > 0) {
       final int next;
       switch (u.order) {
-        case null || Sentry() || DigIn() || Loading():
+        case null || Sentry() || DigIn() || Loading() || Construct():
           return;
+        case RoadTo(:final target):
+          if (_wantsRoad(u)) return;
+          if (target == u.pos) {
+            _arrived(u);
+            continue;
+          }
+          final path = _plannerFor(u).route(u, target);
+          if (path == null) return _halt(u, HaltReason.noRoute);
+          next = path.first;
         case Explore():
           final path = _plannerFor(u).routeToUnexplored(u);
           if (path == null) return _halt(u, HaltReason.nothingToExplore);
@@ -966,7 +1156,11 @@ class _Engine {
       }
       try {
         _step(u, next);
-      } on _Reject {
+      } on _Reject catch (e) {
+        // The road is gone.
+        if (e.reason == Violation.impassable) {
+          return _halt(u, HaltReason.noRoute);
+        }
         return; // Blocked by an own unit: wait and try again next turn.
       }
       if (!s.units.containsKey(u.id)) return; // Shot down on the way.
@@ -995,6 +1189,8 @@ class _Engine {
       groundAt: s.groundAt,
       knownCities: me.knownCities,
       contacts: s.contactsOf(u.owner),
+      roads: me.roads,
+      mines: me.mines,
       units: s.unitsOf(u.owner).toList(),
     );
   }
@@ -1086,6 +1282,20 @@ class _Engine {
         _haltNear(p, pos, HaltReason.enemySighted);
       }
       _scout(p);
+      if (rules.builds) _survey(p, vision);
+    }
+  }
+
+  /// Notes the roads in sight and the mines next to engineers.
+  void _survey(int player, Uint8List vision) {
+    final me = s.players[player];
+    me.roads.removeWhere((pos) => vision[pos] > 0 && !s.roads.contains(pos));
+    me.roads.addAll(s.roads.where((pos) => vision[pos] > 0));
+    for (final u in s.unitsOf(player)) {
+      if (!rules[u.type].engineers) continue;
+      for (final pos in s.grid.within(u.pos, 1)) {
+        s.mines.containsKey(pos) ? me.mines.add(pos) : me.mines.remove(pos);
+      }
     }
   }
 
@@ -1226,6 +1436,7 @@ class _Engine {
     for (final u in s.units.values) {
       if (u.owner != player && rules[u.type].firesBack) u.fired = false;
     }
+    if (rules.builds) s.unitsOf(player).toList().forEach(_work);
     for (final u in s.unitsOf(player)) {
       final stats = rules[u.type];
       // Whoever digs in or stays in the trench rests as well.
@@ -1233,7 +1444,12 @@ class _Engine {
       if (rules.tires && rested && u.readiness < RuleSet.maxReadiness(u.xp)) {
         u.readiness++;
       }
-      if (rested && u.hp < stats.hp && s.cities.containsKey(u.pos)) {
+      final docked =
+          stats.domain == Domain.sea &&
+          rules[s.units[u.host]?.type ?? u.type].repairsShips;
+      if (rested &&
+          u.hp < stats.hp &&
+          (docked || s.cities.containsKey(u.pos))) {
         final hp = u.hp + rules.repairPerTurn;
         u.hp = hp > stats.hp ? stats.hp : hp;
         if (u.hp == stats.hp && u.order is Sentry) {

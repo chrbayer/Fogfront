@@ -21,6 +21,8 @@ ReportGroup groupOf(GameEvent event, int viewer) => switch (event) {
     shooterOwner == viewer || targetOwner == viewer
         ? ReportGroup.important
         : ReportGroup.seen,
+  MineStruck(:final owner) =>
+    owner == viewer ? ReportGroup.important : ReportGroup.seen,
   UnitLost() ||
   SurrenderOffered() ||
   PlayerEliminated() ||
@@ -30,7 +32,7 @@ ReportGroup groupOf(GameEvent event, int viewer) => switch (event) {
   CityRecovered() => ReportGroup.important,
   OrderHalted() => ReportGroup.halted,
   EnemySighted() || CityDiscovered() || UnitMoved() => ReportGroup.seen,
-  UnitBuilt() => ReportGroup.built,
+  UnitBuilt() || WorkDone() => ReportGroup.built,
 };
 
 /// A line of the report; [built] tells which lines can be put together.

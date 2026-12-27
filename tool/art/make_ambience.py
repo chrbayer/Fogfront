@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Computes the quiet background of a game: sea, all kinds of land and
-unknown country.
+"""Computes the quiet background of a game: sea, all kinds of land, ports,
+building sites and unknown country.
 
 Everything is made from sine waves and noise, as in make_sounds.py. All parts
 repeat after exactly the length of the file, so it can go round without a
@@ -186,3 +186,73 @@ for start, pitch in ((3.1, 150), (3.7, 150), (11.4, 118), (17.9, 150), (18.5, 15
     at = int(RATE * start)
     swamp[at : at + n] += 1.9 * croak * np.sin(np.pi * np.arange(n) / n) ** 0.7
 save("swamp", from_quietest(swamp), -35)
+
+# --- For rules in which people build and the sea is deep. New dice again.
+rng = np.random.default_rng(37)
+
+
+def add(x, start, sound, volume):
+    """Lets [sound] ring out beyond the end into the next round."""
+    at = int(RATE * start)
+    x[(at + np.arange(len(sound))) % N] += volume * sound
+
+
+def strike(partials, length):
+    """Something hit once: [partials] are pitch, volume and decay."""
+    k = np.arange(int(RATE * length)) / RATE
+    x = sum(v * np.sin(2 * np.pi * f * k) * np.exp(-k / d) for f, v, d in partials)
+    # Without a click at either end.
+    return x * np.minimum(1, k / 0.002) * np.minimum(1, (length - k) / 0.02)
+
+
+# Far from any coast: long, dark swell without surf, and wind above it.
+deep = noise(28, 170) * (0.55 + 0.45 * swell(3)) + 0.8 * noise(260, 900, 3) * (0.25 + 0.75 * swell(4, 1.5, 0.3))
+# Small loudspeakers cannot do much with the lowest part.
+deep += 0.6 * howl(420, 110, 45, wander(5)) * (0.3 + 0.7 * wander(5))
+save("deep", from_quietest(deep), -31)
+
+# Small waves against a quay, gulls, a buoy bell and once a ship far away.
+port = 0.5 * noise(120, 600, 3) * (0.3 + 0.7 * wander(26)) + 0.14 * noise(900, 2600, 3) * wander(31) ** 2
+for start, calls, volume in ((2.4, 3, 0.9), (9.8, 5, 0.6), (20.3, 2, 1.0), (26.1, 4, 0.5)):
+    for i in range(calls):
+        n = int(RATE * 0.3)
+        s = np.arange(n) / n
+        phase = 2 * np.pi * np.cumsum(1950 - 750 * s + 180 * np.sin(np.pi * s)) / RATE
+        cry = (np.sin(phase) + 0.45 * np.sin(2 * phase) + 0.2 * np.sin(3 * phase)) * np.sin(np.pi * s) ** 1.3
+        add(port, start + 0.42 * i, cry, volume * (1 - 0.1 * i))
+bell = strike([(620, 1, 1.1), (1490, 0.45, 0.6), (2310, 0.2, 0.3)], 4)
+for start, volume in ((6.6, 0.55), (7.9, 0.4), (15.7, 0.5), (24.0, 0.45)):
+    add(port, start, bell, volume)
+n = int(RATE * 2.6)
+k = np.arange(n) / RATE
+horn = sum(np.sin(2 * np.pi * f * k) * v for f, v in ((116, 1), (174, 0.6), (232, 0.4), (348, 0.2)))
+add(port, 17.6, horn * np.sin(np.pi * np.arange(n) / n) ** 0.5, 0.5)
+save("port", from_quietest(port), -33)
+
+# Hammers on wood and steel, a saw and a shovel, all some way off.
+work = 0.22 * noise(80, 400, 3)
+wood = strike([(410, 1, 0.03), (690, 0.6, 0.02), (1240, 0.3, 0.012)], 0.2)
+steel = strike([(1310, 1, 0.16), (2170, 0.5, 0.1), (3480, 0.25, 0.06)], 0.7)
+for start, hits, gap, sound, volume in (
+    (1.2, 5, 0.46, wood, 3.4),
+    (5.4, 4, 0.62, steel, 1.0),
+    (13.1, 6, 0.44, wood, 2.8),
+    (17.7, 3, 0.7, steel, 0.8),
+    (24.6, 5, 0.5, wood, 3.2),
+    (29.2, 3, 0.62, steel, 0.9),
+):
+    for i in range(hits):
+        add(work, start + gap * i + rng.uniform(-0.02, 0.02), sound, volume * rng.uniform(0.8, 1.05))
+for start, strokes, low, high, length, volume in (
+    (9.0, 6, 1100, 3200, 0.42, 0.75),
+    (20.4, 6, 1100, 3200, 0.42, 0.65),
+    (16.2, 2, 500, 1900, 0.5, 0.6),
+    (27.6, 2, 500, 1900, 0.5, 0.6),
+):
+    grit = noise(low, high, 3)
+    for i in range(strokes):
+        n = int(RATE * length)
+        shape = np.sin(np.pi * np.arange(n) / n) ** 1.5
+        # To and fro does not sound the same.
+        add(work, start + (length + 0.08) * i, grit[i * n : (i + 1) * n] * shape, volume * (1 if i % 2 else 0.7))
+save("work", from_quietest(work), -34)
