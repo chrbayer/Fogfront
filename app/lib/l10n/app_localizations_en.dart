@@ -1747,7 +1747,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String evRaidEfficiency(int loss) {
-    return 'Bomber: production set back, efficiency of the city reduced by $loss percentage points';
+    return 'Bomber: production set back, efficiency of the city reduced by $loss%';
   }
 
   @override
@@ -1757,7 +1757,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get manualAdvancedCities =>
-      'Not every city builds equally well. At 80% efficiency everything takes a quarter longer, above 100% it is faster. A captured city loses a tenth, and every hit by a bomber costs it 10 percentage points.\n\n“Rest” repairs that: the city builds nothing and recovers by 1% per turn, from 103% on only every fourth turn, up to 120% at most. It reports by itself when it reaches 100%. This pays off mostly for badly damaged cities, and when you have too many units anyway.\n\nSome cities have a specialty. They build that unit a quarter faster and all others a quarter slower.\n\nToo many units slow down building. You can support 4, plus 2 for every building city and 4 for every other one. Beyond that, new ones take longer accordingly. The list of cities shows where you stand.';
+      'Not every city builds equally well. At 80% efficiency everything takes a quarter longer, above 100% it is faster. A captured city loses a tenth, and every hit by a bomber costs it a tenth as well.\n\n“Rest” repairs that: the city builds nothing and recovers by 1% per turn, from 103% on only every second turn, from 115% on every third, up to 120% at most. It reports by itself when it reaches 100%. This pays off mostly for badly damaged cities, and when you have too many units anyway.\n\nSome cities have a specialty. They build that unit a fifth faster and all others a tenth slower.\n\nToo many units slow down building. You can support 4, plus 2 for every building city and 4 for every other one. Beyond that, new ones take longer accordingly. The list of cities shows where you stand.';
 
   @override
   String get manualAdvancedDamage =>
@@ -1785,7 +1785,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lessonSpecialty =>
-      'This city has a specialty. It builds that unit a quarter faster and all others more slowly. Tap it to see which.';
+      'This city has a specialty. It builds that unit a fifth faster and all others more slowly. Tap it to see which.';
 
   @override
   String get lessonQuality =>
@@ -1950,7 +1950,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String evShellCity(int loss) {
-    return 'Shelling: production set back, efficiency of the city down by $loss points';
+    return 'Shelling: production set back, efficiency of the city down by $loss%';
   }
 
   @override
@@ -1962,14 +1962,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get manualFlak =>
-      'Anti-air batteries fire at aircraft, also in the turn of the enemy: as soon as one comes into range, once per enemy and round. Place them next to the city for that, not inside.';
+      'Anti-air batteries fire at aircraft, also in the turn of the enemy: as soon as one comes into range, once per enemy and round. They do so only if they neither moved nor fired in your turn. Place them next to the city for that, not inside.';
 
   @override
   String get manualDigIn => 'Trenches and experience';
 
   @override
   String get manualDigInText =>
-      'Armies can dig in out in the open. Then an attacker only hits with 33 instead of 50 %. In forests and mountains the trench protects even better from artillery: 25 %.\n\nDigging in takes the rest of the turn, and so does leaving the trench. Meanwhile the army can neither move nor attack. Everybody can see trenches.';
+      'Armies can dig in out in the open. Then an attacker only hits with 33 instead of 50 %. In forests and mountains the trench protects even better from artillery: 25 %.\n\nDigging in takes a whole turn, so the army must not have moved yet. Leaving the trench takes the turn as well. Meanwhile the army can neither move nor attack. Everybody can see trenches.';
 
   @override
   String get manualTired =>
@@ -2003,7 +2003,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get guideAirTransport =>
-      'Flies slowly but far: 12 turns. Carries two armies or one heavier unit. Loads in cities and air bases only. From the air it drops its load onto a free field next to it, where it has to wait for the next turn. Cannot attack.';
+      'Flies slowly but far: 12 turns. Carries two armies or one heavier unit. Loads in cities and air bases only. From the air it drops its load onto a free field next to it, where it has to wait for the next turn. Fights at half strength only.';
 
   @override
   String get guidePatrolBoat =>
@@ -2094,7 +2094,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get guideEngineer =>
-      'Fights and captures cities like an army, but also crosses peaks. Builds roads, mines, air bases, ports and forts. Sees mines on the fields around it, does not set them off and can clear them.';
+      'Fights and captures cities like an army, but also crosses peaks. Builds roads, mines, air bases, ports, forts and, on resources, oil fields. Sees mines on the fields around it, does not set them off and can clear them.';
 
   @override
   String get guideSeaBee =>
@@ -2348,7 +2348,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get guideScoutSatellite =>
-      'Circles the world above everything else, sees 5 fields far and stays up there forever. Cannot fight.';
+      'Circles the world above everything else, sees 4 fields far and stays up there forever. Cannot fight.';
 
   @override
   String get guideArmedSatellite =>
@@ -2468,7 +2468,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get manualSatellitesText =>
-      'Satellites stay up there forever and can patrol. They see 5 fields far, but no submarines under water.\n\nOnly satellites, cities and air bases notice what flies in orbit, the latter two up to 4 fields far.\n\nArmed satellites fire up to 3 fields far at others in orbit, also by themselves when somebody passes by.';
+      'Satellites stay up there forever and can patrol. They see 4 fields far, but no submarines under water.\n\nOnly satellites, cities and air bases notice what flies in orbit, all of them up to 4 fields far, and forts right next to it.\n\nArmed satellites fire up to 3 fields far at others in orbit, also by themselves when somebody passes by. For that they must have stood still in your turn.';
 
   @override
   String get manualMissilesText =>
@@ -2476,7 +2476,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get manualStrikeText =>
-      'When it strikes, a missile hits with 50%. In a city it destroys a unit, or it throws back production and lowers the efficiency by 20 percentage points. Against ships with several hit points it keeps on striking until it misses once.\n\nIn orbit, a missile can also ram a satellite. It is lost afterwards in any case.\n\nAnti-aircraft guns near the targets and armed satellites above them offer protection.';
+      'When it strikes, a missile hits with 50%. In a city it destroys a unit, or it throws back production and lowers the efficiency by a fifth. Against ships with several hit points it keeps on striking until it misses once.\n\nIn orbit, a missile can also ram a satellite. It is lost afterwards in any case.\n\nAnti-aircraft guns near the targets and armed satellites above them offer protection.';
 
   @override
   String get manualNukesText =>
@@ -2501,4 +2501,162 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get lessonStrike =>
       'The missile is coming down and has to strike in this turn, or it is lost. Tap “Strike” and then a marked field.';
+
+  @override
+  String get oilfield => 'Oil field';
+
+  @override
+  String get supply => 'Supplies';
+
+  @override
+  String get guideOilfield =>
+      'Built by engineers and Sea Bees on a field with resources. Pumps supplies for the nearest city: the first after 12 turns, then every 10. If you have too many units, it supports 4 of them instead. Defends itself poorly.';
+
+  @override
+  String get guideSupply =>
+      'Does not appear on the map, but goes into the store of the city. Saves a turn of building there, or supports 4 units for one turn.';
+
+  @override
+  String get optionEconomy => 'Economy';
+
+  @override
+  String get optionEconomyHint =>
+      'Resources, oil fields and supplies. Needs “Construction”';
+
+  @override
+  String get lessonEconomy =>
+      'With the option “Economy” there are supplies. Oil fields pump them, and cities can make them. They let cities build faster and help when you have too many units.';
+
+  @override
+  String get lessonOil =>
+      'There is oil on this field. Send an engineer there and choose “Build”, then “Oil field”. The oil field takes care of the rest by itself.';
+
+  @override
+  String get lessonSupply =>
+      'There are supplies in this city. By itself it uses them to build faster. At the bottom of the city window you can also save them or send them on.';
+
+  @override
+  String get supplyBuild => 'Build faster';
+
+  @override
+  String get supplySave => 'Save';
+
+  @override
+  String get supplySend => 'Send on';
+
+  @override
+  String get supplyBuildHint =>
+      'Each one saves a turn here. If you have too many units, that comes first.';
+
+  @override
+  String get supplySaveHint =>
+      'Stays in store until you have too many units. Then each supports 4 of them for one turn.';
+
+  @override
+  String get supplySendHint =>
+      'Everything goes to another city by itself, 4 fields per turn.';
+
+  @override
+  String get chooseSupplyRoute =>
+      'Tap the city of yours that is to get the supplies.';
+
+  @override
+  String get supplyRouteSet => 'Supplies now go there by themselves.';
+
+  @override
+  String get setOilRoute => 'Send supplies';
+
+  @override
+  String get clearOilRoute => 'To the nearest city';
+
+  @override
+  String evSuppliesLost(int amount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      amount,
+      locale: localeName,
+      other: '$amount supplies',
+      one: '1 supply',
+    );
+    return '$_temp0 lost: the city is no longer yours';
+  }
+
+  @override
+  String evSupplyRelief(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n supplies',
+      one: '1 supply',
+    );
+    return 'Too many units: $_temp0 spent';
+  }
+
+  @override
+  String evSupplyHurried(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n turns',
+      one: '1 turn',
+    );
+    return 'Supplies save $_temp0 of building';
+  }
+
+  @override
+  String supplyStored(int n) {
+    return '$n in store';
+  }
+
+  @override
+  String supplyComing(int n, int turns) {
+    String _temp0 = intl.Intl.pluralLogic(
+      turns,
+      locale: localeName,
+      other: 'next one in $turns turns',
+      one: 'next one next turn',
+    );
+    return '$n on the way, $_temp0';
+  }
+
+  @override
+  String scrapStored(int n, int max) {
+    return 'Scrap $n of $max';
+  }
+
+  @override
+  String oilfieldRelieves(int n) {
+    return 'supports $n units';
+  }
+
+  @override
+  String oilfieldPumps(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n turns',
+      one: '1 turn',
+    );
+    return 'Supplies in $_temp0';
+  }
+
+  @override
+  String disbandScrap(int n) {
+    return 'Leaves $n scrap. 6 scrap make one supply here.';
+  }
+
+  @override
+  String get manualEconomyText =>
+      'Some fields have resources, also in shallow water. You see them as soon as the field is explored. There is at least one near every starting city.\n\nEngineers and Sea Bees build an oil field there in 12 turns.';
+
+  @override
+  String get manualOilText =>
+      'An oil field works by itself. If you have more units than your cities can support, it supports 4 of them. Otherwise it pumps supplies, the first after 12 turns, then every 10, and sends them to the nearest city. Tap it to choose another one.\n\nIt counts as a unit itself and defends itself poorly. Enemies can destroy it, but not take it over.';
+
+  @override
+  String get manualSupplyText =>
+      'Supplies are in store in a city and used at the beginning of your turn. If you have too many units, each supports 4 of them for one turn, whatever city it is in. What is left saves the city one turn of building each.\n\nYou can change that in the city window: “Save” keeps them for later, “Send on” takes everything to another city. They travel 4 fields per turn. If the destination falls, they are lost.\n\nCities can also make supplies themselves. That pays off when a quiet city is to work for one at the front.';
+
+  @override
+  String get manualScrapText =>
+      'If you disband a unit in a city, scrap is left, the more the longer it takes to build. 6 scrap turn into one supply the next turn.';
 }

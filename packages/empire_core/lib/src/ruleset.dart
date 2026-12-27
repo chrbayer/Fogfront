@@ -48,6 +48,12 @@ enum UnitType {
   longMissile,
   shortNuke,
   longNuke,
+
+  /// Built on resources by engineers.
+  oilfield,
+
+  /// Not a unit at all, but what cities can build besides.
+  supply,
 }
 
 /// How well a player builds and fights, in percent. Original handicap: 50 is
@@ -116,6 +122,7 @@ class UnitStats {
     this.launches = false,
     this.explodes = false,
     this.nuclear = false,
+    this.goods = false,
   });
 
   final Domain domain;
@@ -180,6 +187,9 @@ class UnitStats {
   /// Whether nothing is left where it strikes.
   final bool nuclear;
 
+  /// Whether it is stored in the city instead of standing on the map.
+  final bool goods;
+
   /// Whether nobody can take or destroy it before all its guests are beaten.
   final bool shields;
 
@@ -197,7 +207,7 @@ class UnitStats {
   final bool towed;
 
   /// Whether it can never do anything itself, like an air base.
-  bool get isBuilding => speed == 0 && !towed;
+  bool get isBuilding => speed == 0 && !towed && !goods;
 
   /// How many fields it can fire, 0 if not at all, and at what.
   final int fireRange;
@@ -241,7 +251,10 @@ enum RuleOption {
     UnitType.shortMissile,
     UnitType.longMissile,
   }),
-  nukes({UnitType.shortNuke, UnitType.longNuke}, needs: missiles);
+  nukes({UnitType.shortNuke, UnitType.longNuke}, needs: missiles),
+
+  /// Resources on the map, oil fields and supplies.
+  economy({UnitType.oilfield, UnitType.supply}, needs: building);
 
   const RuleOption(this.units, {this.needs});
 
@@ -335,6 +348,9 @@ class RuleSet {
   Iterable<UnitType> get types => units.keys;
   bool has(UnitType type) => units.containsKey(type);
 
+  /// Whether there are supplies, and resources to get them from.
+  bool get hasEconomy => options.contains(RuleOption.economy);
+
   /// What cities can build.
   Iterable<UnitType> get buildable => types.where(
     (t) =>
@@ -363,7 +379,14 @@ class RuleSet {
   bool canAbandon(UnitType type) => digsIn && type == UnitType.tank;
 
   /// Turns [type] needs for [work] on such a field, null if it cannot do it.
-  int? workTime(UnitType type, Work work, Terrain terrain, Ground ground) {
+  /// An oil field needs a [resource].
+  int? workTime(
+    UnitType type,
+    Work work,
+    Terrain terrain,
+    Ground ground, {
+    required bool resource,
+  }) {
     if (!this[type].engineers || ground == Ground.waste) return null;
     final afloat = this[type].amphibious, sea = terrain == Terrain.sea;
     return switch (work) {
@@ -383,6 +406,8 @@ class RuleSet {
         _ => 12,
       },
       Work.fort => sea ? null : 12,
+      Work.oilfield =>
+        !resource || sea && (!afloat || ground == Ground.deep) ? null : 12,
     };
   }
 
@@ -432,7 +457,9 @@ class RuleSet {
   }) {
     final first = this[type].buildTime;
     // A sixth less, rounded up: 30 instead of 35 turns for a cruiser.
-    final time = repeat && fasterRepeats ? (first * 5 + 5) ~/ 6 : first;
+    final time = repeat && fasterRepeats && !this[type].nuclear
+        ? (first * 5 + 5) ~/ 6
+        : first;
     final skill = specialty == null
         ? 100
         : (specialty == type ? specialtyTime : otherTime);
@@ -444,14 +471,32 @@ class RuleSet {
   }
 
   /// Build time of the type a city specializes in and of all others, in percent.
-  static const specialtyTime = 75, otherTime = 125;
+  static const specialtyTime = 80, otherTime = 110;
 
-  /// Efficiency of cities in percent. It recovers by one per turn without
-  /// production until [slowRecovery], then only every fourth turn.
-  static const minCity = 20, fullCity = 100, slowRecovery = 103, maxCity = 120;
+  /// Efficiency of cities in percent.
+  static const minCity = 20, fullCity = 100, maxCity = 120;
 
-  /// What a bomb takes from the efficiency of a city.
+  /// Turns without production until a city recovers by one percent.
+  static int recoveryTime(int city) => city < 103
+      ? 1
+      : city < 115
+      ? 2
+      : 3;
+
+  /// What a bomb takes from the efficiency of a city, in percent of it.
   static const bombDamage = 10, missileDamage = 20;
+
+  /// Fields that supplies travel in a turn.
+  static const supplySpeed = 4;
+
+  /// Scrap that makes one supply.
+  static const scrapPerSupply = 6;
+
+  /// Scrap that is left of a unit if it is disbanded in a city.
+  int scrapOf(UnitType type) {
+    final scrap = this[type].buildTime ~/ 6;
+    return scrap < 1 ? 1 : scrap;
+  }
 
   /// What is left of the efficiency of a city when it is captured, in percent.
   static const capturedCity = 90;
@@ -691,7 +736,7 @@ class RuleSet {
   static RuleSet byId(String id) => switch (id) {
     'standard-2' || 'standard-1' => standard,
     'basic-1' => basic,
-    'advanced-0' => advanced,
+    'advanced-1' || 'advanced-0' => advanced,
     // From before there were options.
     'expert-2' || 'expert-1' || 'expert-0' => expertWith(const {
       RuleOption.airborne,
@@ -701,7 +746,10 @@ class RuleSet {
     _ => _expertById(id),
   };
 
-  static const _expertId = 'expert-3';
+  static const _expertId = 'expert-4';
+
+  /// The same with a few other numbers.
+  static const _oldExpertId = 'expert-3';
 
   static RuleSet _expertById(String id) {
     final [name, ...added] = id.split('+');
@@ -709,7 +757,7 @@ class RuleSet {
       for (final o in RuleOption.values)
         if (added.contains(o.name)) o,
     };
-    if (name != _expertId ||
+    if (name != _expertId && name != _oldExpertId ||
         options.length != added.length ||
         options.any((o) => o.needs != null && !options.contains(o.needs))) {
       throw FormatException('Unknown rule set "$id"');
@@ -943,7 +991,7 @@ class RuleSet {
   /// Land is no longer all alike, nor are cities, and there are tanks, bombers
   /// and air bases.
   static const advanced = RuleSet(
-    id: 'advanced-0',
+    id: 'advanced-1',
     usesGround: true,
     citiesDiffer: true,
     damageWeakens: true,
@@ -1020,7 +1068,7 @@ class RuleSet {
   /// Fights from a distance and in trenches, and units learn from them.
   /// With all options.
   static const fullExpert = RuleSet(
-    id: '$_expertId+airborne+deepSea+building+missiles+nukes',
+    id: '$_expertId+airborne+deepSea+building+missiles+nukes+economy',
     citySight: 2,
     usesGround: true,
     citiesDiffer: true,
@@ -1127,7 +1175,7 @@ class RuleSet {
         sight: 2,
         defense: 50,
         fuel: 12,
-        assaults: false,
+        attack: 50,
         hosts: _cargo,
         capacity: 2,
       ),
@@ -1180,7 +1228,18 @@ class RuleSet {
         damage: 1,
         sight: 2,
         shields: true,
+        orbitSight: 1,
         hosts: {..._troopsAndGuns, UnitType.truck},
+        capacity: 999,
+      ),
+      UnitType.oilfield: UnitStats(
+        domain: Domain.land,
+        buildTime: 12,
+        speed: 0,
+        hp: 1,
+        damage: 1,
+        // Only for its builders, so that nobody gets lost.
+        hosts: {UnitType.engineer, UnitType.seaBee},
         capacity: 999,
       ),
       UnitType.seaBee: UnitStats(
@@ -1277,8 +1336,8 @@ class RuleSet {
         speed: 2,
         hp: 1,
         damage: 1,
-        sight: 5,
-        orbitSight: 5,
+        sight: 4,
+        orbitSight: 4,
         assaults: false,
       ),
       UnitType.armedSatellite: UnitStats(
@@ -1287,8 +1346,8 @@ class RuleSet {
         speed: 2,
         hp: 1,
         damage: 1,
-        sight: 5,
-        orbitSight: 5,
+        sight: 4,
+        orbitSight: 4,
         fireRange: 3,
         fireDamage: 1,
         firesAt: {Domain.orbit},
@@ -1335,6 +1394,16 @@ class RuleSet {
         fuel: 4,
         explodes: true,
         nuclear: true,
+      ),
+      UnitType.supply: UnitStats(
+        domain: Domain.land,
+        buildTime: 12,
+        speed: 0,
+        hp: 1,
+        damage: 0,
+        sight: 0,
+        assaults: false,
+        goods: true,
       ),
     },
   );

@@ -1106,9 +1106,9 @@
   "citySpecialty": "Specialty: {unit}",
   "unitsOfLimit": "{units} units, supported up to {limit}",
   "buildsSlower": "New ones take {percent}% longer",
-  "evRaidEfficiency": "Bomber: production set back, efficiency of the city reduced by {loss} percentage points",
+  "evRaidEfficiency": "Bomber: production set back, efficiency of the city reduced by {loss}%",
   "evRecovered": "Rested: this city is back at {percent}% efficiency",
-  "manualAdvancedCities": "Not every city builds equally well. At 80% efficiency everything takes a quarter longer, above 100% it is faster. A captured city loses a tenth, and every hit by a bomber costs it 10 percentage points.\n\n“Rest” repairs that: the city builds nothing and recovers by 1% per turn, from 103% on only every fourth turn, up to 120% at most. It reports by itself when it reaches 100%. This pays off mostly for badly damaged cities, and when you have too many units anyway.\n\nSome cities have a specialty. They build that unit a quarter faster and all others a quarter slower.\n\nToo many units slow down building. You can support 4, plus 2 for every building city and 4 for every other one. Beyond that, new ones take longer accordingly. The list of cities shows where you stand.",
+  "manualAdvancedCities": "Not every city builds equally well. At 80% efficiency everything takes a quarter longer, above 100% it is faster. A captured city loses a tenth, and every hit by a bomber costs it a tenth as well.\n\n“Rest” repairs that: the city builds nothing and recovers by 1% per turn, from 103% on only every second turn, from 115% on every third, up to 120% at most. It reports by itself when it reaches 100%. This pays off mostly for badly damaged cities, and when you have too many units anyway.\n\nSome cities have a specialty. They build that unit a fifth faster and all others a tenth slower.\n\nToo many units slow down building. You can support 4, plus 2 for every building city and 4 for every other one. Beyond that, new ones take longer accordingly. The list of cities shows where you stand.",
   "manualAdvancedDamage": "Whoever has lost half of their hit points or more fights worse and only gets 1 field far.",
   "@restHint": {
     "placeholders": {
@@ -1174,7 +1174,7 @@
   "lessonTank": "A tank moves 2 fields on plains and captures cities with 75%. It cannot cross swamps and mountains.",
   "lessonBomber": "Bombers hit hard, even ships. Every hit on an enemy city makes it build more slowly for good. Keep them away from fighters.",
   "lessonAirbase": "This unit stands on good ground. “Build air base” turns it into a place for your aircraft to land. That pays off far from your cities.",
-  "lessonSpecialty": "This city has a specialty. It builds that unit a quarter faster and all others more slowly. Tap it to see which.",
+  "lessonSpecialty": "This city has a specialty. It builds that unit a fifth faster and all others more slowly. Tap it to see which.",
   "lessonQuality": "This city does not work at full strength, so everything takes longer there. With “Rest” it recovers by 1% per turn, but builds nothing meanwhile.",
   "lessonCrowd": "You have more units than your cities can support. New ones take longer now. Capture cities instead of gathering even more units. The list of cities shows where you stand.",
   "manualCityWork": "Efficiency of cities",
@@ -1321,7 +1321,7 @@
   },
   "evShellMissed": "Fired at a city: no hit",
   "evShellUnit": "Shelling: unit in the city destroyed",
-  "evShellCity": "Shelling: production set back, efficiency of the city down by {loss} points",
+  "evShellCity": "Shelling: production set back, efficiency of the city down by {loss}%",
   "@evShellCity": {
     "placeholders": {
       "loss": {
@@ -1331,9 +1331,9 @@
   },
   "manualFire": "Ranged combat",
   "manualFireText": "Artillery, cruisers and battleships hit from a distance, and nobody fires back. “Fire” shows all fields in range. Tap one of them.\n\nYou fire at a field, not at a unit. So you can also fire where you only suspect somebody. You are told about enemies you hit.\n\nA salvo goes on as long as every shot hits. The first miss ends it.\n\nWhoever wants to fire must not have moved this turn and has to be in the open, not in a city or on board. After that their turn is over.\n\nForests and mountains protect units on land from artillery. A hit on a city destroys a unit inside or sets production back. Artillery also lowers its efficiency, ships do not.\n\nHeavy artillery cannot drive. Pull it out of the city or off the ship onto the next field, or load it onto a truck.",
-  "manualFlak": "Anti-air batteries fire at aircraft, also in the turn of the enemy: as soon as one comes into range, once per enemy and round. Place them next to the city for that, not inside.",
+  "manualFlak": "Anti-air batteries fire at aircraft, also in the turn of the enemy: as soon as one comes into range, once per enemy and round. They do so only if they neither moved nor fired in your turn. Place them next to the city for that, not inside.",
   "manualDigIn": "Trenches and experience",
-  "manualDigInText": "Armies can dig in out in the open. Then an attacker only hits with 33 instead of 50 %. In forests and mountains the trench protects even better from artillery: 25 %.\n\nDigging in takes the rest of the turn, and so does leaving the trench. Meanwhile the army can neither move nor attack. Everybody can see trenches.",
+  "manualDigInText": "Armies can dig in out in the open. Then an attacker only hits with 33 instead of 50 %. In forests and mountains the trench protects even better from artillery: 25 %.\n\nDigging in takes a whole turn, so the army must not have moved yet. Leaving the trench takes the turn as well. Meanwhile the army can neither move nor attack. Everybody can see trenches.",
   "manualTired": "Every fight tires: whoever fights or fires loses one of six levels, from fresh to exhausted. Whoever rests for a whole turn gets one back. Every level of difference between two enemies shifts the chance to hit by 3 points.\n\nWhoever does damage gains experience. New units get “ready” at best, proven ones “rested” and hardened ones “fresh”. Both are shown below for the selected unit.",
   "truck": "Truck",
   "helicopter": "Helicopter",
@@ -1343,7 +1343,7 @@
   "deepSub": "Submarine (deep)",
   "guideTruck": "Takes two armies or one heavier unit along quickly, heavy artillery included. It drives 2 fields on plains, other ground costs both moves, swamps and mountains are closed to it. Cannot attack, defends itself badly and sees nothing but its own field. If it is destroyed, its load is lost as well.",
   "guideHelicopter": "Carries one army or light artillery. On plains and desert it stands on the ground: there it loads and unloads and needs no fuel. Elsewhere it can only drop its load, which has to wait for the next turn. Mountains and peaks are too high for it. May land on a carrier, even with its load.",
-  "guideAirTransport": "Flies slowly but far: 12 turns. Carries two armies or one heavier unit. Loads in cities and air bases only. From the air it drops its load onto a free field next to it, where it has to wait for the next turn. Cannot attack.",
+  "guideAirTransport": "Flies slowly but far: 12 turns. Carries two armies or one heavier unit. Loads in cities and air bases only. From the air it drops its load onto a free field next to it, where it has to wait for the next turn. Fights at half strength only.",
   "guidePatrolBoat": "A cheap boat for shallow water that also goes up rivers and into swamps. There and in deep water it only gets 1 field far, and in deep water it defends itself half as well. Carries one army and shells units on the coast.",
   "guideSurfacedSub": "This is how every submarine leaves the city. Fast and a decent fighter, but everybody can see it. It can dive, which takes the whole turn.",
   "guideDeepSub": "The best place to hide: nobody sees it, and neither aircraft nor artillery can reach it. Only a ship that sails onto its very field runs into it. Exists in deep water only, attacks with half its strength and defends itself fully.",
@@ -1369,7 +1369,7 @@
   "seaBee": "Sea Bee",
   "port": "Port",
   "fort": "Fort",
-  "guideEngineer": "Fights and captures cities like an army, but also crosses peaks. Builds roads, mines, air bases, ports and forts. Sees mines on the fields around it, does not set them off and can clear them.",
+  "guideEngineer": "Fights and captures cities like an army, but also crosses peaks. Builds roads, mines, air bases, ports, forts and, on resources, oil fields. Sees mines on the fields around it, does not set them off and can clear them.",
   "guideSeaBee": "Sails on any sea and also goes ashore: onto plains, rivers and into swamps. Builds roads there, ports in shallow water, lays and clears mines. Attacks units on the coast but cannot capture cities.",
   "guidePort": "Built by engineers and Sea Bees, on land or in shallow water. Takes in any number of ships and land units and repairs ships like a city. Ports side by side are a canal through the land. If it is destroyed, everybody inside is lost.",
   "guideFort": "Built by engineers, takes in any number of land units. An attacker meets a random unit inside each time, which defends itself as if from a trench. Only when all of them are beaten can the fort itself fall.",
@@ -1488,7 +1488,7 @@
   "longMissile": "Long-range missile",
   "shortNuke": "Nuclear missile (short)",
   "longNuke": "Nuclear missile (long)",
-  "guideScoutSatellite": "Circles the world above everything else, sees 5 fields far and stays up there forever. Cannot fight.",
+  "guideScoutSatellite": "Circles the world above everything else, sees 4 fields far and stays up there forever. Cannot fight.",
   "guideArmedSatellite": "Fires at satellites and missiles in orbit, also when they pass by in the turn of others. It hits missiles coming down as well. Nothing on the ground is within its reach.",
   "guideShortMissile": "Flies through orbit for 3 turns, 3 fields each, comes down and strikes. After that it is gone, whether it hits or not. Sees nothing by itself.",
   "guideLongMissile": "Like the short-range missile, but flies for 4 turns, 4 fields each, which takes it across whole seas.",
@@ -1576,13 +1576,114 @@
     }
   },
   "manualOrbitText": "Satellites and missiles are built in cities and stay on the ground there at first. “Launch” takes them into orbit if the field above is free. This also works in an air base, where trucks, transports or air transports can take them.\n\nIn orbit it does not matter what is below: land, sea, cities and units do not count. On the map they are smaller and a little higher up. If somebody else is below, a second tap on the field selects the other unit.",
-  "manualSatellitesText": "Satellites stay up there forever and can patrol. They see 5 fields far, but no submarines under water.\n\nOnly satellites, cities and air bases notice what flies in orbit, the latter two up to 4 fields far.\n\nArmed satellites fire up to 3 fields far at others in orbit, also by themselves when somebody passes by.",
+  "manualSatellitesText": "Satellites stay up there forever and can patrol. They see 4 fields far, but no submarines under water.\n\nOnly satellites, cities and air bases notice what flies in orbit, all of them up to 4 fields far, and forts right next to it.\n\nArmed satellites fire up to 3 fields far at others in orbit, also by themselves when somebody passes by. For that they must have stood still in your turn.",
   "manualMissilesText": "A missile strikes in three steps:\n\n1. “Launch” it and fly to the target. The fuel lasts for 3 or 4 turns, including the launch.\n2. “Reentry” costs one move and ends its turn. Now anti-aircraft guns can fire at it as well.\n3. In the next turn, choose “Strike” and tap a target, as far away as it usually moves. Whoever fails to do so loses it.\n\nJourneys stop by themselves while the last move is still left for reentry.",
-  "manualStrikeText": "When it strikes, a missile hits with 50%. In a city it destroys a unit, or it throws back production and lowers the efficiency by 20 percentage points. Against ships with several hit points it keeps on striking until it misses once.\n\nIn orbit, a missile can also ram a satellite. It is lost afterwards in any case.\n\nAnti-aircraft guns near the targets and armed satellites above them offer protection.",
+  "manualStrikeText": "When it strikes, a missile hits with 50%. In a city it destroys a unit, or it throws back production and lowers the efficiency by a fifth. Against ships with several hit points it keeps on striking until it misses once.\n\nIn orbit, a missile can also ram a satellite. It is lost afterwards in any case.\n\nAnti-aircraft guns near the targets and armed satellites above them offer protection.",
   "manualNukesText": "Nuclear missiles fly like the others but take a very long time to build. Every other one fails when it strikes.\n\nIf it goes off, everything on the field is lost: all units, roads and the whole city. What remains is wasteland, closed forever on land as well as at sea. Only those who fly get across. So destroying a city also means that nobody can ever capture it.\n\nEverybody in the world hears about it.",
   "lessonMissiles": "With the option “Missiles”, your cities build satellites and missiles. A scout satellite shows you what is going on over there. Short-range missiles are finished much sooner.",
   "lessonNukes": "With the option “Nuclear weapons” there are missiles that wipe out a city. They take very long, and every other one fails. Capturing is usually worth more.",
   "lessonLaunch": "Something for orbit is waiting here. “Launch” sends it up, where neither sea nor mountains are in its way.",
   "lessonComeDown": "Your missile is in orbit. Fly it close to the target and tap “Reentry” before the fuel runs out. It can only strike in the turn after that.",
-  "lessonStrike": "The missile is coming down and has to strike in this turn, or it is lost. Tap “Strike” and then a marked field."
+  "lessonStrike": "The missile is coming down and has to strike in this turn, or it is lost. Tap “Strike” and then a marked field.",
+  "oilfield": "Oil field",
+  "supply": "Supplies",
+  "guideOilfield": "Built by engineers and Sea Bees on a field with resources. Pumps supplies for the nearest city: the first after 12 turns, then every 10. If you have too many units, it supports 4 of them instead. Defends itself poorly.",
+  "guideSupply": "Does not appear on the map, but goes into the store of the city. Saves a turn of building there, or supports 4 units for one turn.",
+  "optionEconomy": "Economy",
+  "optionEconomyHint": "Resources, oil fields and supplies. Needs “Construction”",
+  "lessonEconomy": "With the option “Economy” there are supplies. Oil fields pump them, and cities can make them. They let cities build faster and help when you have too many units.",
+  "lessonOil": "There is oil on this field. Send an engineer there and choose “Build”, then “Oil field”. The oil field takes care of the rest by itself.",
+  "lessonSupply": "There are supplies in this city. By itself it uses them to build faster. At the bottom of the city window you can also save them or send them on.",
+  "supplyBuild": "Build faster",
+  "supplySave": "Save",
+  "supplySend": "Send on",
+  "supplyBuildHint": "Each one saves a turn here. If you have too many units, that comes first.",
+  "supplySaveHint": "Stays in store until you have too many units. Then each supports 4 of them for one turn.",
+  "supplySendHint": "Everything goes to another city by itself, 4 fields per turn.",
+  "chooseSupplyRoute": "Tap the city of yours that is to get the supplies.",
+  "supplyRouteSet": "Supplies now go there by themselves.",
+  "setOilRoute": "Send supplies",
+  "clearOilRoute": "To the nearest city",
+  "evSuppliesLost": "{amount, plural, =1{1 supply} other{{amount} supplies}} lost: the city is no longer yours",
+  "@evSuppliesLost": {
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  },
+  "evSupplyRelief": "Too many units: {n, plural, =1{1 supply} other{{n} supplies}} spent",
+  "@evSupplyRelief": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "evSupplyHurried": "Supplies save {n, plural, =1{1 turn} other{{n} turns}} of building",
+  "@evSupplyHurried": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "supplyStored": "{n} in store",
+  "@supplyStored": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "supplyComing": "{n} on the way, {turns, plural, =1{next one next turn} other{next one in {turns} turns}}",
+  "@supplyComing": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "turns": {
+        "type": "int"
+      }
+    }
+  },
+  "scrapStored": "Scrap {n} of {max}",
+  "@scrapStored": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "oilfieldRelieves": "supports {n} units",
+  "@oilfieldRelieves": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "oilfieldPumps": "Supplies in {n, plural, =1{1 turn} other{{n} turns}}",
+  "@oilfieldPumps": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "disbandScrap": "Leaves {n} scrap. 6 scrap make one supply here.",
+  "@disbandScrap": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "manualEconomyText": "Some fields have resources, also in shallow water. You see them as soon as the field is explored. There is at least one near every starting city.\n\nEngineers and Sea Bees build an oil field there in 12 turns.",
+  "manualOilText": "An oil field works by itself. If you have more units than your cities can support, it supports 4 of them. Otherwise it pumps supplies, the first after 12 turns, then every 10, and sends them to the nearest city. Tap it to choose another one.\n\nIt counts as a unit itself and defends itself poorly. Enemies can destroy it, but not take it over.",
+  "manualSupplyText": "Supplies are in store in a city and used at the beginning of your turn. If you have too many units, each supports 4 of them for one turn, whatever city it is in. What is left saves the city one turn of building each.\n\nYou can change that in the city window: “Save” keeps them for later, “Send on” takes everything to another city. They travel 4 fields per turn. If the destination falls, they are lost.\n\nCities can also make supplies themselves. That pays off when a quiet city is to work for one at the front.",
+  "manualScrapText": "If you disband a unit in a city, scrap is left, the more the longer it takes to build. 6 scrap turn into one supply the next turn."
 }

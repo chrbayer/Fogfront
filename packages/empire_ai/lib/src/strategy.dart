@@ -49,6 +49,7 @@ class Strategy {
     this.roads = false,
     this.forts = 0,
     this.citiesPerPort = 0,
+    this.citiesForOil = 0,
     this.citiesPerSatellite = 0,
     this.citiesPerMissile = 0,
     this.citiesPerNuke = 0,
@@ -169,6 +170,10 @@ class Strategy {
   /// the enemy, 0 for none.
   final int citiesPerPort;
 
+  /// From how many cities on engineers are sent to build oil fields, 0 for
+  /// never.
+  final int citiesForOil;
+
   /// How many cities it takes for one scout satellite each, 0 for none.
   final int citiesPerSatellite;
 
@@ -210,6 +215,7 @@ class Strategy {
     roads: true,
     forts: 2,
     citiesPerPort: 12,
+    citiesForOil: 9,
     citiesPerSatellite: 12,
     citiesPerMissile: 8,
     citiesPerNuke: 12,

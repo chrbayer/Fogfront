@@ -185,4 +185,17 @@ Version 0.34.0. *Schwer* baut mit *Raketen* je 12 Städte einen Aufklärungssate
 | dasselbe, mit bewaffneten Satelliten (gewählt) | 50,8 % ± 3,7 | 120 |
 | 40 x 28, 50 % Land, alle Optionen (gewählt) | 49,2 % ± 2,3 | 120 |
 
-Mehr davon schadet eher: eine Rakete je 3 Städte 43 % ± 9, eine Atomrakete je 8 Städte 43 % ± 7 (je 48 Partien). Je Partie entstehen im Schnitt 1 bis 1,5 Raketen und 0,1 Satelliten, Atomraketen nur ganz selten: 78 Züge Bauzeit sind auf Karten dieser Größe ein Drittel der Partie. Eine Rakete ist ihren Preis ungefähr wert: 50 % Chance auf 20 Punkte Effizienz und die laufende Produktion einer Stadt.
+Mehr davon schadet eher: eine Rakete je 3 Städte 43 % ± 9, eine Atomrakete je 8 Städte 43 % ± 7 (je 48 Partien). Je Partie entstehen im Schnitt 1 bis 1,5 Raketen und 0,1 Satelliten, Atomraketen nur ganz selten: 78 Züge Bauzeit sind auf Karten dieser Größe ein Drittel der Partie. Eine Rakete ist ihren Preis ungefähr wert: 50 % Chance auf 20 Punkte Effizienz (seit 0.35.0 ein Fünftel) und die laufende Produktion einer Stadt.
+
+# Balance von *Experte*, Wirtschaft
+
+Version 0.35.0. *Schwer* baut Ölfelder erst ab einer bestimmten Zahl von Städten. Gegen dieselbe KI ohne Ölfelder, mit den Optionen *Bauen* und *Wirtschaft*, jeweils frische Karten:
+
+| Ölfelder ab | 44 x 32, 35 % Land | 40 x 28, 50 % Land |
+|---|---:|---:|
+| 3 Städten | 43,8 % ± 5,9 | 48,4 % ± 4,9 |
+| 6 Städten | 49,4 % ± 4,8 | |
+| 9 Städten (gewählt) | 51,9 % ± 3,7 | 50,0 % ± 1,8 |
+| 12 Städten | 49,4 % ± 1,2 | |
+
+Je Partie entstehen 1 bis 1,7 Ölfelder. Stärker wird die KI dadurch nicht: Ein Pionier braucht 18 Züge, das Ölfeld weitere 12, und nach nochmals 12 Zügen spart der erste Nachschub einen einzigen Zug. Lohnend wird es erst, wenn die Produktionsbremse greift, denn dann versorgt ein Ölfeld 4 Einheiten in jedem Zug.

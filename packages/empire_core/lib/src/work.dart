@@ -7,13 +7,15 @@ enum Work {
   clearMine,
   airbase,
   port,
-  fort;
+  fort,
+  oilfield;
 
   /// The building that stands there afterwards.
   UnitType? get building => switch (this) {
     airbase => UnitType.airbase,
     port => UnitType.port,
     fort => UnitType.fort,
+    oilfield => UnitType.oilfield,
     _ => null,
   };
 }

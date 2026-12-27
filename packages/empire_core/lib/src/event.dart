@@ -68,6 +68,11 @@ sealed class GameEvent {
         cityOwner: optional('cityOwner'),
         units: number('units'),
       ),
+      'supplied' => SupplyUsed(
+        relief: number('relief'),
+        hurried: number('hurried'),
+      ),
+      'suppliesLost' => SuppliesLost(number('city'), number('amount')),
       'recovered' => CityRecovered(number('city'), number('efficiency')),
       'built' => UnitBuilt(number('unit'), type('type'), number('city')),
       'lost' => UnitLost(
@@ -106,6 +111,36 @@ class WorkDone extends GameEvent {
     'unit': unit,
     'work': work.name,
     'pos': pos,
+  };
+}
+
+/// What supplies were good for at the beginning of a turn.
+class SupplyUsed extends GameEvent {
+  const SupplyUsed({required this.relief, required this.hurried});
+
+  /// Supplies spent because there were too many units.
+  final int relief;
+
+  /// Turns that cities saved in building.
+  final int hurried;
+  @override
+  Map<String, dynamic> toJson() => {
+    'event': 'supplied',
+    'relief': relief,
+    'hurried': hurried,
+  };
+}
+
+/// Supplies were on their way to a city that is no longer there or lost.
+class SuppliesLost extends GameEvent {
+  const SuppliesLost(this.city, this.amount);
+  final int city;
+  final int amount;
+  @override
+  Map<String, dynamic> toJson() => {
+    'event': 'suppliesLost',
+    'city': city,
+    'amount': amount,
   };
 }
 

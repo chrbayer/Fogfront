@@ -2,7 +2,7 @@ name: empire_app
 description: Fogfront, a turn-based strategy game.
 publish_to: 'none'
 resolution: workspace
-version: 0.34.0+54
+version: 0.35.0+55
 
 environment:
   sdk: ^3.14.2
@@ -68,6 +68,8 @@ flutter:
       platforms: [android, linux, web]
     - path: assets/music/orbit.ogg
       platforms: [android, linux, web]
+    - path: assets/music/oil.ogg
+      platforms: [android, linux, web]
     - path: assets/music/forest.mp3
       platforms: [windows, web]
     - path: assets/music/mountain.mp3
@@ -87,6 +89,8 @@ flutter:
     - path: assets/music/waste.mp3
       platforms: [windows, web]
     - path: assets/music/orbit.mp3
+      platforms: [windows, web]
+    - path: assets/music/oil.mp3
       platforms: [windows, web]
     - path: assets/music/title.ogg
       platforms: [android, linux, web]

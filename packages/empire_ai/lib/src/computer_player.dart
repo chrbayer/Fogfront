@@ -257,6 +257,16 @@ class ComputerPlayer {
       if (best == UnitType.tank && land.foreignCities > 0) return best;
       return _troops(land, armies, tanks);
     }
+    if (_wantsOil) {
+      // Close enough to be worth the way.
+      final open = _openResources(
+        _w.distances([
+          city.pos,
+        ], (pos) => _w.passable(Domain.land, pos, UnitType.engineer)),
+      ).length;
+      final there = count((t) => t == UnitType.engineer, land);
+      if (there < _min(open, 1 + cities ~/ 6)) return UnitType.engineer;
+    }
     if (_s.citiesPerEngineer > 0 &&
         _rules.has(UnitType.engineer) &&
         land.isContested &&
@@ -581,13 +591,7 @@ class ComputerPlayer {
     final goal = target;
     if (goal == null) {
       if (_garrison(u) case final step?) return step;
-      return _s.digsIn &&
-              !u.isDugIn &&
-              u.host == null &&
-              _rules.canDigIn(u.type) &&
-              !_v.ownCities.containsKey(u.pos)
-          ? SetOrder(u.id, const DigIn())
-          : null;
+      return _s.digsIn && _v.canDigIn(u) ? SetOrder(u.id, const DigIn()) : null;
     }
     _claims[u.id] = goal;
     return _move(u, _w.stepTo(u, (pos) => pos == goal));
@@ -731,11 +735,46 @@ class ComputerPlayer {
         _w.near[n].where(_w.isWalkable).length >= 6,
   );
 
+  bool get _wantsOil =>
+      _rules.hasEconomy &&
+      _s.citiesForOil > 0 &&
+      _v.ownCities.length >= _s.citiesForOil;
+
+  /// Resources within [reach] where an oil field could stand, the closest
+  /// first.
+  List<int> _openResources(List<int> reach, {int steps = 14}) => [
+    for (final pos in _v.resources)
+      if (reach[pos] >= 0 &&
+          reach[pos] <= steps &&
+          !_nearEnemyCity(pos, 2) &&
+          !_own(UnitType.oilfield).any((u) => u.pos == pos))
+        pos,
+  ]..sort((a, b) => reach[a] != reach[b] ? reach[a] - reach[b] : a - b);
+
+  /// Lets [u] build an oil field.
+  Command? _drill(Unit u) {
+    if (!_wantsOil) return null;
+    final reach = _w.distances([
+      u.pos,
+    ], (pos) => _w.passable(_rules[u.type].domain, pos, u.type));
+    for (final pos in _openResources(reach, steps: 20)) {
+      // On board it cannot begin.
+      if (pos == u.pos ? u.host != null : _w.occupied.contains(pos)) continue;
+      if (_claimed(u.id, (p) => p == pos) > 0) continue;
+      _claims[u.id] = pos;
+      return pos == u.pos
+          ? SetOrder(u.id, const Construct(Work.oilfield))
+          : _move(u, _w.stepTo(u, (p) => p == pos));
+    }
+    return null;
+  }
+
   Command? _engineer(Unit u) {
     if (_s.citiesPerEngineer == 0) {
       return u.host == null ? _army(u) : _cargo(u);
     }
     if (_isBuilding(u)) return null;
+    if (_drill(u) case final command?) return command;
     final fronts = [
       for (final c in _v.ownCities.keys)
         if (_w.landOf[c] == _w.landOf[u.pos] && _front(c) <= 12) c,
@@ -866,6 +905,7 @@ class ComputerPlayer {
         continue;
       }
       if (pos != from && _w.occupied.contains(pos)) continue;
+      if (_own(UnitType.oilfield).any((o) => o.pos == pos)) continue;
       if (docks.any((d) => _grid.distance(d, pos) < 7)) continue;
       if (_nearEnemyCity(pos, 3) || !_nearEnemyCity(pos, 10)) continue;
       final cost = reach[pos] + 6 * _dangerCount(pos, 4);
@@ -880,6 +920,7 @@ class ComputerPlayer {
   Command? _seaBee(Unit u) {
     if (_isBuilding(u)) return null;
     final city = _v.ownCities.containsKey(u.pos);
+    if (_drill(u) case final command?) return command;
     if (_s.citiesPerPort > 0 &&
         _own(UnitType.port).length < _v.ownCities.length ~/ _s.citiesPerPort) {
       if (_portSite(u.pos) case final site?) {

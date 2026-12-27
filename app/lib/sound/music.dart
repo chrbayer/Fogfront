@@ -27,6 +27,7 @@ enum Track {
   work,
   waste,
   orbit,
+  oil,
 }
 
 /// What plays the tracks; replaced in tests.

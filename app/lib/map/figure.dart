@@ -61,6 +61,7 @@ class MapFigure extends StatefulWidget {
     this.label,
     this.roads = const [],
     this.mines = const [],
+    this.resources = const [],
     this.usesGround = false,
   });
 
@@ -70,6 +71,9 @@ class MapFigure extends StatefulWidget {
   /// Fields with roads and mines, as column and row.
   final List<(int, int)> roads;
   final List<(int, int)> mines;
+
+  /// Where oil fields can be built.
+  final List<(int, int)> resources;
 
   /// For those who cannot see it.
   final String? label;
@@ -118,6 +122,9 @@ class _MapFigureState extends State<MapFigure> {
             i: City(pos: i, owner: int.tryParse(c)),
       },
       units: {},
+      resources: {
+        for (final (x, y) in widget.resources) y * widget.map.first.length + x,
+      },
       players: [
         PlayerState(
           explored: Uint8List.fromList([
@@ -199,6 +206,12 @@ class _FigurePainter extends CustomPainter {
         colorOf(owner),
         field(grid.x(pos).toDouble(), grid.y(pos).toDouble()),
         player: owner,
+      );
+    }
+    for (final pos in view.resources) {
+      paintResource(
+        canvas,
+        field(grid.x(pos).toDouble(), grid.y(pos).toDouble()),
       );
     }
     for (final pos in view.mines) {

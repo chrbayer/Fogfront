@@ -2,7 +2,7 @@ import 'package:empire_core/empire_core.dart';
 import 'package:empire_core/src/engine.dart' show updateKnowledge;
 import 'package:test/test.dart';
 
-/// `.` sea, `~` deep sea, `^` peak, `h` hills, `d` desert, `r` river, `m` mountain, `#` clear, `f` forest, `s` swamp, `*` or a digit a city.
+/// `o` resources on clear land, `O` in the sea, `.` sea, `~` deep sea, `^` peak, `h` hills, `d` desert, `r` river, `m` mountain, `#` clear, `f` forest, `s` swamp, `*` or a digit a city.
 GameState draw(String map, {int seed = 3}) {
   final rows = map.trim().split('\n').map((r) => r.trim()).toList();
   final cells = rows.join().split('');
@@ -14,7 +14,7 @@ GameState draw(String map, {int seed = 3}) {
     rules: RuleSet.fullExpert,
     grid: grid,
     terrain: [
-      for (final c in cells) c == '.' || c == '~' ? Terrain.sea : Terrain.land,
+      for (final c in cells) '.~O'.contains(c) ? Terrain.sea : Terrain.land,
     ],
     ground: [
       for (final c in cells)
@@ -30,6 +30,10 @@ GameState draw(String map, {int seed = 3}) {
           _ => Ground.clear,
         },
     ],
+    resources: {
+      for (final (i, c) in cells.indexed)
+        if (c == 'o' || c == 'O') i,
+    },
     cities: {
       for (final (i, c) in cells.indexed)
         if (c == '*' || int.tryParse(c) != null)

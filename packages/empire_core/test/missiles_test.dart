@@ -162,11 +162,11 @@ void main() {
     final m = put(s, 0, UnitType.longMissile, 0);
     expect(viewFor(s, 0).visible, hasLength(3));
     s = act(s, Launch(sat.id));
-    expect(viewFor(s, 0).visible, contains(5));
+    expect(viewFor(s, 0).visible, contains(4));
     s = act(s, MoveUnit(sat.id, 1));
     s = act(s, Launch(m.id));
-    expect(viewFor(s, 0).visible, contains(6));
-    expect(viewFor(s, 0).visible, isNot(contains(7)));
+    expect(viewFor(s, 0).visible, contains(5));
+    expect(viewFor(s, 0).visible, isNot(contains(6)));
   });
 
   test('only cities, air bases and satellites notice others in orbit', () {
@@ -393,7 +393,13 @@ void main() {
       }
       for (final w in Work.values) {
         expect(
-          s.rules.workTime(UnitType.engineer, w, Terrain.land, Ground.waste),
+          s.rules.workTime(
+            UnitType.engineer,
+            w,
+            Terrain.land,
+            Ground.waste,
+            resource: true,
+          ),
           isNull,
         );
       }

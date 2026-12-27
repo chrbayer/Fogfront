@@ -2846,7 +2846,7 @@ abstract class AppLocalizations {
   /// No description provided for @evRaidEfficiency.
   ///
   /// In en, this message translates to:
-  /// **'Bomber: production set back, efficiency of the city reduced by {loss} percentage points'**
+  /// **'Bomber: production set back, efficiency of the city reduced by {loss}%'**
   String evRaidEfficiency(int loss);
 
   /// No description provided for @evRecovered.
@@ -2858,7 +2858,7 @@ abstract class AppLocalizations {
   /// No description provided for @manualAdvancedCities.
   ///
   /// In en, this message translates to:
-  /// **'Not every city builds equally well. At 80% efficiency everything takes a quarter longer, above 100% it is faster. A captured city loses a tenth, and every hit by a bomber costs it 10 percentage points.\n\n“Rest” repairs that: the city builds nothing and recovers by 1% per turn, from 103% on only every fourth turn, up to 120% at most. It reports by itself when it reaches 100%. This pays off mostly for badly damaged cities, and when you have too many units anyway.\n\nSome cities have a specialty. They build that unit a quarter faster and all others a quarter slower.\n\nToo many units slow down building. You can support 4, plus 2 for every building city and 4 for every other one. Beyond that, new ones take longer accordingly. The list of cities shows where you stand.'**
+  /// **'Not every city builds equally well. At 80% efficiency everything takes a quarter longer, above 100% it is faster. A captured city loses a tenth, and every hit by a bomber costs it a tenth as well.\n\n“Rest” repairs that: the city builds nothing and recovers by 1% per turn, from 103% on only every second turn, from 115% on every third, up to 120% at most. It reports by itself when it reaches 100%. This pays off mostly for badly damaged cities, and when you have too many units anyway.\n\nSome cities have a specialty. They build that unit a fifth faster and all others a tenth slower.\n\nToo many units slow down building. You can support 4, plus 2 for every building city and 4 for every other one. Beyond that, new ones take longer accordingly. The list of cities shows where you stand.'**
   String get manualAdvancedCities;
 
   /// No description provided for @manualAdvancedDamage.
@@ -2900,7 +2900,7 @@ abstract class AppLocalizations {
   /// No description provided for @lessonSpecialty.
   ///
   /// In en, this message translates to:
-  /// **'This city has a specialty. It builds that unit a quarter faster and all others more slowly. Tap it to see which.'**
+  /// **'This city has a specialty. It builds that unit a fifth faster and all others more slowly. Tap it to see which.'**
   String get lessonSpecialty;
 
   /// No description provided for @lessonQuality.
@@ -3176,7 +3176,7 @@ abstract class AppLocalizations {
   /// No description provided for @evShellCity.
   ///
   /// In en, this message translates to:
-  /// **'Shelling: production set back, efficiency of the city down by {loss} points'**
+  /// **'Shelling: production set back, efficiency of the city down by {loss}%'**
   String evShellCity(int loss);
 
   /// No description provided for @manualFire.
@@ -3194,7 +3194,7 @@ abstract class AppLocalizations {
   /// No description provided for @manualFlak.
   ///
   /// In en, this message translates to:
-  /// **'Anti-air batteries fire at aircraft, also in the turn of the enemy: as soon as one comes into range, once per enemy and round. Place them next to the city for that, not inside.'**
+  /// **'Anti-air batteries fire at aircraft, also in the turn of the enemy: as soon as one comes into range, once per enemy and round. They do so only if they neither moved nor fired in your turn. Place them next to the city for that, not inside.'**
   String get manualFlak;
 
   /// No description provided for @manualDigIn.
@@ -3206,7 +3206,7 @@ abstract class AppLocalizations {
   /// No description provided for @manualDigInText.
   ///
   /// In en, this message translates to:
-  /// **'Armies can dig in out in the open. Then an attacker only hits with 33 instead of 50 %. In forests and mountains the trench protects even better from artillery: 25 %.\n\nDigging in takes the rest of the turn, and so does leaving the trench. Meanwhile the army can neither move nor attack. Everybody can see trenches.'**
+  /// **'Armies can dig in out in the open. Then an attacker only hits with 33 instead of 50 %. In forests and mountains the trench protects even better from artillery: 25 %.\n\nDigging in takes a whole turn, so the army must not have moved yet. Leaving the trench takes the turn as well. Meanwhile the army can neither move nor attack. Everybody can see trenches.'**
   String get manualDigInText;
 
   /// No description provided for @manualTired.
@@ -3266,7 +3266,7 @@ abstract class AppLocalizations {
   /// No description provided for @guideAirTransport.
   ///
   /// In en, this message translates to:
-  /// **'Flies slowly but far: 12 turns. Carries two armies or one heavier unit. Loads in cities and air bases only. From the air it drops its load onto a free field next to it, where it has to wait for the next turn. Cannot attack.'**
+  /// **'Flies slowly but far: 12 turns. Carries two armies or one heavier unit. Loads in cities and air bases only. From the air it drops its load onto a free field next to it, where it has to wait for the next turn. Fights at half strength only.'**
   String get guideAirTransport;
 
   /// No description provided for @guidePatrolBoat.
@@ -3422,7 +3422,7 @@ abstract class AppLocalizations {
   /// No description provided for @guideEngineer.
   ///
   /// In en, this message translates to:
-  /// **'Fights and captures cities like an army, but also crosses peaks. Builds roads, mines, air bases, ports and forts. Sees mines on the fields around it, does not set them off and can clear them.'**
+  /// **'Fights and captures cities like an army, but also crosses peaks. Builds roads, mines, air bases, ports, forts and, on resources, oil fields. Sees mines on the fields around it, does not set them off and can clear them.'**
   String get guideEngineer;
 
   /// No description provided for @guideSeaBee.
@@ -3848,7 +3848,7 @@ abstract class AppLocalizations {
   /// No description provided for @guideScoutSatellite.
   ///
   /// In en, this message translates to:
-  /// **'Circles the world above everything else, sees 5 fields far and stays up there forever. Cannot fight.'**
+  /// **'Circles the world above everything else, sees 4 fields far and stays up there forever. Cannot fight.'**
   String get guideScoutSatellite;
 
   /// No description provided for @guideArmedSatellite.
@@ -4010,7 +4010,7 @@ abstract class AppLocalizations {
   /// No description provided for @manualSatellitesText.
   ///
   /// In en, this message translates to:
-  /// **'Satellites stay up there forever and can patrol. They see 5 fields far, but no submarines under water.\n\nOnly satellites, cities and air bases notice what flies in orbit, the latter two up to 4 fields far.\n\nArmed satellites fire up to 3 fields far at others in orbit, also by themselves when somebody passes by.'**
+  /// **'Satellites stay up there forever and can patrol. They see 4 fields far, but no submarines under water.\n\nOnly satellites, cities and air bases notice what flies in orbit, all of them up to 4 fields far, and forts right next to it.\n\nArmed satellites fire up to 3 fields far at others in orbit, also by themselves when somebody passes by. For that they must have stood still in your turn.'**
   String get manualSatellitesText;
 
   /// No description provided for @manualMissilesText.
@@ -4022,7 +4022,7 @@ abstract class AppLocalizations {
   /// No description provided for @manualStrikeText.
   ///
   /// In en, this message translates to:
-  /// **'When it strikes, a missile hits with 50%. In a city it destroys a unit, or it throws back production and lowers the efficiency by 20 percentage points. Against ships with several hit points it keeps on striking until it misses once.\n\nIn orbit, a missile can also ram a satellite. It is lost afterwards in any case.\n\nAnti-aircraft guns near the targets and armed satellites above them offer protection.'**
+  /// **'When it strikes, a missile hits with 50%. In a city it destroys a unit, or it throws back production and lowers the efficiency by a fifth. Against ships with several hit points it keeps on striking until it misses once.\n\nIn orbit, a missile can also ram a satellite. It is lost afterwards in any case.\n\nAnti-aircraft guns near the targets and armed satellites above them offer protection.'**
   String get manualStrikeText;
 
   /// No description provided for @manualNukesText.
@@ -4060,6 +4060,198 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The missile is coming down and has to strike in this turn, or it is lost. Tap “Strike” and then a marked field.'**
   String get lessonStrike;
+
+  /// No description provided for @oilfield.
+  ///
+  /// In en, this message translates to:
+  /// **'Oil field'**
+  String get oilfield;
+
+  /// No description provided for @supply.
+  ///
+  /// In en, this message translates to:
+  /// **'Supplies'**
+  String get supply;
+
+  /// No description provided for @guideOilfield.
+  ///
+  /// In en, this message translates to:
+  /// **'Built by engineers and Sea Bees on a field with resources. Pumps supplies for the nearest city: the first after 12 turns, then every 10. If you have too many units, it supports 4 of them instead. Defends itself poorly.'**
+  String get guideOilfield;
+
+  /// No description provided for @guideSupply.
+  ///
+  /// In en, this message translates to:
+  /// **'Does not appear on the map, but goes into the store of the city. Saves a turn of building there, or supports 4 units for one turn.'**
+  String get guideSupply;
+
+  /// No description provided for @optionEconomy.
+  ///
+  /// In en, this message translates to:
+  /// **'Economy'**
+  String get optionEconomy;
+
+  /// No description provided for @optionEconomyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Resources, oil fields and supplies. Needs “Construction”'**
+  String get optionEconomyHint;
+
+  /// No description provided for @lessonEconomy.
+  ///
+  /// In en, this message translates to:
+  /// **'With the option “Economy” there are supplies. Oil fields pump them, and cities can make them. They let cities build faster and help when you have too many units.'**
+  String get lessonEconomy;
+
+  /// No description provided for @lessonOil.
+  ///
+  /// In en, this message translates to:
+  /// **'There is oil on this field. Send an engineer there and choose “Build”, then “Oil field”. The oil field takes care of the rest by itself.'**
+  String get lessonOil;
+
+  /// No description provided for @lessonSupply.
+  ///
+  /// In en, this message translates to:
+  /// **'There are supplies in this city. By itself it uses them to build faster. At the bottom of the city window you can also save them or send them on.'**
+  String get lessonSupply;
+
+  /// No description provided for @supplyBuild.
+  ///
+  /// In en, this message translates to:
+  /// **'Build faster'**
+  String get supplyBuild;
+
+  /// No description provided for @supplySave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get supplySave;
+
+  /// No description provided for @supplySend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send on'**
+  String get supplySend;
+
+  /// No description provided for @supplyBuildHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Each one saves a turn here. If you have too many units, that comes first.'**
+  String get supplyBuildHint;
+
+  /// No description provided for @supplySaveHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Stays in store until you have too many units. Then each supports 4 of them for one turn.'**
+  String get supplySaveHint;
+
+  /// No description provided for @supplySendHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything goes to another city by itself, 4 fields per turn.'**
+  String get supplySendHint;
+
+  /// No description provided for @chooseSupplyRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the city of yours that is to get the supplies.'**
+  String get chooseSupplyRoute;
+
+  /// No description provided for @supplyRouteSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Supplies now go there by themselves.'**
+  String get supplyRouteSet;
+
+  /// No description provided for @setOilRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'Send supplies'**
+  String get setOilRoute;
+
+  /// No description provided for @clearOilRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'To the nearest city'**
+  String get clearOilRoute;
+
+  /// No description provided for @evSuppliesLost.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount, plural, =1{1 supply} other{{amount} supplies}} lost: the city is no longer yours'**
+  String evSuppliesLost(int amount);
+
+  /// No description provided for @evSupplyRelief.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many units: {n, plural, =1{1 supply} other{{n} supplies}} spent'**
+  String evSupplyRelief(int n);
+
+  /// No description provided for @evSupplyHurried.
+  ///
+  /// In en, this message translates to:
+  /// **'Supplies save {n, plural, =1{1 turn} other{{n} turns}} of building'**
+  String evSupplyHurried(int n);
+
+  /// No description provided for @supplyStored.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} in store'**
+  String supplyStored(int n);
+
+  /// No description provided for @supplyComing.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} on the way, {turns, plural, =1{next one next turn} other{next one in {turns} turns}}'**
+  String supplyComing(int n, int turns);
+
+  /// No description provided for @scrapStored.
+  ///
+  /// In en, this message translates to:
+  /// **'Scrap {n} of {max}'**
+  String scrapStored(int n, int max);
+
+  /// No description provided for @oilfieldRelieves.
+  ///
+  /// In en, this message translates to:
+  /// **'supports {n} units'**
+  String oilfieldRelieves(int n);
+
+  /// No description provided for @oilfieldPumps.
+  ///
+  /// In en, this message translates to:
+  /// **'Supplies in {n, plural, =1{1 turn} other{{n} turns}}'**
+  String oilfieldPumps(int n);
+
+  /// No description provided for @disbandScrap.
+  ///
+  /// In en, this message translates to:
+  /// **'Leaves {n} scrap. 6 scrap make one supply here.'**
+  String disbandScrap(int n);
+
+  /// No description provided for @manualEconomyText.
+  ///
+  /// In en, this message translates to:
+  /// **'Some fields have resources, also in shallow water. You see them as soon as the field is explored. There is at least one near every starting city.\n\nEngineers and Sea Bees build an oil field there in 12 turns.'**
+  String get manualEconomyText;
+
+  /// No description provided for @manualOilText.
+  ///
+  /// In en, this message translates to:
+  /// **'An oil field works by itself. If you have more units than your cities can support, it supports 4 of them. Otherwise it pumps supplies, the first after 12 turns, then every 10, and sends them to the nearest city. Tap it to choose another one.\n\nIt counts as a unit itself and defends itself poorly. Enemies can destroy it, but not take it over.'**
+  String get manualOilText;
+
+  /// No description provided for @manualSupplyText.
+  ///
+  /// In en, this message translates to:
+  /// **'Supplies are in store in a city and used at the beginning of your turn. If you have too many units, each supports 4 of them for one turn, whatever city it is in. What is left saves the city one turn of building each.\n\nYou can change that in the city window: “Save” keeps them for later, “Send on” takes everything to another city. They travel 4 fields per turn. If the destination falls, they are lost.\n\nCities can also make supplies themselves. That pays off when a quiet city is to work for one at the front.'**
+  String get manualSupplyText;
+
+  /// No description provided for @manualScrapText.
+  ///
+  /// In en, this message translates to:
+  /// **'If you disband a unit in a city, scrap is left, the more the longer it takes to build. 6 scrap turn into one supply the next turn.'**
+  String get manualScrapText;
 }
 
 class _AppLocalizationsDelegate

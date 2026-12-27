@@ -56,6 +56,9 @@ enum TapMode {
 
   /// Choosing where a missile is to come down.
   strike,
+
+  /// Choosing the city that supplies go to.
+  supply,
 }
 
 /// Things worth asking about before a turn ends.
@@ -178,11 +181,15 @@ class GameController extends ChangeNotifier {
   /// Whether all air routes are drawn on the map.
   bool airRoutesShown = false;
 
+  /// Whether the map shows where supplies go.
+  bool supplyRoutesShown = false;
+
   /// Called after a rally point was chosen on the map.
   VoidCallback? onRallySet;
 
   /// Called after an air route was chosen on the map.
   VoidCallback? onAirRouteSet;
+  VoidCallback? onSupplyRouteSet;
   Timer? _advance;
   Timer? _settle;
   bool _wasIdle = true;
@@ -287,6 +294,7 @@ class GameController extends ChangeNotifier {
     _landing.clear();
     rallyShown = null;
     airRoutesShown = false;
+    supplyRoutesShown = false;
     preview = null;
     mode = TapMode.normal;
   }
@@ -333,6 +341,7 @@ class GameController extends ChangeNotifier {
     _selected = unit;
     rallyShown = null;
     airRoutesShown = false;
+    supplyRoutesShown = false;
     preview = null;
     mode = TapMode.normal;
     final u = selected;
@@ -558,6 +567,20 @@ class GameController extends ChangeNotifier {
     if (u != null && await send(BuildAirbase(u.id))) _advanceSoon();
   }
 
+  /// What is left of the active unit if it is disbanded here.
+  int get scrap {
+    final u = selected;
+    if (u == null ||
+        !view.rules.hasEconomy ||
+        !view.ownCities.containsKey(u.pos)) {
+      return 0;
+    }
+    int of(Unit u) =>
+        cargoOf(u)
+            .fold(view.rules.scrapOf(u.type), (sum, guest) => sum + of(guest));
+    return of(u);
+  }
+
   /// What the active engineer could begin here, and how long it takes.
   Map<Work, int> get works {
     final u = selected;
@@ -679,13 +702,7 @@ class GameController extends ChangeNotifier {
   /// Whether the active unit could dig a trench right here.
   bool get canDigIn {
     final u = selected;
-    return u != null &&
-        view.isMyTurn &&
-        view.rules.canDigIn(u.type) &&
-        !u.isDugIn &&
-        u.host == null &&
-        u.movesLeft > 0 &&
-        !view.knownCities.containsKey(u.pos);
+    return u != null && view.isMyTurn && view.canDigIn(u);
   }
 
   Future<void> disband() async {
@@ -882,11 +899,40 @@ class GameController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Lets the player choose where the supplies of a city go, or those of the
+  /// active oil field if there is no [city].
+  void chooseSupplyRoute([int? city]) {
+    if (city != null) show(city);
+    mode = TapMode.supply;
+    _origin = city;
+    supplyRoutesShown = true;
+    notifyListeners();
+  }
+
+  void showSupplyRoute(int city) {
+    final to = view.ownCities[city]?.supplyRoute;
+    if (to == null) return;
+    show(to);
+    supplyRoutesShown = true;
+    notifyListeners();
+  }
+
+  /// All ways that supplies take, those of oil fields included.
+  Iterable<(int, int)> get supplyRoutes => [
+    for (final c in view.ownCities.values)
+      if (c.supplyRoute case final to?) (c.pos, to),
+    for (final u in view.units.values)
+      if (u.type == UnitType.oilfield)
+        if (u.supplyRoute ?? view.nearestCity(u.pos) case final to?)
+          (u.pos, to),
+  ];
+
   void cancelMode() {
     mode = TapMode.normal;
     preview = null;
     rallyShown = null;
     airRoutesShown = false;
+    supplyRoutesShown = false;
     notifyListeners();
   }
 
@@ -934,6 +980,17 @@ class GameController extends ChangeNotifier {
           onAirRouteSet?.call();
         } else {
           chooseAirRoute(city);
+        }
+        return;
+      case TapMode.supply:
+        final city = _origin;
+        if (pos == city || !view.ownCities.containsKey(pos)) return;
+        if (city == null && u == null) return;
+        if (await send(
+          city == null ? SetOilRoute(u!.id, pos) : SetSupply(city, to: pos),
+        )) {
+          cancelMode();
+          onSupplyRouteSet?.call();
         }
         return;
       case _:

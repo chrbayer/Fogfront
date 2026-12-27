@@ -30,10 +30,11 @@ ReportGroup groupOf(GameEvent event, int viewer) => switch (event) {
   GameWon() ||
   TurnsSkipped() ||
   TurnStarted() ||
+  SuppliesLost() ||
   CityRecovered() => ReportGroup.important,
   OrderHalted() => ReportGroup.halted,
   EnemySighted() || CityDiscovered() || UnitMoved() => ReportGroup.seen,
-  UnitBuilt() || WorkDone() => ReportGroup.built,
+  UnitBuilt() || WorkDone() || SupplyUsed() => ReportGroup.built,
 };
 
 /// A line of the report; [built] tells which lines can be put together.

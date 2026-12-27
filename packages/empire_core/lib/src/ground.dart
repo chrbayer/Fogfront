@@ -203,3 +203,65 @@ void _openPasses(
     }
   }
 }
+
+/// Places for oil fields, one for every two cities: first one near each start,
+/// then anywhere, a fourth of them in shallow water.
+Set<int> createResources(
+  Grid grid,
+  List<Terrain> terrain,
+  List<Ground> ground,
+  List<int> cities,
+  List<int> starts,
+  Rng rng,
+) {
+  final spots = [for (var i = 0; i < grid.size; i++) i];
+  rng.shuffle(spots);
+  final result = <int>{};
+  bool isFree(int pos, bool sea) =>
+      (terrain[pos] == Terrain.sea) == sea &&
+      ground[pos] != Ground.deep &&
+      ground[pos] != Ground.peak &&
+      cities.every((c) => grid.distance(c, pos) >= 2) &&
+      result.every((r) => grid.distance(r, pos) >= 4);
+  void place(int count, bool sea, bool Function(int pos) fits) {
+    for (final pos in spots) {
+      if (count == 0) return;
+      if (isFree(pos, sea) && fits(pos)) {
+        result.add(pos);
+        count--;
+      }
+    }
+  }
+
+  for (final start in starts) {
+    final near = _landWithin(grid, terrain, ground, start, 6);
+    place(1, false, near.contains);
+  }
+  final count = cities.length ~/ 2;
+  place(count ~/ 4, true, (_) => true);
+  place(count - result.length, false, (_) => true);
+  return result;
+}
+
+/// Land that troops reach from [start] in so many turns, on foot.
+Set<int> _landWithin(
+  Grid grid,
+  List<Terrain> terrain,
+  List<Ground> ground,
+  int start,
+  int turns,
+) {
+  final seen = {start};
+  var edge = [start];
+  for (var i = 0; i < turns; i++) {
+    edge = [
+      for (final pos in edge)
+        for (final n in grid.neighbors(pos))
+          if (terrain[n] == Terrain.land &&
+              ground[n] != Ground.peak &&
+              seen.add(n))
+            n,
+    ];
+  }
+  return seen;
+}

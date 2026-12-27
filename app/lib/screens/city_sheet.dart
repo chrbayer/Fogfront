@@ -165,6 +165,7 @@ class CitySheet extends StatelessWidget {
                       Navigator.pop(context);
                     },
             ),
+            if (view.rules.hasEconomy) ..._supplies(context, c),
             const SizedBox(height: 8),
             ..._destination(
               context,
@@ -198,6 +199,65 @@ class CitySheet extends StatelessWidget {
       );
     },
   );
+
+  /// What is in store, and what it is used for.
+  List<Widget> _supplies(BuildContext context, City c) {
+    final l = AppLocalizations.of(context);
+    final view = controller.view;
+    final sends = c.supplyRoute != null;
+    Widget choice(String label, bool selected, VoidCallback onTap) =>
+        ChoiceChip(
+          label: Text(label),
+          selected: selected,
+          onSelected: view.isMyTurn ? (_) => onTap() : null,
+        );
+    return [
+      const SizedBox(height: 8),
+      Text(l.supply, style: Theme.of(context).textTheme.titleMedium),
+      Text(l.supplyStatus(c, view)),
+      const SizedBox(height: 8),
+      Wrap(
+        spacing: 8,
+        children: [
+          choice(
+            l.supplyBuild,
+            !c.saves && !sends,
+            () => controller.send(SetSupply(city)),
+          ),
+          choice(
+            l.supplySave,
+            c.saves,
+            () => controller.send(SetSupply(city, saves: true)),
+          ),
+          if (view.ownCities.length > 1)
+            choice(l.supplySend, sends, () {
+              Navigator.pop(context);
+              controller.chooseSupplyRoute(city);
+            }),
+        ],
+      ),
+      Text(
+        sends
+            ? l.supplySendHint
+            : c.saves
+            ? l.supplySaveHint
+            : l.supplyBuildHint,
+        style: Theme.of(context).textTheme.bodySmall,
+      ),
+      if (sends)
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton(
+            onPressed: () {
+              Navigator.pop(context);
+              controller.showSupplyRoute(city);
+            },
+            child: Text(l.show),
+          ),
+        ),
+      const SizedBox(height: 8),
+    ];
+  }
 
   /// Where units of this city go by themselves, and how to change it.
   List<Widget> _destination(

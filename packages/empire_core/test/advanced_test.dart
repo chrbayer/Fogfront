@@ -253,8 +253,8 @@ void main() {
     expect(time(UnitType.tank), 12);
     expect(time(UnitType.tank, city: 80), 15);
     expect(time(UnitType.tank, city: 120), 10);
-    expect(time(UnitType.tank, special: UnitType.tank), 9);
-    expect(time(UnitType.tank, special: UnitType.army), 15);
+    expect(time(UnitType.tank, special: UnitType.tank), 10);
+    expect(time(UnitType.tank, special: UnitType.army), 13);
     expect(time(UnitType.tank, drain: 150), 18);
     expect(time(UnitType.battleship, city: 20, drain: 300), 900);
     // One city supports 4 + 2 units, or 4 + 4 while it rests.

@@ -67,6 +67,7 @@ viewFor(Zustand, Spieler) -> Spielersicht
 - In *Experte* baut *Schwer* 2 leichte Geschütze je 12 Armeen, wo Gegner auf derselben Landmasse sind, eine Flugabwehr je 6 Städte, sobald Flugzeuge gesehen wurden, und eine schwere Artillerie neben feindlichen Städten. Kreuzer feuern, wenn das mehr bringt als ein Angriff, Armeen ohne Aufgabe graben sich ein. Stärker wird die KI dadurch nicht: 50,0 % (± 8,5, 72 Partien) gegen sich selbst ohne all das. Mehr Geschütze (`guns5`) und keine Flugabwehr (`flak0`, 50,8 % ± 3,1 in 120 Partien) ändern ebenso wenig.
 - *Schwer* baut in *Experte* einen Pionier je 6 Städte (`_engineer`): Minen um frontnahe Städte, Straßen durch schweres Gelände. Alle Stufen gehen um bekannte Minen herum. Dazu bis zu 2 Forts vor bedrohten Städten (`_fortSite`), in die eine Armee einzieht (`_garrison`), und je 12 Städte einen Hafen nahe am Gegner, den ein Seepionier baut (`_portSite`) und den beschädigte Schiffe ansteuern (`_toDock`). Die anderen Stufen bauen nichts davon, erobern und zerstören können sie alles.
 - Mit *Raketen* und *Atomwaffen* baut *Schwer* Satelliten, die reihum feindliche Städte ansehen (`_satellite`), und Raketen (`_orbital`). Gestartet wird erst, wenn ein lohnendes Ziel in Reichweite ist (`_strikeWorth`). Atomraketen meiden Städte, vor denen schon eigene Truppen stehen.
+- Mit *Wirtschaft* baut *Schwer* ab 9 Städten Ölfelder (`_drill`, `citiesForOil`), mit eigens dafür gebauten Pionieren und mit Seepionieren. Den Nachschub verbrauchen alle Stufen von selbst. Früher begonnen kosten sie Tempo beim Erobern, siehe [balance.md](balance.md).
 - Patrouillen benutzt keine Stufe.
 - Wie ausgewogen die Einheiten sind, steht in [balance.md](balance.md).
 - `packages/empire_ai/tool/arena.dart` lässt Stufen gegeneinander antreten, `tool/compare.dart` Varianten von *Schwer* auf mehreren Kernen und mit vertauschten Seiten.
@@ -193,6 +194,13 @@ Nur in *Experte*. Optionen (`RuleOption`) sind Teil der Kennung, zum Beispiel `e
 - `GameState.roads` und `mines` sind die Wahrheit, `PlayerState.roads` und `mines` das Wissen eines Spielers. Nur dieses steht in der `PlayerView`. `_survey` gleicht es ab: Straßen in Sichtweite, Minen neben Pionieren.
 - Ob ein Schritt erlaubt ist, hängt bei Straßen auch vom Feld davor ab. Regelkern: `_costFor`. Wegsuche: der Parameter `link`. KI: `World._leadsTo`. Alle drei müssen dasselbe sagen.
 - Häfen und Forts sind Einheiten mit `isBuilding` wie der Fliegerhorst. `repairsShips` und `shields` machen den Unterschied.
+
+## Wirtschaft
+
+- `GameState.resources` sind die Rohstofffelder, bei der Kartenerzeugung von `createResources` gesetzt. Die `PlayerView` enthält nur die erkundeten.
+- `UnitType.supply` steht nur in der Bauliste (`UnitStats.goods`). Fertiger Nachschub zählt in `City.supply`, unterwegs ist er als `Delivery` in `PlayerState.deliveries`.
+- Alles läuft am Zugbeginn in `engine.dart`: `_runEconomy` (Ankunft, Schrott, Ölfelder), `_relieve` (zu viele Einheiten), nach dem Bauen `_hurry` und `_sendOn`. Ein einziges Ereignis `SupplyUsed` fasst den Verbrauch zusammen.
+- Befehle: `SetSupply` für eine Stadt, `SetOilRoute` für ein Ölfeld. In der App wählt `TapMode.supply` das Ziel auf der Karte.
 
 ## Umlaufbahn, Raketen, Ödland
 

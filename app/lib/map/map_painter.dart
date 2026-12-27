@@ -191,6 +191,9 @@ class MapPainter extends CustomPainter {
       }
     }
 
+    for (final pos in view.resources) {
+      if (onScreen(pos)) paintResource(canvas, rectOf(pos));
+    }
     for (final pos in view.mines) {
       if (onScreen(pos)) paintMine(canvas, rectOf(pos));
     }
@@ -316,6 +319,16 @@ class MapPainter extends CustomPainter {
         if (c.airRoute case final to?) {
           _airRoute(canvas, rectOf(c.pos).center, rectOf(to).center);
         }
+      }
+    }
+    if (controller.supplyRoutesShown) {
+      for (final (from, to) in controller.supplyRoutes) {
+        _airRoute(canvas, rectOf(from).center, rectOf(to).center);
+      }
+    } else if (selected?.type == UnitType.oilfield) {
+      final to = selected!.supplyRoute ?? view.nearestCity(selected.pos);
+      if (to != null) {
+        _airRoute(canvas, rectOf(selected.pos).center, rectOf(to).center);
       }
     }
     for (final draw in counts) {

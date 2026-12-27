@@ -239,6 +239,7 @@ void main() {
           Track.work,
           Track.waste,
           Track.orbit,
+          Track.oil,
         }.contains(t))
           t,
     });

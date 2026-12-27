@@ -33,6 +33,8 @@ class PlayerView {
     required this.roads,
     required this.mines,
     this.sky = const {},
+    this.resources = const {},
+    this.deliveries = const [],
   });
 
   final int player;
@@ -49,6 +51,12 @@ class PlayerView {
   final List<Efficiency> efficiencies;
 
   Efficiency get efficiency => efficiencies[player];
+
+  /// Known fields where an oil field can be built, or already is.
+  final Set<int> resources;
+
+  /// Own supplies on their way.
+  final List<Delivery> deliveries;
 
   /// Null for unexplored fields.
   final List<Terrain?> terrain;
@@ -179,7 +187,13 @@ class PlayerView {
       Work.clearMine => mines.contains(pos),
       _ => !mines.contains(pos),
     };
-    final time = rules.workTime(unit.type, work, ground, groundAt(pos));
+    final time = rules.workTime(
+      unit.type,
+      work,
+      ground,
+      groundAt(pos),
+      resource: resources.contains(pos),
+    );
     if (!sensible || time == null) return null;
     return unit.work == work ? time - unit.worked : time;
   }
@@ -204,6 +218,15 @@ class PlayerView {
   bool isOnGround(Unit unit) =>
       unit.host == null &&
       rules.canLandOn(unit.type, terrain[unit.pos], groundAt(unit.pos));
+
+  /// Whether [unit] could dig a trench where it is. That takes a whole turn.
+  bool canDigIn(Unit unit) =>
+      rules.canDigIn(unit.type) &&
+      !unit.isDugIn &&
+      unit.host == null &&
+      !unit.fired &&
+      !knownCities.containsKey(unit.pos) &&
+      unit.movesLeft >= rules.speed(unit.type, unit.hp);
 
   /// Whether [unit] could fire at something this turn.
   bool canFire(Unit unit) =>
@@ -340,15 +363,30 @@ class PlayerView {
     rules,
     type,
     owner: efficiency.production,
-    drain: drainOf(rules, units.length, ownCities.values, building: city.pos),
+    drain: drainOf(
+      rules,
+      units.length,
+      ownCities.values,
+      building: city.pos,
+      relief: _oilfields,
+    ),
   );
 
+  /// They switch by themselves if there are too many units.
+  int get _oilfields =>
+      units.values.where((u) => u.type == UnitType.oilfield).length;
+
   /// How much longer units begun now take because there are too many.
-  int get drain => drainOf(rules, units.length, ownCities.values);
+  int get drain =>
+      drainOf(rules, units.length, ownCities.values, relief: _oilfields);
 
   /// How many more units are possible before building takes longer. Negative if
   /// there are too many already.
-  int get unitsToSpare => freeUnitsOf(rules, ownCities.values) - units.length;
+  int get unitsToSpare =>
+      freeUnitsOf(rules, ownCities.values, relief: _oilfields) - units.length;
+
+  /// Where the supplies of an oil field at [pos] go unless told otherwise.
+  int? nearestCity(int pos) => nearestOf(grid, pos, ownCities.keys);
 
   late final RoutePlanner routes = RoutePlanner(
     rules: rules,
@@ -424,6 +462,11 @@ class PlayerView {
       },
       autoCargo: j['autoCargo'] as bool,
       surrenderOffers: {...(j['surrender'] as List? ?? const []).cast<int>()},
+      resources: {...(j['resources'] as List? ?? const []).cast<int>()},
+      deliveries: [
+        for (final d in (j['deliveries'] as List? ?? const []))
+          Delivery.fromJson(d as Map<String, dynamic>),
+      ],
       roads: {...(j['roads'] as List? ?? const []).cast<int>()},
       mines: {...(j['mines'] as List? ?? const []).cast<int>()},
       sky: {
@@ -467,6 +510,9 @@ class PlayerView {
       for (final e in scouted.entries) {'pos': e.key, ...e.value.toJson()},
     ],
     'autoCargo': autoCargo,
+    if (resources.isNotEmpty) 'resources': [...resources],
+    if (deliveries.isNotEmpty)
+      'deliveries': [for (final d in deliveries) d.toJson()],
     if (roads.isNotEmpty) 'roads': [...roads],
     if (mines.isNotEmpty) 'mines': [...mines],
     if (sky.isNotEmpty)
@@ -518,6 +564,11 @@ PlayerView viewFor(GameState state, int player) {
     contacts: state.contactsOf(player),
     scouted: {...me.scouted},
     autoCargo: me.autoCargo,
+    resources: {
+      for (final pos in state.resources)
+        if (me.explored[pos] == 1 && state.hasResource(pos)) pos,
+    },
+    deliveries: me.deliveries,
     roads: {...me.roads},
     mines: {...me.mines},
     sky: {for (final e in me.sky.entries) e.key: e.value.withoutUnit},

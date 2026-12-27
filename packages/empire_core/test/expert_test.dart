@@ -183,6 +183,15 @@ void main() {
     const dig = DigIn();
     expect(refuse(s, SetOrder(tank.id, dig)), Violation.invalidTarget);
     expect(refuse(s, SetOrder(home.id, dig)), Violation.notInTheOpen);
+    // It takes the whole turn.
+    final other = put(s, 0, UnitType.army, 1);
+    s = act(s, MoveUnit(other.id, 0));
+    s = act(s, MoveUnit(tank.id, 4));
+    expect(viewFor(s, 0).canDigIn(s.units[army.id]!), isTrue);
+    s.units[army.id]!.fired = true;
+    expect(viewFor(s, 0).canDigIn(s.units[army.id]!), isFalse);
+    expect(refuse(s, SetOrder(army.id, dig)), Violation.noMovesLeft);
+    s.units[army.id]!.fired = false;
     s = act(s, SetOrder(army.id, dig));
     expect(s.units[army.id]!.movesLeft, 0);
     s = playRound(s);
@@ -256,6 +265,26 @@ void main() {
       expect(s.units[gun.id]!.fired, isFalse);
     }
     expect(shot / answered * 100, closeTo(50, 7));
+  });
+
+  test('batteries that moved do not answer', () {
+    for (final moves in [true, false]) {
+      var s = draw('0##########1');
+      s.cities[0]!.production = UnitType.army;
+      final plane = put(s, 0, UnitType.fighter, 1);
+      final gun = put(s, 1, UnitType.antiAir, 5);
+      s = act(s, const EndTurn());
+      if (moves) s = act(s, MoveUnit(gun.id, 6), player: 1);
+      s = act(s, const EndTurn(), player: 1);
+      s = act(s, MoveUnit(plane.id, 2));
+      if (moves) s = act(s, MoveUnit(plane.id, 3));
+      final near =
+          applyCommand(s, 0, MoveUnit(plane.id, moves ? 4 : 3)) as Applied;
+      expect(
+        near.eventsFor(0).whereType<Shelled>(),
+        moves ? isEmpty : isNotEmpty,
+      );
+    }
   });
 
   test('an order ends when the aircraft is shot down', () {
@@ -619,7 +648,7 @@ void main() {
         expect(rules.canDigIn(UnitType.army), isTrue);
         expect(rules.canAbandon(UnitType.tank), isTrue);
       }
-      expect(ids, hasLength(24));
+      expect(ids, hasLength(36));
       expect(RuleSet.advanced.isExpert, isFalse);
       expect(RuleSet.advanced.plain, same(RuleSet.advanced));
     });
@@ -629,6 +658,7 @@ void main() {
         'expert-3+moon',
         'expert-3+deepSea+deepSea',
         'expert-3+nukes',
+        'expert-4+economy',
         'x',
       ]) {
         expect(() => RuleSet.byId(id), throwsFormatException);
@@ -643,6 +673,11 @@ void main() {
       expect(
         RuleSet.expertWith({RuleOption.nukes, RuleOption.building}).options,
         {RuleOption.building},
+      );
+      // The same with a few other numbers.
+      expect(
+        RuleSet.byId('expert-3+building+missiles'),
+        same(RuleSet.expertWith({RuleOption.building, RuleOption.missiles})),
       );
       final full = RuleSet.fullExpert;
       expect(RuleSet.expertWith({...RuleOption.values}), same(full));

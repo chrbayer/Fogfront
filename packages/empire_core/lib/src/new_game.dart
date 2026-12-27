@@ -101,6 +101,7 @@ GameState newGame(GameConfig config) {
       rng: rng,
       skipIdle: config.skipIdle,
       sight: config.sight,
+      resources: config.rules.hasEconomy ? {} : const {},
       // From other dice, so that the rest is as it would be without.
       ground: config.rules.usesGround
           ? List.unmodifiable(
@@ -116,6 +117,18 @@ GameState newGame(GameConfig config) {
     );
     for (var i = 0; i < starts.length; i++) {
       state.cities[starts[i]]!.owner = i;
+    }
+    if (config.rules.hasEconomy) {
+      state.resources.addAll(
+        createResources(
+          grid,
+          state.terrain,
+          state.ground,
+          cities,
+          starts,
+          Rng(config.seed ^ 0x01FE1D + attempt),
+        ),
+      );
     }
     if (config.sight != Sight.fog) {
       for (final p in state.players) {
@@ -150,6 +163,7 @@ Map<int, City> _differentCities(
         // Few would ever be glad about one for missiles.
         if (switch (rules[t].domain) {
           Domain.orbit => false,
+          _ when rules[t].goods => false,
           Domain.sea => _coastal(grid, terrain, pos),
           _ => true,
         })

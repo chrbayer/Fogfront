@@ -26,6 +26,9 @@ class Unit {
     this.work,
     this.worked = 0,
     this.flight,
+    this.pumped = 0,
+    this.relieves = false,
+    this.supplyRoute,
   });
 
   Unit.fromJson(Map<String, dynamic> j)
@@ -53,7 +56,10 @@ class Unit {
       flight = switch (j['flight']) {
         null => null,
         final f => Flight.values.byName(f as String),
-      };
+      },
+      pumped = j['pumped'] as int? ?? 0,
+      relieves = j['relieves'] as bool? ?? false,
+      supplyRoute = j['supplyTo'] as int?;
 
   final int id;
   final int owner;
@@ -91,6 +97,15 @@ class Unit {
   /// are far above the map and meet nobody else there.
   Flight? flight;
 
+  /// Turns an oil field has spent on the next supply.
+  int pumped;
+
+  /// Whether an oil field supports units instead, as there are too many.
+  bool relieves;
+
+  /// The own city an oil field sends its supplies to, null for the nearest.
+  int? supplyRoute;
+
   bool get isDugIn => order is DigIn;
 
   /// The same unit after it has become a [type].
@@ -122,6 +137,9 @@ class Unit {
     work: work,
     worked: worked,
     flight: flight,
+    pumped: pumped,
+    relieves: relieves,
+    supplyRoute: supplyRoute,
   );
 
   Map<String, dynamic> toJson() => {
@@ -140,6 +158,9 @@ class Unit {
     if (xp > 0) 'xp': xp,
     if (work case final w?) ...{'work': w.name, 'worked': worked},
     'flight': ?flight?.name,
+    if (pumped > 0) 'pumped': pumped,
+    if (relieves) 'relieves': true,
+    'supplyTo': ?supplyRoute,
   };
 }
 
@@ -166,6 +187,10 @@ class City {
     this.specialty,
     this.drain = 100,
     this.resting = false,
+    this.supply = 0,
+    this.scrap = 0,
+    this.saves = false,
+    this.supplyRoute,
   });
 
   City.fromJson(Map<String, dynamic> j)
@@ -200,7 +225,11 @@ class City {
         final t => UnitType.values.byName(t as String),
       },
       drain = j['drain'] as int? ?? 100,
-      resting = j['resting'] as bool? ?? false;
+      resting = j['resting'] as bool? ?? false,
+      supply = j['supply'] as int? ?? 0,
+      scrap = j['scrap'] as int? ?? 0,
+      saves = j['saves'] as bool? ?? false,
+      supplyRoute = j['supplyTo'] as int?;
 
   final int pos;
 
@@ -233,6 +262,19 @@ class City {
 
   /// Whether it builds nothing on purpose, so that nobody has to be asked.
   bool resting;
+
+  /// Supplies stored here. Each saves a turn of building, or supports as many
+  /// units for a turn as a city that builds nothing.
+  int supply;
+
+  /// What is left of disbanded units, not yet enough for a supply.
+  int scrap;
+
+  /// Whether the supplies are kept for when there are too many units.
+  bool saves;
+
+  /// The own city all supplies are sent on to.
+  int? supplyRoute;
 
   /// Whether it waits for a decision.
   bool get isIdle => production == null && !resting;
@@ -284,6 +326,10 @@ class City {
     specialty: specialty,
     drain: drain,
     resting: resting,
+    supply: supply,
+    scrap: scrap,
+    saves: saves,
+    supplyRoute: supplyRoute,
   );
 
   Map<String, dynamic> toJson() => {
@@ -305,26 +351,86 @@ class City {
     'specialty': ?specialty?.name,
     if (drain != 100) 'drain': drain,
     if (resting) 'resting': true,
+    if (supply > 0) 'supply': supply,
+    if (scrap > 0) 'scrap': scrap,
+    if (saves) 'saves': true,
+    'supplyTo': ?supplyRoute,
   };
 }
 
 /// How many units the [cities] of a player can support, as if the one at
-/// [building] was building something.
-int freeUnitsOf(RuleSet rules, Iterable<City> cities, {int? building}) {
+/// [building] was building something. Each [relief], an oil field or a supply,
+/// counts like a city that builds nothing.
+int freeUnitsOf(
+  RuleSet rules,
+  Iterable<City> cities, {
+  int? building,
+  int relief = 0,
+}) {
   var busy = 0, resting = 0;
   for (final c in cities) {
     c.production != null || c.pos == building ? busy++ : resting++;
   }
-  return rules.freeUnits(building: busy, resting: resting);
+  return rules.freeUnits(building: busy, resting: resting + relief);
 }
 
 /// How long building takes with this many [units], in percent.
-int drainOf(RuleSet rules, int units, Iterable<City> cities, {int? building}) {
+int drainOf(
+  RuleSet rules,
+  int units,
+  Iterable<City> cities, {
+  int? building,
+  int relief = 0,
+}) {
   if (!rules.citiesDiffer) return 100;
-  final free = freeUnitsOf(rules, cities, building: building);
+  final free = freeUnitsOf(rules, cities, building: building, relief: relief);
   if (units <= free) return 100;
   final drain = units * 100 ~/ free;
   return drain > 300 ? 300 : drain;
+}
+
+/// The one of [cities] closest to [pos], the first of several.
+int? nearestOf(Grid grid, int pos, Iterable<int> cities) {
+  int? best;
+  for (final c in cities) {
+    if (best == null) {
+      best = c;
+      continue;
+    }
+    final d = grid.distance(c, pos) - grid.distance(best, pos);
+    if (d < 0 || d == 0 && c < best) best = c;
+  }
+  return best;
+}
+
+/// Supplies on their way to an own city.
+class Delivery {
+  const Delivery({
+    required this.from,
+    required this.to,
+    required this.amount,
+    required this.turn,
+  });
+
+  Delivery.fromJson(Map<String, dynamic> j)
+    : from = j['from'] as int,
+      to = j['to'] as int,
+      amount = j['amount'] as int,
+      turn = j['turn'] as int;
+
+  final int from;
+  final int to;
+  final int amount;
+
+  /// When they arrive.
+  final int turn;
+
+  Map<String, dynamic> toJson() => {
+    'from': from,
+    'to': to,
+    'amount': amount,
+    'turn': turn,
+  };
 }
 
 /// The last thing a player knows about an enemy unit on a field.
@@ -415,6 +521,7 @@ class PlayerState {
     Set<int>? roads,
     Set<int>? mines,
     Map<int, Sighting>? sky,
+    this.deliveries = const [],
   }) : roads = roads ?? {},
        mines = mines ?? {},
        sky = sky ?? {},
@@ -446,6 +553,10 @@ class PlayerState {
         for (final e in j['sky'] as List? ?? const [])
           (e as Map<String, dynamic>)['pos'] as int: Sighting.fromJson(e),
       },
+      deliveries: [
+        for (final e in j['deliveries'] as List? ?? const [])
+          Delivery.fromJson(e as Map<String, dynamic>),
+      ],
       alive: j['alive'] as bool,
       nextUnit: j['nextUnit'] as int,
       untilEvent: j['untilEvent'] as bool? ?? false,
@@ -478,6 +589,9 @@ class PlayerState {
 
   /// Enemy satellites and missiles in sight right now.
   final Map<int, Sighting> sky;
+
+  /// Replaced as a whole, so clones can share it.
+  List<Delivery> deliveries;
   bool alive;
   int nextUnit;
 
@@ -508,6 +622,7 @@ class PlayerState {
     roads: {...roads},
     mines: {...mines},
     sky: {...sky},
+    deliveries: deliveries,
     alive: alive,
     nextUnit: nextUnit,
     untilEvent: untilEvent,
@@ -539,6 +654,8 @@ class PlayerState {
       'sky': [
         for (final e in sky.entries) {'pos': e.key, ...e.value.toJson()},
       ],
+    if (deliveries.isNotEmpty)
+      'deliveries': [for (final d in deliveries) d.toJson()],
     'alive': alive,
     'nextUnit': nextUnit,
     'untilEvent': untilEvent,
@@ -583,6 +700,7 @@ class GameState {
     this.sight = Sight.fog,
     this.ground = const [],
     this.history = const [],
+    this.resources = const {},
     Set<int>? roads,
     Map<int, int>? mines,
     Map<int, int>? ruins,
@@ -629,6 +747,7 @@ class GameState {
       skipIdle: j['skipIdle'] as bool? ?? true,
       sight: Sight.values.byName(j['sight'] as String? ?? Sight.fog.name),
       ground: ground,
+      resources: {...(j['resources'] as List? ?? const []).cast<int>()},
       roads: {...(j['roads'] as List? ?? const []).cast<int>()},
       mines: {
         for (final m in j['mines'] as List? ?? const [])
@@ -644,7 +763,7 @@ class GameState {
           Frame.fromJson(f as Map<String, dynamic>),
       ],
     );
-    if (j['rules'] != state.rules.id) {
+    if (j['rules'] == 'standard-1') {
       // Damage did not slow ships down before.
       for (final u in state.units.values) {
         final lost = state.statsOf(u).speed - state.speedOf(u);
@@ -672,6 +791,12 @@ class GameState {
   /// What the land is like, for every field. Empty if it does not matter.
   /// Replaced as a whole when it changes, so clones can share it.
   List<Ground> ground;
+
+  /// Fields where an oil field can be built. Never change.
+  final Set<int> resources;
+
+  bool hasResource(int pos) =>
+      resources.contains(pos) && groundAt(pos) != Ground.waste;
 
   /// Fields with a road. Cities need none.
   final Set<int> roads;
@@ -715,6 +840,7 @@ class GameState {
     sight: sight,
     ground: ground,
     history: history,
+    resources: resources,
     roads: {...roads},
     mines: {...mines},
     ruins: {...ruins},
@@ -737,6 +863,7 @@ class GameState {
     'skipIdle': skipIdle,
     if (sight != Sight.fog) 'sight': sight.name,
     if (ground.isNotEmpty) 'ground': groundToText(ground),
+    if (resources.isNotEmpty) 'resources': [...resources],
     if (roads.isNotEmpty) 'roads': [...roads],
     if (mines.isNotEmpty)
       'mines': [

@@ -74,6 +74,7 @@ Strategy _variant(String name) {
     roads: !parts.contains('noroads') && _hard.roads,
     forts: number('forts', _hard.forts),
     citiesPerPort: number('ports', _hard.citiesPerPort),
+    citiesForOil: number('oil', _hard.citiesForOil),
     citiesPerSatellite: number('satellites', _hard.citiesPerSatellite),
     citiesPerMissile: number('missiles', _hard.citiesPerMissile),
     citiesPerNuke: number('nukes', _hard.citiesPerNuke),

@@ -38,12 +38,17 @@ Map<Track, double> landscape(MapCamera camera, PlayerView view) {
     for (final u in view.units.values) ...{
       if (u.flight != null) u.pos: Track.orbit,
       if (u.type == UnitType.port) u.pos: Track.port,
+      if (u.type == UnitType.oilfield) u.pos: Track.oil,
       if (_works(view, u)) u.pos: Track.work,
     },
     // Only what is there now: an old sighting is just a memory.
     for (final pos in view.sky.keys) pos: Track.orbit,
     for (final pos in view.contacts)
-      if (view.sightings[pos]!.type == UnitType.port) pos: Track.port,
+      pos: ?switch (view.sightings[pos]!.type) {
+        UnitType.port => Track.port,
+        UnitType.oilfield => Track.oil,
+        _ => null,
+      },
   };
   if (places.isNotEmpty) {
     final heard = camera.shares((pos) => places[pos])..remove(null);

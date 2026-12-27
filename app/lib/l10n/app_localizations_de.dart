@@ -1751,7 +1751,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String evRaidEfficiency(int loss) {
-    return 'Bomber: Produktion zurückgeworfen, Effizienz der Stadt um $loss Prozentpunkte gesenkt';
+    return 'Bomber: Produktion zurückgeworfen, Effizienz der Stadt um $loss % gesenkt';
   }
 
   @override
@@ -1761,7 +1761,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get manualAdvancedCities =>
-      'Nicht jede Stadt baut gleich gut. Bei 80 % Effizienz dauert alles ein Viertel länger, über 100 % geht es schneller. Beim Erobern verliert eine Stadt ein Zehntel, jeder Treffer eines Bombers kostet sie 10 Prozentpunkte.\n\nReparieren lässt sich das mit „Ruhen“: Die Stadt baut nichts und erholt sich um 1 % pro Zug, ab 103 % nur noch jeden vierten Zug, höchstens bis 120 %. Sie meldet sich von selbst, wenn sie bei 100 % ist. Das lohnt sich vor allem bei stark beschädigten Städten und wenn du ohnehin zu viele Einheiten hast.\n\nManche Städte haben eine Spezialität. Diese Einheit bauen sie um ein Viertel schneller, alle anderen um ein Viertel langsamer.\n\nZu viele Einheiten bremsen den Bau. Versorgt sind 4, dazu 2 für jede bauende und 4 für jede andere Stadt. Darüber dauert Neues entsprechend länger. Wie es steht, zeigt die Liste der Städte.';
+      'Nicht jede Stadt baut gleich gut. Bei 80 % Effizienz dauert alles ein Viertel länger, über 100 % geht es schneller. Beim Erobern verliert eine Stadt ein Zehntel, jeder Treffer eines Bombers kostet sie ebenfalls ein Zehntel.\n\nReparieren lässt sich das mit „Ruhen“: Die Stadt baut nichts und erholt sich um 1 % pro Zug, ab 103 % nur noch jeden zweiten, ab 115 % jeden dritten Zug, höchstens bis 120 %. Sie meldet sich von selbst, wenn sie bei 100 % ist. Das lohnt sich vor allem bei stark beschädigten Städten und wenn du ohnehin zu viele Einheiten hast.\n\nManche Städte haben eine Spezialität. Diese Einheit bauen sie um ein Fünftel schneller, alle anderen um ein Zehntel langsamer.\n\nZu viele Einheiten bremsen den Bau. Versorgt sind 4, dazu 2 für jede bauende und 4 für jede andere Stadt. Darüber dauert Neues entsprechend länger. Wie es steht, zeigt die Liste der Städte.';
 
   @override
   String get manualAdvancedDamage =>
@@ -1789,7 +1789,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get lessonSpecialty =>
-      'Diese Stadt hat eine Spezialität. Diese Einheit baut sie um ein Viertel schneller, alle anderen langsamer. Tippe sie an, um zu sehen, welche.';
+      'Diese Stadt hat eine Spezialität. Diese Einheit baut sie um ein Fünftel schneller, alle anderen langsamer. Tippe sie an, um zu sehen, welche.';
 
   @override
   String get lessonQuality =>
@@ -1956,7 +1956,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String evShellCity(int loss) {
-    return 'Beschuss: Produktion zurückgeworfen, Effizienz der Stadt um $loss Prozentpunkte gesenkt';
+    return 'Beschuss: Produktion zurückgeworfen, Effizienz der Stadt um $loss % gesenkt';
   }
 
   @override
@@ -1968,14 +1968,14 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get manualFlak =>
-      'Flugabwehr schießt auf Flugzeuge, auch im Zug des Gegners: sobald eines in Reichweite kommt, einmal je Gegner und Runde. Stell sie dafür neben die Stadt, nicht hinein.';
+      'Flugabwehr schießt auf Flugzeuge, auch im Zug des Gegners: sobald eines in Reichweite kommt, einmal je Gegner und Runde. Das tut sie nur, wenn sie in deinem Zug weder gezogen ist noch gefeuert hat. Stell sie dafür neben die Stadt, nicht hinein.';
 
   @override
   String get manualDigIn => 'Eingraben und Erfahrung';
 
   @override
   String get manualDigInText =>
-      'Armeen können sich im Freien eingraben. Dann trifft ein Angreifer nur noch mit 33 statt 50 %, in Wald und Gebirge schützt der Graben auch vor Artillerie noch besser: 25 %.\n\nEingraben kostet den Rest des Zuges, den Graben zu verlassen ebenso. Solange kann die Armee weder ziehen noch angreifen. Gräben sieht jeder.';
+      'Armeen können sich im Freien eingraben. Dann trifft ein Angreifer nur noch mit 33 statt 50 %, in Wald und Gebirge schützt der Graben auch vor Artillerie noch besser: 25 %.\n\nEingraben kostet einen ganzen Zug, die Armee darf also noch nicht gezogen sein. Den Graben zu verlassen kostet ebenfalls den Zug. Solange kann die Armee weder ziehen noch angreifen. Gräben sieht jeder.';
 
   @override
   String get manualTired =>
@@ -2009,7 +2009,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get guideAirTransport =>
-      'Fliegt langsam, aber weit: 12 Züge. Trägt zwei Armeen oder eine schwerere Einheit. Lädt nur in Städten und Fliegerhorsten ein. Aus der Luft setzt er seine Ladung auf ein freies Nachbarfeld ab, wo sie erst im nächsten Zug weiter kann. Kann nicht angreifen.';
+      'Fliegt langsam, aber weit: 12 Züge. Trägt zwei Armeen oder eine schwerere Einheit. Lädt nur in Städten und Fliegerhorsten ein. Aus der Luft setzt er seine Ladung auf ein freies Nachbarfeld ab, wo sie erst im nächsten Zug weiter kann. Kämpft nur mit halber Stärke.';
 
   @override
   String get guidePatrolBoat =>
@@ -2100,7 +2100,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get guideEngineer =>
-      'Kämpft und erobert Städte wie eine Armee, kommt aber auch über Gipfel. Baut Straßen, Minen, Fliegerhorste, Häfen und Forts. Sieht Minen auf den Feldern um sich, löst sie nicht aus und kann sie räumen.';
+      'Kämpft und erobert Städte wie eine Armee, kommt aber auch über Gipfel. Baut Straßen, Minen, Fliegerhorste, Häfen, Forts und auf Rohstoffen Ölfelder. Sieht Minen auf den Feldern um sich, löst sie nicht aus und kann sie räumen.';
 
   @override
   String get guideSeaBee =>
@@ -2354,7 +2354,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get guideScoutSatellite =>
-      'Umkreist die Welt über allem hinweg, sieht 5 Felder weit und bleibt für immer oben. Kann nicht kämpfen.';
+      'Umkreist die Welt über allem hinweg, sieht 4 Felder weit und bleibt für immer oben. Kann nicht kämpfen.';
 
   @override
   String get guideArmedSatellite =>
@@ -2474,7 +2474,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get manualSatellitesText =>
-      'Satelliten bleiben für immer oben und können auf Patrouille gehen. Sie sehen 5 Felder weit, aber keine getauchten U-Boote.\n\nWas in der Umlaufbahn fliegt, bemerken nur Satelliten, Städte und Fliegerhorste, die letzten beiden bis zu 4 Felder weit.\n\nBewaffnete Satelliten feuern bis zu 3 Felder weit auf andere in der Umlaufbahn, auch von selbst, wenn jemand vorbeikommt.';
+      'Satelliten bleiben für immer oben und können auf Patrouille gehen. Sie sehen 4 Felder weit, aber keine getauchten U-Boote.\n\nWas in der Umlaufbahn fliegt, bemerken nur Satelliten, Städte und Fliegerhorste, alle bis zu 4 Felder weit, und Forts direkt daneben.\n\nBewaffnete Satelliten feuern bis zu 3 Felder weit auf andere in der Umlaufbahn, auch von selbst, wenn jemand vorbeikommt. Dafür müssen sie in deinem Zug stillgestanden haben.';
 
   @override
   String get manualMissilesText =>
@@ -2482,7 +2482,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get manualStrikeText =>
-      'Beim Einschlag trifft eine Rakete mit 50 %. In einer Stadt zerstört sie eine Einheit, oder sie wirft die Produktion zurück und senkt die Effizienz um 20 Prozentpunkte. Gegen Schiffe mit mehreren Trefferpunkten schlägt sie weiter zu, bis sie einmal verfehlt.\n\nIn der Umlaufbahn kann eine Rakete auch einen Satelliten rammen. Sie ist danach in jedem Fall verloren.\n\nSchutz bieten Flugabwehr in der Nähe der Ziele und bewaffnete Satelliten darüber.';
+      'Beim Einschlag trifft eine Rakete mit 50 %. In einer Stadt zerstört sie eine Einheit, oder sie wirft die Produktion zurück und senkt die Effizienz um ein Fünftel. Gegen Schiffe mit mehreren Trefferpunkten schlägt sie weiter zu, bis sie einmal verfehlt.\n\nIn der Umlaufbahn kann eine Rakete auch einen Satelliten rammen. Sie ist danach in jedem Fall verloren.\n\nSchutz bieten Flugabwehr in der Nähe der Ziele und bewaffnete Satelliten darüber.';
 
   @override
   String get manualNukesText =>
@@ -2507,4 +2507,156 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get lessonStrike =>
       'Die Rakete ist im Anflug und muss in diesem Zug einschlagen, sonst ist sie verloren. Tippe auf „Einschlagen“ und dann auf ein markiertes Feld.';
+
+  @override
+  String get oilfield => 'Ölfeld';
+
+  @override
+  String get supply => 'Nachschub';
+
+  @override
+  String get guideOilfield =>
+      'Wird von Pionieren und Seepionieren auf einem Rohstofffeld gebaut. Fördert Nachschub für die nächste Stadt: den ersten nach 12 Zügen, dann alle 10. Hast du zu viele Einheiten, versorgt es stattdessen 4 davon. Wehrt sich nur schwach.';
+
+  @override
+  String get guideSupply =>
+      'Kommt nicht auf die Karte, sondern ins Lager der Stadt. Spart dort einen Zug beim Bauen oder versorgt einen Zug lang 4 Einheiten.';
+
+  @override
+  String get optionEconomy => 'Wirtschaft';
+
+  @override
+  String get optionEconomyHint =>
+      'Rohstofffelder, Ölfelder und Nachschub. Braucht „Bauen“';
+
+  @override
+  String get lessonEconomy =>
+      'Mit der Option „Wirtschaft“ gibt es Nachschub. Ölfelder fördern ihn, und Städte können ihn herstellen. Er lässt Städte schneller bauen und hilft, wenn du zu viele Einheiten hast.';
+
+  @override
+  String get lessonOil =>
+      'Auf diesem Feld gibt es Öl. Schicke einen Pionier hin und wähle „Bauen“, dann „Ölfeld“. Um den Rest kümmert sich das Ölfeld selbst.';
+
+  @override
+  String get lessonSupply =>
+      'In dieser Stadt liegt Nachschub. Von selbst baut sie damit schneller. Unten im Stadtfenster kannst du ihn auch aufheben oder weiterschicken.';
+
+  @override
+  String get supplyBuild => 'Schneller bauen';
+
+  @override
+  String get supplySave => 'Aufheben';
+
+  @override
+  String get supplySend => 'Weiterschicken';
+
+  @override
+  String get supplyBuildHint =>
+      'Jeder Nachschub spart hier einen Zug. Hast du zu viele Einheiten, hilft er zuerst dagegen.';
+
+  @override
+  String get supplySaveHint =>
+      'Bleibt im Lager, bis du zu viele Einheiten hast. Dann versorgt jeder einen Zug lang 4 davon.';
+
+  @override
+  String get supplySendHint =>
+      'Alles geht von selbst in eine andere Stadt, 4 Felder pro Zug.';
+
+  @override
+  String get chooseSupplyRoute =>
+      'Tippe auf die eigene Stadt, die den Nachschub bekommt.';
+
+  @override
+  String get supplyRouteSet => 'Nachschub geht jetzt von selbst dorthin.';
+
+  @override
+  String get setOilRoute => 'Nachschub schicken';
+
+  @override
+  String get clearOilRoute => 'Zur nächsten Stadt';
+
+  @override
+  String evSuppliesLost(int amount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      amount,
+      locale: localeName,
+      other: '$amount Nachschub',
+      one: '1 Nachschub',
+    );
+    return '$_temp0 verloren: Die Stadt gehört dir nicht mehr';
+  }
+
+  @override
+  String evSupplyRelief(int n) {
+    return 'Zu viele Einheiten: $n Nachschub verbraucht';
+  }
+
+  @override
+  String evSupplyHurried(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n Züge',
+      one: '1 Zug',
+    );
+    return 'Nachschub spart $_temp0 beim Bauen';
+  }
+
+  @override
+  String supplyStored(int n) {
+    return '$n auf Lager';
+  }
+
+  @override
+  String supplyComing(int n, int turns) {
+    String _temp0 = intl.Intl.pluralLogic(
+      turns,
+      locale: localeName,
+      other: 'nächster in $turns Zügen',
+      one: 'nächster im nächsten Zug',
+    );
+    return '$n unterwegs, $_temp0';
+  }
+
+  @override
+  String scrapStored(int n, int max) {
+    return 'Schrott $n von $max';
+  }
+
+  @override
+  String oilfieldRelieves(int n) {
+    return 'versorgt $n Einheiten';
+  }
+
+  @override
+  String oilfieldPumps(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n Zügen',
+      one: '1 Zug',
+    );
+    return 'Nachschub in $_temp0';
+  }
+
+  @override
+  String disbandScrap(int n) {
+    return 'Ergibt $n Schrott. Aus 6 Schrott wird hier ein Nachschub.';
+  }
+
+  @override
+  String get manualEconomyText =>
+      'Auf manchen Feldern gibt es Rohstoffe, auch in flachem Wasser. Du siehst sie, sobald du das Feld erkundet hast. In der Nähe jeder Startstadt liegt mindestens eines.\n\nPioniere und Seepioniere bauen dort in 12 Zügen ein Ölfeld.';
+
+  @override
+  String get manualOilText =>
+      'Ein Ölfeld arbeitet von selbst. Hast du mehr Einheiten, als deine Städte versorgen können, versorgt es 4 davon. Sonst fördert es Nachschub, den ersten nach 12 Zügen, dann alle 10, und schickt ihn in die nächste Stadt. Tippe es an, um eine andere zu wählen.\n\nEs zählt selbst als Einheit und wehrt sich nur schwach. Gegner können es zerstören, aber nicht übernehmen.';
+
+  @override
+  String get manualSupplyText =>
+      'Nachschub liegt im Lager einer Stadt und wird zu Beginn deines Zuges gebraucht. Hast du zu viele Einheiten, versorgt jeder einen Zug lang 4 davon, egal in welcher Stadt er liegt. Was übrig bleibt, spart der Stadt je einen Zug beim Bauen.\n\nIm Stadtfenster kannst du das ändern: „Aufheben“ spart ihn für später, „Weiterschicken“ bringt alles in eine andere Stadt. Unterwegs schafft er 4 Felder pro Zug. Fällt das Ziel, ist er verloren.\n\nStädte können Nachschub auch selbst herstellen. Das lohnt sich, wenn eine ruhige Stadt für eine an der Front arbeiten soll.';
+
+  @override
+  String get manualScrapText =>
+      'Löst du eine Einheit in einer Stadt auf, bleibt Schrott übrig, umso mehr, je länger ihr Bau dauert. Aus 6 Schrott wird im nächsten Zug ein Nachschub.';
 }

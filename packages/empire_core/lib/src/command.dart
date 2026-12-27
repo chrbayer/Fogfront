@@ -32,6 +32,12 @@ sealed class Command {
     }),
     'rally' => SetRallyPoint(j['city'] as int, j['to'] as int?),
     'airRoute' => SetAirRoute(j['city'] as int, j['to'] as int?),
+    'supply' => SetSupply(
+      j['city'] as int,
+      saves: j['saves'] == true,
+      to: j['to'] as int?,
+    ),
+    'oilTo' => SetOilRoute(j['unit'] as int, j['to'] as int?),
     'autoCargo' => SetAutoCargo(j['on'] as bool),
     'runOrders' => const RunOrders(),
     'endTurn' => EndTurn(untilEvent: j['untilEvent'] == true),
@@ -185,6 +191,31 @@ class SetAirRoute extends Command {
   final int? to;
   @override
   Map<String, dynamic> toJson() => {'cmd': 'airRoute', 'city': city, 'to': to};
+}
+
+/// What a city does with its supplies: build faster, save them for when there
+/// are too many units, or send them to the own city [to].
+class SetSupply extends Command {
+  const SetSupply(this.city, {this.saves = false, this.to});
+  final int city;
+  final bool saves;
+  final int? to;
+  @override
+  Map<String, dynamic> toJson() => {
+    'cmd': 'supply',
+    'city': city,
+    if (saves) 'saves': true,
+    'to': ?to,
+  };
+}
+
+/// Send the supplies of an oil field to the own city [to], or to the nearest.
+class SetOilRoute extends Command {
+  const SetOilRoute(this.unit, this.to);
+  final int unit;
+  final int? to;
+  @override
+  Map<String, dynamic> toJson() => {'cmd': 'oilTo', 'unit': unit, 'to': to};
 }
 
 /// Whether transports load and unload by themselves in own cities.

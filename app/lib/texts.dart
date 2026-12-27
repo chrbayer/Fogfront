@@ -37,6 +37,8 @@ extension GameTexts on AppLocalizations {
     UnitType.longMissile => longMissile,
     UnitType.shortNuke => shortNuke,
     UnitType.longNuke => longNuke,
+    UnitType.oilfield => oilfield,
+    UnitType.supply => supply,
   };
 
   /// What is special about a unit.
@@ -76,6 +78,8 @@ extension GameTexts on AppLocalizations {
     UnitType.longMissile => guideLongMissile,
     UnitType.shortNuke => guideShortNuke,
     UnitType.longNuke => guideLongNuke,
+    UnitType.oilfield => guideOilfield,
+    UnitType.supply => guideSupply,
     UnitType.destroyer => guideDestroyer,
     UnitType.submarine => guideSubmarine,
     UnitType.transport => guideTransport,
@@ -109,6 +113,7 @@ extension GameTexts on AppLocalizations {
     Work.airbase => airbase,
     Work.port => port,
     Work.fort => fort,
+    Work.oilfield => oilfield,
   };
 
   String readinessName(int readiness) => switch (readiness) {
@@ -153,6 +158,31 @@ extension GameTexts on AppLocalizations {
     unitsOfLimit(view.units.length, view.units.length + view.unitsToSpare),
     if (view.drain > 100) buildsSlower(view.drain - 100),
   ].join(' · ');
+
+  /// What the city at [pos] has in store, and what is on its way there.
+  String supplyStatus(City city, PlayerView view) {
+    final coming = [
+      for (final d in view.deliveries)
+        if (d.to == city.pos) d,
+    ]..sort((a, b) => a.turn - b.turn);
+    return [
+      supplyStored(city.supply),
+      if (coming.isNotEmpty)
+        supplyComing(
+          coming.fold(0, (sum, d) => sum + d.amount),
+          coming.first.turn - view.turn,
+        ),
+      if (city.scrap > 0) scrapStored(city.scrap, RuleSet.scrapPerSupply),
+    ].join(' · ');
+  }
+
+  /// What an oil field does at the moment.
+  String oilfieldStatus(Unit field, RuleSet rules) => field.relieves
+      ? oilfieldRelieves(
+          rules.freeUnits(building: 0, resting: 1) -
+              rules.freeUnits(building: 0, resting: 0),
+        )
+      : oilfieldPumps(rules[UnitType.supply].buildTime - field.pumped);
 
   /// What is known about the foreign city at [pos].
   String cityInfo(PlayerView view, int pos, List<String> names) {
@@ -235,6 +265,9 @@ extension GameTexts on AppLocalizations {
     Lesson.construct => lessonConstruct,
     Lesson.missiles => lessonMissiles,
     Lesson.nukes => lessonNukes,
+    Lesson.economy => lessonEconomy,
+    Lesson.oil => lessonOil,
+    Lesson.supply => lessonSupply,
     Lesson.launch => lessonLaunch,
     Lesson.comeDown => lessonComeDown,
     Lesson.strike => lessonStrike,
@@ -261,6 +294,7 @@ extension GameTexts on AppLocalizations {
     RuleOption.building => optionBuilding,
     RuleOption.missiles => optionMissiles,
     RuleOption.nukes => optionNukes,
+    RuleOption.economy => optionEconomy,
   };
 
   String optionHint(RuleOption option) => switch (option) {
@@ -269,6 +303,7 @@ extension GameTexts on AppLocalizations {
     RuleOption.building => optionBuildingHint,
     RuleOption.missiles => optionMissilesHint,
     RuleOption.nukes => optionNukesHint,
+    RuleOption.economy => optionEconomyHint,
   };
 
   String rulesHint(RuleSet rules) => switch (rules) {
@@ -497,6 +532,13 @@ extension GameTexts on AppLocalizations {
             : destroyed
             ? evMineLost(unit)
             : evMineSurvived(unit);
+      case SupplyUsed(:final relief, :final hurried):
+        return [
+          if (relief > 0) evSupplyRelief(relief),
+          if (hurried > 0) evSupplyHurried(hurried),
+        ].join(' · ');
+      case SuppliesLost(:final amount):
+        return evSuppliesLost(amount);
       case CityRecovered(:final efficiency):
         return evRecovered(efficiency);
       case UnitBuilt(:final type):
@@ -563,11 +605,13 @@ int? positionOf(GameEvent event) => switch (event) {
   CityAttacked(:final city) => city,
   UnitBuilt(:final city) => city,
   CityRecovered(:final city) => city,
+  SuppliesLost(:final city) => city,
   UnitLost(:final pos) => pos,
   OrderHalted(:final pos) => pos,
   EnemySighted(:final pos) => pos,
   CityDiscovered(:final city) => city,
   TurnStarted() ||
+  SupplyUsed() ||
   TurnsSkipped() ||
   SurrenderOffered() ||
   PlayerEliminated() ||

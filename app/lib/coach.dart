@@ -156,6 +156,8 @@ class Coach extends ChangeNotifier {
       Lesson.construct => units.any(
         (u) => u.order is Construct || u.order is RoadTo,
       ),
+      Lesson.oil => units.any((u) => u.type == UnitType.oilfield),
+      Lesson.supply => cities.any((c) => c.saves || c.supplyRoute != null),
       Lesson.launch => units.any((u) => u.flight != null),
       Lesson.comeDown => units.any((u) => u.flight == Flight.reentry),
       _ => false,
@@ -208,6 +210,23 @@ class Coach extends ChangeNotifier {
         );
       case Lesson.construct:
         return (idle && _controller.works.isNotEmpty, null);
+      case Lesson.oil:
+        // The one closest to home.
+        final homes = view.ownCities.keys;
+        int far(int pos) => switch (nearestOf(view.grid, pos, homes)) {
+          final c? => view.grid.distance(c, pos),
+          null => view.grid.size,
+        };
+        final known = view.resources.toList()
+          ..sort((a, b) => far(a) != far(b) ? far(a) - far(b) : a - b);
+        return at(known.firstOrNull);
+      case Lesson.supply:
+        return at(
+          view.ownCities.values
+              .where((c) => rules.hasEconomy && c.supply > 0)
+              .firstOrNull
+              ?.pos,
+        );
       case Lesson.launch:
         return at(unit(view.canLaunch));
       case Lesson.comeDown:
@@ -228,6 +247,7 @@ class Coach extends ChangeNotifier {
       case Lesson.airborne ||
           Lesson.deepSea ||
           Lesson.building ||
+          Lesson.economy ||
           Lesson.missiles ||
           Lesson.nukes:
         return at(
@@ -237,6 +257,7 @@ class Coach extends ChangeNotifier {
               Lesson.deepSea => RuleOption.deepSea,
               Lesson.missiles => RuleOption.missiles,
               Lesson.nukes => RuleOption.nukes,
+              Lesson.economy => RuleOption.economy,
               _ => RuleOption.building,
             }),
           ),

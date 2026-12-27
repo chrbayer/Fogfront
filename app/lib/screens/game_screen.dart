@@ -60,6 +60,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     ..onRejected = _rejected
     ..onRallySet = _rallySet
     ..onAirRouteSet = _airRouteSet
+    ..onSupplyRouteSet = _supplyRouteSet
     ..onChooseShip = _chooseShip;
 
   /// Null unless this is a guided game.
@@ -298,6 +299,8 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   void _rallySet() => _hint(AppLocalizations.of(context).rallySet);
 
   void _airRouteSet() => _hint(AppLocalizations.of(context).airRouteSet);
+
+  void _supplyRouteSet() => _hint(AppLocalizations.of(context).supplyRouteSet);
 
   void _inspect(int pos) {
     final l = AppLocalizations.of(context);

@@ -229,6 +229,37 @@ class _ManualScreenState extends State<ManualScreen> {
           ),
         ],
       ),
+      RuleOption.economy => (
+        Icons.oil_barrel_outlined,
+        [
+          (
+            const MapFigure(
+              ['0##f...', '##h#.#0', '#f###..'],
+              usesGround: true,
+              resources: [(2, 2), (4, 0)],
+              marks: [
+                UnitMark(1, 0, UnitType.engineer),
+                ArrowMark(1, 0, 2, 2, dashed: true),
+                UnitMark(4, 0, UnitType.oilfield),
+              ],
+            ),
+            [l.manualEconomyText, l.manualOilText],
+          ),
+          (
+            const MapFigure(
+              ['0###f##', '##d##0#', 'f##.###'],
+              usesGround: true,
+              resources: [(2, 1)],
+              marks: [
+                UnitMark(2, 1, UnitType.oilfield),
+                ArrowMark(2, 1, 0, 0),
+                ArrowMark(0, 0, 5, 1, dashed: true),
+              ],
+            ),
+            [l.manualSupplyText, l.manualScrapText],
+          ),
+        ],
+      ),
     };
     final open = option == widget.option || option.units.contains(widget.unit);
     final theme = Theme.of(context).textTheme;

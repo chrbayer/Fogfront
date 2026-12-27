@@ -93,7 +93,8 @@ class _Engine {
     if (event is! UnitMoved &&
         event is! UnitBuilt &&
         event is! TurnStarted &&
-        event is! TurnsSkipped) {
+        event is! TurnsSkipped &&
+        event is! SupplyUsed) {
       s.players[player].news = true;
     }
   }
@@ -163,7 +164,10 @@ class _Engine {
             if (!rules.canDigIn(u.type)) _reject(Violation.invalidTarget);
             if (_sheltered(u)) _reject(Violation.notInTheOpen);
             if (u.isDugIn) return;
-            if (u.movesLeft < 1) _reject(Violation.noMovesLeft);
+            // It takes the whole turn.
+            if (u.fired || u.movesLeft < s.speedOf(u)) {
+              _reject(Violation.noMovesLeft);
+            }
           case Construct(:final work):
             _checkWork(u, work);
           case RoadTo(:final target):
@@ -234,7 +238,9 @@ class _Engine {
         _checkPos(at);
         _fire(_ownUnit(player, unit), at);
       case Disband(:final unit):
-        _lose(_ownUnit(player, unit), LossReason.disbanded);
+        final u = _ownUnit(player, unit);
+        if (rules.hasEconomy) s.cities[u.pos]?.scrap += _scrapOf(u);
+        _lose(u, LossReason.disbanded);
         look();
         _runEscorts(player);
       case BuildAirbase(:final unit):
@@ -307,6 +313,21 @@ class _Engine {
           }
         }
         c.airRoute = to;
+      case SetSupply(:final city, :final saves, :final to):
+        final c = _ownCity(player, city);
+        _checkSupplyRoute(player, to);
+        // Never in a circle.
+        for (int? next = to; next != null; next = s.cities[next]?.supplyRoute) {
+          if (next == city) _reject(Violation.invalidTarget);
+        }
+        c
+          ..saves = saves && to == null
+          ..supplyRoute = to;
+      case SetOilRoute(:final unit, :final to):
+        final u = _ownUnit(player, unit);
+        if (u.type != UnitType.oilfield) _reject(Violation.invalidTarget);
+        _checkSupplyRoute(player, to);
+        u.supplyRoute = to;
       case SetAutoCargo(:final on):
         s.players[player].autoCargo = on;
       case RunOrders():
@@ -333,6 +354,17 @@ class _Engine {
     }
     _checkSurvival();
   }
+
+  void _checkSupplyRoute(int player, int? to) {
+    if (!rules.hasEconomy || to != null && s.cities[to]?.owner != player) {
+      _reject(Violation.invalidTarget);
+    }
+  }
+
+  /// What is left of [u] and everybody inside.
+  int _scrapOf(Unit u) => s
+      .cargoOf(u)
+      .fold(rules.scrapOf(u.type), (sum, guest) => sum + _scrapOf(guest));
 
   void offerSurrender(int player) {
     final me = s.players[player];
@@ -389,7 +421,7 @@ class _Engine {
     if (!rules[u.type].engineers) _reject(Violation.invalidTarget);
     if (_sheltered(u)) _reject(Violation.notInTheOpen);
     final pos = u.pos, me = s.players[u.owner];
-    if (rules.workTime(u.type, work, s.terrain[pos], s.groundAt(pos)) == null) {
+    if (_workTime(u, work) == null) {
       _reject(Violation.wrongGround);
     }
     final sensible = switch (work) {
@@ -424,8 +456,15 @@ class _Engine {
   bool _wantsRoad(Unit u) =>
       !_sheltered(u) &&
       !s.roads.contains(u.pos) &&
-      rules.workTime(u.type, Work.road, s.terrain[u.pos], s.groundAt(u.pos)) !=
-          null;
+      _workTime(u, Work.road) != null;
+
+  int? _workTime(Unit u, Work work) => rules.workTime(
+    u.type,
+    work,
+    s.terrain[u.pos],
+    s.groundAt(u.pos),
+    resource: s.hasResource(u.pos),
+  );
 
   /// One turn of work, for those who stayed all the time.
   void _work(Unit u) {
@@ -438,7 +477,7 @@ class _Engine {
     }
     u.worked++;
     final pos = u.pos;
-    final time = rules.workTime(u.type, work, s.terrain[pos], s.groundAt(pos));
+    final time = _workTime(u, work);
     if (time == null || u.worked < time) return;
     u
       ..work = null
@@ -455,7 +494,7 @@ class _Engine {
         s.players[u.owner].mines.add(pos);
       case Work.clearMine:
         s.mines.remove(pos);
-      case Work.airbase || Work.port || Work.fort:
+      case Work.airbase || Work.port || Work.fort || Work.oilfield:
         final type = work.building!;
         final id =
             s.players[u.owner].nextUnit++ * GameState.maxPlayers + u.owner;
@@ -655,6 +694,7 @@ class _Engine {
         if (c.airRoute == at) c.airRoute = null;
         if (c.rallyPoint == at) c.rallyPoint = null;
       }
+      _endSupplyRoutes(at);
     }
     s.ground = [...s.ground]..[at] = Ground.waste;
     s.roads.remove(at);
@@ -1030,11 +1070,18 @@ class _Engine {
   int _combat(Unit u) =>
       rules.strength(u.type, u.hp, s.players[u.owner].efficiency.combat);
 
-  int _drain(int player) => drainOf(
+  int _drain(int player, {int? relief}) => drainOf(
     rules,
     s.unitsOf(player).length,
-    s.cities.values.where((c) => c.owner == player),
+    _citiesOf(player),
+    relief: relief ?? _oilfieldsOf(player).length,
   );
+
+  Iterable<City> _citiesOf(int player) =>
+      s.cities.values.where((c) => c.owner == player);
+
+  Iterable<Unit> _oilfieldsOf(int player) =>
+      s.unitsOf(player).where((u) => u.type == UnitType.oilfield);
 
   /// Whoever has to be beaten first: the guests of a fort, in any order.
   Unit _defenderOf(Unit target) {
@@ -1160,15 +1207,18 @@ class _Engine {
           ..repeat = false
           ..rallyPoint = null
           ..airRoute = null
+          ..saves = false
+          ..supplyRoute = null
           ..former = null
           ..drain = 100
           ..resting = false;
         if (rules.citiesDiffer) {
-          _wreck(city, city.efficiency * (100 - RuleSet.capturedCity) ~/ 100);
+          _damage(city, 100 - RuleSet.capturedCity);
         }
         for (final c in s.cities.values) {
           if (c.airRoute == city.pos) c.airRoute = null;
         }
+        _endSupplyRoutes(city.pos);
         // The loser may have no unit nearby to see it.
         if (previous != null) {
           s.players[previous].knownCities[city.pos] = att.owner;
@@ -1215,13 +1265,14 @@ class _Engine {
       return CityAttackResult.unitDestroyed;
     }
     city.progress = 0;
-    if (rules[att.type].wrecksCities) _wreck(city, RuleSet.bombDamage);
-    if (rules[att.type].explodes) _wreck(city, RuleSet.missileDamage);
+    if (rules[att.type].wrecksCities) _damage(city, RuleSet.bombDamage);
+    if (rules[att.type].explodes) _damage(city, RuleSet.missileDamage);
     return CityAttackResult.productionReset;
   }
 
-  void _wreck(City city, int loss) {
-    final left = city.efficiency - loss;
+  /// Takes [percent] of its efficiency away from a city.
+  void _damage(City city, int percent) {
+    final left = city.efficiency * (100 - percent) ~/ 100;
     city.efficiency = left < RuleSet.minCity ? RuleSet.minCity : left;
   }
 
@@ -1698,7 +1749,10 @@ class _Engine {
 
   void _beginTurn(int player) {
     for (final u in s.units.values) {
-      if (u.owner != player && rules[u.type].firesBack) u.fired = false;
+      if (u.owner != player && rules[u.type].firesBack) {
+        // Whoever moved or fired in the own turn is not ready.
+        u.fired = u.movesLeft < s.speedOf(u);
+      }
     }
     if (rules.builds) s.unitsOf(player).toList().forEach(_work);
     for (final u in s.unitsOf(player)) {
@@ -1728,9 +1782,18 @@ class _Engine {
     // In the first round there was no time to build anything yet.
     if (s.turn > 1) {
       // Before anything is finished, so the new units do not count yet.
-      final drain = _drain(player);
+      final fields = rules.hasEconomy ? _runEconomy(player) : 0;
+      final spent = rules.hasEconomy ? _relieve(player, fields) : 0;
+      final drain = _drain(player, relief: fields + spent);
       for (final c in s.cities.values) {
         if (c.owner == player) _produce(c, player, drain);
+      }
+      if (rules.hasEconomy) {
+        final hurried = _hurry(player);
+        if (spent + hurried > 0) {
+          _tell(player, SupplyUsed(relief: spent, hurried: hurried));
+        }
+        _sendOn(player);
       }
     }
     look();
@@ -1742,7 +1805,7 @@ class _Engine {
   void _recover(City c, int player) {
     if (!rules.citiesDiffer ||
         c.efficiency >= RuleSet.maxCity ||
-        (c.efficiency >= RuleSet.slowRecovery && s.turn % 4 != 0)) {
+        s.turn % RuleSet.recoveryTime(c.efficiency) != 0) {
       return;
     }
     c.efficiency++;
@@ -1754,21 +1817,30 @@ class _Engine {
     }
   }
 
+  int _timeFor(City c, UnitType type) => rules.buildTime(
+    type,
+    repeat: c.repeat,
+    production: s.players[c.owner!].efficiency.production,
+    city: c.efficiency,
+    specialty: c.specialty,
+    drain: c.drain,
+  );
+
   void _produce(City c, int player, int drain) {
     final type = c.production;
     if (type == null) return _recover(c, player);
     if (drain < c.drain) c.drain = drain;
     c.progress++;
-    final time = rules.buildTime(
-      type,
-      repeat: c.repeat,
-      production: s.players[player].efficiency.production,
-      city: c.efficiency,
-      specialty: c.specialty,
-      drain: c.drain,
-    );
-    if (c.progress < time) return;
+    if (c.progress < _timeFor(c, type)) return;
     final stats = rules[type];
+    if (stats.goods) {
+      c
+        ..supply += 1
+        ..progress = 0
+        ..repeat = rules.fasterRepeats
+        ..drain = drain;
+      return;
+    }
     final to = switch (c.airRoute) {
       final route? when stats.domain == Domain.air => route,
       _ => c.rallyPoint,
@@ -1792,6 +1864,143 @@ class _Engine {
       ..repeat = rules.fasterRepeats
       ..drain = drain;
     _tell(player, UnitBuilt(id, type, c.pos));
+  }
+
+  // ----------------------------------------------------------------- Economy
+
+  /// Brings in supplies and lets the oil fields work. Returns how many of them
+  /// support units instead, because there are too many.
+  int _runEconomy(int player) {
+    final me = s.players[player];
+    final open = <Delivery>[];
+    for (final d in me.deliveries) {
+      final city = s.cities[d.to];
+      if (city == null || city.owner != player) {
+        _tell(player, SuppliesLost(d.to, d.amount));
+      } else if (d.turn <= s.turn) {
+        city.supply += d.amount;
+      } else {
+        open.add(d);
+      }
+    }
+    me.deliveries = open;
+    for (final c in _citiesOf(player)) {
+      c.supply += c.scrap ~/ RuleSet.scrapPerSupply;
+      c.scrap %= RuleSet.scrapPerSupply;
+    }
+    // Those already at it go on, then those who lose the least.
+    final fields = _oilfieldsOf(player).toList()
+      ..sort((a, b) {
+        if (a.relieves != b.relieves) return a.relieves ? -1 : 1;
+        return a.pumped != b.pumped ? a.pumped - b.pumped : a.id - b.id;
+      });
+    final needed = _reliefNeeded(player, 0);
+    final first = rules.buildTime(UnitType.supply, repeat: false);
+    final next = rules.buildTime(UnitType.supply, repeat: true);
+    for (final (i, u) in fields.indexed) {
+      u.relieves = i < needed;
+      if (u.relieves) {
+        u.pumped = 0;
+        continue;
+      }
+      if (++u.pumped < first) continue;
+      u.pumped = first - next;
+      final to =
+          u.supplyRoute ??
+          nearestOf(s.grid, u.pos, _citiesOf(player).map((c) => c.pos));
+      if (to != null) _send(player, u.pos, to, 1);
+    }
+    return needed < fields.length ? needed : fields.length;
+  }
+
+  /// How many more cities without production it takes to support all units.
+  int _reliefNeeded(int player, int relief) {
+    final units = s.unitsOf(player).length;
+    final cities = _citiesOf(player).toList();
+    final missing = units - freeUnitsOf(rules, cities, relief: relief);
+    final each =
+        freeUnitsOf(rules, cities, relief: relief + 1) -
+        freeUnitsOf(rules, cities, relief: relief);
+    return missing <= 0 ? 0 : (missing + each - 1) ~/ each;
+  }
+
+  /// Spends supplies if there are too many units even with the help of
+  /// [fields] oil fields, and it makes a difference. Returns how many.
+  int _relieve(int player, int fields) {
+    final helps = _citiesOf(player).any(
+      (c) =>
+          c.production != null &&
+          (c.drain > 100 || c.progress + 1 >= _timeFor(c, c.production!)),
+    );
+    if (!helps) return 0;
+    final needed = _reliefNeeded(player, fields);
+    var left = needed;
+    // First from those who save for it.
+    final stores = _citiesOf(player).where((c) => c.supply > 0).toList()
+      ..sort((a, b) => a.saves != b.saves ? (a.saves ? -1 : 1) : a.pos - b.pos);
+    for (final c in stores) {
+      final spent = left < c.supply ? left : c.supply;
+      c.supply -= spent;
+      left -= spent;
+    }
+    return needed - left;
+  }
+
+  /// Cities build faster with what they have. Returns the turns saved.
+  int _hurry(int player) {
+    var hurried = 0;
+    for (final c in _citiesOf(player)) {
+      final type = c.production;
+      if (type == null ||
+          rules[type].goods ||
+          c.saves ||
+          c.supplyRoute != null ||
+          c.supply == 0) {
+        continue;
+      }
+      // It always takes at least one more turn.
+      final left = _timeFor(c, type) - c.progress - 1;
+      final spent = left < c.supply ? left : c.supply;
+      if (spent <= 0) continue;
+      c
+        ..progress += spent
+        ..supply -= spent;
+      hurried += spent;
+    }
+    return hurried;
+  }
+
+  void _sendOn(int player) {
+    for (final c in _citiesOf(player)) {
+      if (c.supplyRoute case final to? when c.supply > 0) {
+        _send(player, c.pos, to, c.supply);
+        c.supply = 0;
+      }
+    }
+  }
+
+  void _send(int player, int from, int to, int amount) {
+    final me = s.players[player];
+    final far = s.grid.distance(from, to);
+    me.deliveries = [
+      ...me.deliveries,
+      Delivery(
+        from: from,
+        to: to,
+        amount: amount,
+        turn: s.turn + (far + RuleSet.supplySpeed - 1) ~/ RuleSet.supplySpeed,
+      ),
+    ];
+  }
+
+  /// Nobody sends anything to [city] any more.
+  void _endSupplyRoutes(int city) {
+    for (final c in s.cities.values) {
+      if (c.supplyRoute == city) c.supplyRoute = null;
+    }
+    for (final u in s.units.values) {
+      if (u.supplyRoute == city) u.supplyRoute = null;
+    }
   }
 
   // ----------------------------------------------------------------- Victory
@@ -1820,6 +2029,8 @@ class _Engine {
         ..repeat = false
         ..rallyPoint = null
         ..airRoute = null
+        ..saves = false
+        ..supplyRoute = null
         ..former = null
         ..drain = 100
         ..resting = false;

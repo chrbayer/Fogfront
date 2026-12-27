@@ -143,6 +143,8 @@ bool _isMissile(UnitType type) =>
     UnitType.longMissile ||
     UnitType.shortNuke ||
     UnitType.longNuke ||
+    UnitType.oilfield ||
+    UnitType.supply ||
     UnitType.airTransport => false,
     _ => true,
   };

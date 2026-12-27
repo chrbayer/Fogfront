@@ -307,3 +307,30 @@ for start, group, volume in (
         add(orbit, at + 0.31, beep(pitch, length), 0.25 * volume)
         at += length + 0.1
 save("orbit", from_quietest(orbit), -37)
+
+# --- For rules with oil fields. New dice again.
+rng = np.random.default_rng(61)
+
+# Pumpjacks: a low motor, and eight times per round the beam goes down with a
+# sigh, creaks and comes up again with a dull thud.
+beat = swell(8, 1.0)
+oil = (
+    0.45 * noise(45, 110) * (0.6 + 0.4 * beat)
+    + 0.22 * howl(82, 3, 4, wander(4)) * (0.5 + 0.5 * beat)
+    + 0.16 * noise(300, 900, 3) * beat**5
+)
+thud = strike([(58, 1, 0.16), (97, 0.6, 0.09), (171, 0.25, 0.05)], 0.6)
+clank = strike([(412, 1, 0.07), (655, 0.6, 0.05), (1090, 0.3, 0.03)], 0.4)
+for i in range(8):
+    down = SECONDS / 8 * i
+    add(oil, down + 0.3 + rng.uniform(-0.03, 0.03), thud, rng.uniform(2.2, 3.0))
+    add(oil, down + 2.3 + rng.uniform(-0.03, 0.03), thud, rng.uniform(1.2, 1.7))
+    add(oil, down + 2.42 + rng.uniform(-0.03, 0.03), clank, rng.uniform(0.25, 0.5))
+    # The creak of the beam slides up a little.
+    n = int(RATE * 0.7)
+    s = np.arange(n) / n
+    pitch = 240 + 70 * s + 6 * np.sin(2 * np.pi * 9 * s)
+    creak = np.sin(2 * np.pi * np.cumsum(pitch) / RATE) * np.sin(np.pi * s) ** 2
+    creak *= 0.5 + 0.5 * np.sign(np.sin(2 * np.pi * 34 * s)) * np.sin(np.pi * s)
+    add(oil, down + 1.2 + rng.uniform(-0.1, 0.1), creak, rng.uniform(0.1, 0.22))
+save("oil", from_quietest(oil), -35)

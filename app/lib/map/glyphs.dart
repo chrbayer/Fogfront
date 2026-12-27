@@ -339,6 +339,24 @@ final Map<UnitType, _Glyph> _glyphs = {
     'M4.8 5.6 H8.8 V6.3 H4.8 Z M3.8 11.4 H9.8 V12.1 H3.8 Z '
         'M3.8 16.6 H9.8 V17.3 H3.8 Z',
   ),
+  // A derrick with a drop.
+  UnitType.oilfield: _Glyph(
+    'M9.2 1.8 H14 V4.2 H9.2 Z M9.4 4 H11.4 L7.6 20 H5.2 Z '
+        'M11.8 4 H13.8 L18 20 H15.6 Z M8.8 8.4 H14.4 V9.9 H8.8 Z '
+        'M7.6 13.6 H15.6 V15.1 H7.6 Z M2.4 19.6 H21.6 V22.4 H2.4 Z '
+        'M20 7.4 Q22.8 11 22.8 13 C22.8 16.2 17.2 16.2 17.2 13 '
+        'Q17.2 11 20 7.4 Z',
+    'M3.4 20.7 H20.6 V21.3 H3.4 Z M10.2 2.7 H13 V3.3 H10.2 Z '
+        'M18.4 13 Q18.6 14.5 20 14.5 L20 13.9 Q19.1 13.8 18.9 13 Z',
+  ),
+  // Three crates.
+  UnitType.supply: _Glyph(
+    'M2 12.4 H11.4 V21.6 H2 Z M6.8 2.4 H17.2 V11.6 H6.8 Z '
+        'M12.4 12.4 H22 V21.6 H12.4 Z',
+    'M3.2 14.4 H10.2 V15 H3.2 Z M3.2 19 H10.2 V19.6 H3.2 Z '
+        'M8 4.4 H16 V5 H8 Z M8 9 H16 V9.6 H8 Z '
+        'M13.6 14.4 H20.8 V15 H13.6 Z M13.6 19 H20.8 V19.6 H13.6 Z',
+  ),
   // Heavy, with two large towers ahead and one behind.
   UnitType.battleship: _Glyph(
     'M0.6 13 H17.6 L23.4 11.8 Q22.6 17.4 20.4 19 H3.6 Q1.2 17.4 0.6 13 Z '
@@ -499,6 +517,66 @@ void paintInSky(
     );
   }
   paintUnitBadge(canvas, type, color, area, player: player);
+}
+
+/// Oil that comes to the surface: a dark pool with a drop above it.
+void paintResource(Canvas canvas, Rect field) {
+  final w = field.width;
+  Offset at(double x, double y) => field.topLeft + Offset(x * w, y * w);
+  final pool = Path()
+    ..addOval(
+      Rect.fromCenter(center: at(0.5, 0.72), width: w * 0.62, height: w * 0.22),
+    )
+    ..addOval(
+      Rect.fromCenter(center: at(0.66, 0.79), width: w * 0.3, height: w * 0.14),
+    );
+  final top = at(0.5, 0.18), low = at(0.5, 0.62);
+  final drop = Path()
+    ..moveTo(top.dx, top.dy)
+    ..quadraticBezierTo(
+      at(0.66, 0.38).dx,
+      at(0.66, 0.38).dy,
+      at(0.66, 0.48).dx,
+      at(0.66, 0.48).dy,
+    )
+    ..cubicTo(
+      at(0.66, 0.58).dx,
+      at(0.66, 0.58).dy,
+      at(0.58, 0.62).dx,
+      low.dy,
+      low.dx,
+      low.dy,
+    )
+    ..cubicTo(
+      at(0.42, 0.62).dx,
+      low.dy,
+      at(0.34, 0.58).dx,
+      at(0.34, 0.58).dy,
+      at(0.34, 0.48).dx,
+      at(0.34, 0.48).dy,
+    )
+    ..quadraticBezierTo(at(0.34, 0.38).dx, at(0.34, 0.38).dy, top.dx, top.dy)
+    ..close();
+  final rim = Paint()
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = math.max(1, w * 0.05)
+    ..strokeJoin = StrokeJoin.round
+    ..color = const Color(0xFFE9C46A);
+  final oil = Paint()..color = const Color(0xFF1B1F24);
+  canvas
+    ..drawPath(pool, oil)
+    ..drawPath(drop, rim)
+    ..drawPath(drop, oil);
+  if (w > 20) {
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: at(0.44, 0.47),
+        width: w * 0.06,
+        height: w * 0.13,
+      ),
+      Paint()..color = const Color(0xB3FFFFFF),
+    );
+  }
 }
 
 /// A mine, small enough to be seen beside whoever stands on it.

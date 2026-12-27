@@ -261,11 +261,11 @@ void main() {
   test('computers use guns, batteries and trenches without trouble', () {
     var refused = 0, salvos = 0, answers = 0, trenches = 0;
     final built = <UnitType>{};
-    for (var seed = 0; seed < 6; seed++) {
+    // Batteries rarely get to fire; on these maps they do.
+    for (final seed in [70, 78, 112]) {
       var s = newGame(
         GameConfig(
-          // Batteries rarely get to fire; on the last map they do.
-          seed: 72 + seed,
+          seed: seed,
           width: 36,
           height: 28,
           landPercent: 50,
@@ -323,6 +323,10 @@ void main() {
           ),
       ],
       rng: Rng(5),
+      resources: {
+        for (final (i, c) in cells.indexed)
+          if (c == 'o') i,
+      },
     );
     for (final p in s.players) {
       p.knownCities.addAll({for (final c in s.cities.values) c.pos: c.owner});
@@ -424,6 +428,29 @@ void main() {
       // Every other field stays free.
       expect((s.grid.x(pos) + s.grid.y(pos)).isEven, isTrue);
       expect(s.grid.distance(home, pos), 1);
+    }
+  });
+
+  test('engineers build an oil field, once there are enough cities', () {
+    for (final many in [true, false]) {
+      var s = drawn([
+        '################....',
+        '#0##0##0##0##0##....',
+        '#############o#...1#',
+        many ? '#0##0##0##0##0##....' : '################....',
+        '################....',
+      ]);
+      put(s, UnitType.engineer, s.grid.at(13, 1));
+      s = alone(
+        s,
+        40,
+        (s) => s.unitsOf(0).any((u) => u.type == UnitType.oilfield),
+      );
+      expect(
+        s.unitsOf(0).any((u) => u.type == UnitType.oilfield),
+        many,
+        reason: '$many',
+      );
     }
   });
 

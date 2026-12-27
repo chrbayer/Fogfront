@@ -136,6 +136,7 @@ class _Hint extends StatelessWidget {
             TapMode.fire => l.chooseTarget,
             TapMode.road => l.chooseRoad,
             TapMode.strike => l.chooseStrike,
+            TapMode.supply => l.chooseSupplyRoute,
             TapMode.airRoute => l.chooseAirRoute(
               controller.view.rules[UnitType.fighter].range!,
             ),
@@ -172,7 +173,9 @@ class _Info extends StatelessWidget {
       if (unit.fuel != null &&
           (stats.domain != Domain.orbit || unit.flight != null))
         l.fuelOf(unit.fuel!),
-      if (stats.hosts.isNotEmpty)
+      if (unit.type == UnitType.oilfield)
+        l.oilfieldStatus(unit, view.rules)
+      else if (stats.hosts.isNotEmpty)
         stats.capacity > 50
             ? l.guestsOf(cargo.length)
             : l.cargoOf(
@@ -301,6 +304,7 @@ class _Actions extends StatelessWidget {
       Work.airbase => Icons.connecting_airports,
       Work.port => Icons.anchor,
       Work.fort => Icons.fort_outlined,
+      Work.oilfield => Icons.oil_barrel_outlined,
     };
     final choice = await showModalBottomSheet<VoidCallback>(
       context: context,
@@ -373,6 +377,20 @@ class _Actions extends StatelessWidget {
           },
           () => controller.changeDepth(depth),
         ),
+      if (unit.type == UnitType.oilfield && controller.view.isMyTurn) ...[
+        if (controller.view.ownCities.length > 1)
+          action(
+            Icons.local_shipping_outlined,
+            l.setOilRoute,
+            controller.chooseSupplyRoute,
+          ),
+        if (unit.supplyRoute != null)
+          action(
+            Icons.near_me_outlined,
+            l.clearOilRoute,
+            () => controller.send(SetOilRoute(unit.id, null)),
+          ),
+      ],
       if (controller.canLaunch)
         action(Icons.rocket_launch, l.launch, () async {
           if (await controller.launch()) sounds.play(Sound.launch);
@@ -472,6 +490,7 @@ class _Actions extends StatelessWidget {
         final sure = await confirm(
           context,
           title: l.disbandQuestion,
+          text: controller.scrap > 0 ? l.disbandScrap(controller.scrap) : null,
           action: l.disband,
         );
         if (sure) await controller.disband();

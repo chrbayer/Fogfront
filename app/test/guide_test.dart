@@ -171,6 +171,7 @@ void main() {
           (RuleOption.building, Lesson.building),
           (RuleOption.missiles, Lesson.missiles),
           (RuleOption.nukes, Lesson.nukes),
+          (RuleOption.economy, Lesson.economy),
         ]) {
           expect(told.contains(lesson), options.contains(option));
         }
