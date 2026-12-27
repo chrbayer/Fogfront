@@ -1508,6 +1508,15 @@ class ComputerPlayer {
   ) {
     final enemies = _enemyCities.toList();
     if (enemies.isEmpty) return null;
+    // They take long and never capture anything: one at a time is enough.
+    if (_v.ownCities.values.any(
+      (c) =>
+          c.pos != city.pos &&
+          c.production != null &&
+          _rules[c.production!].domain == Domain.orbit,
+    )) {
+      return null;
+    }
     bool lacks(int perUnit, bool Function(UnitType) wanted) =>
         perUnit > 0 && count(wanted) < cities ~/ perUnit;
     if (lacks(_s.citiesPerSatellite, (t) => t == UnitType.scoutSatellite)) {
@@ -1600,11 +1609,19 @@ class ComputerPlayer {
         ? _range(u.type)
         : u.movesLeft + (u.fuel! - 1) * stats.speed - 1 + stats.speed;
     final to = _bestStrike(u, [
-      for (final pos in {..._enemyCities, ..._v.contacts})
+      // Everybody else would be gone by the time it strikes.
+      for (final pos in _enemyCities)
         if (_grid.distance(u.pos, pos) <= flies) pos,
     ]);
     if (u.flight == null) {
-      return to != null && _v.canLaunch(u) ? Launch(u.id) : null;
+      // Not right behind another one, which would be in the way.
+      final follows = _v.units.values.any(
+        (o) =>
+            o.flight != null &&
+            _rules[o.type].explodes &&
+            _grid.distance(o.pos, u.pos) <= 2 * stats.speed,
+      );
+      return to != null && !follows && _v.canLaunch(u) ? Launch(u.id) : null;
     }
     for (final pos in _w.near[u.pos]) {
       final enemy = _v.sky[pos];
@@ -1613,10 +1630,22 @@ class ComputerPlayer {
         return MoveUnit(u.id, pos);
       }
     }
-    if (to == null || _grid.distance(u.pos, to) <= stats.speed) {
+    if (to == null ||
+        _grid.distance(u.pos, to) <= stats.speed ||
+        // The last move is needed to come down.
+        u.fuel! <= 1 && u.movesLeft <= 1) {
       return Reenter(u.id);
     }
-    return _drift(u, to) ?? Reenter(u.id);
+    if (_drift(u, to) case final way?) return way;
+    // Somebody is in the way: past them, or wait as long as there is fuel.
+    for (final pos in _w.near[u.pos]) {
+      if (_grid.distance(pos, to) <= _grid.distance(u.pos, to) &&
+          !_v.sky.containsKey(pos) &&
+          !_v.units.values.any((o) => o.flight != null && o.pos == pos)) {
+        return MoveUnit(u.id, pos);
+      }
+    }
+    return u.fuel! > 1 ? null : Reenter(u.id);
   }
 
   /// One step through orbit towards [to], null if somebody is in the way.

@@ -569,6 +569,71 @@ void main() {
     expect(s.units[short.id]!.flight, isNull);
   });
 
+  test('missiles from one city do not stop each other', () {
+    var s = drawn([
+      '........................',
+      '0#...............1##....',
+      '........................',
+    ]);
+    final home = s.grid.at(0, 1);
+    s.players[0].knownCities[s.grid.at(17, 1)] = 1;
+    final all = [
+      for (var i = 0; i < 4; i++) put(s, UnitType.longMissile, home).id,
+    ];
+    var strikes = 0, wasted = 0;
+    while (s.turn < 14 && s.winner == null) {
+      final turn = ComputerTurn(
+        s,
+        ComputerLevel.hard,
+        onApplied: (step) {
+          for (final e in step.eventsFor(0)) {
+            if (e is CityAttacked && e.attacker == UnitType.longMissile) {
+              strikes++;
+            }
+            if (e is UnitLost && e.reason == LossReason.outOfFuel) wasted++;
+          }
+        },
+      );
+      while (!turn.isOver) {
+        turn.step();
+      }
+      s = turn.state;
+      if (s.winner == null) {
+        s = (applyCommand(s, 1, const EndTurn()) as Applied).state;
+      }
+    }
+    expect(all.where(s.units.containsKey), isEmpty);
+    expect(wasted, 0);
+    expect(strikes, 4);
+  });
+
+  test('only one city at a time builds satellites or missiles', () {
+    var most = 0;
+    for (final seed in [70, 78, 112]) {
+      var s = newGame(
+        GameConfig(
+          seed: seed,
+          width: 36,
+          height: 28,
+          landPercent: 50,
+          rules: RuleSet.fullExpert,
+        ),
+      );
+      while (s.winner == null && s.turn < 200) {
+        final player = s.currentPlayer;
+        s = playComputerTurn(s, ComputerLevel.hard);
+        final busy = s.cities.values.where(
+          (c) =>
+              c.owner == player &&
+              c.production != null &&
+              s.rules[c.production!].domain == Domain.orbit,
+        );
+        if (busy.length > most) most = busy.length;
+      }
+    }
+    expect(most, 1);
+  }, timeout: const Timeout(Duration(minutes: 3)));
+
   test('a scout satellite is launched and finds what is unknown', () {
     var s = drawn(['0#....................1##']);
     s.players[0].explored.fillRange(10, 25, 0);

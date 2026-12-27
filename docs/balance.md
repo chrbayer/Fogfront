@@ -199,3 +199,36 @@ Version 0.35.0. *Schwer* baut Ölfelder erst ab einer bestimmten Zahl von Städt
 | 12 Städten | 49,4 % ± 1,2 | |
 
 Je Partie entstehen 1 bis 1,7 Ölfelder. Stärker wird die KI dadurch nicht: Ein Pionier braucht 18 Züge, das Ölfeld weitere 12, und nach nochmals 12 Zügen spart der erste Nachschub einen einzigen Zug. Lohnend wird es erst, wenn die Produktionsbremse greift, denn dann versorgt ein Ölfeld 4 Einheiten in jedem Zug.
+
+# Balance von *Experte*: alle Optionen gegen das Grundgerüst
+
+Version 0.35.0 und 0.35.1. Partien mit *Luftlandung*, *Tiefsee*, *Raketen* und *Atomwaffen*, ohne *Bauen* und *Wirtschaft*. Eine Seite (*Schwer*) nutzt alles, die andere nur Einheiten des Grundgerüsts (`noboats+lift0+divers0+satellites0+missiles0+nukes0`). Offene Partien zählen halb.
+
+| Karte | 0.35.0 | 0.35.1 |
+|---|---:|---:|
+| 44 x 32, 35 % Land | 48,9 % ± 2,0 (800) | 47,4 % ± 3,0 (400) |
+| 40 x 28, 50 % Land | 49,6 % ± 3,0 (400) | |
+| 44 x 32, 25 % Land | 50,0 % ± 2,8 (400) | |
+| 60 x 40, 35 % Land, Karten ab 30000 | 41,1 % ± 3,5 (220) | 43,9 % ± 3,8 (220) |
+| 60 x 40, 35 % Land, andere Karten | 42,3 % ± 4,1 (200) | 46,1 % ± 3,9 (220) |
+
+Einzeln gegen das Grundgerüst mit 0.35.0:
+
+| Mit | 44 x 32 (je 500) | 60 x 40 (je 220) |
+|---|---:|---:|
+| Patrouillenboot | 52,5 % ± 2,3 | 48,2 % ± 3,5 |
+| Hubschrauber, Lufttransporter | 50,0 % ± 0,6 | 50,5 % ± 2,8 |
+| U-Boote | 48,5 % ± 1,2 | 48,9 % ± 2,6 |
+| Satelliten | 50,3 % ± 0,6 | 49,5 % ± 2,4 |
+| Raketen | 50,0 % ± 1,2 | 48,9 % ± 2,0 |
+| Atomraketen | 50,3 % ± 0,5 | 49,3 % ± 2,0 |
+| die letzten drei zusammen | | 44,8 % ± 3,0 |
+
+Geschenke für 150 Züge Bauzeit in Zug 80, 44 x 32, je 200 Partien bis Zug 300, rund ± 4: Kreuzer 85 %, Bomber 72 %, U-Boot 71 %, Jäger 68 %, Patrouillenboot 67 %, Armee 58 %, Aufklärungssatellit 53 %, Lufttransporter 53 %, bewaffneter Satellit 52 %, Hubschrauber 50 %, Atomraketen 53 und 49 %. Raketen (47 und 49 %) sind verfälscht, weil sie sich gegenseitig im Weg waren.
+
+Gründe:
+
+- Nur Armeen und Panzer erobern, immer zu 50 %. Aufklären und die Besatzung schwächen hilft dabei nicht. Eine eroberte Stadt kostet im Schnitt 28 Züge Bauzeit an Armeen.
+- Die neuen Einheiten kommen im Schnitt erst um Zug 160 bis 210 (Patrouillenboote um 60), wenn die Führung meist feststeht.
+- Sie verdrängen Kreuzer und Armeen: auf 60 x 40 3,8 statt 6,7 Kreuzer, 121 statt 145 Armeen. Der Wert des Kreuzers ist die Seeherrschaft, nicht der Beschuss: Ohne Fernkampf gewinnt die KI ebenso oft (49,2 % ± 2,0).
+- Bis 0.35.0 verglühte ein Teil der Raketen, weil eine andere im Weg war oder das Ziel weggezogen war. Seit 0.35.1 nicht mehr, und nur eine Stadt zugleich baut Satelliten oder Raketen. Auf 60 x 40 bleibt trotzdem ein Rückstand.
