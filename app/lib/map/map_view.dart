@@ -105,7 +105,11 @@ class _MapViewState extends State<MapView>
   void _showFights(List<GameEvent> events) {
     final fields = {
       for (final e in events)
-        if (e case Combat(:final pos) || CityAttacked(city: final pos)) pos,
+        if (e
+            case Combat(:final pos) ||
+                Shelled(:final pos) ||
+                CityAttacked(city: final pos))
+          pos,
     };
     if (fields.isEmpty) return;
     _flashes

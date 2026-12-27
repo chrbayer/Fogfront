@@ -96,6 +96,15 @@ void main() {
         advanced,
         contains(german ? 'unpassierbar' : 'Impassable for armies'),
       );
+      await tester.tap(find.text(german ? 'Experte' : 'Expert'));
+      await tester.pumpAndSettle();
+      final expert = await read(tester);
+      expect(expert, contains(german ? 'Fernkampf' : 'Ranged combat'));
+      expect(
+        expert,
+        contains(german ? 'Eingraben kostet' : 'Digging in takes'),
+      );
+      expect(advanced, isNot(contains(german ? 'Fernkampf' : 'Ranged combat')));
       await tester.tap(find.text(german ? 'Basis' : 'Basic'));
       await tester.pumpAndSettle();
       // The units are a chapter like all others.

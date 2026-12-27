@@ -46,6 +46,10 @@ class UnitDetails extends StatelessWidget {
       if (stats.speed > 0) (l.guideMoves, l.guideFields(stats.speed)),
       (l.guideHits, '${stats.hp}'),
       (l.guideDamage, '${stats.damage}'),
+      if (stats.fireRange > 0) ...[
+        (l.guideRange, l.guideFields(stats.fireRange)),
+        (l.guideFireDamage, '${stats.fireDamage}'),
+      ],
       if (stats.fuel case final fuel?) (l.guideFuel, l.turns(fuel)),
       for (final guest in guests)
         (
@@ -90,14 +94,17 @@ class UnitDetails extends StatelessWidget {
   }
 
   Widget _chances(AppLocalizations l, ThemeData theme) {
-    double? odds(UnitType a, UnitType d) =>
-        rules[a].speed > 0 && rules.canAttack(a, d)
+    double? odds(UnitType a, UnitType d) => !rules[a].assaults
+        ? rules.canFireAt(a, d)
+              ? salvoChance(rules, a, d)
+              : null
+        : rules[a].speed > 0 && rules.canAttack(a, d)
         ? winChance(rules, a, rules[a].hp, d)
         : null;
     final stats = rules[type];
     final city = stats.capturesCities
         ? rules.winCityChance(type, stats.hp, Efficiency.normal)
-        : stats.bombsCities
+        : stats.bombsCities || stats.shellsCities
         ? rules.bombChance / 100
         : null;
     Widget head(String text) => Padding(

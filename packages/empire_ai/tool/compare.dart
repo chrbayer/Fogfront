@@ -3,7 +3,7 @@
 // dart run tool/compare.dart <variant> [against] [maps] [size] [land] [cores]
 // [first seed] [maxTurns] [other build times, e.g. carrier:30,cruiser:40]
 // [fog, map or all]
-// Instead of build times, "basic" or "advanced" chooses other rules.
+// Instead of build times, "basic", "advanced" or "expert" chooses other rules.
 // Variants: "normal", "hard" or names joined by "+": "plain" is hard without
 // carriers and air routes, "carrier8" adds one carrier for every 8 cities,
 // "wing6" gives it 6 fighters, "production60" builds faster, "only-destroyer"
@@ -60,6 +60,11 @@ Strategy _variant(String name) {
     brakedTanks: parts.contains('braked') || _hard.brakedTanks,
     wreckValue: number('wreck', _hard.wreckValue),
     airBases: number('bases', _hard.airBases),
+    fires: !parts.contains('nofire'),
+    digsIn: !parts.contains('nodig'),
+    gunShare: number('guns', _hard.gunShare),
+    citiesPerBattery: number('flak', _hard.citiesPerBattery),
+    siegeGuns: number('siege', _hard.siegeGuns),
     usesSpecialties: parts.contains('special') || _hard.usesSpecialties,
   );
 }
@@ -74,6 +79,9 @@ typedef _Result = ({
   int raids,
   int slowest,
   int early,
+  int salvos,
+  int shot,
+  int trenches,
   bool clear,
 });
 
@@ -135,6 +143,7 @@ _Result _play(
     ),
   );
   var refused = 0, crashed = 0, routes = 0, raids = 0, slowest = 0;
+  var salvos = 0, shot = 0, trenches = 0;
   // Who has more cities in turn 100, and whether at least twice as many.
   var early = -1;
   var clear = false;
@@ -166,6 +175,15 @@ _Result _play(
         for (final e in step.eventsFor(0)) {
           if (e is UnitLost && e.reason == LossReason.outOfFuel) crashed++;
           if (e is CityAttacked && e.attacker == UnitType.fighter) raids++;
+          if (e is Shelled && e.shooterOwner == 0) {
+            salvos++;
+            if (e.destroyed) shot++;
+          }
+          if (e is CityAttacked &&
+              e.attackerOwner == 0 &&
+              rules[e.attacker].shellsCities) {
+            salvos++;
+          }
         }
       },
     );
@@ -181,6 +199,7 @@ _Result _play(
       if (u.owner == 0 && !old.contains(u.id)) built[u.type.index]++;
     }
     if (p == 0) {
+      trenches += s.unitsOf(0).where((u) => u.isDugIn).length;
       routes += s.cities.values.where((c) => c.airRoute != null).length;
     }
   }
@@ -194,6 +213,9 @@ _Result _play(
     raids: raids,
     slowest: slowest,
     early: early,
+    salvos: salvos,
+    shot: shot,
+    trenches: trenches,
     clear: clear,
   );
 }
@@ -202,6 +224,7 @@ _Result _play(
 RuleSet _rules(String changes) {
   if (changes == 'basic') return RuleSet.basic;
   if (changes == 'advanced') return RuleSet.advanced;
+  if (changes == 'expert') return RuleSet.expert;
   const r = RuleSet.standard;
   final times = {
     for (final c in changes.split(','))
@@ -251,6 +274,7 @@ Future<void> main(List<String> args) async {
   var next = first;
   var wins = 0, losses = 0, draws = 0, turns = 0;
   var refused = 0, crashed = 0, routes = 0, raids = 0, slowest = 0;
+  var salvos = 0, shot = 0, trenches = 0;
   final built = List.filled(UnitType.values.length, 0);
   // Per map +1, 0 or -1 for each of both games: they are not independent.
   final scores = <double>[];
@@ -309,6 +333,9 @@ Future<void> main(List<String> args) async {
       crashed += one.crashed;
       routes += one.routes;
       raids += one.raids;
+      salvos += one.salvos;
+      shot += one.shot;
+      trenches += one.trenches;
       slowest = max2(slowest, one.slowest);
       for (var i = 0; i < built.length; i++) {
         built[i] += one.built[i];
@@ -329,6 +356,9 @@ Future<void> main(List<String> args) async {
     '($wins:$losses, $draws open, ${2 * n} games, ${turns ~/ (2 * n)} turns) '
     'per game: raids ${(raids / n).toStringAsFixed(1)} '
     'crashed ${(crashed / n).toStringAsFixed(2)} '
+    'salvos ${(salvos / n).toStringAsFixed(1)} '
+    'shot ${(shot / n).toStringAsFixed(1)} '
+    'trenches ${(trenches / n).toStringAsFixed(0)} '
     'refused ${(refused / n).toStringAsFixed(1)} '
     'built ${[for (final t in UnitType.values) '${t.name} ${(built[t.index] / n).toStringAsFixed(1)}'].join(' ')}'
     ' first player won $seat of $decided, leader of turn 100 $kept of $leads,'

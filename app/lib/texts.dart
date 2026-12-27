@@ -18,16 +18,29 @@ extension GameTexts on AppLocalizations {
     UnitType.tank => tank,
     UnitType.bomber => bomber,
     UnitType.airbase => airbase,
+    UnitType.lightArtillery => lightArtillery,
+    UnitType.heavyArtillery => heavyArtillery,
+    UnitType.antiAir => antiAir,
   };
 
   /// What is special about a unit.
-  String guideText(UnitType type, RuleSet rules) => switch (type) {
+  String guideText(UnitType type, RuleSet rules) => [
+    _guideText(type, rules),
+    if (rules.canDigIn(type)) guideDigsIn,
+    if (rules[type].fireRange > 0 && rules[type].domain == Domain.sea)
+      guideShipFires,
+  ].join(' ');
+
+  String _guideText(UnitType type, RuleSet rules) => switch (type) {
     UnitType.army => rules.has(UnitType.tank) ? guideArmyAdvanced : guideArmy,
     UnitType.fighter =>
       rules.has(UnitType.bomber) ? guideFighterAdvanced : guideFighter,
     UnitType.tank => guideTank,
     UnitType.bomber => guideBomber,
     UnitType.airbase => guideAirbase,
+    UnitType.lightArtillery => guideLightArtillery,
+    UnitType.heavyArtillery => guideHeavyArtillery,
+    UnitType.antiAir => guideAntiAir,
     UnitType.destroyer => guideDestroyer,
     UnitType.submarine => guideSubmarine,
     UnitType.transport => guideTransport,
@@ -41,12 +54,28 @@ extension GameTexts on AppLocalizations {
 
   String orderName(Order order) => switch (order) {
     Sentry() => orderSentry,
+    DigIn() => orderDugIn,
     Explore() => orderExplore,
     GoTo() => orderGoTo,
     Escort() => orderEscort,
     GoHome() => orderHome,
     Loading() => orderLoading,
     Patrol() => orderPatrol,
+  };
+
+  String readinessName(int readiness) => switch (readiness) {
+    0 => readiness0,
+    1 => readiness1,
+    2 => readiness2,
+    3 => readiness3,
+    4 => readiness4,
+    _ => readiness5,
+  };
+
+  String experienceName(int xp) => switch (RuleSet.maxReadiness(xp)) {
+    RuleSet.startReadiness => experienceGreen,
+    4 => experienceProven,
+    _ => experienceHardened,
   };
 
   /// When a unit reaches its destination, or null if it has no final one.
@@ -97,6 +126,8 @@ extension GameTexts on AppLocalizations {
     Violation.occupied => errOccupied,
     Violation.outOfRange => errOutOfRange,
     Violation.wrongGround => violWrongGround,
+    Violation.notInTheOpen => violNotInTheOpen,
+    Violation.dugIn => violDugIn,
     Violation.cannotAttack => errCannotAttack,
     _ => errOther,
   };
@@ -143,19 +174,21 @@ extension GameTexts on AppLocalizations {
     Lesson.crowd => lessonCrowd,
     Lesson.ground => lessonGround,
     Lesson.graduate => lessonGraduate(
-      rulesName(RuleSet.all[RuleSet.all.indexOf(rules) + 1]),
+      rulesName(RuleSet.finished[RuleSet.finished.indexOf(rules) + 1]),
     ),
   };
 
   String rulesName(RuleSet rules) => switch (rules) {
     RuleSet.basic => rulesBasic,
     RuleSet.advanced => rulesAdvanced,
+    RuleSet.expert => rulesExpert,
     _ => rulesOriginal,
   };
 
   String rulesHint(RuleSet rules) => switch (rules) {
     RuleSet.basic => rulesBasicHint,
     RuleSet.advanced => rulesAdvancedHint,
+    RuleSet.expert => rulesExpertHint,
     _ => rulesOriginalHint,
   };
 
@@ -297,17 +330,44 @@ extension GameTexts on AppLocalizations {
         final mine = event.attackerOwner == viewer;
         final attacker = names[event.attackerOwner];
         if (!mine && event.previousOwner != viewer) return evCitySeen(attacker);
+        final shells = rules[event.attacker].shellsCities;
         return switch (result) {
           CityAttackResult.captured =>
             mine ? evCityCaptured : evCityLost(attacker),
           CityAttackResult.repelled =>
             mine ? evCityRepelled : evCityHeld(attacker),
+          CityAttackResult.missed => evShellMissed,
+          CityAttackResult.unitDestroyed when shells => evShellUnit,
+          CityAttackResult.productionReset when shells => evShellCity(
+            RuleSet.bombDamage,
+          ),
           CityAttackResult.unitDestroyed => evRaidUnit,
           CityAttackResult.productionReset =>
             rules[event.attacker].wrecksCities && rules.citiesDiffer
                 ? evRaidEfficiency(RuleSet.bombDamage)
                 : evRaidProduction,
         };
+      case Shelled(:final shooterOwner, :final target, :final targetOwner):
+        final gun = unitName(event.shooter);
+        if (shooterOwner != viewer && targetOwner != viewer) {
+          return evShellSeen(names[shooterOwner]);
+        }
+        if (target == null) return evShellNothing(gun);
+        final victim = unitName(target);
+        if (shooterOwner == viewer) {
+          final enemy = names[targetOwner!];
+          return event.destroyed
+              ? evFireWon(gun, victim, enemy)
+              : event.damage > 0
+              ? evFireHit(gun, victim, enemy, event.damage)
+              : evFireMissed(gun, victim, enemy);
+        }
+        final enemy = names[shooterOwner];
+        return event.destroyed
+            ? evShelledLost(victim, gun, enemy)
+            : event.damage > 0
+            ? evShelledHit(victim, gun, enemy, event.hpLeft, rules[target].hp)
+            : evShelledMissed(victim, gun, enemy);
       case CityRecovered(:final efficiency):
         return evRecovered(efficiency);
       case UnitBuilt(:final type):
@@ -364,6 +424,7 @@ int? unitOf(GameEvent event) => switch (event) {
 int? positionOf(GameEvent event) => switch (event) {
   UnitMoved(:final from, :final to) => to ?? from,
   Combat(:final pos) => pos,
+  Shelled(:final pos) => pos,
   CityAttacked(:final city) => city,
   UnitBuilt(:final city) => city,
   CityRecovered(:final city) => city,

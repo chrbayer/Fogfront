@@ -41,7 +41,16 @@ class PlannedRoute {
 }
 
 /// What the next tap on the map means.
-enum TapMode { normal, patrol, rally, airRoute, escort }
+enum TapMode {
+  normal,
+  patrol,
+  rally,
+  airRoute,
+  escort,
+
+  /// Choosing the field to fire at.
+  fire,
+}
 
 /// Things worth asking about before a turn ends.
 typedef TurnWarnings = ({int units, int cities, int fighters});
@@ -199,6 +208,7 @@ class GameController extends ChangeNotifier {
     if (u == null ||
         !view.isMyTurn ||
         u.movesLeft < 1 ||
+        u.isDugIn ||
         mode != TapMode.normal ||
         replayed != null) {
       return null;
@@ -242,7 +252,7 @@ class GameController extends ChangeNotifier {
           routes.route(u, target),
           back: routes.route(u.clone()..pos = target, back),
         );
-      case Sentry() || Loading() || null:
+      case Sentry() || DigIn() || Loading() || null:
         return null;
     }
   }
@@ -338,7 +348,7 @@ class GameController extends ChangeNotifier {
   List<Unit> get waiting => [
     if (view.isMyTurn)
       for (final u in view.units.values)
-        if (u.movesLeft > 0 &&
+        if (view.canAct(u) &&
             u.order == null &&
             !_skipped.contains(u.id) &&
             _worthAsking(u))
@@ -375,7 +385,7 @@ class GameController extends ChangeNotifier {
             .neighbors(ship.pos)
             .any((n) => view.terrain[n] == Terrain.land))
       for (final u in cargoOf(ship))
-        if (view.rules[u.type].domain == Domain.land && u.movesLeft > 0) u,
+        if (view.rules[u.type].domain == Domain.land && view.canAct(u)) u,
   ];
 
   /// Lets the troops of the selected ship ask for orders one by one.
@@ -472,7 +482,7 @@ class GameController extends ChangeNotifier {
     _advance?.cancel();
     if (session.locked || !view.isMyTurn) return;
     final u = selected;
-    if (u != null && u.movesLeft > 0 && u.order == null) return;
+    if (u != null && view.canAct(u) && u.order == null) return;
     _advance = Timer(advanceDelay, () {
       final before = _selected;
       selectNext();
@@ -534,6 +544,36 @@ class GameController extends ChangeNotifier {
   Future<void> settle() async {
     final u = selected;
     if (u != null && await send(BuildAirbase(u.id))) _advanceSoon();
+  }
+
+  /// Whether the active unit could fire from where it is.
+  bool get canFire {
+    final u = selected;
+    return u != null && view.isMyTurn && view.canFire(u);
+  }
+
+  void chooseTarget() {
+    _advance?.cancel();
+    mode = TapMode.fire;
+    preview = null;
+    notifyListeners();
+  }
+
+  Future<void> fire(int at) async {
+    final u = selected;
+    if (u != null && await send(Fire(u.id, at))) _advanceSoon();
+  }
+
+  /// Whether the active unit could dig a trench right here.
+  bool get canDigIn {
+    final u = selected;
+    return u != null &&
+        view.isMyTurn &&
+        view.rules.canDigIn(u.type) &&
+        !u.isDugIn &&
+        u.host == null &&
+        u.movesLeft > 0 &&
+        !view.knownCities.containsKey(u.pos);
   }
 
   Future<void> disband() async {
@@ -720,6 +760,10 @@ class GameController extends ChangeNotifier {
         // The turn may have ended in the meantime.
         if (ship != null && selected?.id == u.id) await order(Escort(ship));
         return;
+      case TapMode.fire when u != null:
+        // Other fields are ignored: those in range are marked.
+        if (view.fireFields(u).contains(pos)) await fire(pos);
+        return;
       case TapMode.rally:
         final city = _origin!;
         if (pos != city && await send(SetRallyPoint(city, pos))) {
@@ -745,10 +789,18 @@ class GameController extends ChangeNotifier {
     final boards = view.routes.hostAt(u, pos) != null;
     if (friend != null && !city && !boards) return select(friend.id);
 
+    // Not even a journey, as planning one would give up the trench.
+    if (u.isDugIn) return onRejected?.call(Violation.dugIn);
+    final stats = view.rules[u.type];
+    // Guns have no other way to attack.
+    if (!stats.assaults && view.canFire(u) && view.fireChance(u, pos) != null) {
+      return fire(pos);
+    }
     // Without moves left, the unit can only plan to go there. Orders never
     // attack, so for that it has to wait.
     final near = view.grid.distance(u.pos, pos) == 1;
-    if (near && (u.movesLeft > 0 || _isHostile(pos))) return move(pos);
+    if (near && (view.canAct(u) || _isHostile(pos))) return move(pos);
+    if (stats.towed) return onRejected?.call(Violation.impassable);
     if (preview?.target == pos && preview?.path != null) return go();
     final path = view.routes.route(u, pos) ?? _approach(u, pos);
     preview = RoutePreview(pos, path, path == null ? 0 : _turnsFor(u, path));

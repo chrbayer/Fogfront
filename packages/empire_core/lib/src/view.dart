@@ -110,7 +110,68 @@ class PlayerView {
       attack: rules.strength(unit.type, unit.hp, efficiency.combat),
       defense: efficiencies[enemy.owner].combat,
       ground: groundAt(pos),
+      dugIn: enemy.dugIn,
+      shift: _shift(unit),
     );
+  }
+
+  /// How tired enemies are is as unknown as their damage.
+  int _shift(Unit unit) =>
+      rules.readinessShift(unit.readiness, RuleSet.startReadiness);
+
+  /// Whether [unit] could still move this turn, or be towed.
+  bool canAct(Unit unit) =>
+      rules[unit.type].towed ? !unit.fired : unit.movesLeft > 0;
+
+  /// Whether [unit] could fire at something this turn.
+  bool canFire(Unit unit) =>
+      rules[unit.type].fireRange > 0 &&
+      !unit.fired &&
+      unit.host == null &&
+      !ownCities.containsKey(unit.pos) &&
+      unit.movesLeft >= rules.speed(unit.type, unit.hp);
+
+  /// All fields [unit] may fire at, whether somebody is seen there or not.
+  Set<int> fireFields(Unit unit) => {
+    if (canFire(unit))
+      for (final pos in grid.within(unit.pos, rules[unit.type].fireRange))
+        if (pos != unit.pos &&
+            (knownCities.containsKey(pos)
+                ? knownCities[pos] != null &&
+                      knownCities[pos] != player &&
+                      rules[unit.type].shellsCities
+                : !units.values.any((u) => u.pos == pos)))
+          pos,
+  };
+
+  /// Chance from 0 to 1 that the first shot of [unit] at the field [pos] hits.
+  /// Null if no target is known there.
+  double? fireChance(Unit unit, int pos) {
+    if (pos == unit.pos ||
+        grid.distance(unit.pos, pos) > rules[unit.type].fireRange) {
+      return null;
+    }
+    if (knownCities.containsKey(pos)) {
+      final owner = knownCities[pos];
+      return owner == null || owner == player || !rules[unit.type].shellsCities
+          ? null
+          : rules.bombChanceFor(
+                  rules.strength(unit.type, unit.hp, efficiency.combat),
+                ) /
+                100;
+    }
+    final enemy = contacts.contains(pos) ? sightings[pos] : null;
+    if (enemy == null || !rules.canFireAt(unit.type, enemy.type)) return null;
+    return rules.fireChanceFor(
+          unit.type,
+          enemy.type,
+          attack: rules.strength(unit.type, unit.hp, efficiency.combat),
+          defense: efficiencies[enemy.owner].combat,
+          ground: groundAt(pos),
+          dugIn: enemy.dugIn,
+          shift: _shift(unit),
+        ) /
+        100;
   }
 
   /// Turns until [city] has finished a unit of [type].

@@ -1810,4 +1810,168 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get guidedResetDone => 'Reset. All hints appear again.';
+
+  @override
+  String get lightArtillery => 'Light artillery';
+
+  @override
+  String get heavyArtillery => 'Heavy artillery';
+
+  @override
+  String get antiAir => 'Anti-air battery';
+
+  @override
+  String get fire => 'Fire';
+
+  @override
+  String get digIn => 'Dig in';
+
+  @override
+  String get leaveTrench => 'Leave trench';
+
+  @override
+  String get orderDugIn => 'Dug in';
+
+  @override
+  String get chooseTarget => 'Tap a marked field to fire';
+
+  @override
+  String get readiness0 => 'exhausted';
+
+  @override
+  String get readiness1 => 'tired';
+
+  @override
+  String get readiness2 => 'used';
+
+  @override
+  String get readiness3 => 'ready';
+
+  @override
+  String get readiness4 => 'rested';
+
+  @override
+  String get readiness5 => 'fresh';
+
+  @override
+  String get experienceGreen => 'green';
+
+  @override
+  String get experienceProven => 'proven';
+
+  @override
+  String get experienceHardened => 'hardened';
+
+  @override
+  String get violNotInTheOpen =>
+      'Only possible in the open, not in a city or on board.';
+
+  @override
+  String get violDugIn =>
+      'This unit is dug in. It has to leave its trench first.';
+
+  @override
+  String get rulesExpert => 'Expert';
+
+  @override
+  String get rulesExpertHint =>
+      'Still being built, the rules may change. Like “Advanced”, plus artillery, anti-air batteries, fire from a distance, trenches and experience.';
+
+  @override
+  String get guideRange => 'Range';
+
+  @override
+  String get guideFireDamage => 'Damage per ranged shot';
+
+  @override
+  String get guideDigsIn => 'Can dig in and is then harder to hit.';
+
+  @override
+  String get guideShipFires =>
+      'Also fires 2 fields far at ships and units on land without anyone firing back, but not at cities.';
+
+  @override
+  String get guideLightArtillery =>
+      'Fires at units on land and at cities up to 2 fields away, without return fire. For that it has to stay in the open for the whole turn. It cannot attack directly and is weak up close. Hits lower the efficiency of enemy cities.';
+
+  @override
+  String get guideHeavyArtillery =>
+      'Fires 3 fields far at land, cities and ships, twice as hard as light artillery. It cannot drive: it can only be pulled out of a city or off a ship onto the next field, and back.';
+
+  @override
+  String get guideAntiAir =>
+      'Fires 2 fields far at aircraft, in your turn and also when an enemy flies past in theirs: once per enemy and round. For that it has to be in the open. It cannot attack directly.';
+
+  @override
+  String evFireWon(String gun, String target, String name) {
+    return 'Fired: $gun destroys $target ($name)';
+  }
+
+  @override
+  String evFireHit(String gun, String target, String name, int n) {
+    return 'Fired: $gun hits $target ($name), $n damage';
+  }
+
+  @override
+  String evFireMissed(String gun, String target, String name) {
+    return 'Fired: $gun misses $target ($name)';
+  }
+
+  @override
+  String evShellNothing(String gun) {
+    return '$gun: nobody hit';
+  }
+
+  @override
+  String evShellSeen(String name) {
+    return '$name fires from a distance';
+  }
+
+  @override
+  String evShelledLost(String target, String gun, String name) {
+    return 'Unit lost: $target to $gun ($name)';
+  }
+
+  @override
+  String evShelledHit(String target, String gun, String name, int a, int b) {
+    return 'Under fire from $gun ($name): $target has $a of $b hit points left';
+  }
+
+  @override
+  String evShelledMissed(String target, String gun, String name) {
+    return 'Under fire from $gun ($name): $target not hit';
+  }
+
+  @override
+  String get evShellMissed => 'Fired at a city: no hit';
+
+  @override
+  String get evShellUnit => 'Shelling: unit in the city destroyed';
+
+  @override
+  String evShellCity(int loss) {
+    return 'Shelling: production set back, efficiency of the city down by $loss points';
+  }
+
+  @override
+  String get manualFire => 'Ranged combat';
+
+  @override
+  String get manualFireText =>
+      'Artillery, cruisers and battleships hit from a distance, and nobody fires back. “Fire” shows all fields in range. Tap one of them.\n\nYou fire at a field, not at a unit. So you can also fire where you only suspect somebody. You are told about enemies you hit.\n\nA salvo goes on as long as every shot hits. The first miss ends it.\n\nWhoever wants to fire must not have moved this turn and has to be in the open, not in a city or on board. After that their turn is over.\n\nForests and mountains protect units on land from artillery. Only artillery hits cities, and every hit lowers their efficiency or destroys a unit inside.\n\nHeavy artillery cannot drive. Pull it out of the city or off the ship onto the next field.';
+
+  @override
+  String get manualFlak =>
+      'Anti-air batteries fire at aircraft, also in the turn of the enemy: as soon as one comes into range, once per enemy and round. Place them next to the city for that, not inside.';
+
+  @override
+  String get manualDigIn => 'Trenches and experience';
+
+  @override
+  String get manualDigInText =>
+      'Armies can dig in out in the open. Then an attacker only hits with 33 instead of 50 %. In forests and mountains the trench protects even better from artillery: 25 %.\n\nDigging in takes the rest of the turn, and so does leaving the trench. Meanwhile the army can neither move nor attack. Everybody can see trenches.';
+
+  @override
+  String get manualTired =>
+      'Every fight tires: whoever fights or fires loses one of six levels, from fresh to exhausted. Whoever rests for a whole turn gets one back. Every level of difference between two enemies shifts the chance to hit by 3 points.\n\nWhoever does damage gains experience. New units get “ready” at best, proven ones “rested” and hardened ones “fresh”. Both are shown below for the selected unit.';
 }

@@ -22,10 +22,12 @@ class UnitMark extends Mark {
     this.type, {
     this.player = 0,
     this.faint = false,
+    this.dugIn = false,
   });
   final UnitType type;
   final int player;
   final bool faint;
+  final bool dugIn;
 }
 
 /// From the field to another one; [dashed] for ways that take longer.
@@ -186,6 +188,7 @@ class _FigurePainter extends CustomPainter {
         opacity: m.faint ? 0.45 : 1,
         player: m.player,
       );
+      if (m.dugIn) paintTrench(canvas, field(m.x, m.y).deflate(t * 0.12));
     }
     for (final m in marks) {
       switch (m) {

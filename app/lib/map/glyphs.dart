@@ -150,6 +150,32 @@ final Map<UnitType, _Glyph> _glyphs = {
         'M3.4 18.3 H7 V19.1 H3.4 Z M10.2 18.3 H13.8 V19.1 H10.2 Z '
         'M17 18.3 H20.6 V19.1 H17 Z',
   ),
+  // Field gun on wheels with a long trail.
+  UnitType.lightArtillery: _Glyph(
+    'M7.4 10.6 L21.6 4.4 L22.6 6.6 L9 12.8 Z '
+        'M12.6 5.4 L14.4 4.6 L17 11.8 L15.2 12.6 Z '
+        'M9.4 13.4 L1.4 19 L2.6 20.8 L11 16 Z '
+        'M7.4 16.2 C7.4 13.66 9.46 11.6 12 11.6 C14.54 11.6 16.6 13.66 16.6 16.2 C16.6 18.74 14.54 20.8 12 20.8 C9.46 20.8 7.4 18.74 7.4 16.2 Z',
+    'M10.7 16.2 C10.7 15.48 11.28 14.9 12 14.9 C12.72 14.9 13.3 15.48 13.3 16.2 C13.3 16.92 12.72 17.5 12 17.5 C11.28 17.5 10.7 16.92 10.7 16.2 Z '
+        'M11.6 12.6 H12.4 V14.4 H11.6 Z M11.6 18 H12.4 V19.8 H11.6 Z '
+        'M8.4 15.8 H10.2 V16.6 H8.4 Z M13.8 15.8 H15.6 V16.6 H13.8 Z',
+  ),
+  // Heavy howitzer on a fixed carriage.
+  UnitType.heavyArtillery: _Glyph(
+    'M5 11.4 L18.8 1.8 L22 5.6 L9.2 15.4 Z '
+        'M4.4 9.8 L8.4 8.6 L11.6 13 L10 16.4 H5.4 L3.2 13 Z '
+        'M2 17.2 H19.6 L22.4 21.4 H1 Z',
+    'M17 4.6 L17.8 4 L20 6.6 L19.2 7.2 Z '
+        'M4 18.8 H19.4 V19.6 H4 Z M6.4 11.8 H8.8 V13.4 H6.4 Z',
+  ),
+  // Two barrels pointing to the sky.
+  UnitType.antiAir: _Glyph(
+    'M8.6 13.4 L13.4 2 L15.4 2.8 L10.8 14.2 Z '
+        'M12.4 14 L17.2 3.8 L19.2 4.8 L14.6 15 Z '
+        'M5.6 13.2 H16.4 Q18 13.4 17.6 15 L16.4 18 H7.4 L5 14.8 Z '
+        'M3 19 H21 L22.6 21.6 H1.4 Z',
+    'M7.6 15 H15.4 V15.8 H7.6 Z M4.6 20 H19.4 V20.7 H4.6 Z',
+  ),
   // Heavy, with two large towers ahead and one behind.
   UnitType.battleship: _Glyph(
     'M0.6 13 H17.6 L23.4 11.8 Q22.6 17.4 20.4 19 H3.6 Q1.2 17.4 0.6 13 Z '
@@ -472,4 +498,34 @@ class _BadgePainter extends CustomPainter {
   @override
   bool shouldRepaint(_BadgePainter old) =>
       old.type != type || old.color != color || old.player != player;
+}
+
+/// Sandbags in front of a unit.
+void paintTrench(Canvas canvas, Rect area) {
+  final w = area.width;
+  void row(double top, int from, int bags) {
+    for (var i = 0; i < bags; i++) {
+      final bag = RRect.fromRectAndRadius(
+        Rect.fromLTWH(
+          area.left + w * (0.06 + 0.11 * from + 0.22 * i),
+          area.top + w * top,
+          w * 0.21,
+          w * 0.12,
+        ),
+        Radius.circular(w * 0.05),
+      );
+      canvas
+        ..drawRRect(bag, Paint()..color = const Color(0xFFCBB07A))
+        ..drawRRect(
+          bag,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = math.max(0.6, w * 0.02)
+            ..color = const Color(0xFF4A3B1E),
+        );
+    }
+  }
+
+  row(0.86, 0, 4);
+  row(0.75, 1, 3);
 }

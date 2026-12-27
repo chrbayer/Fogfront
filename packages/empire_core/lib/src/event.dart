@@ -37,6 +37,17 @@ sealed class GameEvent {
         optional('previousOwner'),
         CityAttackResult.values.byName(j['result'] as String),
       ),
+      'shelled' => Shelled(
+        pos: number('pos'),
+        from: optional('from'),
+        shooterOwner: number('shooterOwner'),
+        shooter: type('shooter'),
+        targetOwner: optional('targetOwner'),
+        target: j['target'] == null ? null : type('target'),
+        damage: number('damage'),
+        hpLeft: number('hp'),
+        defensive: j['defensive'] == true,
+      ),
       'recovered' => CityRecovered(number('city'), number('efficiency')),
       'built' => UnitBuilt(number('unit'), type('type'), number('city')),
       'lost' => UnitLost(
@@ -60,6 +71,52 @@ sealed class GameEvent {
       final other => throw FormatException('Unknown event "$other"'),
     };
   }
+}
+
+/// Somebody fired at a field from a distance.
+class Shelled extends GameEvent {
+  const Shelled({
+    required this.pos,
+    this.from,
+    required this.shooterOwner,
+    required this.shooter,
+    this.targetOwner,
+    this.target,
+    required this.damage,
+    required this.hpLeft,
+    this.defensive = false,
+  });
+  final int pos;
+
+  /// Null if the player does not see who fired.
+  final int? from;
+  final int shooterOwner;
+  final UnitType shooter;
+
+  /// Null, as [target], if there was nobody or nothing was noticed of them.
+  final int? targetOwner;
+  final UnitType? target;
+  final int damage;
+  final int hpLeft;
+
+  /// Whether it was an answer to a move.
+  final bool defensive;
+
+  bool get destroyed => target != null && hpLeft <= 0;
+
+  @override
+  Map<String, dynamic> toJson() => {
+    'event': 'shelled',
+    'pos': pos,
+    'from': ?from,
+    'shooterOwner': shooterOwner,
+    'shooter': shooter.name,
+    'targetOwner': ?targetOwner,
+    'target': ?target?.name,
+    'damage': damage,
+    'hp': hpLeft,
+    if (defensive) 'defensive': true,
+  };
 }
 
 /// A city of the player has rested long enough to be asked for again.
@@ -131,7 +188,15 @@ class Combat extends GameEvent {
   };
 }
 
-enum CityAttackResult { repelled, captured, unitDestroyed, productionReset }
+enum CityAttackResult {
+  repelled,
+  captured,
+  unitDestroyed,
+  productionReset,
+
+  /// Fired from a distance without hitting anything.
+  missed,
+}
 
 class CityAttacked extends GameEvent {
   const CityAttacked(

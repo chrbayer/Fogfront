@@ -1,6 +1,6 @@
 # Vorschlag: weitere Regelsätze
 
-Stand Dezember 2026. Etappe 1 ist seit 0.25.0 umgesetzt, Etappe 2 seit 0.26.0, Etappe 3 seit 0.27.0, Etappe 4 seit 0.28.0, Etappe 5 seit 0.29.0, die Sätze heißen in der App *Basis* und *Original*. Grundlage ist das Handbuch der *Empire Deluxe Combined Edition* und die mitgelieferten Vorgaben der vier Spielarten. Dort bauen die Sätze aufeinander auf: Basic, Standard, Advanced, Enhanced.
+Stand Dezember 2026. Etappe 1 ist seit 0.25.0 umgesetzt, Etappe 2 seit 0.26.0, Etappe 3 seit 0.27.0, Etappe 4 seit 0.28.0, Etappe 5 seit 0.29.0, der Fernkampf aus *Experte* seit 0.30.0, die Sätze heißen in der App *Basis* und *Original*. Grundlage ist das Handbuch der *Empire Deluxe Combined Edition* und die mitgelieferten Vorgaben der vier Spielarten. Dort bauen die Sätze aufeinander auf: Basic, Standard, Advanced, Enhanced.
 
 ## Was die Sätze unterscheidet
 
@@ -46,7 +46,7 @@ Nicht im Handbuch, müssen wir festlegen: Verteilung und Höhe von Effizienz und
 
 Zusätzlich zu allem aus *Erweitert*:
 
-- **Fernkampf:** leichte und schwere Artillerie, Flugabwehr; Kreuzer und Schlachtschiffe schießen 2 Felder weit; Eingraben, Bereitschaft und Erfahrung
+- **Fernkampf** (umgesetzt, siehe [regelwerk.md](regelwerk.md)): leichte und schwere Artillerie, Flugabwehr; Kreuzer und Schlachtschiffe schießen 2 Felder weit; Eingraben, Bereitschaft und Erfahrung
 - **Bauen:** Pioniere und Seepioniere, Straßen, Minen, Häfen, Forts
 - **Transport und See:** Lastwagen, Hubschrauber, Lufttransporter, Patrouillenboot, U-Boote mit drei Tauchtiefen
 - **Wirtschaft:** Rohstofffelder, Ölfelder, Nachschub und Nachschubwege
@@ -60,4 +60,4 @@ Zusätzlich zu allem aus *Erweitert*:
 4. **Städte:** Effizienz, Spezialisierung, Produktionsbremse mit Anzeige in Stadt und Städteliste.
 5. **KI und Balance** für *Erweitert*, geprüft mit `compare.dart`.
    Zu jedem Satz gehören ein geführtes Spiel und eigene Kapitel in der Anleitung.
-6. Erst danach entscheiden, welche Teile von *Experte* kommen. Jeder der fünf Blöcke ist etwa so groß wie eine Etappe, und die KI muss jeden lernen.
+6. *Experte* Block für Block, mit Fernkampf begonnen. Bis alle gewünschten Blöcke da sind, ist der Satz als „im Aufbau“ gekennzeichnet und hat kein geführtes Spiel. Jeder der fünf Blöcke ist etwa so groß wie eine Etappe, und die KI muss jeden lernen.

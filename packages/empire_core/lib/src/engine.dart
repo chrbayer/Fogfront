@@ -100,6 +100,8 @@ class _Engine {
       (event.attackerWon ? event.defenderOwner : event.attackerOwner) == player,
     CityAttacked(:final attackerOwner, :final result) =>
       attackerOwner == player && result == CityAttackResult.repelled,
+    Shelled(:final targetOwner, :final destroyed) =>
+      destroyed && targetOwner == player,
     UnitLost(:final reason) => reason != LossReason.disbanded,
     _ => false,
   };
@@ -117,14 +119,32 @@ class _Engine {
       case MoveUnit(:final unit, :final to):
         final u = _ownUnit(player, unit);
         _checkPos(to);
-        if (u.movesLeft < 1) _reject(Violation.noMovesLeft);
+        if (u.isDugIn) _reject(Violation.dugIn);
+        final towed = rules[u.type].towed;
+        if (towed ? u.fired : u.movesLeft < 1) {
+          _reject(Violation.noMovesLeft);
+        }
         if (s.grid.distance(u.pos, to) != 1) _reject(Violation.notAdjacent);
+        if (towed && !_sheltered(u) && _hostAt(u, to) == null) {
+          if (s.cities[to]?.owner != player) _reject(Violation.impassable);
+        }
         u.order = null;
         _step(u, to);
+        if (towed) u.fired = true;
         _runEscorts(player);
       case SetOrder(:final unit, :final order):
         final u = _ownUnit(player, unit);
+        // A gun without wheels would wait forever.
+        if (rules[u.type].towed &&
+            (order is GoTo || order is Patrol || order is Explore)) {
+          _reject(Violation.invalidTarget);
+        }
         switch (order) {
+          case DigIn():
+            if (!rules.canDigIn(u.type)) _reject(Violation.invalidTarget);
+            if (_sheltered(u)) _reject(Violation.notInTheOpen);
+            if (u.isDugIn) return;
+            if (u.movesLeft < 1) _reject(Violation.noMovesLeft);
           case GoTo(:final target):
             _checkPos(target);
             if (target == u.pos) _reject(Violation.invalidTarget);
@@ -147,6 +167,7 @@ class _Engine {
             _checkEscort(u, _ownUnit(player, ship));
           case Sentry() || Explore() || null:
         }
+        if (u.isDugIn || order is DigIn) u.movesLeft = 0;
         u.order = order;
         _runOrder(u);
         _runEscorts(player);
@@ -168,6 +189,9 @@ class _Engine {
         u
           ..host = null
           ..stays = true;
+      case Fire(:final unit, :final at):
+        _checkPos(at);
+        _fire(_ownUnit(player, unit), at);
       case Disband(:final unit):
         _lose(_ownUnit(player, unit), LossReason.disbanded);
         look();
@@ -182,6 +206,7 @@ class _Engine {
             !rules.canSettleOn(s.groundAt(u.pos))) {
           _reject(Violation.wrongGround);
         }
+        if (u.isDugIn) _reject(Violation.dugIn);
         if (u.movesLeft < s.speedOf(u)) _reject(Violation.noMovesLeft);
         s.units[u.id] = Unit(
           id: u.id,
@@ -352,7 +377,142 @@ class _Engine {
           ..order = null;
       }
     }
+    _answer(u);
     look();
+  }
+
+  /// Whether [u] is in a city or on board.
+  bool _sheltered(Unit u) => u.host != null || s.cities.containsKey(u.pos);
+
+  void _tire(Unit u) {
+    if (rules.tires && u.readiness > 0) u.readiness--;
+  }
+
+  void _fire(Unit u, int at) {
+    final stats = rules[u.type], me = s.players[u.owner];
+    if (stats.fireRange == 0) _reject(Violation.cannotAttack);
+    if (_sheltered(u)) _reject(Violation.notInTheOpen);
+    if (u.fired || u.movesLeft < s.speedOf(u)) _reject(Violation.noMovesLeft);
+    if (at == u.pos || s.unitsAt(at).any((o) => o.owner == u.owner)) {
+      _reject(Violation.invalidTarget);
+    }
+    if (s.grid.distance(u.pos, at) > stats.fireRange) {
+      _reject(Violation.outOfRange);
+    }
+    final city = s.cities[at];
+    // Whoever does not know the city must not learn of it by a refusal.
+    if (me.knownCities.containsKey(at)) {
+      if (city!.owner == u.owner) _reject(Violation.invalidTarget);
+      if (city.owner == null || !stats.shellsCities) {
+        _reject(Violation.cannotAttack);
+      }
+    }
+    u
+      ..order = null
+      ..movesLeft = 0
+      ..fired = true;
+    if (city != null && city.owner != null && stats.shellsCities) {
+      _shellCity(u, city);
+    } else {
+      _shell(u, at);
+    }
+    look();
+  }
+
+  void _shellCity(Unit u, City city) {
+    final result = _bomb(u, city) ?? CityAttackResult.missed;
+    _tire(u);
+    final event = CityAttacked(city.pos, u.owner, u.type, city.owner, result);
+    for (var p = 0; p < s.players.length; p++) {
+      if (p == u.owner || p == city.owner || s.sees(p, city.pos, near: true)) {
+        _tell(p, event);
+      }
+    }
+  }
+
+  /// Fires at the field [at] until a shot misses. Nobody shoots back.
+  void _shell(Unit u, int at, {bool defensive = false}) {
+    final city = s.cities[at];
+    final target = city != null
+        ? null
+        : s
+              .unitsAt(at)
+              .where(
+                (o) => o.owner != u.owner && rules.canFireAt(u.type, o.type),
+              )
+              .firstOrNull;
+    final noticed = target != null && s.sees(u.owner, at);
+    var damage = 0;
+    if (target != null) {
+      final speed = s.speedOf(target);
+      final chance = rules.fireChanceFor(
+        u.type,
+        target.type,
+        attack: _combat(u),
+        defense: _combat(target),
+        ground: s.groundAt(at),
+        dugIn: target.isDugIn,
+        shift: rules.readinessShift(u.readiness, target.readiness),
+      );
+      final before = target.hp;
+      while (target.hp > 0 && s.rng.chance(chance)) {
+        target.hp -= rules[u.type].fireDamage;
+      }
+      if (target.hp < 0) target.hp = 0;
+      damage = before - target.hp;
+      if (target.hp > 0) _slowDown(target, speed);
+      if (rules.tires) u.xp += damage;
+    }
+    _tire(u);
+    final from = u.pos;
+    for (var p = 0; p < s.players.length; p++) {
+      final near = s.sees(p, at, near: true);
+      if (p != u.owner && p != target?.owner && !near) continue;
+      final knows =
+          target != null &&
+          (p == target.owner || damage > 0 || (p == u.owner ? noticed : near));
+      _tell(
+        p,
+        Shelled(
+          pos: at,
+          from: p == u.owner || s.sees(p, from) ? from : null,
+          shooterOwner: u.owner,
+          shooter: u.type,
+          targetOwner: knows ? target.owner : null,
+          target: knows ? target.type : null,
+          damage: damage,
+          hpLeft: knows ? target.hp : 0,
+          defensive: defensive,
+        ),
+      );
+      if (target != null && target.hp == 0) _forget(p, target);
+    }
+    if (target == null || damage == 0) return;
+    if (target.hp == 0) {
+      _destroy(target);
+    } else {
+      _dropExcess(target);
+    }
+  }
+
+  /// Everyone who can fires at [u], which has just moved.
+  void _answer(Unit u) {
+    if (_sheltered(u) || !rules.types.any((t) => rules[t].firesBack)) return;
+    for (final gun in s.units.values.toList()) {
+      final stats = rules[gun.type];
+      if (!s.units.containsKey(u.id)) return;
+      if (!stats.firesBack ||
+          gun.owner == u.owner ||
+          gun.fired ||
+          _sheltered(gun) ||
+          !rules.canFireAt(gun.type, u.type) ||
+          s.grid.distance(gun.pos, u.pos) > stats.fireRange ||
+          !s.sees(gun.owner, u.pos)) {
+        continue;
+      }
+      gun.fired = true;
+      _shell(gun, u.pos, defensive: true);
+    }
   }
 
   /// Whether troops go aboard and ashore without being told. On patrol the
@@ -450,6 +610,8 @@ class _Engine {
       attack: _combat(att),
       defense: _combat(def),
       ground: s.groundAt(def.pos),
+      dugIn: def.isDugIn,
+      shift: rules.readinessShift(att.readiness, def.readiness),
     );
     final attHp = att.hp, defHp = def.hp;
     while (att.hp > 0 && def.hp > 0) {
@@ -460,6 +622,11 @@ class _Engine {
       }
     }
     final won = att.hp > 0;
+    if (rules.tires) {
+      final survivor = won ? att : def, beaten = won ? defHp : attHp;
+      survivor.xp += beaten;
+      _tire(survivor);
+    }
     // Damage may slow the survivor down at once.
     if (won) {
       _slowDown(att, attSpeed);
@@ -487,6 +654,7 @@ class _Engine {
     _dropExcess(won ? att : def);
     if (won && _terrainAllows(att, pos) && s.unitsAt(pos).isEmpty) {
       _relocate(att, pos, null);
+      _answer(att);
     }
     look();
   }
@@ -556,16 +724,9 @@ class _Engine {
           movesLeft: 0,
         );
       }
-    } else if (s.rng.chance(rules.bombChanceFor(_combat(att)))) {
-      final targets = s.unitsAt(city.pos).toList();
-      if (targets.isNotEmpty && s.rng.chance(rules.bombHitsUnitChance)) {
-        result = CityAttackResult.unitDestroyed;
-        _lose(targets[s.rng.nextInt(targets.length)], LossReason.lostInCity);
-      } else {
-        result = CityAttackResult.productionReset;
-        city.progress = 0;
-        if (stats.wrecksCities) _wreck(city, RuleSet.bombDamage);
-      }
+    } else if (_bomb(att, city) case final hit?) {
+      result = hit;
+      _tire(att);
     } else {
       _destroy(att);
     }
@@ -577,6 +738,19 @@ class _Engine {
       }
     }
     look();
+  }
+
+  /// What a bomb or shell does to a foreign city, or null if it misses.
+  CityAttackResult? _bomb(Unit att, City city) {
+    if (!s.rng.chance(rules.bombChanceFor(_combat(att)))) return null;
+    final targets = s.unitsAt(city.pos).toList();
+    if (targets.isNotEmpty && s.rng.chance(rules.bombHitsUnitChance)) {
+      _lose(targets[s.rng.nextInt(targets.length)], LossReason.lostInCity);
+      return CityAttackResult.unitDestroyed;
+    }
+    city.progress = 0;
+    if (rules[att.type].wrecksCities) _wreck(city, RuleSet.bombDamage);
+    return CityAttackResult.productionReset;
   }
 
   void _wreck(City city, int loss) {
@@ -666,8 +840,10 @@ class _Engine {
         continue;
       }
       if (u.pos != ship.pos) {
-        if (u.movesLeft < 1) continue;
+        final towed = rules[u.type].towed;
+        if (towed ? u.fired : u.movesLeft < 1) continue;
         _step(u, ship.pos);
+        if (towed) u.fired = true;
       }
       u.host = ship.id;
     }
@@ -689,7 +865,7 @@ class _Engine {
     while (u.movesLeft > 0) {
       final int next;
       switch (u.order) {
-        case null || Sentry() || Loading():
+        case null || Sentry() || DigIn() || Loading():
           return;
         case Explore():
           final path = _plannerFor(u).routeToUnexplored(u);
@@ -727,6 +903,7 @@ class _Engine {
       } on _Reject {
         return; // Blocked by an own unit: wait and try again next turn.
       }
+      if (!s.units.containsKey(u.id)) return; // Shot down on the way.
       if (u.order case GoTo(:final target) || Patrol(:final target)
           when target == u.pos) {
         _arrived(u);
@@ -832,6 +1009,7 @@ class _Engine {
           enemy.type,
           s.turn,
           unit: enemy.id,
+          dugIn: enemy.isDugIn,
         );
         if (before?.owner == enemy.owner && before?.type == enemy.type) {
           continue;
@@ -848,6 +1026,7 @@ class _Engine {
   void _haltNear(int player, int pos, HaltReason reason) {
     for (final u in s.unitsOf(player).toList()) {
       if (u.order != null &&
+          !u.isDugIn &&
           u.host == null &&
           s.grid.distance(u.pos, pos) <= rules[u.type].sight) {
         _halt(u, reason);
@@ -896,7 +1075,12 @@ class _Engine {
     if (units.isEmpty) return me.untilEvent || s.skipIdle;
     // Cargo travels with its ship and needs no order of its own.
     return me.untilEvent &&
-        units.every((u) => u.host != null || (u.order != null && !_falling(u)));
+        units.every(
+          (u) =>
+              u.host != null ||
+              rules[u.type].isBuilding ||
+              (u.order != null && !_falling(u)),
+        );
   }
 
   /// Whether an aircraft crashes unless it lands this turn.
@@ -970,9 +1154,16 @@ class _Engine {
   }
 
   void _beginTurn(int player) {
+    for (final u in s.units.values) {
+      if (u.owner != player && rules[u.type].firesBack) u.fired = false;
+    }
     for (final u in s.unitsOf(player)) {
       final stats = rules[u.type];
-      final rested = u.movesLeft >= s.speedOf(u);
+      // Whoever digs in or stays in the trench rests as well.
+      final rested = !u.fired && (u.isDugIn || u.movesLeft >= s.speedOf(u));
+      if (rules.tires && rested && u.readiness < RuleSet.maxReadiness(u.xp)) {
+        u.readiness++;
+      }
       if (rested && u.hp < stats.hp && s.cities.containsKey(u.pos)) {
         final hp = u.hp + rules.repairPerTurn;
         u.hp = hp > stats.hp ? stats.hp : hp;
@@ -982,7 +1173,8 @@ class _Engine {
       }
       u
         ..movesLeft = s.speedOf(u)
-        ..stays = false;
+        ..stays = false
+        ..fired = false;
     }
     // In the first round there was no time to build anything yet.
     if (s.turn > 1) {
@@ -1042,7 +1234,7 @@ class _Engine {
       hp: stats.hp,
       movesLeft: stats.speed,
       fuel: stats.fuel,
-      order: to == null ? null : GoTo(to),
+      order: to == null || stats.towed ? null : GoTo(to),
     );
     c
       ..progress = 0

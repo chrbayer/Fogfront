@@ -35,6 +35,11 @@ class Strategy {
     this.brakedTanks = false,
     this.wreckValue = 0,
     this.airBases = 0,
+    this.fires = true,
+    this.digsIn = true,
+    this.gunShare = 0,
+    this.citiesPerBattery = 0,
+    this.siegeGuns = 0,
   });
 
   /// Lets units idle now and then.
@@ -107,8 +112,24 @@ class Strategy {
   /// Up to how many air bases armies build near enemy cities.
   final int airBases;
 
+  /// Whether ships fire from a distance if that is better than to attack.
+  final bool fires;
+
+  /// Whether armies without work dig trenches.
+  final bool digsIn;
+
+  /// Light guns for every 12 armies where there are enemies on land.
+  final int gunShare;
+
+  /// How many cities it takes for one battery against aircraft each, once some
+  /// were seen. 0 for none.
+  final int citiesPerBattery;
+
+  /// Up to how many heavy guns are built next to enemy cities.
+  final int siegeGuns;
+
   static const easy = Strategy(hesitates: true, warships: false);
-  static const normal = Strategy(tankShare: 3);
+  static const normal = Strategy(tankShare: 3, gunShare: 1);
   static const hard = Strategy(
     fleet: [UnitType.cruiser],
     explorers: 4,
@@ -128,5 +149,8 @@ class Strategy {
     usesSpecialties: true,
     wreckValue: 20,
     airBases: 2,
+    gunShare: 2,
+    citiesPerBattery: 6,
+    siegeGuns: 1,
   );
 }

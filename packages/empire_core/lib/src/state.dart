@@ -19,6 +19,9 @@ class Unit {
     this.host,
     this.order,
     this.stays = false,
+    this.fired = false,
+    this.readiness = RuleSet.startReadiness,
+    this.xp = 0,
   });
 
   Unit.fromJson(Map<String, dynamic> j)
@@ -34,7 +37,10 @@ class Unit {
         null => null,
         final o => Order.fromJson(o as Map<String, dynamic>),
       },
-      stays = j['stays'] as bool? ?? false;
+      stays = j['stays'] as bool? ?? false,
+      fired = j['fired'] as bool? ?? false,
+      readiness = j['readiness'] as int? ?? RuleSet.startReadiness,
+      xp = j['xp'] as int? ?? 0;
 
   final int id;
   final int owner;
@@ -53,6 +59,18 @@ class Unit {
   /// Put ashore this turn, so no ship takes it along without being told.
   bool stays;
 
+  /// Whether it fired or was towed this turn. Those who fire back do so once
+  /// in the turn of each opponent.
+  bool fired;
+
+  /// From 0, exhausted, to at most 5, fresh.
+  int readiness;
+
+  /// Hit points taken from others so far.
+  int xp;
+
+  bool get isDugIn => order is DigIn;
+
   Unit clone() => Unit(
     id: id,
     owner: owner,
@@ -64,6 +82,9 @@ class Unit {
     host: host,
     order: order,
     stays: stays,
+    fired: fired,
+    readiness: readiness,
+    xp: xp,
   );
 
   Map<String, dynamic> toJson() => {
@@ -77,6 +98,9 @@ class Unit {
     'host': ?host,
     'order': ?order?.toJson(),
     if (stays) 'stays': true,
+    if (fired) 'fired': true,
+    if (readiness != RuleSet.startReadiness) 'readiness': readiness,
+    if (xp > 0) 'xp': xp,
   };
 }
 
@@ -266,13 +290,20 @@ int drainOf(RuleSet rules, int units, Iterable<City> cities, {int? building}) {
 
 /// The last thing a player knows about an enemy unit on a field.
 class Sighting {
-  const Sighting(this.owner, this.type, this.turn, {this.unit});
+  const Sighting(
+    this.owner,
+    this.type,
+    this.turn, {
+    this.unit,
+    this.dugIn = false,
+  });
 
   Sighting.fromJson(Map<String, dynamic> j)
     : owner = j['owner'] as int,
       type = UnitType.values.byName(j['type'] as String),
       turn = j['turn'] as int,
-      unit = j['unit'] as int?;
+      unit = j['unit'] as int?,
+      dugIn = j['dugIn'] as bool? ?? false;
 
   final int owner;
   final UnitType type;
@@ -282,13 +313,17 @@ class Sighting {
   /// of a view: ids tell how much a player has built.
   final int? unit;
 
-  Sighting get withoutUnit => Sighting(owner, type, turn);
+  /// Whether it was in a trench, which everybody can see.
+  final bool dugIn;
+
+  Sighting get withoutUnit => Sighting(owner, type, turn, dugIn: dugIn);
 
   Map<String, dynamic> toJson() => {
     'owner': owner,
     'type': type.name,
     'turn': turn,
     if (unit != null) 'unit': unit,
+    if (dugIn) 'dugIn': true,
   };
 }
 

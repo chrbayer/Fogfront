@@ -72,6 +72,7 @@ class ComputerPlayer {
     for (final (group, decide)
         in <(bool Function(Unit), Command? Function(Unit))>[
           ((u) => _w.isTroop(u.type) && u.host == null, _army),
+          ((u) => _isGun(u.type), _gun),
           ((u) => u.type == UnitType.transport, _transport),
           ((u) => _w.isTroop(u.type) && u.host != null, _cargo),
           ((u) => u.type == UnitType.carrier, _carrier),
@@ -81,13 +82,18 @@ class ComputerPlayer {
       for (final u in view.units.values) {
         if (!group(u) || _done.contains(u.id)) continue;
         final count = _count.update(u.id, (n) => n + 1, ifAbsent: () => 1);
-        final command = u.movesLeft > 0 && count <= _maxPerUnit
-            ? decide(u)
-            : null;
-        if (command != null) return command;
+        final ready = u.movesLeft > 0 || _rules[u.type].towed && !u.fired;
+        final command = ready && count <= _maxPerUnit ? decide(u) : null;
+        if (command != null) {
+          // Nobody can do anything before leaving the trench.
+          return u.isDugIn ? SetOrder(u.id, null) : command;
+        }
         _done.add(u.id);
         // An order from before a human handed over would still be carried out.
-        if (u.order != null && !_isEscorting(u) && !_isTransferring(u)) {
+        if (u.order != null &&
+            !u.isDugIn &&
+            !_isEscorting(u) &&
+            !_isTransferring(u)) {
           return SetOrder(u.id, null);
         }
       }
@@ -102,6 +108,7 @@ class ComputerPlayer {
       SetOrder(:final unit) => unit,
       Board(:final unit) => unit,
       BuildAirbase(:final unit) => unit,
+      Fire(:final unit) => unit,
       _ => null,
     };
     if (unit != null) _done.add(unit);
@@ -150,6 +157,9 @@ class ComputerPlayer {
 
   bool _isWarship(UnitType t) =>
       _rules[t].domain == Domain.sea && _rules[t].hosts.isEmpty;
+
+  bool _isGun(UnitType t) =>
+      _rules[t].domain == Domain.land && _rules[t].fireRange > 0;
 
   bool _isAircraft(UnitType t) => _rules[t].domain == Domain.air;
 
@@ -202,6 +212,10 @@ class ComputerPlayer {
     if (coastal && cities >= 4 && transports == 0) {
       return UnitType.transport;
     }
+    if (_wantsGun(city, land, armies, (t) => count((o) => o == t, land))
+        case final gun?) {
+      return gun;
+    }
     final best = _s.usesSpecialties ? city.specialty : null;
     if (armies < land.need) {
       if (best == UnitType.army) return UnitType.army;
@@ -250,9 +264,123 @@ class ComputerPlayer {
     return allArmies < 10 + 4 * cities ? UnitType.army : null;
   }
 
+  /// The gun that [city] should build, if any.
+  UnitType? _wantsGun(
+    City city,
+    Landmass land,
+    int armies,
+    int Function(UnitType) count,
+  ) {
+    if (!_rules.has(UnitType.lightArtillery) || armies < 3) return null;
+    if (_s.citiesPerBattery > 0 &&
+        _v.sightings.values.any((e) => _isAircraft(e.type)) &&
+        count(UnitType.antiAir) < _v.ownCities.length ~/ _s.citiesPerBattery) {
+      return UnitType.antiAir;
+    }
+    if (!land.isContested) return null;
+    if (count(UnitType.heavyArtillery) < _s.siegeGuns &&
+        _nearEnemyCity(city.pos, 4) &&
+        _w.near[city.pos].any(_isBattery)) {
+      return UnitType.heavyArtillery;
+    }
+    return count(UnitType.lightArtillery) * 12 < armies * _s.gunShare
+        ? UnitType.lightArtillery
+        : null;
+  }
+
+  /// Whether a heavy gun could fire at an enemy city from [pos].
+  bool _isBattery(int pos) =>
+      _w.isWalkable(pos) &&
+      !_v.knownCities.containsKey(pos) &&
+      _nearEnemyCity(pos, _rules[UnitType.heavyArtillery].fireRange);
+
+  // -------------------------------------------------------------------- Guns
+
+  /// What a salvo brings on average, for the best target in range.
+  ({int pos, double worth})? _bestShot(Unit u) {
+    if (!_v.canFire(u)) return null;
+    ({int pos, double worth})? best;
+    void consider(int pos, double worth) {
+      if (worth > (best?.worth ?? 0)) best = (pos: pos, worth: worth);
+    }
+
+    for (final pos in _v.contacts) {
+      final chance = _v.fireChance(u, pos);
+      if (chance == null) continue;
+      final type = _v.sightings[pos]!.type, damage = _rules[u.type].fireDamage;
+      final hits = (_rules[type].hp + damage - 1) ~/ damage;
+      var share = 0.0, next = 1.0;
+      for (var i = 0; i < hits; i++) {
+        next *= chance;
+        share += next / hits;
+      }
+      consider(pos, share * _value(type));
+    }
+    if (_rules[u.type].shellsCities) {
+      for (final pos in _v.knownCities.keys) {
+        // Half of what is being built, and lasting damage.
+        if (_v.fireChance(u, pos) case final chance?) consider(pos, chance * 8);
+      }
+    }
+    return best;
+  }
+
+  Command? _gun(Unit u) {
+    if (_bestShot(u) case final shot?) return Fire(u.id, shot.pos);
+    final stats = _rules[u.type];
+    if (stats.towed) {
+      if (!_v.ownCities.containsKey(u.pos)) return null;
+      final spot = _w.near[u.pos]
+          .where((n) => _isBattery(n) && !_w.occupied.contains(n))
+          .where((n) => !_v.contacts.contains(n))
+          .firstOrNull;
+      return spot == null ? null : MoveUnit(u.id, spot);
+    }
+    final targets = stats.firesBack
+        ? _v.ownCities.keys
+              .where((c) => _w.landOf[c] == _w.landOf[u.pos])
+              .where((c) => _claimed(u.id, (p) => p == c) == 0)
+              .toList()
+        : [
+            for (final e in _v.knownCities.entries)
+              if (e.value != null && e.value != _v.player) e.key,
+            for (final pos in _v.contacts)
+              if (_v.sightings[pos]!.type case final type
+                  when _rules.canFireAt(u.type, type) && _w.isLand(pos))
+                pos,
+          ];
+    if (targets.isEmpty) return null;
+    // A battery guards the city closest to the enemy.
+    if (stats.firesBack) {
+      int front(int city) => [
+        for (final e in _v.knownCities.entries)
+          if (e.value != null && e.value != _v.player)
+            _grid.distance(city, e.key),
+      ].fold(1 << 20, _min);
+      targets.sort((a, b) {
+        final d = front(a) - front(b);
+        return d != 0 ? d : a - b;
+      });
+      targets.length = 1;
+      _claims[u.id] = targets.single;
+    }
+    final distance = stats.firesBack ? 1 : stats.fireRange;
+    bool isPost(int pos) =>
+        !_v.knownCities.containsKey(pos) &&
+        _w.passable(Domain.land, pos, u.type) &&
+        targets.any((t) => _grid.distance(t, pos) == distance);
+    if (isPost(u.pos)) return null;
+    return _move(
+      u,
+      _w.stepTo(u, (pos) => isPost(pos) && !_w.occupied.contains(pos)),
+    );
+  }
+
   // ------------------------------------------------------------------ Armies
 
   Command? _army(Unit u) {
+    // Leaving a trench in front of the enemy would be foolish.
+    if (u.isDugIn && _w.near[u.pos].any(_v.contacts.contains)) return null;
     final strike = _strike(u);
     if (strike != null) return strike;
     if (_wantsAirBase(u)) return BuildAirbase(u.id);
@@ -304,7 +432,14 @@ class ComputerPlayer {
       consider(pos, reach[pos], 3 + 6 * others + dull);
     }
     final goal = target;
-    if (goal == null) return null;
+    if (goal == null) {
+      return _s.digsIn &&
+              !u.isDugIn &&
+              _rules.canDigIn(u.type) &&
+              !_v.ownCities.containsKey(u.pos)
+          ? SetOrder(u.id, const DigIn())
+          : null;
+    }
     _claims[u.id] = goal;
     return _move(u, _w.stepTo(u, (pos) => pos == goal));
   }
@@ -632,6 +767,8 @@ class ComputerPlayer {
       attack: _rules.strength(u.type, u.hp, _v.efficiency.combat),
       defense: _v.efficiencies[enemy.owner].combat,
       ground: _v.groundAt(pos),
+      dugIn: enemy.dugIn,
+      shift: _rules.readinessShift(u.readiness, RuleSet.startReadiness),
     );
     return p * _value(enemy.type) - (1 - p) * _value(u.type) * 0.8;
   }
@@ -656,6 +793,14 @@ class ComputerPlayer {
       if (worth > bestWorth) {
         bestWorth = worth;
         prey = pos;
+      }
+    }
+    if (_s.fires && !_isEscorting(u)) {
+      if (_bestShot(u) case final shot?) {
+        final attack = prey != null && _grid.distance(prey, u.pos) == 1
+            ? _gain(u, _v.sightings[prey]!, prey)
+            : 0;
+        if (shot.worth > attack) return Fire(u.id, shot.pos);
       }
     }
     if (prey != null) {

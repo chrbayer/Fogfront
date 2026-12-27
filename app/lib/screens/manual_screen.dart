@@ -173,6 +173,44 @@ class _ManualScreenState extends State<ManualScreen> {
         ),
         [l.manualFightsText, if (_rules.damageWeakens) l.manualAdvancedDamage],
       ),
+      if (_rules.types.any((t) => _rules[t].fireRange > 0))
+        (
+          Icons.adjust,
+          l.manualFire,
+          MapFigure(
+            const ['0##f##..', '######..', '###f###.'],
+            usesGround: true,
+            marks: [
+              const UnitMark(1, 1, UnitType.lightArtillery),
+              const UnitMark(3, 0, UnitType.army, player: 1),
+              const ArrowMark(1, 1, 3, 0),
+              LabelMark(3, 0, l.percent(_rules.coverHitChance / 100)),
+              const UnitMark(3, 1, UnitType.army, player: 1),
+              const ArrowMark(1, 1, 3, 1),
+              LabelMark(3, 1, l.percent(_rules.hitChance / 100)),
+              const UnitMark(7, 0, UnitType.cruiser),
+              const UnitMark(5, 1, UnitType.tank, player: 1),
+              const ArrowMark(7, 0, 5, 1),
+            ],
+          ),
+          [l.manualFireText, l.manualFlak],
+        ),
+      if (_rules.digsIn)
+        (
+          Icons.fort_outlined,
+          l.manualDigIn,
+          const MapFigure(
+            ['###f##', '0#####', '######'],
+            usesGround: true,
+            marks: [
+              UnitMark(2, 1, UnitType.army, dugIn: true),
+              UnitMark(4, 1, UnitType.army, player: 1),
+              ArrowMark(4, 1, 2, 1),
+              LabelMark(4, 1, '33 %'),
+            ],
+          ),
+          [l.manualDigInText, if (_rules.tires) l.manualTired],
+        ),
       (
         Icons.directions_boat_outlined,
         l.helpShips,

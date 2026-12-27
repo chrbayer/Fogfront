@@ -64,6 +64,7 @@ viewFor(Zustand, Spieler) -> Spielersicht
 - In *Erweitert* bauen *Normal* und *Schwer* Panzer, wo Gegner auf derselben Landmasse sind (im Rennen um freie Städte sind Armeen besser: 44 bis 47 %). *Schwer* baut dazu einen Bomber je 4 Städte und schickt ihn gegen Städte, nutzt Spezialisierungen und legt bis zu 2 Fliegerhorste an, im Schnitt 0,4 je Partie auf 44 x 32 und 0,9 auf 60 x 40. Stärker wird die KI dadurch nicht: 49,6 % ± 2,7 in 340 Partien auf neuen Karten, 51,9 % ± 5,9 in 80 auf 60 x 40. Sie tut es, damit man den neuen Einheiten auch begegnet.
 - Ohne Nutzen und deshalb abgeschaltet: Städte ruhen lassen, sobald es 50 % zu viele Einheiten sind (`crowd`, 49,5 % ± 3,0), mehr Panzer bei Produktionsbremse (`brakedTanks`, 50,0 % ± 2,8).
 - Die Produktionsbremse (40 Partien) greift bis Zug 50 kaum, ab Zug 100 bei gut der Hälfte der Spieler. Im Schnitt dauert der Bau dann 20 bis 27 % länger.
+- In *Experte* baut *Schwer* 2 leichte Geschütze je 12 Armeen, wo Gegner auf derselben Landmasse sind, eine Flugabwehr je 6 Städte, sobald Flugzeuge gesehen wurden, und eine schwere Artillerie neben feindlichen Städten. Kreuzer feuern, wenn das mehr bringt als ein Angriff, Armeen ohne Aufgabe graben sich ein. Stärker wird die KI dadurch nicht: 50,0 % (± 8,5, 72 Partien) gegen sich selbst ohne all das. Mehr Geschütze (`guns5`) und keine Flugabwehr (`flak0`, 50,8 % ± 3,1 in 120 Partien) ändern ebenso wenig.
 - Patrouillen benutzt keine Stufe.
 - Wie ausgewogen die Einheiten sind, steht in [balance.md](balance.md).
 - `packages/empire_ai/tool/arena.dart` lässt Stufen gegeneinander antreten, `tool/compare.dart` Varianten von *Schwer* auf mehreren Kernen und mit vertauschten Seiten.
@@ -165,6 +166,15 @@ Nur in Sätzen mit `usesGround` (bisher *Erweitert*, `advanced-0`). `Terrain` bl
 `RuleSet.moveCost` sagt, was ein Feld kostet, `hasCover`, ob es Deckung gibt. Für Einheiten mit `wheels` sucht `findNearest` nach Kosten statt nach Schritten. Das sind bisher nur Panzer.
 
 Gezeichnet wird in `terrain_art.dart` (`_GroundArt`), jede Art mit eigener Form. `landscape.dart` mischt die Hintergrundklänge danach, was im Bild ist; Flüsse zählen dreifach.
+
+## Fernkampf, Gräben, Erfahrung
+
+Bisher nur in *Experte* (`expert-0`). `RuleSet.inProgress` kennzeichnet einen unfertigen Satz: Er ist wählbar, fehlt aber in `RuleSet.finished` und damit bei den geführten Spielen.
+
+- `Fire` beschießt ein Feld, `Shelled` berichtet davon. Das Ereignis wird je Spieler gebaut: Den Standort des Schützen und ein verfehltes Ziel erfährt nur, wer sie sieht. Auch Ablehnungen dürfen nichts verraten, etwa eine unbekannte Stadt.
+- `_answer` lässt nach jedem Schritt Einheiten mit `firesBack` schießen. Eine Einheit kann also mitten in ihrem Befehl verschwinden; `_runOrder` prüft das nach jedem Schritt.
+- `DigIn` ist ein Befehl wie `Sentry`, wird aber von Gegnern in Sicht nicht beendet.
+- `PlayerView.canAct` statt `movesLeft > 0` fragen, denn schwere Artillerie (`towed`) hat Bewegung 0. `UnitStats.isBuilding` trifft nur auf den Fliegerhorst zu.
 
 ## Anleitung
 

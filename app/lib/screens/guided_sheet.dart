@@ -45,7 +45,7 @@ class _GuidedSheetState extends State<GuidedSheet> {
             ),
             subtitle: Text(l.guidedGameHint),
           ),
-          for (final (i, rules) in RuleSet.all.indexed)
+          for (final (i, rules) in RuleSet.finished.indexed)
             ListTile(
               leading: CircleAvatar(child: Text('${i + 1}')),
               title: Text(l.rulesName(rules)),

@@ -123,7 +123,10 @@ class Sounds extends ChangeNotifier {
     UnitType.fighter ||
     UnitType.tank ||
     UnitType.bomber ||
-    UnitType.airbase => false,
+    UnitType.airbase ||
+    UnitType.lightArtillery ||
+    UnitType.heavyArtillery ||
+    UnitType.antiAir => false,
     _ => true,
   };
 
@@ -138,8 +141,15 @@ class Sounds extends ChangeNotifier {
             : hear(Sound.guns, 5);
         final lost = e.attackerWon ? e.defenderOwner : e.attackerOwner;
         if (lost == player) result(Sound.explosion, 2);
+      case Shelled():
+        hear(Sound.cannon, 6);
+        if (e.destroyed && e.targetOwner == player) {
+          result(Sound.explosion, 2);
+        }
       case CityAttacked():
         ship(e.attacker) ||
+                e.attacker == UnitType.lightArtillery ||
+                e.attacker == UnitType.heavyArtillery ||
                 e.attacker == UnitType.tank ||
                 e.attacker == UnitType.bomber
             ? hear(Sound.cannon, 6)
@@ -158,7 +168,10 @@ class Sounds extends ChangeNotifier {
       case UnitMoved(:final owner, :final type) when owner == player:
         hear(switch (type) {
           UnitType.army => Sound.march,
-          UnitType.tank => Sound.drive,
+          UnitType.tank ||
+          UnitType.lightArtillery ||
+          UnitType.heavyArtillery ||
+          UnitType.antiAir => Sound.drive,
           UnitType.fighter || UnitType.bomber => Sound.fly,
           _ => Sound.sail,
         }, 1);

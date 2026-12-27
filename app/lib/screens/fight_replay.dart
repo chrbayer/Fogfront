@@ -15,6 +15,7 @@ List<GameEvent> attacksOn(int player, List<GameEvent> events) => [
         defenderOwner == player && attackerOwner != player,
       CityAttacked(:final attackerOwner, :final previousOwner) =>
         previousOwner == player && attackerOwner != player,
+      Shelled(:final targetOwner) => targetOwner == player,
       _ => false,
     })
       e,
@@ -153,6 +154,7 @@ class ReplayOverlay extends StatelessWidget {
     children: [
       if (fight
           case Combat(attacker: final type, attackerOwner: final owner) ||
+              Shelled(shooter: final type, shooterOwner: final owner) ||
               CityAttacked(attacker: final type, attackerOwner: final owner))
         UnitBadge(type, colorOf(owner), size: 32, player: owner),
       const Icon(Icons.chevron_right, color: paper),
@@ -162,6 +164,12 @@ class ReplayOverlay extends StatelessWidget {
           colorOf(defenderOwner),
           size: 32,
           player: defenderOwner,
+        ),
+        Shelled(:final target?, :final targetOwner?) => UnitBadge(
+          target,
+          colorOf(targetOwner),
+          size: 32,
+          player: targetOwner,
         ),
         _ => const Icon(Icons.location_city, color: paper, size: 32),
       },

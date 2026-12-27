@@ -116,6 +116,12 @@ class MapPainter extends CustomPainter {
     }
 
     final selected = controller.selected;
+    if (selected != null && controller.mode == TapMode.fire) {
+      final range = Paint()..color = const Color(0x55E5521B);
+      for (final pos in view.fireFields(selected)) {
+        if (onScreen(pos)) canvas.drawRect(rectOf(pos).deflate(1), range);
+      }
+    }
     final garrison = <int, int>{};
     final top = <int, Unit>{};
     final cargo = <int, int>{};
@@ -184,6 +190,7 @@ class MapPainter extends CustomPainter {
         opacity: view.contacts.contains(e.key) ? 1 : 0.45,
         player: e.value.owner,
       );
+      if (e.value.dugIn) paintTrench(canvas, rectOf(e.key));
     }
 
     for (final u in top.values) {
@@ -193,7 +200,7 @@ class MapPainter extends CustomPainter {
       if (view.ownCities.containsKey(u.pos) && !isSelected) continue;
       final area = placeOf(u);
       final tired =
-          u.movesLeft == 0 && view.isMyTurn && view.rules[u.type].speed > 0;
+          view.isMyTurn && !view.canAct(u) && !view.rules[u.type].isBuilding;
       paintUnitBadge(
         canvas,
         u.type,
@@ -201,6 +208,7 @@ class MapPainter extends CustomPainter {
         area.deflate(t * 0.12),
         player: u.owner,
       );
+      if (u.isDugIn) paintTrench(canvas, area);
       if (t < 20) continue;
       _health(canvas, area, u.hp / view.rules[u.type].hp);
       if (cargo[u.id] case final n?) {
@@ -224,8 +232,11 @@ class MapPainter extends CustomPainter {
           Loading() => '+',
           Patrol() => '↔',
           Escort() => '&',
+          DigIn() => null,
         };
-        _badge(canvas, area.topLeft, sign, Colors.black87);
+        if (sign != null) {
+          _badge(canvas, area.topLeft, sign, Colors.black87);
+        }
       }
     }
 
@@ -261,6 +272,22 @@ class MapPainter extends CustomPainter {
     }
 
     if (selected != null) _chances(canvas, rectOf, selected);
+    if (controller.replayed
+        case Shelled(
+          :final pos,
+          :final target?,
+          :final targetOwner?,
+          :final destroyed,
+        )
+        when !(after && destroyed)) {
+      paintUnitBadge(
+        canvas,
+        target,
+        colorOf(targetOwner),
+        rectOf(pos).deflate(t * 0.12),
+        player: targetOwner,
+      );
+    }
     if (controller.replayed case Combat(
       :final pos,
       :final attacker,
@@ -292,14 +319,21 @@ class MapPainter extends CustomPainter {
     final view = controller.view;
     if (!settings[Setting.odds] ||
         !view.isMyTurn ||
-        unit.movesLeft < 1 ||
-        controller.mode != TapMode.normal ||
         controller.replayed != null ||
         camera.tile < 20) {
       return;
     }
-    for (final pos in view.grid.neighbors(unit.pos)) {
-      final chance = view.attackChance(unit, pos);
+    final fires =
+        controller.mode == TapMode.fire ||
+        controller.mode == TapMode.normal && !view.rules[unit.type].assaults;
+    if (!fires && (unit.movesLeft < 1 || controller.mode != TapMode.normal)) {
+      return;
+    }
+    for (final pos
+        in fires ? view.fireFields(unit) : view.grid.neighbors(unit.pos)) {
+      final chance = fires
+          ? view.fireChance(unit, pos)
+          : view.attackChance(unit, pos);
       if (chance == null) continue;
       final area = rectOf(pos);
       _badge(

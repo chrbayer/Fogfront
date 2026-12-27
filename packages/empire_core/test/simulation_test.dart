@@ -37,6 +37,12 @@ Command randomCommand(GameState s, Rng rng) {
   }
   final u = units[rng.nextInt(units.length)];
   final near = s.grid.neighbors(u.pos).toList();
+  if (s.rules.digsIn && rng.chance(25)) {
+    final far = s.grid.within(u.pos, 3).toList();
+    return rng.chance(80)
+        ? Fire(u.id, far[rng.nextInt(far.length)])
+        : SetOrder(u.id, const DigIn());
+  }
   return switch (rng.nextInt(14)) {
     0 => SetOrder(u.id, GoTo(any)),
     1 => SetOrder(u.id, const Explore()),
@@ -58,12 +64,18 @@ void checkInvariants(GameState s) {
     expect(u.hp, inInclusiveRange(1, stats.hp));
     expect(u.movesLeft, inInclusiveRange(0, stats.speed));
     expect(s.players[u.owner].alive, isTrue);
+    expect(u.readiness, inInclusiveRange(0, RuleSet.maxReadiness(u.xp)));
+    if (u.isDugIn) {
+      expect(stats.domain, Domain.land);
+      expect(u.host, isNull);
+      expect(s.cities, isNot(contains(u.pos)));
+    }
     if (u.host != null) {
       final host = s.units[u.host]!;
       expect(host.pos, u.pos);
       expect(host.owner, u.owner);
-      expect(s.rules[host.type].hosts, u.type);
-      expect(s.cargoOf(host).length, lessThanOrEqualTo(8));
+      expect(s.rules[host.type].hosts, contains(u.type));
+      expect(s.loadOf(host), lessThanOrEqualTo(s.capacityOf(host)));
       continue;
     }
     final city = s.cities[u.pos];
@@ -149,22 +161,25 @@ Command simpleCommand(PlayerView v, Set<int> done) {
 }
 
 void main() {
-  test('random games never break the basic rules', () {
-    for (var seed = 0; seed < 12; seed++) {
-      playRandomly(
-        GameConfig(
-          seed: seed,
-          players: 2 + seed % 3,
-          width: 24,
-          height: 24,
-          landPercent: 45,
-          cities: 14,
-        ),
-        2500,
-        check: true,
-      );
-    }
-  }, timeout: const Timeout(Duration(minutes: 3)));
+  for (final rules in [RuleSet.standard, RuleSet.expert]) {
+    test('random games never break the basic rules, ${rules.id}', () {
+      for (var seed = 0; seed < 12; seed++) {
+        playRandomly(
+          GameConfig(
+            seed: seed,
+            players: 2 + seed % 3,
+            width: 24,
+            height: 24,
+            landPercent: 45,
+            cities: 14,
+            rules: rules,
+          ),
+          2500,
+          check: true,
+        );
+      }
+    }, timeout: const Timeout(Duration(minutes: 3)));
+  }
 
   test('saving and loading in between changes nothing', () {
     const config = GameConfig(seed: 5, width: 24, height: 24);

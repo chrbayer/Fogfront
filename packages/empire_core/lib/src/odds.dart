@@ -4,7 +4,7 @@ import 'ruleset.dart';
 /// Chance from 0 to 1 that [attacker] with [hp] beats a [defender], which is
 /// assumed to be undamaged unless [defenderHp] says otherwise. [attack] and
 /// [defense] are the combat efficiencies of the players, [ground] is what the
-/// defender stands on.
+/// defender stands on. For [dugIn] and [shift] see [RuleSet.hitChanceFor].
 double winChance(
   RuleSet rules,
   UnitType attacker,
@@ -14,6 +14,8 @@ double winChance(
   int attack = Efficiency.normal,
   int defense = Efficiency.normal,
   Ground ground = Ground.clear,
+  bool dugIn = false,
+  int shift = 0,
 }) {
   int hits(int points, int damage) => (points + damage - 1) ~/ damage;
   final toWin = hits(defenderHp ?? rules[defender].hp, rules[attacker].damage);
@@ -25,6 +27,8 @@ double winChance(
         attack: attack,
         defense: defense,
         ground: ground,
+        dugIn: dugIn,
+        shift: shift,
       ) /
       100;
   // row[l]: chance to win with l hits left to lose and w left to win.
@@ -37,4 +41,16 @@ double winChance(
     row = next;
   }
   return row[toLose];
+}
+
+/// Chance from 0 to 1 that one salvo of [shooter] destroys an undamaged
+/// [target]. Every shot has to hit.
+double salvoChance(RuleSet rules, UnitType shooter, UnitType target) {
+  final p = rules.fireChanceFor(shooter, target) / 100;
+  final damage = rules[shooter].fireDamage;
+  var chance = 1.0;
+  for (var hp = rules[target].hp; hp > 0; hp -= damage) {
+    chance *= p;
+  }
+  return chance;
 }

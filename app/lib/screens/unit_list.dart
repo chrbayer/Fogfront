@@ -58,7 +58,7 @@ class _UnitListState extends State<UnitList> {
             ? aboard
             : switch (u.order) {
                 null => idle,
-                Sentry() || Loading() => resting,
+                Sentry() || DigIn() || Loading() => resting,
                 GoTo() ||
                 GoHome() ||
                 Patrol() ||

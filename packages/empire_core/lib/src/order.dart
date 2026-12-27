@@ -8,6 +8,7 @@ sealed class Order {
 
   static Order fromJson(Map<String, dynamic> j) => switch (j['order']) {
     'sentry' => const Sentry(),
+    'digIn' => const DigIn(),
     'explore' => const Explore(),
     'home' => const GoHome(),
     'load' => const Loading(),
@@ -23,6 +24,14 @@ class Sentry extends Order {
   const Sentry();
   @override
   Map<String, dynamic> toJson() => {'order': 'sentry'};
+}
+
+/// Stay in a trench, whoever comes. Digging takes the rest of the turn, and
+/// so does leaving.
+class DigIn extends Order {
+  const DigIn();
+  @override
+  Map<String, dynamic> toJson() => {'order': 'digIn'};
 }
 
 /// Move to the nearest place that borders unexplored territory.

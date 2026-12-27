@@ -17,6 +17,10 @@ ReportGroup groupOf(GameEvent event, int viewer) => switch (event) {
     attackerOwner == viewer || previousOwner == viewer
         ? ReportGroup.important
         : ReportGroup.seen,
+  Shelled(:final shooterOwner, :final targetOwner) =>
+    shooterOwner == viewer || targetOwner == viewer
+        ? ReportGroup.important
+        : ReportGroup.seen,
   UnitLost() ||
   SurrenderOffered() ||
   PlayerEliminated() ||

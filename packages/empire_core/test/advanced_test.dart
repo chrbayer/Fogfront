@@ -103,6 +103,18 @@ void main() {
     expect(viewFor(s, 0).attackChance(tank, 3), closeTo(0.43, 0.001));
   });
 
+  test('an air base does not keep turns from being skipped', () {
+    var s = _draw('0####1');
+    s.cities[0]!.production = UnitType.battleship;
+    s.cities[5]!.production = UnitType.battleship;
+    _put(s, 0, UnitType.airbase, 2);
+    final other = _put(s, 1, UnitType.army, 4)..order = const Sentry();
+    s = _do(s, const EndTurn(untilEvent: true));
+    s = _do(s, SetOrder(other.id, const Sentry()), player: 1);
+    s = _do(s, const EndTurn(), player: 1);
+    expect(s.currentPlayer, 1);
+  });
+
   test('a tank needs two places on a ship', () {
     final s = _draw('0..#1');
     final ship = _put(s, 0, UnitType.transport, 1);

@@ -104,3 +104,20 @@ Geschenke für 150 Züge Bauzeit in Zug 80, je 90 Partien, rund ± 7:
 | Armeen | 55 % |
 
 Bomber sind so viel wert wie Jäger, Panzer so viel wie Armeen. Beide neuen Einheiten sind also weder Pflicht noch nutzlos. Landeinheiten bringen auf einmal weniger als im *Original* (63 %), weil sie die Produktionsbremse auslösen. An den Zahlen der Regeln wird deshalb nichts geändert.
+
+# Balance von *Experte*, erster Block
+
+Version 0.30.0, *Schwer* gegen sich selbst. Erste Messung mit wenigen Partien, denn der Satz ist im Aufbau.
+
+- Auf 44 x 32 mit 35 % Land dauern Partien im Schnitt 244 Züge, 6 von 64 sind nach 400 Zügen offen. Der erste Spieler gewinnt 16 von 29 verschiedenen Partien.
+- Je Partie und Spieler rund 41 Salven, 3,2 leichte und 0,2 schwere Geschütze, 1,7 Flugabwehrstellungen.
+
+Geschenke für 150 Züge Bauzeit in Zug 80, 40 x 28 mit 40 % Land, je 80 Partien:
+
+| Geschenk | Siege |
+|---|---:|
+| Kreuzer | 84 % ± 7 |
+| Flugabwehr | 50 % ± 4 |
+| leichte Artillerie | 48 % ± 7 |
+
+Mit Artillerie und Flugabwehr gewinnt die KI also nichts. Das kann an den Werten des Handbuchs liegen oder daran, dass sie Geschütze nicht mit Armeen zusammen einsetzt. Kreuzer bleiben trotz der längeren Bauzeit von 36 Zügen so stark wie in *Erweitert*.

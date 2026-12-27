@@ -1815,4 +1815,169 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get guidedResetDone =>
       'Zurückgesetzt. Alle Hinweise erscheinen wieder.';
+
+  @override
+  String get lightArtillery => 'Leichte Artillerie';
+
+  @override
+  String get heavyArtillery => 'Schwere Artillerie';
+
+  @override
+  String get antiAir => 'Flugabwehr';
+
+  @override
+  String get fire => 'Feuern';
+
+  @override
+  String get digIn => 'Eingraben';
+
+  @override
+  String get leaveTrench => 'Graben verlassen';
+
+  @override
+  String get orderDugIn => 'Eingegraben';
+
+  @override
+  String get chooseTarget => 'Zum Feuern ein markiertes Feld antippen';
+
+  @override
+  String get readiness0 => 'erschöpft';
+
+  @override
+  String get readiness1 => 'müde';
+
+  @override
+  String get readiness2 => 'angeschlagen';
+
+  @override
+  String get readiness3 => 'bereit';
+
+  @override
+  String get readiness4 => 'ausgeruht';
+
+  @override
+  String get readiness5 => 'frisch';
+
+  @override
+  String get experienceGreen => 'unerfahren';
+
+  @override
+  String get experienceProven => 'erprobt';
+
+  @override
+  String get experienceHardened => 'kampferfahren';
+
+  @override
+  String get violNotInTheOpen =>
+      'Das geht nur im Freien, nicht in einer Stadt oder an Bord.';
+
+  @override
+  String get violDugIn =>
+      'Diese Einheit ist eingegraben. Sie muss den Graben zuerst verlassen.';
+
+  @override
+  String get rulesExpert => 'Experte';
+
+  @override
+  String get rulesExpertHint =>
+      'Noch im Aufbau, die Regeln können sich ändern. Wie „Erweitert“, dazu Artillerie, Flugabwehr, Beschuss aus der Ferne, Schützengräben und Erfahrung.';
+
+  @override
+  String get guideRange => 'Reichweite';
+
+  @override
+  String get guideFireDamage => 'Schaden pro Fernschuss';
+
+  @override
+  String get guideDigsIn =>
+      'Kann sich eingraben und ist dann schwerer zu treffen.';
+
+  @override
+  String get guideShipFires =>
+      'Feuert auch 2 Felder weit auf Schiffe und Einheiten an Land, ohne dass jemand zurückschießt, aber nicht auf Städte.';
+
+  @override
+  String get guideLightArtillery =>
+      'Beschießt Einheiten an Land und Städte bis 2 Felder weit, ohne Gegenwehr. Muss dafür den ganzen Zug im Freien stehen. Kann nicht direkt angreifen und ist im Nahkampf schwach. Treffer senken die Effizienz feindlicher Städte.';
+
+  @override
+  String get guideHeavyArtillery =>
+      'Schießt 3 Felder weit auf Land, Städte und Schiffe, doppelt so stark wie die leichte Artillerie. Fährt nicht selbst: Sie lässt sich nur aus einer Stadt oder von einem Schiff auf ein Nachbarfeld ziehen und zurück.';
+
+  @override
+  String get guideAntiAir =>
+      'Schießt 2 Felder weit auf Flugzeuge, im eigenen Zug und auch dann, wenn ein Gegner in seinem Zug vorbeifliegt: einmal je Gegner und Runde. Muss dafür im Freien stehen. Kann nicht direkt angreifen.';
+
+  @override
+  String evFireWon(String gun, String target, String name) {
+    return 'Beschossen: $gun zerstört $target ($name)';
+  }
+
+  @override
+  String evFireHit(String gun, String target, String name, int n) {
+    return 'Beschossen: $gun trifft $target ($name), $n Schaden';
+  }
+
+  @override
+  String evFireMissed(String gun, String target, String name) {
+    return 'Beschossen: $gun verfehlt $target ($name)';
+  }
+
+  @override
+  String evShellNothing(String gun) {
+    return '$gun: niemand getroffen';
+  }
+
+  @override
+  String evShellSeen(String name) {
+    return '$name feuert aus der Ferne';
+  }
+
+  @override
+  String evShelledLost(String target, String gun, String name) {
+    return 'Einheit verloren: $target durch $gun ($name)';
+  }
+
+  @override
+  String evShelledHit(String target, String gun, String name, int a, int b) {
+    return 'Beschuss durch $gun ($name): $target hat noch $a von $b Trefferpunkten';
+  }
+
+  @override
+  String evShelledMissed(String target, String gun, String name) {
+    return 'Beschuss durch $gun ($name): $target nicht getroffen';
+  }
+
+  @override
+  String get evShellMissed => 'Beschuss einer Stadt: kein Treffer';
+
+  @override
+  String get evShellUnit => 'Beschuss: Einheit in der Stadt zerstört';
+
+  @override
+  String evShellCity(int loss) {
+    return 'Beschuss: Produktion zurückgeworfen, Effizienz der Stadt um $loss Prozentpunkte gesenkt';
+  }
+
+  @override
+  String get manualFire => 'Fernkampf';
+
+  @override
+  String get manualFireText =>
+      'Artillerie, Kreuzer und Schlachtschiffe treffen aus der Ferne, und niemand schießt zurück. „Feuern“ zeigt alle Felder in Reichweite. Tippe auf eines davon.\n\nGefeuert wird auf ein Feld, nicht auf eine Einheit. Du kannst also auch dorthin schießen, wo du nur jemanden vermutest. Getroffene Gegner werden dir gemeldet.\n\nEine Salve geht weiter, solange jeder Schuss trifft. Der erste Fehlschuss beendet sie.\n\nWer feuern will, darf in diesem Zug noch nicht gezogen sein und muss im Freien stehen, nicht in einer Stadt oder an Bord. Danach ist sein Zug vorbei.\n\nWald und Gebirge schützen Einheiten an Land vor Artillerie. Städte trifft nur Artillerie, und jeder Treffer senkt ihre Effizienz oder zerstört eine Einheit darin.\n\nSchwere Artillerie fährt nicht selbst. Zieh sie aus der Stadt oder vom Schiff auf ein Nachbarfeld.';
+
+  @override
+  String get manualFlak =>
+      'Flugabwehr schießt auf Flugzeuge, auch im Zug des Gegners: sobald eines in Reichweite kommt, einmal je Gegner und Runde. Stell sie dafür neben die Stadt, nicht hinein.';
+
+  @override
+  String get manualDigIn => 'Eingraben und Erfahrung';
+
+  @override
+  String get manualDigInText =>
+      'Armeen können sich im Freien eingraben. Dann trifft ein Angreifer nur noch mit 33 statt 50 %, in Wald und Gebirge schützt der Graben auch vor Artillerie noch besser: 25 %.\n\nEingraben kostet den Rest des Zuges, den Graben zu verlassen ebenso. Solange kann die Armee weder ziehen noch angreifen. Gräben sieht jeder.';
+
+  @override
+  String get manualTired =>
+      'Jeder Kampf ermüdet: Wer kämpft oder feuert, verliert eine von sechs Stufen, von frisch bis erschöpft. Wer einen ganzen Zug ruht, gewinnt eine zurück. Jede Stufe Unterschied zwischen zwei Gegnern verschiebt die Trefferchance um 3 Prozentpunkte.\n\nWer Schaden anrichtet, sammelt Erfahrung. Neue Einheiten werden höchstens „bereit“, erprobte „ausgeruht“ und kampferfahrene „frisch“. Beides steht unten bei der ausgewählten Einheit.';
 }

@@ -18,6 +18,9 @@ enum UnitType {
 
   /// Built from troops on the spot, not in a city.
   airbase,
+  lightArtillery,
+  heavyArtillery,
+  antiAir,
 }
 
 /// How well a player builds and fights, in percent. Original handicap: 50 is
@@ -66,6 +69,13 @@ class UnitStats {
     this.weight = 1,
     this.dogfights = false,
     this.canSettle = false,
+    this.assaults = true,
+    this.towed = false,
+    this.fireRange = 0,
+    this.fireDamage = 0,
+    this.firesAt = const {},
+    this.shellsCities = false,
+    this.firesBack = false,
   });
 
   final Domain domain;
@@ -99,6 +109,25 @@ class UnitStats {
 
   /// Whether an air base can be made of it.
   final bool canSettle;
+
+  /// Whether it can attack by moving onto a field.
+  final bool assaults;
+
+  /// Whether it cannot move alone, but be brought out of a city or a ship onto
+  /// the field next to it, and back.
+  final bool towed;
+
+  /// Whether it can never do anything itself, like an air base.
+  bool get isBuilding => speed == 0 && !towed;
+
+  /// How many fields it can fire, 0 if not at all, and at what.
+  final int fireRange;
+  final int fireDamage;
+  final Set<Domain> firesAt;
+  final bool shellsCities;
+
+  /// Whether it also fires when enemies move past in their own turn.
+  final bool firesBack;
 
   /// Only seen by cities and units that detect stealth.
   final bool stealth;
@@ -141,6 +170,9 @@ class RuleSet {
     this.clumsyHitChance = 33,
     this.citiesDiffer = false,
     this.damageWeakens = false,
+    this.digsIn = false,
+    this.tires = false,
+    this.inProgress = false,
   });
 
   /// Stored in saved games. Change it whenever a rule changes.
@@ -181,6 +213,15 @@ class RuleSet {
   /// Whether units that are half destroyed fight worse, and tanks drive slower.
   final bool damageWeakens;
 
+  /// Whether infantry can dig trenches.
+  final bool digsIn;
+
+  /// Whether fights make units tired and experienced.
+  final bool tires;
+
+  /// Whether something is still missing. Such rules may change any time.
+  final bool inProgress;
+
   /// All types that exist in these rules: troops, aircraft, then ships.
   Iterable<UnitType> get types => units.keys;
   bool has(UnitType type) => units.containsKey(type);
@@ -197,6 +238,10 @@ class RuleSet {
   /// Whether an air base can be built on this kind of land.
   bool canSettleOn(Ground ground) =>
       ground == Ground.clear || ground == Ground.desert;
+
+  /// Whether it can dig in: troops on foot.
+  bool canDigIn(UnitType type) =>
+      digsIn && this[type].capturesCities && !this[type].wheels;
 
   UnitStats operator [](UnitType type) => units[type]!;
 
@@ -273,6 +318,7 @@ class RuleSet {
       damageWeakens && hp * 2 <= this[type].hp ? combat * 3 ~/ 4 : combat;
 
   bool canAttack(UnitType attacker, UnitType defender) =>
+      this[attacker].assaults &&
       switch (this[attacker].domain) {
         Domain.sea =>
           this[defender].domain != Domain.land || this[attacker].attacksLand,
@@ -280,27 +326,92 @@ class RuleSet {
         Domain.air => true,
       };
 
+  /// Whether [shooter] can hit [target] from a distance.
+  bool canFireAt(UnitType shooter, UnitType target) =>
+      this[shooter].firesAt.contains(this[target].domain) &&
+      !this[target].stealth;
+
+  static const startReadiness = 3;
+
+  /// Damage that makes a unit proven and hardened.
+  static const provenAt = 2, hardenedAt = 5;
+
+  /// How rested a unit with this experience can be.
+  static int maxReadiness(int xp) =>
+      xp >= hardenedAt ? 5 : (xp >= provenAt ? 4 : startReadiness);
+
+  /// What the readiness of both sides adds to the chance of the first one.
+  int readinessShift(int mine, int theirs) => tires ? 3 * (mine - theirs) : 0;
+
+  /// Chance that a shot of [shooter] hits. It goes on until one does not.
+  int fireChanceFor(
+    UnitType shooter,
+    UnitType target, {
+    int attack = Efficiency.normal,
+    int defense = Efficiency.normal,
+    Ground ground = Ground.clear,
+    bool dugIn = false,
+    int shift = 0,
+  }) {
+    final covered =
+        this[shooter].domain == Domain.land &&
+        this[target].domain == Domain.land &&
+        (ground == Ground.forest ||
+            ground == Ground.mountain ||
+            ground == Ground.peak);
+    return _shifted(
+      _weigh(
+        _protected(hitChance, covered: covered, dugIn: dugIn),
+        attack * 100,
+        defense * _defense(shooter, target),
+      ),
+      shift,
+    );
+  }
+
+  int _protected(int chance, {required bool covered, required bool dugIn}) =>
+      covered && dugIn
+      ? trenchInCoverHitChance
+      : covered || dugIn
+      ? coverHitChance
+      : chance;
+
+  static const trenchInCoverHitChance = 25;
+
+  static int _shifted(int chance, int shift) =>
+      shift == 0 ? chance : (chance + shift).clamp(5, 95);
+
   /// Chance that the attacker and not the defender scores the next hit.
   /// [attack] and [defense] are the combat efficiencies of the two players.
-  /// [ground] is what the defender stands on.
+  /// [ground] is what the defender stands on, [dugIn] whether in a trench, and
+  /// [shift] comes from [readinessShift].
   int hitChanceFor(
     UnitType attacker,
     UnitType defender, {
     int attack = Efficiency.normal,
     int defense = Efficiency.normal,
     Ground ground = Ground.clear,
-  }) => _weigh(
-    this[attacker].domain == Domain.sea && this[defender].domain == Domain.air
-        ? shipVersusAirHitChance
-        : hasCover(attacker, defender, ground)
-        ? coverHitChance
-        : _outflies(defender, attacker)
-        ? clumsyHitChance
-        : _outflies(attacker, defender)
-        ? 100 - clumsyHitChance
-        : hitChance,
-    attack * this[attacker].attack,
-    defense * _defense(attacker, defender),
+    bool dugIn = false,
+    int shift = 0,
+  }) => _shifted(
+    _weigh(
+      this[attacker].domain == Domain.sea && this[defender].domain == Domain.air
+          ? shipVersusAirHitChance
+          : dugIn || hasCover(attacker, defender, ground)
+          ? _protected(
+              hitChance,
+              covered: hasCover(attacker, defender, ground),
+              dugIn: dugIn,
+            )
+          : _outflies(defender, attacker)
+          ? clumsyHitChance
+          : _outflies(attacker, defender)
+          ? 100 - clumsyHitChance
+          : hitChance,
+      attack * this[attacker].attack,
+      defense * _defense(attacker, defender),
+    ),
+    shift,
   );
 
   /// Moves it takes [type] to enter land of this kind, null if it cannot.
@@ -359,11 +470,15 @@ class RuleSet {
     'standard-2' || 'standard-1' => standard,
     'basic-1' => basic,
     'advanced-0' => advanced,
+    'expert-0' => expert,
     _ => throw FormatException('Unknown rule set "$id"'),
   };
 
   /// From the simplest to the richest.
-  static const all = [basic, standard, advanced];
+  static const all = [basic, standard, advanced, expert];
+
+  /// Those that will not change any more.
+  static final finished = [...all.where((r) => !r.inProgress)];
 
   static const _army = UnitStats(
     domain: Domain.land,
@@ -470,6 +585,64 @@ class RuleSet {
     },
   );
 
+  static const _troops = {
+    UnitType.army: UnitStats(
+      domain: Domain.land,
+      buildTime: 6,
+      speed: 1,
+      hp: 1,
+      damage: 1,
+      capturesCities: true,
+      shelledDefense: 50,
+      canSettle: true,
+    ),
+    UnitType.tank: UnitStats(
+      domain: Domain.land,
+      buildTime: 12,
+      speed: 2,
+      hp: 2,
+      damage: 1,
+      capturesCities: true,
+      shelledDefense: 50,
+      wheels: true,
+      weight: 2,
+      canSettle: true,
+    ),
+  };
+  static const _aircraft = {
+    UnitType.fighter: UnitStats(
+      domain: Domain.air,
+      buildTime: 12,
+      speed: 6,
+      hp: 1,
+      damage: 1,
+      fuel: 3,
+      bombsCities: true,
+      scoutsCities: true,
+      dogfights: true,
+    ),
+    UnitType.bomber: UnitStats(
+      domain: Domain.air,
+      buildTime: 12,
+      speed: 4,
+      hp: 1,
+      damage: 2,
+      fuel: 6,
+      bombsCities: true,
+      wrecksCities: true,
+      scoutsCities: true,
+    ),
+    UnitType.airbase: UnitStats(
+      domain: Domain.land,
+      buildTime: 6,
+      speed: 0,
+      hp: 1,
+      damage: 1,
+      hosts: {UnitType.fighter, UnitType.bomber},
+      capacity: 99,
+    ),
+  };
+
   /// Land is no longer all alike, nor are cities, and there are tanks, bombers
   /// and air bases.
   static const advanced = RuleSet(
@@ -478,65 +651,120 @@ class RuleSet {
     citiesDiffer: true,
     damageWeakens: true,
     units: {
-      UnitType.army: UnitStats(
-        domain: Domain.land,
-        buildTime: 6,
-        speed: 1,
-        hp: 1,
-        damage: 1,
-        capturesCities: true,
-        shelledDefense: 50,
-        canSettle: true,
-      ),
-      UnitType.tank: UnitStats(
-        domain: Domain.land,
-        buildTime: 12,
-        speed: 2,
-        hp: 2,
-        damage: 1,
-        capturesCities: true,
-        shelledDefense: 50,
-        wheels: true,
-        weight: 2,
-        canSettle: true,
-      ),
-      UnitType.fighter: UnitStats(
-        domain: Domain.air,
-        buildTime: 12,
-        speed: 6,
-        hp: 1,
-        damage: 1,
-        fuel: 3,
-        bombsCities: true,
-        scoutsCities: true,
-        dogfights: true,
-      ),
-      UnitType.bomber: UnitStats(
-        domain: Domain.air,
-        buildTime: 12,
-        speed: 4,
-        hp: 1,
-        damage: 2,
-        fuel: 6,
-        bombsCities: true,
-        wrecksCities: true,
-        scoutsCities: true,
-      ),
-      UnitType.airbase: UnitStats(
-        domain: Domain.land,
-        buildTime: 6,
-        speed: 0,
-        hp: 1,
-        damage: 1,
-        hosts: {UnitType.fighter, UnitType.bomber},
-        capacity: 99,
-      ),
+      ..._troops,
+      ..._aircraft,
       UnitType.destroyer: _destroyer,
       UnitType.submarine: _submarine,
       UnitType.transport: _transport,
       UnitType.cruiser: _cruiser,
       UnitType.carrier: _carrier,
       UnitType.battleship: _battleship,
+    },
+  );
+
+  static const _guns = {Domain.land, Domain.sea};
+
+  /// Fights from a distance and in trenches, and units learn from them.
+  static const expert = RuleSet(
+    id: 'expert-0',
+    usesGround: true,
+    citiesDiffer: true,
+    damageWeakens: true,
+    digsIn: true,
+    tires: true,
+    inProgress: true,
+    units: {
+      ..._troops,
+      UnitType.lightArtillery: UnitStats(
+        domain: Domain.land,
+        buildTime: 12,
+        speed: 1,
+        hp: 1,
+        damage: 1,
+        weight: 2,
+        shelledDefense: 50,
+        assaults: false,
+        fireRange: 2,
+        fireDamage: 1,
+        firesAt: {Domain.land},
+        shellsCities: true,
+        wrecksCities: true,
+      ),
+      UnitType.heavyArtillery: UnitStats(
+        domain: Domain.land,
+        buildTime: 24,
+        speed: 0,
+        hp: 1,
+        damage: 1,
+        weight: 2,
+        shelledDefense: 50,
+        assaults: false,
+        towed: true,
+        fireRange: 3,
+        fireDamage: 2,
+        firesAt: _guns,
+        shellsCities: true,
+        wrecksCities: true,
+      ),
+      UnitType.antiAir: UnitStats(
+        domain: Domain.land,
+        buildTime: 18,
+        speed: 1,
+        hp: 1,
+        damage: 1,
+        sight: 2,
+        weight: 2,
+        shelledDefense: 50,
+        assaults: false,
+        fireRange: 2,
+        fireDamage: 1,
+        firesAt: {Domain.air},
+        firesBack: true,
+      ),
+      ..._aircraft,
+      UnitType.destroyer: _destroyer,
+      UnitType.submarine: _submarine,
+      UnitType.transport: UnitStats(
+        domain: Domain.sea,
+        buildTime: 30,
+        speed: 2,
+        hp: 3,
+        damage: 1,
+        attack: 50,
+        defense: 50,
+        hosts: {
+          UnitType.army,
+          UnitType.tank,
+          UnitType.lightArtillery,
+          UnitType.heavyArtillery,
+          UnitType.antiAir,
+        },
+        capacity: 6,
+      ),
+      UnitType.cruiser: UnitStats(
+        domain: Domain.sea,
+        buildTime: 36,
+        speed: 2,
+        hp: 8,
+        damage: 2,
+        detectsStealth: true,
+        attacksLand: true,
+        fireRange: 2,
+        fireDamage: 1,
+        firesAt: _guns,
+      ),
+      UnitType.carrier: _carrier,
+      UnitType.battleship: UnitStats(
+        domain: Domain.sea,
+        buildTime: 60,
+        speed: 2,
+        hp: 12,
+        damage: 3,
+        attacksLand: true,
+        fireRange: 2,
+        fireDamage: 1,
+        firesAt: _guns,
+      ),
     },
   );
 }

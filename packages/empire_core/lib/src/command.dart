@@ -15,6 +15,7 @@ sealed class Command {
     }),
     'board' => Board(j['unit'] as int, j['host'] as int),
     'unload' => Unload(j['unit'] as int),
+    'fire' => Fire(j['unit'] as int, j['at'] as int),
     'disband' => Disband(j['unit'] as int),
     'settle' => BuildAirbase(j['unit'] as int),
     'produce' => SetProduction(j['city'] as int, switch (j['type']) {
@@ -89,6 +90,15 @@ class BuildAirbase extends Command {
   final int unit;
   @override
   Map<String, dynamic> toJson() => {'cmd': 'settle', 'unit': unit};
+}
+
+/// Shell a field from a distance. Takes the whole turn of the unit.
+class Fire extends Command {
+  const Fire(this.unit, this.at);
+  final int unit;
+  final int at;
+  @override
+  Map<String, dynamic> toJson() => {'cmd': 'fire', 'unit': unit, 'at': at};
 }
 
 /// Choose what a city builds. Changing the type discards all progress.
@@ -184,4 +194,10 @@ enum Violation {
 
   /// The land is no good for it.
   wrongGround,
+
+  /// Only possible outside of cities and ships.
+  notInTheOpen,
+
+  /// Has to leave its trench first.
+  dugIn,
 }

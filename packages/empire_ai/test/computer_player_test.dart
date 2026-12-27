@@ -218,6 +218,48 @@ void main() {
     expect(finished, greaterThan(3));
   });
 
+  test('computers use guns, batteries and trenches without trouble', () {
+    var refused = 0, salvos = 0, answers = 0, trenches = 0;
+    final built = <UnitType>{};
+    for (var seed = 0; seed < 6; seed++) {
+      var s = newGame(
+        GameConfig(
+          seed: 70 + seed,
+          width: 36,
+          height: 28,
+          landPercent: 50,
+          rules: RuleSet.expert,
+        ),
+      );
+      while (s.winner == null && s.turn < 160) {
+        final player = s.currentPlayer;
+        final turn = ComputerTurn(
+          s,
+          ComputerLevel.hard,
+          onApplied: (step) {
+            for (final e in step.eventsFor(player).whereType<Shelled>()) {
+              if (e.shooterOwner == player) salvos++;
+              if (e.defensive) answers++;
+            }
+          },
+        );
+        while (!turn.isOver) {
+          final before = turn.state;
+          turn.step();
+          if (identical(before, turn.state)) refused++;
+        }
+        s = turn.state;
+        built.addAll(s.units.values.map((u) => u.type));
+        trenches += s.units.values.where((u) => u.isDugIn).length;
+      }
+    }
+    expect(refused, 0);
+    expect(salvos, greaterThan(0));
+    expect(answers, greaterThan(0));
+    expect(trenches, greaterThan(0));
+    expect(built, containsAll([UnitType.lightArtillery, UnitType.antiAir]));
+  }, timeout: const Timeout(Duration(minutes: 3)));
+
   test('computers use tanks and bombers without trouble', () {
     var refused = 0, applied = 0, crashed = 0;
     final built = <UnitType>{};

@@ -17,14 +17,19 @@ class RulesChoice extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SegmentedButton<RuleSet>(
-          showSelectedIcon: false,
-          segments: [
+        // Four names do not fit side by side on every phone.
+        Wrap(
+          spacing: 8,
+          runSpacing: 4,
+          children: [
             for (final r in RuleSet.all)
-              ButtonSegment(value: r, label: Text(l.rulesName(r))),
+              ChoiceChip(
+                label: Text(l.rulesName(r)),
+                selected: r == value,
+                showCheckmark: false,
+                onSelected: (_) => onChanged(r),
+              ),
           ],
-          selected: {value},
-          onSelectionChanged: (s) => onChanged(s.first),
         ),
         const SizedBox(height: 8),
         Text(l.rulesHint(value), style: Theme.of(context).textTheme.bodySmall),

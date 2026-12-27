@@ -2944,6 +2944,276 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reset. All hints appear again.'**
   String get guidedResetDone;
+
+  /// No description provided for @lightArtillery.
+  ///
+  /// In en, this message translates to:
+  /// **'Light artillery'**
+  String get lightArtillery;
+
+  /// No description provided for @heavyArtillery.
+  ///
+  /// In en, this message translates to:
+  /// **'Heavy artillery'**
+  String get heavyArtillery;
+
+  /// No description provided for @antiAir.
+  ///
+  /// In en, this message translates to:
+  /// **'Anti-air battery'**
+  String get antiAir;
+
+  /// No description provided for @fire.
+  ///
+  /// In en, this message translates to:
+  /// **'Fire'**
+  String get fire;
+
+  /// No description provided for @digIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Dig in'**
+  String get digIn;
+
+  /// No description provided for @leaveTrench.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave trench'**
+  String get leaveTrench;
+
+  /// No description provided for @orderDugIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Dug in'**
+  String get orderDugIn;
+
+  /// No description provided for @chooseTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a marked field to fire'**
+  String get chooseTarget;
+
+  /// No description provided for @readiness0.
+  ///
+  /// In en, this message translates to:
+  /// **'exhausted'**
+  String get readiness0;
+
+  /// No description provided for @readiness1.
+  ///
+  /// In en, this message translates to:
+  /// **'tired'**
+  String get readiness1;
+
+  /// No description provided for @readiness2.
+  ///
+  /// In en, this message translates to:
+  /// **'used'**
+  String get readiness2;
+
+  /// No description provided for @readiness3.
+  ///
+  /// In en, this message translates to:
+  /// **'ready'**
+  String get readiness3;
+
+  /// No description provided for @readiness4.
+  ///
+  /// In en, this message translates to:
+  /// **'rested'**
+  String get readiness4;
+
+  /// No description provided for @readiness5.
+  ///
+  /// In en, this message translates to:
+  /// **'fresh'**
+  String get readiness5;
+
+  /// No description provided for @experienceGreen.
+  ///
+  /// In en, this message translates to:
+  /// **'green'**
+  String get experienceGreen;
+
+  /// No description provided for @experienceProven.
+  ///
+  /// In en, this message translates to:
+  /// **'proven'**
+  String get experienceProven;
+
+  /// No description provided for @experienceHardened.
+  ///
+  /// In en, this message translates to:
+  /// **'hardened'**
+  String get experienceHardened;
+
+  /// No description provided for @violNotInTheOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Only possible in the open, not in a city or on board.'**
+  String get violNotInTheOpen;
+
+  /// No description provided for @violDugIn.
+  ///
+  /// In en, this message translates to:
+  /// **'This unit is dug in. It has to leave its trench first.'**
+  String get violDugIn;
+
+  /// No description provided for @rulesExpert.
+  ///
+  /// In en, this message translates to:
+  /// **'Expert'**
+  String get rulesExpert;
+
+  /// No description provided for @rulesExpertHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Still being built, the rules may change. Like “Advanced”, plus artillery, anti-air batteries, fire from a distance, trenches and experience.'**
+  String get rulesExpertHint;
+
+  /// No description provided for @guideRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Range'**
+  String get guideRange;
+
+  /// No description provided for @guideFireDamage.
+  ///
+  /// In en, this message translates to:
+  /// **'Damage per ranged shot'**
+  String get guideFireDamage;
+
+  /// No description provided for @guideDigsIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Can dig in and is then harder to hit.'**
+  String get guideDigsIn;
+
+  /// No description provided for @guideShipFires.
+  ///
+  /// In en, this message translates to:
+  /// **'Also fires 2 fields far at ships and units on land without anyone firing back, but not at cities.'**
+  String get guideShipFires;
+
+  /// No description provided for @guideLightArtillery.
+  ///
+  /// In en, this message translates to:
+  /// **'Fires at units on land and at cities up to 2 fields away, without return fire. For that it has to stay in the open for the whole turn. It cannot attack directly and is weak up close. Hits lower the efficiency of enemy cities.'**
+  String get guideLightArtillery;
+
+  /// No description provided for @guideHeavyArtillery.
+  ///
+  /// In en, this message translates to:
+  /// **'Fires 3 fields far at land, cities and ships, twice as hard as light artillery. It cannot drive: it can only be pulled out of a city or off a ship onto the next field, and back.'**
+  String get guideHeavyArtillery;
+
+  /// No description provided for @guideAntiAir.
+  ///
+  /// In en, this message translates to:
+  /// **'Fires 2 fields far at aircraft, in your turn and also when an enemy flies past in theirs: once per enemy and round. For that it has to be in the open. It cannot attack directly.'**
+  String get guideAntiAir;
+
+  /// No description provided for @evFireWon.
+  ///
+  /// In en, this message translates to:
+  /// **'Fired: {gun} destroys {target} ({name})'**
+  String evFireWon(String gun, String target, String name);
+
+  /// No description provided for @evFireHit.
+  ///
+  /// In en, this message translates to:
+  /// **'Fired: {gun} hits {target} ({name}), {n} damage'**
+  String evFireHit(String gun, String target, String name, int n);
+
+  /// No description provided for @evFireMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Fired: {gun} misses {target} ({name})'**
+  String evFireMissed(String gun, String target, String name);
+
+  /// No description provided for @evShellNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'{gun}: nobody hit'**
+  String evShellNothing(String gun);
+
+  /// No description provided for @evShellSeen.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} fires from a distance'**
+  String evShellSeen(String name);
+
+  /// No description provided for @evShelledLost.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit lost: {target} to {gun} ({name})'**
+  String evShelledLost(String target, String gun, String name);
+
+  /// No description provided for @evShelledHit.
+  ///
+  /// In en, this message translates to:
+  /// **'Under fire from {gun} ({name}): {target} has {a} of {b} hit points left'**
+  String evShelledHit(String target, String gun, String name, int a, int b);
+
+  /// No description provided for @evShelledMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Under fire from {gun} ({name}): {target} not hit'**
+  String evShelledMissed(String target, String gun, String name);
+
+  /// No description provided for @evShellMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Fired at a city: no hit'**
+  String get evShellMissed;
+
+  /// No description provided for @evShellUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Shelling: unit in the city destroyed'**
+  String get evShellUnit;
+
+  /// No description provided for @evShellCity.
+  ///
+  /// In en, this message translates to:
+  /// **'Shelling: production set back, efficiency of the city down by {loss} points'**
+  String evShellCity(int loss);
+
+  /// No description provided for @manualFire.
+  ///
+  /// In en, this message translates to:
+  /// **'Ranged combat'**
+  String get manualFire;
+
+  /// No description provided for @manualFireText.
+  ///
+  /// In en, this message translates to:
+  /// **'Artillery, cruisers and battleships hit from a distance, and nobody fires back. “Fire” shows all fields in range. Tap one of them.\n\nYou fire at a field, not at a unit. So you can also fire where you only suspect somebody. You are told about enemies you hit.\n\nA salvo goes on as long as every shot hits. The first miss ends it.\n\nWhoever wants to fire must not have moved this turn and has to be in the open, not in a city or on board. After that their turn is over.\n\nForests and mountains protect units on land from artillery. Only artillery hits cities, and every hit lowers their efficiency or destroys a unit inside.\n\nHeavy artillery cannot drive. Pull it out of the city or off the ship onto the next field.'**
+  String get manualFireText;
+
+  /// No description provided for @manualFlak.
+  ///
+  /// In en, this message translates to:
+  /// **'Anti-air batteries fire at aircraft, also in the turn of the enemy: as soon as one comes into range, once per enemy and round. Place them next to the city for that, not inside.'**
+  String get manualFlak;
+
+  /// No description provided for @manualDigIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Trenches and experience'**
+  String get manualDigIn;
+
+  /// No description provided for @manualDigInText.
+  ///
+  /// In en, this message translates to:
+  /// **'Armies can dig in out in the open. Then an attacker only hits with 33 instead of 50 %. In forests and mountains the trench protects even better from artillery: 25 %.\n\nDigging in takes the rest of the turn, and so does leaving the trench. Meanwhile the army can neither move nor attack. Everybody can see trenches.'**
+  String get manualDigInText;
+
+  /// No description provided for @manualTired.
+  ///
+  /// In en, this message translates to:
+  /// **'Every fight tires: whoever fights or fires loses one of six levels, from fresh to exhausted. Whoever rests for a whole turn gets one back. Every level of difference between two enemies shifts the chance to hit by 3 points.\n\nWhoever does damage gains experience. New units get “ready” at best, proven ones “rested” and hardened ones “fresh”. Both are shown below for the selected unit.'**
+  String get manualTired;
 }
 
 class _AppLocalizationsDelegate

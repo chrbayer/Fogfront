@@ -37,7 +37,7 @@ void main() {
     for (var seed = 0; seed < 20; seed++) {
       final state = guidedGame((
         seed: seed * 1000003,
-        rules: RuleSet.all[seed % 3],
+        rules: RuleSet.finished[seed % 3],
       ));
       expect(state.players, hasLength(2));
       expect(state.cities.values.where((c) => c.owner == 0), hasLength(1));

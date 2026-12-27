@@ -132,6 +132,7 @@ class _Hint extends StatelessWidget {
           child: Text(switch (controller.mode) {
             TapMode.patrol => l.choosePatrol,
             TapMode.escort => l.chooseEscorted,
+            TapMode.fire => l.chooseTarget,
             TapMode.airRoute => l.chooseAirRoute(
               controller.view.rules[UnitType.fighter].range!,
             ),
@@ -168,6 +169,10 @@ class _Info extends StatelessWidget {
                 view.rules.capacity(unit.type, unit.hp),
               ),
       if (unit.order != null) l.orderName(unit.order!),
+      if (view.rules.tires && !stats.isBuilding) ...[
+        l.readinessName(unit.readiness),
+        l.experienceName(unit.xp),
+      ],
       if (controller.planned case final plan?) ?l.arrival(plan),
     ];
     return Row(
@@ -272,7 +277,8 @@ class _Actions extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final inCity = controller.view.ownCities.containsKey(unit.pos);
     final cargo = controller.cargoOf(unit);
-    final moves = controller.view.rules[unit.type].speed > 0;
+    final stats = controller.view.rules[unit.type];
+    final moves = stats.speed > 0 && !unit.isDugIn;
     Widget action(IconData icon, String label, VoidCallback onPressed) =>
         ActionChip(
           avatar: Icon(icon),
@@ -281,8 +287,14 @@ class _Actions extends StatelessWidget {
         );
     final actions = [
       if (unit.order != null)
-        action(Icons.close, l.cancelOrder, () => controller.order(null)),
-      if (unit.movesLeft > 0 && unit.order == null)
+        action(
+          Icons.close,
+          unit.isDugIn ? l.leaveTrench : l.cancelOrder,
+          () => controller.order(null),
+        ),
+      if (controller.canFire)
+        action(Icons.gps_fixed, l.fire, controller.chooseTarget),
+      if (controller.view.canAct(unit) && unit.order == null)
         action(Icons.redo, l.skip, controller.skip),
       if (controller.loadable(unit).isNotEmpty)
         action(Icons.download, l.loadAll, controller.loadAll),
@@ -320,7 +332,13 @@ class _Actions extends StatelessWidget {
           );
           if (sure) await controller.settle();
         }),
-      if (unit.order is! Sentry && moves)
+      if (controller.canDigIn)
+        action(
+          Icons.fort_outlined,
+          l.digIn,
+          () => controller.order(const DigIn()),
+        ),
+      if (unit.order is! Sentry && !unit.isDugIn && !stats.isBuilding)
         action(
           Icons.shield_outlined,
           l.sentry,
@@ -349,6 +367,8 @@ class _Actions extends StatelessWidget {
     return wide
         ? Wrap(spacing: 8, children: actions)
         : SingleChildScrollView(
+            // Every unit begins with its most important action.
+            key: ValueKey(unit.id),
             scrollDirection: Axis.horizontal,
             child: Row(spacing: 8, children: actions),
           );
