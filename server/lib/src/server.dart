@@ -64,6 +64,13 @@ class EmpireServer {
   final Set<_Connection> _connections = {};
   final _failures = Limiter(10, const Duration(minutes: 10));
   final _created = Limiter(20, const Duration(hours: 1));
+
+  /// Nobody shall be able to take all places on a server open to everyone.
+  final _createdToday = Limiter(50, const Duration(days: 1));
+
+  /// Connections at the same time from one address, behind which there may be
+  /// a whole household or school.
+  static const _maxConnections = 100;
   final _random = Random.secure();
   late final _pusher = Pusher(allowLocal: _config.localPush);
   final List<Timer> _timers = [];
@@ -160,9 +167,11 @@ class EmpireServer {
     if (_config.behindProxy) {
       // The last entry comes from our own proxy, the others can be made up.
       final forwarded = request.headers['x-forwarded-for']?.lastOrNull;
-      if (forwarded != null) return forwarded.split(',').last.trim();
+      if (forwarded != null) {
+        return clientKey(forwarded.split(',').last.trim());
+      }
     }
-    return request.connectionInfo?.remoteAddress.address ?? '';
+    return clientKey(request.connectionInfo?.remoteAddress.address ?? '');
   }
 
   Future<void> _handle(HttpRequest request) async {
@@ -280,13 +289,14 @@ class EmpireServer {
     if (_config.password.isNotEmpty && request.password != _config.password) {
       _failed(client, ServerError.wrongPassword);
     }
-    if (_created.isBlocked(client)) {
+    if (_created.isBlocked(client) || _createdToday.isBlocked(client)) {
       throw const _Refused(ServerError.tooManyAttempts);
     }
     if (_store.openGames >= _config.maxGames) {
       throw const _Refused(ServerError.serverFull);
     }
     _created.add(client);
+    _createdToday.add(client);
     final seats = [
       Seat(request.name, SeatKind.human),
       for (final (i, kind) in request.others.indexed)
@@ -422,6 +432,11 @@ class EmpireServer {
       return request.response.close();
     }
     final client = _clientOf(request);
+    if (_connections.where((c) => c._address == client).length >=
+        _maxConnections) {
+      request.response.statusCode = HttpStatus.tooManyRequests;
+      return request.response.close();
+    }
     final socket = await WebSocketTransformer.upgrade(request);
     socket.pingInterval = const Duration(seconds: 30);
     final connection = _Connection(this, socket, client);

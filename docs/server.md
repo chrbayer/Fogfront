@@ -29,7 +29,8 @@ Hinter einem Webserver, der die Verschlüsselung übernimmt:
 docker run -d --name fogfront --restart unless-stopped \
   --read-only --tmpfs /tmp --cap-drop=ALL --security-opt no-new-privileges --pids-limit 256 \
   -v fogfront-data:/data -p 127.0.0.1:8080:8080 \
-  -e FOGFRONT_BEHIND_PROXY=true -e FOGFRONT_PASSWORD='...' \
+  --memory 1g --cpus 2 \
+  -e FOGFRONT_BEHIND_PROXY=true -e FOGFRONT_MAX_GAMES=1000 \
   chrbayer/fogfront-server:latest
 ```
 
@@ -46,6 +47,10 @@ Beispiel für Apache mit eigener Subdomain (Module `proxy`, `proxy_http`, `proxy
 ```
 
 Die Web-Version erwartet, im Wurzelverzeichnis ihrer Adresse zu liegen.
+
+Ohne weitere Angaben darf jeder Partien erstellen. Wer das nicht möchte, setzt mit `-e FOGFRONT_PASSWORD='...'` ein Passwort.
+
+Die App schlägt `https://fogfront.criby.de/` vor (`OnlineStore.publicServer`), die Web-Version den Server, von dem sie stammt. Beides lässt sich beim Erstellen und Beitreten ändern.
 
 ## Einstellungen
 
@@ -67,4 +72,5 @@ Die Android-App meldet sich, wenn man am Zug ist. Ohne weiteres Zutun fragt sie 
 - Alles liegt in `/data/fogfront.db`. Ein Verzeichnis des Rechners statt eines Volumes muss `10001:10001` gehören.
 - Sicherung: Container anhalten und das Verzeichnis kopieren.
 - Automatisch gelöscht werden unberührte Partien: wartende nach 7, beendete nach 30, laufende nach 90 Tagen.
+- Je Adresse sind höchstens 20 neue Partien pro Stunde, 50 pro Tag und 100 gleichzeitige Verbindungen erlaubt. Bei IPv6 zählt das ganze Netz (/64). Die Adressen stehen nur im Arbeitsspeicher.
 - Nach 10 Fehlversuchen in 10 Minuten (Code, Ticket, Passwort) ist eine Adresse vorübergehend gesperrt.

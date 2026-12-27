@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:empire_core/empire_core.dart';
 import 'package:empire_protocol/client.dart';
 import 'package:empire_server/empire_server.dart';
+import 'package:empire_server/src/limiter.dart';
 import 'package:sqlite3/sqlite3.dart';
 import 'package:test/test.dart';
 
@@ -629,6 +630,26 @@ void main() {
       );
       final ticket = await api.create(request(password: 'secret'));
       await api.join((await info(api, ticket))!.code!, 'Ben');
+    });
+
+    test('nobody can fill the server alone', () async {
+      final (_, api) = await start();
+      for (var i = 0; i < 20; i++) {
+        await api.create(request());
+      }
+      await expectLater(
+        api.create(request()),
+        refuses(ServerError.tooManyAttempts),
+      );
+    });
+
+    test('limits count networks, not single addresses of IPv6', () {
+      expect(clientKey('203.0.113.7'), '203.0.113.7');
+      expect(clientKey('::ffff:203.0.113.7'), '203.0.113.7');
+      expect(clientKey('2001:db8:1:2:3:4:5:6'), '2001:db8:1:2::/64');
+      expect(clientKey('2001:db8:1:2::9'), clientKey('2001:db8:1:2:ffff::1'));
+      expect(clientKey('2001:db8:1:3::9'), isNot(clientKey('2001:db8:1:2::9')));
+      expect(clientKey('nonsense'), 'nonsense');
     });
 
     test('guessing codes is stopped', () async {

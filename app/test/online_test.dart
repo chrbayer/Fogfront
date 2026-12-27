@@ -238,6 +238,16 @@ void main() {
     await open(tester);
     await tester.tap(find.text('Online-Partie erstellen'));
     await tester.pumpAndSettle();
+    // Whoever changes nothing plays on the public server.
+    expect(find.text('Öffentlicher Server'), findsOneWidget);
+    expect(find.text('fogfront.criby.de'), findsOneWidget);
+    await tester.tap(find.text('Ändern'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Zurück zum üblichen Server'), findsNothing);
+    await tester.enterText(find.widgetWithText(TextField, 'Server'), '');
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Zurück zum üblichen Server'), findsOneWidget);
+    await tester.ensureVisible(find.text('Partie erstellen'));
     await tester.tap(find.text('Partie erstellen'));
     await tester.pumpAndSettle();
     expect(find.text('Bitte eine Serveradresse eingeben.'), findsOneWidget);

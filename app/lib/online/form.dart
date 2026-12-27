@@ -1,8 +1,10 @@
 import 'package:empire_core/empire_core.dart';
+import 'package:empire_protocol/client.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
 import '../screens/manual_screen.dart';
+import 'online_store.dart';
 
 /// The frame of both online forms: a title, fields and one button.
 class OnlineForm extends StatelessWidget {
@@ -64,25 +66,70 @@ class OnlineForm extends StatelessWidget {
   );
 }
 
-class ServerField extends StatelessWidget {
+/// Which server to play on. Few ever change it, so it is only a line of text
+/// until they want to.
+class ServerField extends StatefulWidget {
   const ServerField(this.controller, {super.key});
   final TextEditingController controller;
 
   @override
+  State<ServerField> createState() => _ServerFieldState();
+}
+
+class _ServerFieldState extends State<ServerField> {
+  bool _editing = false;
+
+  @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(top: 12),
-      child: TextField(
-        controller: controller,
-        keyboardType: TextInputType.url,
-        autocorrect: false,
-        decoration: InputDecoration(
-          border: const OutlineInputBorder(),
-          labelText: l.server,
-          hintText: l.serverHint,
-        ),
-      ),
+    return ListenableBuilder(
+      listenable: widget.controller,
+      builder: (context, _) {
+        final text = widget.controller.text;
+        final server = serverAddress(text);
+        if (!_editing) {
+          return ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.dns_outlined),
+            title: Text(
+              server == OnlineStore.publicServer ? l.serverPublic : l.server,
+            ),
+            subtitle: Text(
+              // Without encryption, that should be seen.
+              server == null || !server.isScheme('https')
+                  ? text
+                  : '${server.authority}${server.path == '/' ? '' : server.path}',
+            ),
+            trailing: TextButton(
+              onPressed: () => setState(() => _editing = true),
+              child: Text(l.serverChange),
+            ),
+          );
+        }
+        return Padding(
+          padding: const EdgeInsets.only(top: 12),
+          child: TextField(
+            controller: widget.controller,
+            keyboardType: TextInputType.url,
+            autocorrect: false,
+            decoration: InputDecoration(
+              border: const OutlineInputBorder(),
+              labelText: l.server,
+              hintText: l.serverHint,
+              helperText: l.serverOwnHint,
+              helperMaxLines: 3,
+              suffixIcon: server == OnlineStore.usualServer
+                  ? null
+                  : IconButton(
+                      icon: const Icon(Icons.settings_backup_restore),
+                      tooltip: l.serverUsual,
+                      onPressed: () =>
+                          widget.controller.text = '${OnlineStore.usualServer}',
+                    ),
+            ),
+          ),
+        );
+      },
     );
   }
 }

@@ -116,8 +116,6 @@ void main() {
       ),
     );
     await t.pumpAndSettle();
-    await t.enterText(find.byType(TextField).first, 'http://localhost:1/');
-    await t.pumpAndSettle();
     await t.ensureVisible(find.text('Partie erstellen'));
     await t.pumpAndSettle();
     await t.tap(find.text('Partie erstellen'));

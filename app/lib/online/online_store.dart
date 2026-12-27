@@ -130,8 +130,14 @@ class OnlineStore extends ChangeNotifier {
     return done;
   }
 
+  /// Open to everyone. Any other server can be chosen in the app.
+  static final publicServer = Uri.parse('https://fogfront.criby.de/');
+
+  /// The web version belongs to the server it comes from.
+  static Uri get usualServer => webServer ?? publicServer;
+
   Future<String> lastServer() async =>
-      await _storage.read('online.server') ?? '${webServer ?? ''}';
+      await _storage.read('online.server') ?? '$usualServer';
   Future<String> lastName() async => await _storage.read('online.name') ?? '';
 
   Future<void> remember(Uri server, String name) async {

@@ -2715,4 +2715,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String skippedOne(int turn) {
     return 'The computer played turn $turn for you. Units without a task stand guard.';
   }
+
+  @override
+  String get serverPublic => 'Public server';
+
+  @override
+  String get serverChange => 'Change';
+
+  @override
+  String get serverUsual => 'Back to the usual server';
+
+  @override
+  String get serverOwnHint =>
+      'You can also run a server of your own and enter it here.';
 }

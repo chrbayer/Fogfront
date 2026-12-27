@@ -1734,5 +1734,9 @@
         "type": "int"
       }
     }
-  }
+  },
+  "serverPublic": "Public server",
+  "serverChange": "Change",
+  "serverUsual": "Back to the usual server",
+  "serverOwnHint": "You can also run a server of your own and enter it here."
 }

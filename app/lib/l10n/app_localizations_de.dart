@@ -2715,4 +2715,17 @@ class AppLocalizationsDe extends AppLocalizations {
   String skippedOne(int turn) {
     return 'Der Computer hat Zug $turn für dich gespielt. Einheiten ohne Aufgabe halten Wache.';
   }
+
+  @override
+  String get serverPublic => 'Öffentlicher Server';
+
+  @override
+  String get serverChange => 'Ändern';
+
+  @override
+  String get serverUsual => 'Zurück zum üblichen Server';
+
+  @override
+  String get serverOwnHint =>
+      'Du kannst auch einen eigenen Server betreiben und hier eintragen.';
 }

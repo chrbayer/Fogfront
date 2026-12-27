@@ -4342,6 +4342,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The computer played turn {turn} for you. Units without a task stand guard.'**
   String skippedOne(int turn);
+
+  /// No description provided for @serverPublic.
+  ///
+  /// In en, this message translates to:
+  /// **'Public server'**
+  String get serverPublic;
+
+  /// No description provided for @serverChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get serverChange;
+
+  /// No description provided for @serverUsual.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the usual server'**
+  String get serverUsual;
+
+  /// No description provided for @serverOwnHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You can also run a server of your own and enter it here.'**
+  String get serverOwnHint;
 }
 
 class _AppLocalizationsDelegate

@@ -707,5 +707,9 @@
   "skipped": "Der Computer hat Zug {from} bis {to} für dich gespielt. Einheiten ohne Aufgabe halten Wache.",
   "skipNothing": "Bisher gab es nichts Neues. Du bist dran, oder du lässt den Computer noch weiterspielen.",
   "newUnit": "Neu bei dir: {unit}. {guide}",
-  "skippedOne": "Der Computer hat Zug {turn} für dich gespielt. Einheiten ohne Aufgabe halten Wache."
+  "skippedOne": "Der Computer hat Zug {turn} für dich gespielt. Einheiten ohne Aufgabe halten Wache.",
+  "serverPublic": "Öffentlicher Server",
+  "serverChange": "Ändern",
+  "serverUsual": "Zurück zum üblichen Server",
+  "serverOwnHint": "Du kannst auch einen eigenen Server betreiben und hier eintragen."
 }
