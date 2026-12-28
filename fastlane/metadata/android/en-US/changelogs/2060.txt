@@ -1,0 +1,5 @@
+* First version prepared for F-Droid
+* License and source code are named in the app
+* Public server for online games, any other can be entered
+* Guided games: the computer plays between the topics
+* Volume of effects, music and scenery

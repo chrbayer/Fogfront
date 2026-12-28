@@ -28,6 +28,11 @@ void main() {
   // Shown with the licenses of all other parts.
   LicenseRegistry.addLicense(() async* {
     yield LicenseEntryWithLineBreaks([
+      'Fogfront',
+    ], await rootBundle.loadString('assets/licenses/GPL-3.0.txt'));
+  });
+  LicenseRegistry.addLicense(() async* {
+    yield LicenseEntryWithLineBreaks([
       'Oswald',
     ], await rootBundle.loadString('assets/fonts/OFL.txt'));
   });

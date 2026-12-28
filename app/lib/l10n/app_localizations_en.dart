@@ -2739,4 +2739,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String legalServer(String server) {
     return 'As stated by the server $server';
   }
+
+  @override
+  String legalese(String url) {
+    return '© 2026 Christoph Bayer\nFree software under the GNU GPL, version 3, without any warranty.\nSource code: $url';
+  }
 }

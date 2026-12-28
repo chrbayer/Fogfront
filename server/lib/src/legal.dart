@@ -212,6 +212,7 @@ String legalHtml(LegalPage german, LegalPage english) {
       'article+article{border-top:1px solid;margin-top:2rem}a{color:inherit}'
       '</style></head><body><nav><a href="/">Fogfront</a> · '
       '<a href="/impressum">Impressum</a> · '
-      '<a href="/datenschutz">Datenschutz</a></nav>'
+      '<a href="/datenschutz">Datenschutz</a> · '
+      '<a href="https://github.com/chrbayer/Fogfront">Quellcode</a></nav>'
       '${part(german, 'de')}${part(english, 'en')}</body></html>';
 }

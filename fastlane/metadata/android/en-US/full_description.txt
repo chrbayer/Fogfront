@@ -1,0 +1,31 @@
+An unknown world, one city and the fog of war. Explore the map, capture cities and decide what they build: armies, fighters, submarines, carriers, battleships. Whoever finds the others first has the advantage.
+
+Fogfront continues the tradition of Empire, the classic of turn-based strategy.
+
+<b>Play your way</b>
+
+* Alone against the computer, in several strengths
+* With two to four players on one device
+* Online, live or one turn a day. No account needed, a code, link or QR code is enough.
+
+<b>Four sets of rules</b>
+
+* Basic: few units, everything in sight, for the first game
+* Original: the classic rules with fog, fighters and submarines
+* Advanced: ground that matters, tanks, bombers and air bases
+* Expert: artillery, entrenching and experience, and as options roads and mines, airborne troops, missiles and satellites, resources and supplies
+
+Each set has a guided game that introduces everything step by step. The manual with pictures is part of the app.
+
+<b>Comfortable</b>
+
+* Units explore, patrol or travel on their own
+* Turns in which nothing happens can be skipped
+* Look back at the whole game after its end
+
+<b>Free and fair</b>
+
+* No advertising, no tracking, no purchases
+* Playing alone needs no internet
+* Online games go through a public server, or through your own: the server is free software as well
+* Tells you when it is your turn, if you like through UnifiedPush

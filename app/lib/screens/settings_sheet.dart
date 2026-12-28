@@ -88,6 +88,7 @@ class SettingsSheet extends StatelessWidget {
                 context: context,
                 applicationName: l.appTitle,
                 applicationVersion: appVersion,
+                applicationLegalese: l.legalese(sourceCode),
               ),
             ),
           ],

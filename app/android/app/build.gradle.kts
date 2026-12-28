@@ -28,10 +28,15 @@ android {
         versionName = flutter.versionName
     }
 
+    // An encrypted list only Google can read. F-Droid refuses it.
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
+            // F-Droid signs with a key of its own.
             signingConfig = signingConfigs.getByName("debug")
         }
     }

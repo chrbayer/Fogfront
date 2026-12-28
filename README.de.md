@@ -26,7 +26,7 @@ So nur im eigenen Netz verwenden. Betrieb im Internet und alle Einstellungen: [d
 
 ## Entwicklung
 
-Benötigt Flutter 3.50 oder neuer. Die Dart-Pakete heißen weiter `empire_*`, nach dem ersten Namen des Projekts.
+Benötigt Flutter 3.50 oder neuer. Das Submodul `.flutter` legt für F-Droid die genaue Version fest, sonst muss es niemand laden. Die Dart-Pakete heißen weiter `empire_*`, nach dem ersten Namen des Projekts.
 
 | Ordner | Inhalt |
 |---|---|

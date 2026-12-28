@@ -714,5 +714,6 @@
   "serverOwnHint": "Du kannst auch einen eigenen Server betreiben und hier eintragen.",
   "legal": "Impressum und Datenschutz",
   "legalNone": "Dieser Server nennt keinen Betreiber.",
-  "legalServer": "Angaben des Servers {server}"
+  "legalServer": "Angaben des Servers {server}",
+  "legalese": "© 2026 Christoph Bayer\nFreie Software unter der GNU GPL, Version 3, ohne jede Gewährleistung.\nQuellcode: {url}"
 }

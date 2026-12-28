@@ -1,0 +1,5 @@
+* Erste für F-Droid vorbereitete Version
+* Lizenz und Quellcode stehen in der App
+* Öffentlicher Server für Online-Partien, jeder andere lässt sich eintragen
+* Geführte Spiele: Der Computer spielt zwischen den Themen
+* Lautstärke für Töne, Musik und Landschaft
