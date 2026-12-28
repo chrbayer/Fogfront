@@ -1,6 +1,6 @@
 # New app: Fogfront
 
-(Der Titel des Merge Requests ist die Zeile oben, der Text beginnt unter dem Strich. Er folgt F-Droids Vorlage `Default.md`; ohne sie wird der Antrag geschlossen. Offene Kästchen selbst prüfen und abhaken, auch die drei Punkte zu Anleitungen und Pipeline.)
+(Der Titel des Merge Requests ist die Zeile oben, der Text beginnt unter dem Strich. Er folgt F-Droids Vorlage `Default.md`; ohne sie wird der Antrag geschlossen. Das eine offene Kästchen ist Absicht, die Begründung steht darunter.)
 
 ---
 
@@ -43,16 +43,16 @@ I wanted to play this kind of game on the phone and with friends, also when we a
 
 ### Docs
 
-* [ ] Please read [the guide](https://gitlab.com/fdroid/fdroiddata/-/blob/master/CONTRIBUTING.md) first if this is your first contribution.
-* [ ] Please make sure your metadata follows the best practice in [our templates](https://gitlab.com/fdroid/fdroiddata/tree/master/templates).
-* [ ] Please read the [Build Metadata Reference](https://f-droid.org/docs/Build_Metadata_Reference/) and make sure your metadata is valid.
-* [ ] Please read the [Quick Start Guide](https://f-droid.org/en/docs/Submitting_to_F-Droid_Quick_Start_Guide/).
+* [x] Please read [the guide](https://gitlab.com/fdroid/fdroiddata/-/blob/master/CONTRIBUTING.md) first if this is your first contribution.
+* [x] Please make sure your metadata follows the best practice in [our templates](https://gitlab.com/fdroid/fdroiddata/tree/master/templates).
+* [x] Please read the [Build Metadata Reference](https://f-droid.org/docs/Build_Metadata_Reference/) and make sure your metadata is valid.
+* [x] Please read the [Quick Start Guide](https://f-droid.org/en/docs/Submitting_to_F-Droid_Quick_Start_Guide/).
 
 ### Merge Request Setup
 
 * [x] The title of this merge request should follow "New app: app name" format.
 * [x] Please make sure your fdroiddata fork is public and your branch is not protected. See <https://docs.gitlab.com/user/project/repository/branches/protected/>.
-* [ ] Please read [our Git guide](https://gitlab.com/fdroid/wiki/-/wikis/Tips-for-fdroiddata-contributors/Git-Usage) if you don't know how to rebase your branch. Don't rebase your branch if there is no conflict.
+* [x] Please read [our Git guide](https://gitlab.com/fdroid/wiki/-/wikis/Tips-for-fdroiddata-contributors/Git-Usage) if you don't know how to rebase your branch. Don't rebase your branch if there is no conflict.
 * [x] All related [fdroiddata](https://gitlab.com/fdroid/fdroiddata/issues) and [RFP issues](https://gitlab.com/fdroid/rfp/issues) have been referenced in this merge request
 * [x] Please only submit one app in one MR.
 
@@ -81,7 +81,7 @@ I wanted to play this kind of game on the phone and with friends, also when we a
 **Please check the pipelines and the reports.**
 
 * [x] All pipelines should pass.
-* [ ] All warnings and errors in the Reports tab should be fixed or explained.
-* [ ] F-Droid CI runners are under GitLab's FOSS program, so there's no need for you to pay for any CI time. If Gitlab starts asking for phone numbers or credit cards don't submit anything, just leave a note in the MR so we know we need to trigger the CI.
+* [x] All warnings and errors in the Reports tab should be fixed or explained.
+* [x] F-Droid CI runners are under GitLab's FOSS program, so there's no need for you to pay for any CI time. If Gitlab starts asking for phone numbers or credit cards don't submit anything, just leave a note in the MR so we know we need to trigger the CI.
 
 /label ~"New App"
