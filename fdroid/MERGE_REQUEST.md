@@ -23,6 +23,7 @@ I wanted to play this kind of game on the phone and with friends, also when we a
 - The app was written with the help of an AI assistant (Claude).
 - The title music was generated with Stable Audio 3 Medium by Stability AI, see README. All other sounds and pictures are computed by programs in the repository. If the music is a problem, I can replace it.
 - `usesCleartextTraffic` is set for servers in the own network without a certificate. The public server uses https.
+- The camera permission is only for scanning the QR code of an invitation; a code can be typed instead.
 
 ## Checklist
 
@@ -79,7 +80,7 @@ I wanted to play this kind of game on the phone and with friends, also when we a
 
 **Please check the pipelines and the reports.**
 
-* [ ] All pipelines should pass.
+* [x] All pipelines should pass.
 * [ ] All warnings and errors in the Reports tab should be fixed or explained.
 * [ ] F-Droid CI runners are under GitLab's FOSS program, so there's no need for you to pay for any CI time. If Gitlab starts asking for phone numbers or credit cards don't submit anything, just leave a note in the MR so we know we need to trigger the CI.
 
