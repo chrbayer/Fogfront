@@ -11,6 +11,16 @@ void main() {
     expect(line, startsWith('version: $appVersion+'));
   });
 
+  test('the code follows from the version, so it always grows', () {
+    final code = File('pubspec.yaml')
+        .readAsLinesSync()
+        .firstWhere((l) => l.startsWith('version:'))
+        .split('+')
+        .last;
+    final [major, minor, patch] = appVersion.split('.').map(int.parse).toList();
+    expect(int.parse(code), major * 10000 + minor * 100 + patch);
+  });
+
   test('the app comes with the license of the source code', () {
     expect(
       File('assets/licenses/GPL-3.0.txt').readAsStringSync(),
@@ -31,10 +41,10 @@ void main() {
       expect(length('title.txt'), inInclusiveRange(1, 30));
       expect(length('short_description.txt'), inInclusiveRange(1, 80));
       expect(length('full_description.txt'), inInclusiveRange(1, 4000));
-      // Flutter adds a number for the processor; 2 is the one of phones.
-      for (final abi in [1, 2, 4]) {
+      // One for each kind of processor, see build.gradle.kts.
+      for (final abi in [1, 2, 3]) {
         expect(
-          length('changelogs/${abi * 1000 + int.parse(code)}.txt'),
+          length('changelogs/$code$abi.txt'),
           inInclusiveRange(1, 500),
           reason: language,
         );

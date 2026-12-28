@@ -2,3 +2,8 @@
 build/
 .idea/
 *.iml
+
+key.properties
+*.jks
+*.keystore
+.pub-cache/

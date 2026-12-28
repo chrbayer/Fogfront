@@ -26,7 +26,7 @@ Use it like this only in your own network. How to run it on the internet, and al
 
 ## Development
 
-Needs Flutter 3.50 or newer. The submodule `.flutter` pins the exact version for F-Droid; nobody else has to fetch it. The Dart packages are still called `empire_*`, the first name of the project.
+Needs the Flutter version in `.flutter-version`. The Dart packages are still called `empire_*`, the first name of the project.
 
 | Folder | Content |
 |---|---|
