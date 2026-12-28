@@ -1,7 +1,19 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+}
+
+// The key for finished versions lies outside of the repository. Without it, the
+// debug key is used, so everybody can build the app.
+val keyFile = file(
+    System.getenv("FOGFRONT_KEY")
+        ?: "${System.getProperty("user.home")}/.config/fogfront/key.properties",
+)
+val key = Properties().apply {
+    if (keyFile.exists()) keyFile.inputStream().use { load(it) }
 }
 
 android {
@@ -34,10 +46,22 @@ android {
         includeInBundle = false
     }
 
+    signingConfigs {
+        create("own") {
+            if (keyFile.exists()) {
+                storeFile = file(key.getProperty("storeFile"))
+                storePassword = key.getProperty("storePassword")
+                keyAlias = key.getProperty("keyAlias")
+                keyPassword = key.getProperty("storePassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // F-Droid signs with a key of its own.
-            signingConfig = signingConfigs.getByName("debug")
+            val signer = signingConfigs.getByName(if (keyFile.exists()) "own" else "debug")
+            // F-Droid drops this line, as it signs on its own. Keep it that simple.
+            signingConfig = signer
         }
     }
 }
