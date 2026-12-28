@@ -138,7 +138,7 @@ Reines Dart (`server/`), ein Prozess, eine SQLite-Datei. Betrieb: [server.md](se
 
 ## F-Droid
 
-- App und alle Abhängigkeiten müssen freie Software sein. Lizenz vor der Veröffentlichung wählen.
+- App und alle Abhängigkeiten müssen freie Software sein. App und Pakete stehen unter der GPL-3.0, der Server unter der AGPL-3.0; beide dürfen nach Abschnitt 13 zusammen verwendet werden.
 - **Kein Firebase.** Benachrichtigungen siehe unten.
 - Keine Werbung, kein Tracking.
 - Grafik, Ton und Schriften selbst erstellt oder frei lizenziert. Material aus Empire Deluxe scheidet aus, es darf nur nichtkommerziell genutzt werden.

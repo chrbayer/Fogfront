@@ -1,38 +1,61 @@
 # Fogfront
 
-Rundenbasiertes Strategiespiel nach dem Vorbild von *Empire: Wargame of the Century*.
+*[Deutsche Fassung](README.de.md)*
 
-**Status:** Einzelspieler, Hotseat für 2 bis 4 Spieler und Online-Partien sind spielbar. Intern heißt das Projekt weiter `empire` (Dart-Pakete).
+A turn-based strategy game in the tradition of *Empire*, the classic about exploring an unknown world, capturing cities and building armies, fleets and aircraft.
 
-- [Regelwerk](docs/regelwerk.md)
-- [Architektur](docs/architektur.md)
+**Play in the browser:** <https://fogfront.criby.de>
 
-## Plattformen
+- **Alone** against the computer, in several strengths
+- **Hotseat** for two to four players on one device
+- **Online**, live or one turn at a time with a time limit of your choice. No account needed: a code, link or QR code is enough.
+- **Four sets of rules**, from *Basic* for a first game to *Expert* with artillery, roads, supplies and satellites. Each has a guided game, and the manual is part of the app.
+- In English and German, without advertising or tracking
 
-- Android (Hauptplattform)
-- Web, Linux, Windows
-- iOS: vorerst nicht geplant
+The main platform is Android. The game also runs on the web and is meant to run on Linux and Windows.
 
-## Spielmodi
+## Your own server
 
-- Einzelspieler
-- Hotseat an einem Gerät
-- Online über Server, live Zug um Zug
-- Asynchron über Server, mit einstellbarer Zugfrist (Vorgabe 24 Stunden)
-
-## Entwicklung
-
-Benötigt Flutter 3.50 oder neuer.
+The app suggests the public server, but any other can be entered. A server is one container, which also delivers the web version:
 
 ```sh
-flutter pub get                 # im Hauptordner, für alle Pakete
-cd packages/empire_core
-dart test                       # Regelkern nativ
-dart test -p chrome             # Regelkern im Browser
-cd ../../app
-flutter test                    # App
-flutter run                     # App starten
-flutter build apk --release --target-platform android-arm64
+docker run -d --name fogfront -p 8080:8080 -v fogfront-data:/data chrbayer/fogfront-server
 ```
 
-Texte stehen in `app/lib/l10n/*.arb`. Nach Änderungen `flutter gen-l10n` ausführen.
+Use it like this only in your own network. How to run it on the internet, and all settings: [docs/server.md](docs/server.md) (in German).
+
+## Development
+
+Needs Flutter 3.50 or newer. The Dart packages are still called `empire_*`, the first name of the project.
+
+| Folder | Content |
+|---|---|
+| `app` | the game for all platforms |
+| `packages/empire_core` | rules, game state, map generator |
+| `packages/empire_ai` | computer players |
+| `packages/empire_protocol` | messages between app and server |
+| `server` | server for online games |
+| `tool` | makes the sounds and icons |
+
+```sh
+flutter pub get                       # in the main folder, for all packages
+(cd packages/empire_core && dart test)
+(cd app && flutter test)
+(cd app && flutter run)
+(cd app && flutter build apk --release --target-platform android-arm64)
+```
+
+Texts are in `app/lib/l10n/*.arb`; run `flutter gen-l10n` in `app` after changing them.
+
+The documents are in German: [rules](docs/regelwerk.md), [architecture](docs/architektur.md), [balance](docs/balance.md).
+
+## License
+
+Copyright © 2026 Christoph Bayer
+
+- App and packages: [GNU GPL, version 3](LICENSE)
+- `server`: [GNU AGPL, version 3](server/LICENSE)
+- Font *Oswald*: [SIL Open Font License](app/assets/fonts/OFL.txt)
+- The title music was generated with Stable Audio 3 Medium by Stability AI. All other sounds, the pictures and the icon are computed by programs in this repository.
+
+Fogfront is an independent project and contains no material from other *Empire* games. It is not connected with their makers.
