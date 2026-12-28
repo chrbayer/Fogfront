@@ -1,0 +1,130 @@
+Categories:
+  - Strategy Game
+License: GPL-3.0-only
+AuthorName: Christoph Bayer
+WebSite: https://fogfront.criby.de
+SourceCode: https://github.com/chrbayer/Fogfront
+IssueTracker: https://github.com/chrbayer/Fogfront/issues
+
+AutoName: Fogfront
+
+RepoType: git
+Repo: https://github.com/chrbayer/Fogfront.git
+
+Builds:
+  - versionName: 0.39.0
+    versionCode: 39001
+    commit: bca8793e95a692d722274fdb0f745d963d333e2b
+    sudo:
+      - mkdir -p /home/chrbayer
+      - chown -R vagrant /home/chrbayer
+    output: app/build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk
+    binary: https://github.com/chrbayer/Fogfront/releases/download/v%v/fogfront-%v-armeabi-v7a.apk
+    srclibs:
+      - flutter@stable
+    prebuild:
+      - flutterVersion=$(cat .flutter-version)
+      - '[[ $flutterVersion ]]'
+      - git -C $$flutter$$ checkout -f $flutterVersion
+      - export repo=/home/chrbayer/Empire
+      - cd ..
+      - mv io.github.chrbayer.fogfront $repo
+      - pushd $repo/app
+      - export PUB_CACHE=$repo/.pub-cache
+      - $$flutter$$/bin/flutter config --no-analytics
+      - $$flutter$$/bin/flutter pub get --enforce-lockfile
+      - popd
+      - mv $repo io.github.chrbayer.fogfront
+    scandelete:
+      - .pub-cache
+    build:
+      - export repo=/home/chrbayer/Empire
+      - cd ..
+      - mv io.github.chrbayer.fogfront $repo
+      - pushd $repo/app
+      - export PUB_CACHE=$repo/.pub-cache
+      - $$flutter$$/bin/flutter build apk --release --split-per-abi --target-platform=android-arm
+      - popd
+      - mv $repo io.github.chrbayer.fogfront
+
+  - versionName: 0.39.0
+    versionCode: 39002
+    commit: bca8793e95a692d722274fdb0f745d963d333e2b
+    sudo:
+      - mkdir -p /home/chrbayer
+      - chown -R vagrant /home/chrbayer
+    output: app/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+    binary: https://github.com/chrbayer/Fogfront/releases/download/v%v/fogfront-%v-arm64-v8a.apk
+    srclibs:
+      - flutter@stable
+    prebuild:
+      - flutterVersion=$(cat .flutter-version)
+      - '[[ $flutterVersion ]]'
+      - git -C $$flutter$$ checkout -f $flutterVersion
+      - export repo=/home/chrbayer/Empire
+      - cd ..
+      - mv io.github.chrbayer.fogfront $repo
+      - pushd $repo/app
+      - export PUB_CACHE=$repo/.pub-cache
+      - $$flutter$$/bin/flutter config --no-analytics
+      - $$flutter$$/bin/flutter pub get --enforce-lockfile
+      - popd
+      - mv $repo io.github.chrbayer.fogfront
+    scandelete:
+      - .pub-cache
+    build:
+      - export repo=/home/chrbayer/Empire
+      - cd ..
+      - mv io.github.chrbayer.fogfront $repo
+      - pushd $repo/app
+      - export PUB_CACHE=$repo/.pub-cache
+      - $$flutter$$/bin/flutter build apk --release --split-per-abi --target-platform=android-arm64
+      - popd
+      - mv $repo io.github.chrbayer.fogfront
+
+  - versionName: 0.39.0
+    versionCode: 39003
+    commit: bca8793e95a692d722274fdb0f745d963d333e2b
+    sudo:
+      - mkdir -p /home/chrbayer
+      - chown -R vagrant /home/chrbayer
+    output: app/build/app/outputs/flutter-apk/app-x86_64-release.apk
+    binary: https://github.com/chrbayer/Fogfront/releases/download/v%v/fogfront-%v-x86_64.apk
+    srclibs:
+      - flutter@stable
+    prebuild:
+      - flutterVersion=$(cat .flutter-version)
+      - '[[ $flutterVersion ]]'
+      - git -C $$flutter$$ checkout -f $flutterVersion
+      - export repo=/home/chrbayer/Empire
+      - cd ..
+      - mv io.github.chrbayer.fogfront $repo
+      - pushd $repo/app
+      - export PUB_CACHE=$repo/.pub-cache
+      - $$flutter$$/bin/flutter config --no-analytics
+      - $$flutter$$/bin/flutter pub get --enforce-lockfile
+      - popd
+      - mv $repo io.github.chrbayer.fogfront
+    scandelete:
+      - .pub-cache
+    build:
+      - export repo=/home/chrbayer/Empire
+      - cd ..
+      - mv io.github.chrbayer.fogfront $repo
+      - pushd $repo/app
+      - export PUB_CACHE=$repo/.pub-cache
+      - $$flutter$$/bin/flutter build apk --release --split-per-abi --target-platform=android-x64
+      - popd
+      - mv $repo io.github.chrbayer.fogfront
+
+AllowedAPKSigningKeys: c60cf4f49df15c674dc8100d1e6c76f6c2bff7bcef3261854008acea223a7a56
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+VercodeOperation:
+  - 10 * %c + 1
+  - 10 * %c + 2
+  - 10 * %c + 3
+UpdateCheckData: app/pubspec.yaml|version:\s.+\+(\d+)|.|version:\s(.+)\+
+CurrentVersion: 0.39.0
+CurrentVersionCode: 39003

@@ -10,7 +10,7 @@
 
 Die geforderten sechs Monate öffentlicher Entwicklung entfallen für Autoren, die schon eine App bei F-Droid pflegen. Das gehört in den Antrag, mit Verweis auf `com.chrbayer.mathe_trainer`.
 
-Offen ansprechen:
+Der Text dafür steht in [MERGE_REQUEST.md](MERGE_REQUEST.md). Offen angesprochen werden dort:
 
 - Die Titelmusik ist mit Stable Audio 3 Medium erzeugt.
 - Das Programm ist mit Hilfe einer KI entstanden.
