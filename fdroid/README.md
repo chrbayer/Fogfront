@@ -8,7 +8,9 @@
 2. In der Anleitung prüfen: Version, die drei Codes, `commit` (voller Hash des Tags) und `AllowedAPKSigningKeys` (Fingerabdruck des Schlüssels, klein geschrieben, ohne Doppelpunkte).
 3. In der Abspaltung von [fdroiddata](https://gitlab.com/fdroid/fdroiddata) einen Zweig `io.github.chrbayer.fogfront` anlegen, die Datei nach `metadata/` kopieren und den Merge Request „New app: Fogfront“ öffnen.
 
-Die geforderten sechs Monate öffentlicher Entwicklung entfallen für Autoren, die schon eine App bei F-Droid pflegen. Das gehört in den Antrag, mit Verweis auf `com.chrbayer.mathe_trainer`.
+Verlangt werden sechs Monate öffentliche Entwicklung. Die Richtlinie nennt eine Ausnahme für Autoren, die schon eine App bei F-Droid pflegen; sie muss im Antrag ausdrücklich stehen, und die Prüfer entscheiden darüber. Der Text muss F-Droids Vorlage folgen.
+
+Vor dem Einreichen `fdroid rewritemeta` mit `ruamel.yaml` 0.18.10 laufen lassen, wie in F-Droids Pipeline. Andere Versionen brechen lange Zeilen anders um, und die Pipeline schlägt fehl.
 
 Der Text dafür steht in [MERGE_REQUEST.md](MERGE_REQUEST.md). Offen angesprochen werden dort:
 
