@@ -116,7 +116,7 @@ class Coach extends ChangeNotifier {
     final about = _controller.selected?.id;
     await _park(about);
     await _controller.startTurn();
-    _controller.select(about);
+    _controller.select(about, led: true);
     _update();
     return found || cancelled();
   }
@@ -141,7 +141,7 @@ class Coach extends ChangeNotifier {
         if (view.canAct(u)) u,
     ];
     bool found(Unit? about, Lesson topic) {
-      _controller.select(about?.id);
+      _controller.select(about?.id, led: true);
       _topic = topic;
       if (unitsForTopics[topic] case final type?) _guide.shown.add(type);
       return true;
@@ -150,7 +150,7 @@ class Coach extends ChangeNotifier {
     for (final l in _open) {
       if (_aboutActive.contains(l)) {
         for (final u in units) {
-          _controller.select(u.id);
+          _controller.select(u.id, led: true);
           if (_moment(l).$1) return found(u, l);
         }
       } else if (_moment(l) case (true, final pos)) {

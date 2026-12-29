@@ -196,6 +196,10 @@ class GameController extends ChangeNotifier {
   }
 
   int? _selected;
+
+  /// Whether the player was led to the active unit. Only then the next one
+  /// follows by itself: whoever chose a unit wants to go on choosing.
+  bool _led = false;
   final Set<int> _skipped = {};
 
   /// Units already shown this turn, the latest at the end.
@@ -382,7 +386,10 @@ class GameController extends ChangeNotifier {
 
   // --------------------------------------------------------------- Selection
 
-  void select(int? unit, {bool focus = false}) {
+  /// Makes [unit] the active one. [led] tells that the player was led to it
+  /// and did not choose it.
+  void select(int? unit, {bool focus = false, bool led = false}) {
+    _led = led;
     _advance?.cancel();
     _settle?.cancel();
     _selected = unit;
@@ -395,6 +402,24 @@ class GameController extends ChangeNotifier {
     if (focus && u != null) onFocus?.call(u.pos);
     notifyListeners();
   }
+
+  /// Leaves the active unit as it is. It goes on waiting, but no longer takes
+  /// every tap on the map for an order.
+  void deselect() {
+    if (_selected case final id?) {
+      _visited
+        ..remove(id)
+        ..add(id);
+    }
+    select(null);
+  }
+
+  /// Own units at [pos] that can be chosen instead of the active one, those
+  /// on board and in cities included.
+  List<Unit> othersAt(int pos) => [
+    for (final u in view.units.values)
+      if (u.pos == pos && u.id != _selected) u,
+  ];
 
   /// Shows [pos] on the map, or [unit] wherever it is by now. The unit that was
   /// active before must not stay so: a tap on the map would send it there.
@@ -479,7 +504,7 @@ class GameController extends ChangeNotifier {
       if (u.order != null) await send(SetOrder(u.id, null));
     }
     _landing.add(ship.id);
-    select(troops.first.id, focus: true);
+    select(troops.first.id, focus: true, led: _led);
   }
 
   /// Waiting units that were not shown this turn yet.
@@ -515,8 +540,20 @@ class GameController extends ChangeNotifier {
             view.grid.distance(from, a.pos) - view.grid.distance(from, b.pos);
         return d != 0 ? d : a.id - b.id;
       });
-    select((others.firstOrNull ?? units.first).id, focus: focus);
+    select((others.firstOrNull ?? units.first).id, focus: focus, led: true);
     return true;
+  }
+
+  /// After the active unit is done.
+  void _goOn() {
+    final led = _led;
+    // A landing always goes on until everybody was asked.
+    if (led || waiting.any((u) => _landing.contains(u.host))) {
+      selectNext();
+      _led = led;
+    } else {
+      select(null);
+    }
   }
 
   Iterable<City> get _idleCities =>
@@ -534,7 +571,12 @@ class GameController extends ChangeNotifier {
     final city = _idleCities
         .where((c) => !_seenCities.contains(c.pos))
         .firstOrNull;
-    if (city == null || _unvisited.isNotEmpty) {
+    if (city == null &&
+        _selected != null &&
+        waiting.every((u) => u.id == _selected)) {
+      // Nobody else is waiting, so there is nothing to lead to.
+      deselect();
+    } else if (city == null || _unvisited.isNotEmpty) {
       selectNext();
     } else {
       _openIdle(city);
@@ -565,7 +607,7 @@ class GameController extends ChangeNotifier {
     if (u != null && view.canAct(u) && u.order == null) return;
     _advance = Timer(advanceDelay, () {
       final before = _selected;
-      selectNext();
+      _goOn();
       if (_selected != null && _selected != before) {
         _settle = Timer(_settleTime, () {});
       }
@@ -605,7 +647,7 @@ class GameController extends ChangeNotifier {
     final u = selected;
     if (u == null) return;
     _skipped.add(u.id);
-    selectNext();
+    _goOn();
   }
 
   /// Whether the selected troops can become an air base right here.
@@ -826,7 +868,7 @@ class GameController extends ChangeNotifier {
     final u = selected;
     if (u == null) return;
     final ship = shipFor(u);
-    if (ship != null && await send(Board(u.id, ship.id))) selectNext();
+    if (ship != null && await send(Board(u.id, ship.id))) _goOn();
   }
 
   /// Whether the selected unit knows a way to a city or carrier.
@@ -1067,9 +1109,12 @@ class GameController extends ChangeNotifier {
         return;
       case _:
     }
-    if (u == null || pos == u.pos) return open(pos);
-
+    if (u == null) return open(pos);
     final city = view.ownCities.containsKey(pos);
+    if (pos == u.pos) {
+      final alone = !city && _unitsAt(pos).every((o) => o.id == u.id);
+      return alone && u.host == null ? deselect() : open(pos);
+    }
     // Those in orbit and those below do not get in each other's way.
     final friend = _unitsAt(pos)
         .where((o) => (o.flight == null) == (u.flight == null))
@@ -1077,6 +1122,9 @@ class GameController extends ChangeNotifier {
     final boards = view.routes.hostAt(u, pos) != null;
     if (friend != null && !city && !boards) return select(friend.id);
     if (confirms) return go();
+
+    // Who cannot go there leaves the tap to those who are there.
+    if ((city || boards) && !canTravel) return open(pos);
 
     // Not even a journey, as planning one would give up the trench.
     if (u.isDugIn) return onRejected?.call(Violation.dugIn);
@@ -1096,7 +1144,10 @@ class GameController extends ChangeNotifier {
     // attack, so for that it has to wait.
     final near = view.grid.distance(u.pos, pos) == 1;
     if (near && (view.canAct(u) || _isHostile(u, pos))) {
-      if (precise || !view.canAct(u)) return move(pos);
+      // Perhaps the tap was meant for somebody who is there.
+      final asks =
+          u.flight == null && (city || boards) && othersAt(pos).isNotEmpty;
+      if (precise && !asks || !view.canAct(u)) return move(pos);
       return _show(RoutePreview(pos, [pos], 0, kind: PlanKind.step));
     }
     if (stats.towed) return onRejected?.call(Violation.impassable);

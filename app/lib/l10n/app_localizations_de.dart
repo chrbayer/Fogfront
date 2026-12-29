@@ -487,7 +487,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get helpOrdersText =>
-      'Tippe auf ein Feld neben der Einheit, um zu ziehen oder anzugreifen.\n\nTippe auf ein entferntes Feld, um den Weg zu sehen, und noch einmal oder auf „Los“, um loszugehen. „Abbrechen“ verwirft den Plan, danach kannst du eine andere Einheit antippen. Genauso planst du Patrouillen, Straßen und Sammelpunkte.\n\nIst die Karte stark verkleinert, fragt die App auch vor einem Schritt auf das Nachbarfeld nach.\n\nDas Kästchen-Symbol rechts neben den Befehlen zeigt alle auf einmal.\n\n„Nächste“ führt reihum zu allen Einheiten ohne Befehl und danach zu Städten, die nichts bauen.\n\nDie Medaille oben öffnet die Liste aller Einheiten. Ein Tipp wählt eine aus, auch wenn sie gerade einen Befehl ausführt.\n\n„Vorspulen“ beendet den Zug und führt Dauerbefehle weiter aus, bis etwas passiert oder eine Einheit einen Befehl braucht.\n\n„Heimkehren“ schickt Schiffe zur nächsten eigenen Stadt. „Auf Ladung warten“ lässt ein Schiff Einheiten ohne Befehl aufnehmen, die neben ihm stehen, bis es voll ist.\n\n„Erkunden“ schickt eine Einheit selbst auf die Suche. Erkunden mehrere Einheiten, teilen sie sich auf und suchen in verschiedenen Richtungen.';
+      'Tippe auf ein Feld neben der Einheit, um zu ziehen oder anzugreifen.\n\nTippe auf ein entferntes Feld, um den Weg zu sehen, und noch einmal oder auf „Los“, um loszugehen. „Abbrechen“ verwirft den Plan, danach kannst du eine andere Einheit antippen.\n\nDas Kreuz neben der Einheit oder ein Tipp auf sie selbst wählt sie ab. Sie wartet weiter, und du kannst in Ruhe Städte und andere Einheiten antippen. Hast du eine Einheit selbst ausgewählt, springt die App nach ihrem Befehl nicht zur nächsten.\n\nStehen in einer Stadt oder auf einem Schiff eigene Einheiten, kannst du sie nach dem ersten Tipp unten direkt auswählen.\n\nGenauso planst du Patrouillen, Straßen und Sammelpunkte.\n\nIst die Karte stark verkleinert, fragt die App auch vor einem Schritt auf das Nachbarfeld nach.\n\nDas Kästchen-Symbol rechts neben den Befehlen zeigt alle auf einmal.\n\n„Nächste“ führt reihum zu allen Einheiten ohne Befehl und danach zu Städten, die nichts bauen.\n\nDie Medaille oben öffnet die Liste aller Einheiten. Ein Tipp wählt eine aus, auch wenn sie gerade einen Befehl ausführt.\n\n„Vorspulen“ beendet den Zug und führt Dauerbefehle weiter aus, bis etwas passiert oder eine Einheit einen Befehl braucht.\n\n„Heimkehren“ schickt Schiffe zur nächsten eigenen Stadt. „Auf Ladung warten“ lässt ein Schiff Einheiten ohne Befehl aufnehmen, die neben ihm stehen, bis es voll ist.\n\n„Erkunden“ schickt eine Einheit selbst auf die Suche. Erkunden mehrere Einheiten, teilen sie sich auf und suchen in verschiedenen Richtungen.';
 
   @override
   String get helpShips => 'Schiffe';
@@ -2880,4 +2880,13 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get planNoRefuel =>
       'Hier am Startpunkt kann die Einheit nicht tanken.';
+
+  @override
+  String get deselect => 'Abwählen';
+
+  @override
+  String get planBoard => 'An Bord gehen';
+
+  @override
+  String get pickInstead => 'Oder stattdessen auswählen:';
 }

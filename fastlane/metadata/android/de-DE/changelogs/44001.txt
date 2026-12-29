@@ -1,0 +1,5 @@
+Freier auswählen:
+- Kreuz neben der Einheit oder Tipp auf sie selbst: abwählen, sie wartet weiter
+- Selbst gewählte Einheit: Nach ihrem Befehl springt die App nicht mehr zur letzten wartenden zurück
+- Tipp auf eine Stadt oder ein Schiff mit eigenen Einheiten: Du kannst sie direkt auswählen, statt hineinzuziehen
+- „Nächste“ bei der letzten Einheit wählt sie ab und wieder an

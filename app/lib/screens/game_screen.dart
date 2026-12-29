@@ -810,7 +810,9 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
           when _controller.preview != null:
         _controller.go();
       case LogicalKeyboardKey.escape:
-        _controller.cancelMode();
+        _controller.mode != TapMode.normal || _controller.preview != null
+            ? _controller.cancelMode()
+            : _controller.deselect();
       default:
         return KeyEventResult.ignored;
     }

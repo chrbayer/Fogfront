@@ -486,7 +486,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpOrdersText =>
-      'Tap a field next to the unit to move or attack.\n\nTap a field further away to see the route, tap it again or tap “Go” to set off. “Cancel” drops the plan, then you can tap another unit. Patrols, roads and rally points are planned the same way.\n\nIf the map is zoomed out far, the app also asks before a step to the next field.\n\nThe grid symbol to the right of the orders shows all of them at once.\n\n“Next” leads in turn to all units without an order, then to cities that build nothing.\n\nThe medal at the top opens the list of all units. Tap one to select it, even while it carries out an order.\n\n“Fast forward” ends the turn and keeps carrying out standing orders until something happens or a unit needs an order.\n\n“Go home” sends ships to your nearest city. “Wait for cargo” lets a ship take aboard units without orders next to it until it is full.\n\n“Explore” sends a unit searching on its own. If several units explore, they spread out and search in different directions.';
+      'Tap a field next to the unit to move or attack.\n\nTap a field further away to see the route, tap it again or tap “Go” to set off. “Cancel” drops the plan, then you can tap another unit.\n\nThe cross next to the unit or a tap on the unit itself deselects it. It goes on waiting, and you can tap cities and other units at your leisure. If you selected a unit yourself, the app does not move on to the next one after its order.\n\nIf there are units of yours in a city or on a ship, you can select them below after the first tap.\n\nPatrols, roads and rally points are planned the same way.\n\nIf the map is zoomed out far, the app also asks before a step to the next field.\n\nThe grid symbol to the right of the orders shows all of them at once.\n\n“Next” leads in turn to all units without an order, then to cities that build nothing.\n\nThe medal at the top opens the list of all units. Tap one to select it, even while it carries out an order.\n\n“Fast forward” ends the turn and keeps carrying out standing orders until something happens or a unit needs an order.\n\n“Go home” sends ships to your nearest city. “Wait for cargo” lets a ship take aboard units without orders next to it until it is full.\n\n“Explore” sends a unit searching on its own. If several units explore, they spread out and search in different directions.';
 
   @override
   String get helpShips => 'Ships';
@@ -2878,4 +2878,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get planNoRefuel => 'The unit cannot refuel here where it starts.';
+
+  @override
+  String get deselect => 'Deselect';
+
+  @override
+  String get planBoard => 'Go aboard';
+
+  @override
+  String get pickInstead => 'Or select instead:';
 }

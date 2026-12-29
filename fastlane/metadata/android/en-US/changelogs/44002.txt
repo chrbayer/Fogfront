@@ -1,0 +1,5 @@
+Choose more freely:
+- Cross next to the unit or a tap on itself: deselect it, it goes on waiting
+- A unit you selected yourself: after its order the app no longer jumps back to the last one waiting
+- Tap a city or ship with units of yours: select them directly instead of moving in
+- “Next” at the last unit deselects it and selects it again

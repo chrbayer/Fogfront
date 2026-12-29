@@ -303,7 +303,7 @@ void main() {
     test('taps meant for the last unit do not reach the next one', () async {
       final (s, c) = await harbour(delay: const Duration(milliseconds: 50));
       final army = idleArmies(s).first;
-      c.select(army.id);
+      c.select(army.id, led: true);
       final to = landNextTo(s, army.pos);
       await c.tap(to);
       expect(s.view.units[army.id]!.pos, to);
@@ -333,6 +333,70 @@ void main() {
       expect(c.preview!.turns, 1);
       await c.go();
       expect(s.view.units[army.id]!.order, isA<GoTo>());
+    });
+
+    test('a unit can be left alone without skipping it', () async {
+      final (s, c) = await harbour();
+      final [last, ...others] = c.waiting;
+      for (final u in others) {
+        c.select(u.id);
+        await c.send(SetOrder(u.id, const Sentry()));
+      }
+      c.selectNext();
+      expect((c.selected!.id, c.openIssues), (last.id, 1));
+
+      // Next takes it away and brings it back, it goes on waiting.
+      c.next();
+      expect((c.selected, c.openIssues), (null, 1));
+      c.next();
+      expect(c.selected!.id, last.id);
+
+      // Whoever chooses a unit is not taken back to the last one.
+      final guard = others.firstWhere((u) => u.type == UnitType.army);
+      c.select(guard.id);
+      final from = s.view.units[guard.id]!.pos;
+      await c.send(SetOrder(guard.id, null));
+      final to = landNextTo(s, from);
+      await c.tap(to);
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(s.view.units[guard.id]!.pos, to);
+      expect(c.selected, isNull);
+
+      // Now it stands alone, and a tap on itself leaves it.
+      await c.tap(to);
+      expect(c.selected!.id, guard.id);
+      await c.tap(to);
+      expect(c.selected, isNull);
+      var opened = 0;
+      c.onOpenCity = (_) => opened++;
+      await c.tap(from);
+      expect(opened, 1);
+    });
+
+    test('units in a city next to it can be chosen instead', () async {
+      final (s, c) = await harbour();
+      final army = idleArmies(s).first, city = army.pos;
+      final to = landNextTo(s, city);
+      c.select(army.id);
+      await c.tap(to);
+      for (var i = 0; i < 2; i++) {
+        await s.send(const EndTurn());
+        await s.unlock();
+      }
+      c.select(army.id);
+      expect(c.selected!.movesLeft, 1);
+      await c.tap(city);
+      expect(s.view.units[army.id]!.pos, to);
+      expect(c.preview!.kind, PlanKind.step);
+      final others = c.othersAt(city);
+      expect(others, hasLength(greaterThan(3)));
+      expect(others.any((u) => u.host != null), isTrue);
+      c.select(others.last.id);
+      expect((c.preview, c.selected!.id), (null, others.last.id));
+      c.select(army.id);
+      await c.tap(city);
+      await c.tap(city);
+      expect(s.view.units[army.id]!.pos, city);
     });
 
     test(

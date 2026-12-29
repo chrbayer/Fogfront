@@ -263,6 +263,64 @@ void main() {
     expect(find.byType(MapView), findsNothing);
   });
 
+  for (final (size, scale) in [
+    (const Size(320, 568), 1.0),
+    (const Size(320, 568), 1.6),
+    (const Size(400, 860), 1.0),
+    (const Size(740, 360), 1.6),
+    (const Size(1280, 800), 1.0),
+  ]) {
+    testWidgets('choosing somebody else in a city at $size x$scale', (
+      tester,
+    ) async {
+      await open(tester, size: size, textScale: scale, harbour: true);
+      await tester.ensureVisible(find.text('Zug beginnen'));
+      await tester.tap(find.text('Zug beginnen'));
+      await tester.pumpAndSettle();
+      final c = tester.widget<MapView>(find.byType(MapView)).controller;
+      final view = c.view;
+      final city = view.ownCities.keys.first;
+      final army = view.units.values.firstWhere(
+        (u) => u.type == UnitType.army && u.host == null && u.order == null,
+      );
+      c.select(army.id);
+      await c.tap(
+        view.grid
+            .neighbors(city)
+            .firstWhere((n) => view.terrain[n] == Terrain.land),
+      );
+      c.select(army.id, focus: true);
+      await tester.pumpAndSettle();
+      await c.tap(city);
+      await tester.pumpAndSettle();
+      expect(find.text('Oder stattdessen auswählen:'), findsOneWidget);
+      if (const bool.fromEnvironment('shots')) {
+        await expectLater(
+          find.byType(EmpireApp),
+          matchesGoldenFile('pick_${size.width.toInt()}_$scale.png'),
+        );
+      }
+      final guard = find.widgetWithText(ActionChip, 'Armee · Auf Wache');
+      await tester.ensureVisible(guard.first);
+      await tester.pumpAndSettle();
+      await tester.tap(guard.first);
+      await tester.pumpAndSettle();
+      expect(c.selected!.order, isA<Sentry>());
+      await tester.ensureVisible(find.byTooltip('Abwählen'));
+      await tester.pumpAndSettle();
+      if (const bool.fromEnvironment('shots')) {
+        await expectLater(
+          find.byType(EmpireApp),
+          matchesGoldenFile('info_${size.width.toInt()}_$scale.png'),
+        );
+      }
+      await tester.tap(find.byTooltip('Abwählen'));
+      await tester.pumpAndSettle();
+      expect(c.selected, isNull);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   testWidgets('everyone on board can be picked', (tester) async {
     await open(tester, harbour: true);
     await tester.tap(find.text('Zug beginnen'));

@@ -102,6 +102,9 @@ void main() {
       // A bomber lands there and is counted.
       c.select(1012);
       await c.tap(field);
+      await tester.pumpAndSettle();
+      expect(find.text('An Bord gehen'), findsOneWidget);
+      await c.tap(field);
       await tester.pumpAndSettle(const Duration(seconds: 1));
       expect(c.view.units[1012]!.host, 1000);
       c.select(1000);

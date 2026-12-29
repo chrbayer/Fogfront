@@ -209,6 +209,7 @@ class _Plan extends StatelessWidget {
       PlanKind.rally => l.planRally,
       PlanKind.step => switch (view.attackChance(unit!, plan.target)) {
         final chance? => odds(l.planAttack, chance),
+        null when view.routes.hostAt(unit, plan.target) != null => l.planBoard,
         null => l.planStep,
       },
       PlanKind.fire => switch (view.fireChance(unit!, plan.target)) {
@@ -235,7 +236,11 @@ class _Plan extends StatelessWidget {
       FuelRisk.tooFar => l.planTooFar,
       FuelRisk.noRefuel => l.planNoRefuel,
     };
-    return Row(
+    final others = switch (plan?.kind) {
+      PlanKind.journey || PlanKind.step => controller.othersAt(plan!.target),
+      _ => const <Unit>[],
+    };
+    final text = Row(
       spacing: 12,
       children: [
         if (unit != null) UnitBadge(unit.type, colorOf(unit.owner), size: 32),
@@ -250,6 +255,34 @@ class _Plan extends StatelessWidget {
                   style: plan!.risk == FuelRisk.none
                       ? null
                       : TextStyle(color: colors.error),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+    if (others.isEmpty) return text;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        text,
+        const SizedBox(height: 8),
+        Text(l.pickInstead, style: Theme.of(context).textTheme.bodySmall),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            spacing: 8,
+            children: [
+              for (final u in others)
+                ActionChip(
+                  avatar: UnitBadge(u.type, colorOf(u.owner), size: 24),
+                  label: Text(
+                    [
+                      l.unitName(u.type),
+                      ?l.orderOf(u, controller.view.routes),
+                    ].join(' · '),
+                  ),
+                  onPressed: () => controller.select(u.id),
                 ),
             ],
           ),
@@ -273,7 +306,7 @@ class _PlanButtons extends StatelessWidget {
       spacing: 8,
       children: [
         if (plan != null &&
-            plan.kind == PlanKind.journey &&
+            const [PlanKind.journey, PlanKind.step].contains(plan.kind) &&
             controller.view.ownCities.containsKey(plan.target))
           TextButton(
             onPressed: () => controller.open(plan.target),
@@ -386,6 +419,11 @@ class _Info extends StatelessWidget {
                 ),
             ],
           ),
+        IconButton(
+          icon: const Icon(Icons.close),
+          tooltip: l.deselect,
+          onPressed: controller.deselect,
+        ),
       ],
     );
   }
