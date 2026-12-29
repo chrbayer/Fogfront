@@ -501,6 +501,14 @@ class ScoutReport {
   };
 }
 
+/// Whether [u] is on a ship, maybe inside of something else.
+bool isAboardShip(RuleSet rules, Map<int, Unit> units, Unit u) {
+  for (var h = units[u.host]; h != null; h = units[h.host]) {
+    if (rules[h.type].domain == Domain.sea) return true;
+  }
+  return false;
+}
+
 /// Whether a computer has offered to give up. It only asks once.
 enum Surrender { none, offered, refused }
 

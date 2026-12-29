@@ -101,7 +101,7 @@ Seit 0.35.0 außerdem, mit der Option *Wirtschaft*:
 - **Was es tut:** Es fördert Nachschub, den ersten nach 12 Zügen, jeden weiteren nach 10, oder es versorgt so viele Einheiten wie eine ruhende Stadt, also 4. [H/E] Es wechselt selbst: versorgen, solange es zu viele Einheiten gibt, sonst fördern. [H] Von Hand umstellen lässt es sich nicht. [A, damit niemand jedes Feld einzeln einstellen muss]
 - **Nachschub** können auch Städte bauen, Bauzeit 12, danach 10. Er liegt in der Stadt und senkt dort die Produktionsbremse oder spart Bauzeit. [H/E] Zu Beginn des Zuges hilft er zuerst gegen zu viele Einheiten: jeder für 4 Einheiten und einen Zug, aber nur, wenn es etwas ändert. Der Rest spart der Stadt je einen Zug. Der letzte Zug bleibt immer, und Nachschub beschleunigt keinen Nachschub. [A]
 - **Wege:** Nachschub lässt sich in andere Städte schicken. [H] Ölfelder beliefern die nächste eigene Stadt oder eine gewählte, Städte heben ihn auf oder schicken alles weiter. Er schafft 4 Felder pro Zug, niemand kann ihn abfangen, und verloren geht er nur, wenn die Zielstadt gefallen ist. Im Kreis schicken geht nicht. [A]
-- **Schrott:** Wer eine Einheit in einer Stadt auflöst, bekommt Schrott, und genug davon wird zu Nachschub. [H] Ein Sechstel der Bauzeit, mindestens 1; aus 6 wird einer. [A]
+- **Schrott:** Wer eine Einheit in einer Stadt auflöst, bekommt Schrott, und genug davon wird zu Nachschub. [H] Ein Sechstel der Bauzeit, mindestens 1; aus 6 wird einer. [H, der Anteil an der Bauzeit A]
 - **Eroberung:** Vorräte bleiben in der Stadt und gehören dem Eroberer. [A]
 
 Nicht umgesetzt: erschöpfbare Rohstoffe und Straßen, die ein Ölfeld selbst anlegt.
@@ -122,7 +122,7 @@ Weggelassen, damit nie zwei Einheiten auf einem Feld stehen: Im Original passen 
 
 - 2 bis 4 Spieler, Menschen und KI beliebig gemischt. [A]
 - Sieg durch Vernichtung: Es gewinnt, wer als Letzter noch Städte erobern kann. [H]
-- Ausgeschieden ist, wer weder eine Stadt noch eine Armee besitzt. Seine übrigen Einheiten verschwinden. [A]
+- Ausgeschieden ist, wer weder eine Stadt noch eine Einheit besitzt, die Städte erobern kann. [H] Seine übrigen Einheiten verschwinden. [H als Option]
 - Aufgeben ist jederzeit möglich. Die Städte werden neutral. [A]
 - Der letzte Computergegner bietet einmal die Kapitulation an, wenn er nicht mehr gewinnen kann. Der Spieler darf ablehnen. [O] Das gilt, wenn der Mensch mehr als die Hälfte aller Städte, fünfmal so viele Städte und viermal so starke Truppen hat. In 128 Probepartien zwischen Computern hätte danach keiner mehr gewonnen. [A]
 - Die Spieler ziehen nacheinander. Kämpfe werden sofort beim Ziehen ausgewertet. [H]
@@ -132,10 +132,10 @@ Weggelassen, damit nie zwei Einheiten auf einem Feld stehen: Im Original passen 
 
 ## Karte
 
-- Quadratische Felder, Bewegung in acht Richtungen, diagonal kostet gleich viel. [A]
+- Quadratische Felder, Bewegung in acht Richtungen [O], diagonal kostet gleich viel. [A]
 - Klassisches Gelände: Land und Meer, darauf Städte. [A]
 - Größe einstellbar, mindestens 20 x 20. [H] Voreinstellung 60 x 40 für das Handy. [A]
-- Kein Umlauf an den Kartenrändern. [H]
+- Kein Umlauf an den Kartenrändern. [A, im Handbuch wählbar]
 - Zufallskarte aus Seed, Landanteil (10 bis 60 %, Vorgabe 35 %) und Städtezahl (Vorgabe: eine je 80 Felder). [A]
 - Alle Meere hängen zusammen, kleine Seen werden zu Land. Der tatsächliche Landanteil liegt daher etwas höher. [A]
 - Jeder Spieler beginnt mit einer Stadt, alle anderen sind neutral. [A]
@@ -146,7 +146,7 @@ Weggelassen, damit nie zwei Einheiten auf einem Feld stehen: Im Original passen 
 - Die Karte ist anfangs verdeckt und wird durch Bewegung aufgedeckt. [H]
 - Fremde Einheiten sieht man nur in Sichtweite eigener Einheiten und Städte. [H]
 - Erkundetes Gelände bleibt sichtbar, fremde Einheiten und Stadtbesitzer als letzter bekannter Stand. Jede fremde Einheit steht nur an dem Ort, an dem sie zuletzt gesehen wurde; geht sie vor den eigenen Augen unter, verschwindet sie ganz. [A]
-- Sichtweite: alle 1 Feld. [A] **Das Handbuch nennt keine Werte.**
+- Sichtweite: alle 1 Feld. [O]
 - Den Typ gesichteter Einheiten sieht man sofort, die Besatzung fremder Städte nie. [A]
 - Wer eine Stadt verliert, erfährt es immer. [A]
 - Ein Jäger direkt neben einer feindlichen Stadt sieht, was sie baut. [Am] Das Wissen bleibt als Stand jenes Zuges erhalten, bis die Stadt den Besitzer wechselt. An Bord eines Trägers klärt er nicht auf. [A]
@@ -170,19 +170,19 @@ Bauzeiten gelten in Zügen.
 
 - Kampfstärke: Transporter kämpfen immer mit halber Kampfeffizienz, Träger im Angriff, U-Boote in der Verteidigung und Armeen, die von Schiffen beschossen werden. [O]
 - Schiffe, die mindestens die Hälfte ihrer Trefferpunkte verloren haben, fahren nur 1 Feld pro Zug. [O] Das gilt sofort, auch für den Rest des Zuges. [A]
-- Armeen können U-Boote nicht angreifen, andere Schiffe vom Nachbarfeld an Land aus schon. [O] Flugzeuge über dem Wasser greifen sie nie an, auch nicht vom Ufer aus (seit 0.40.2). [A]
+- Armeen können U-Boote nicht angreifen, andere Schiffe vom Nachbarfeld an Land aus schon. [O] Flugzeuge über dem Wasser greifen sie nie an, auch nicht vom Ufer aus. [Bewusst enger als das Handbuch, seit 0.40.2]
 
-- Schäden verringern den Platz auf Transportern und Trägern im gleichen Verhältnis: 6, 4 oder 2 Armeen bei 3, 2 oder 1 Trefferpunkten, beim Träger 1 Jäger je Trefferpunkt. Wer nicht mehr hineinpasst, geht verloren [H], in einer Stadt dagegen an Land. [A]
+- Schäden verringern den Platz auf Transportern und Trägern im gleichen Verhältnis: 6, 4 oder 2 Armeen bei 3, 2 oder 1 Trefferpunkten, beim Träger 1 Jäger je Trefferpunkt. Wer nicht mehr hineinpasst, geht sofort verloren [E, bei Trägern auch O; Armeen im Original erst, wenn der Transporter weiterfährt], in einer Stadt dagegen an Land. [A]
 - Einsteigen auf See kostet einen Bewegungspunkt, Laden und Entladen in einer Stadt nichts. [A]
 - Automatisches Be- und Entladen in eigenen Städten, je Spieler abschaltbar [H als Option], Vorgabe ein [A]: Läuft ein Transporter ein, gehen alle Armeen an Land und verlieren ihren Befehl. Läuft er aus, nimmt er Armeen ohne Befehl mit, bis er voll ist; Armeen mit Befehl (auch Wache) bleiben, ebenso solche, die in diesem Zug von Hand ausgeladen wurden. Fährt er mit „Ziel ansteuern“ nur durch, behält er seine Ladung. Auf Patrouille gilt das alles nicht. [A]
 - Armeen an Bord fragen nur neben einer fremden Stadt oder einem Gegner an Land nach Befehlen, sonst erst nach „Ausladen“. Das ist reine Bedienung und liegt in der App. [H]
-- Truppen an Bord dürfen direkt vom Schiff aus angreifen, aber nur Ziele an Land: Städte, Truppen und Flugzeuge über der Küste. Was sich auf oder über dem Wasser befindet, erreichen sie nicht (bis 0.40.1 ging das). [A]
+- Truppen an Bord dürfen direkt vom Schiff aus angreifen [H, „Transport Assault“], aber nur Ziele an Land: Städte, Truppen und Flugzeuge über der Küste. Schiffe und Flugzeuge auf See erreichen sie nicht; Truppen auf einer Straße über Wasser und Häfen dort schon. [Bewusst enger als das Handbuch, seit 0.40.2: Dort darf eine Einheit auch Gegner auf Feldern angreifen, die sie nicht betreten kann.]
 - Jäger tanken in eigenen Städten und auf Trägern. [H]
 
 ## Produktion
 
 - Jede eigene Stadt baut genau einen Einheitentyp. [H]
-- Schiffe können nur Küstenstädte bauen. [A]
+- Schiffe können nur Küstenstädte bauen. [O/H]
 - Folgebauten desselben Typs dauern rund ein Sechstel kürzer. [H] Also 5, 10, 20, 20, 25, 30, 40 und 50 Züge in der Reihenfolge der Tabelle. [O]
 - Ein Wechsel des Typs verwirft den Fortschritt. Wer noch im selben Zug zurückwechselt, behält Fortschritt und Folgebau. [A]
 - Neue und eroberte Städte bauen nichts, bis der Besitzer etwas wählt. [A]

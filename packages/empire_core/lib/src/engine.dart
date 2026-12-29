@@ -1114,7 +1114,8 @@ class _Engine {
     if (!rules.canReach(
       att.type,
       def.type,
-      from: s.terrain[att.pos],
+      aboard:
+          !s.cities.containsKey(att.pos) && isAboardShip(rules, s.units, att),
       to: s.terrain[def.pos],
     )) {
       _reject(Violation.cannotAttack);

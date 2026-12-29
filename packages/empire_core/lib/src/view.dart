@@ -159,7 +159,8 @@ class PlayerView {
     if (!rules.canReach(
       unit.type,
       enemy.type,
-      from: terrain[unit.pos] ?? Terrain.land,
+      aboard:
+          !ownCities.containsKey(unit.pos) && isAboardShip(rules, units, unit),
       to: terrain[pos] ?? Terrain.land,
     )) {
       return null;
