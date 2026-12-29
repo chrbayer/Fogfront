@@ -56,7 +56,7 @@ void main() {
     g.run(SetOrder(id, const Explore()));
     expect(g.unit(id).order, isA<Explore>());
     expect(g.unit(id).pos, g.at(0, 4));
-    expect(viewFor(g.state, 0).routes.routeToExplore(g.unit(id)), isEmpty);
+    expect(viewFor(g.state, 0).routes.explore(g.unit(id)).path, isEmpty);
     g.run(const EndTurn());
     expect(g.unit(id).fuel, g.state.rules[UnitType.fighter].fuel);
   });
@@ -150,6 +150,43 @@ void main() {
     }
   });
 
+  test('explorers go different ways and stick to them', () {
+    final g = _sea(61, height: 41);
+    final a = g.add(0, UnitType.destroyer, 30, 20);
+    final b = g.add(0, UnitType.destroyer, 30, 20);
+    g.unit(b).pos = g.at(31, 20);
+    g.run(SetOrder(a, const Explore()));
+    g.run(SetOrder(b, const Explore()));
+    int target(int id) => (g.unit(id).order! as Explore).target!;
+    for (var i = 0; i < 6; i++) {
+      g.endRound();
+    }
+    expect(
+      g.state.grid.distance(g.unit(a).pos, g.unit(b).pos),
+      greaterThan(10),
+    );
+    expect(target(a), isNot(target(b)));
+  });
+
+  test('nobody stays behind because all is taken', () {
+    final g = TestGame('0${'#' * 29}1\n${'#' * 31}\n${'#' * 31}');
+    final ids = [for (var i = 0; i < 3; i++) g.add(0, UnitType.army, 0, i)];
+    for (final id in ids) {
+      g.run(SetOrder(id, const Explore()));
+      expect(g.unit(id).order, isA<Explore>());
+    }
+  });
+
+  test('a target from outside does not count', () {
+    final g = _sea(61);
+    final id = g.add(0, UnitType.destroyer, 30, 4);
+    g.run(SetOrder(id, Explore(g.at(60, 8))));
+    expect((g.unit(id).order! as Explore).target, isNot(g.at(60, 8)));
+    final order = g.unit(id).order! as Explore;
+    expect((Order.fromJson(order.toJson()) as Explore).target, order.target);
+    expect((Order.fromJson({'order': 'explore'}) as Explore).target, isNull);
+  });
+
   for (final rules in [
     ...RuleSet.all,
     RuleSet.expertWith(RuleOption.values.toSet()),
@@ -168,7 +205,10 @@ void main() {
           );
         final home = g.state.cities.values.firstWhere((c) => c.owner == 0).pos;
         final (x, y) = (home % 60, home ~/ 60);
-        final ids = [for (final t in types) g.add(0, t, x, y)];
+        final ids = [
+          for (final t in types)
+            for (var i = 0; i < 6 ~/ types.length + 1; i++) g.add(0, t, x, y),
+        ];
         // Own units all over the place, where nobody can land.
         final rng = Rng(seed);
         for (var i = 0; i < 60; i++) {

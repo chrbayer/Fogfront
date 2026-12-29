@@ -1,3 +1,4 @@
-* “Explore”: aircraft fly home for fuel by themselves and go on afterwards
+* “Explore”: several units spread out and search in different directions
+* Exploring aircraft fly home for fuel by themselves and go on afterwards
 * They only report once there is nothing new within reach
 * Fixed: aircraft that stopped at the end of a turn often could not get back

@@ -196,7 +196,8 @@ class _Engine {
           case Sentry() || Explore() || null:
         }
         if (u.isDugIn || order is DigIn) u.movesLeft = 0;
-        u.order = order;
+        // It decides for itself where to go.
+        u.order = order is Explore ? const Explore() : order;
         _runOrder(u);
         _runEscorts(player);
       case Board(:final unit, :final host):
@@ -1434,7 +1435,8 @@ class _Engine {
           next = path.first;
         case Explore():
           final planner = _plannerFor(u);
-          final path = planner.routeToExplore(u);
+          final (:path, :target) = planner.explore(u);
+          u.order = Explore(target);
           if (path == null) {
             // Aircraft wait at home. In the air, home is out of reach.
             final lost = u.fuel != null && !_isOrbital(u) && !planner.isHome(u);

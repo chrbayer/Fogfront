@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'grid.dart';
 import 'ground.dart';
 import 'order.dart';
@@ -203,42 +205,69 @@ class RoutePlanner {
       return null;
     }
     final fuel = unit.fuel;
+    if (stats.domain == Domain.air) {
+      final path = _flight(unit, _bases(unit));
+      final range = fuel == null
+          ? 1 << 30
+          : unit.movesLeft + (fuel - 1) * stats.speed;
+      return path != null && path.length <= range ? path : null;
+    }
     for (final avoidOwn in const [true, false]) {
       final path = findNearest(
         grid,
         unit.pos,
-        avoidOwn ? _landable(unit) : _passable(unit, avoidOwn: false),
+        _passable(unit, avoidOwn: avoidOwn),
         (pos) => knownCities[pos] == player || hostAt(unit, pos) != null,
       );
-      if (path != null &&
-          (fuel == null ||
-              path.length <= unit.movesLeft + (fuel - 1) * stats.speed)) {
-        return path;
-      }
+      if (path != null) return path;
     }
     return null;
   }
 
-  /// Like [_passable] without own units, but if [unit] has a single move left,
-  /// it goes around those next to it: aircraft pass over them, but must not
-  /// stay there.
-  bool Function(int) _landable(Unit unit) {
+  /// The route of an aircraft to the nearest of [goals]. Aircraft pass over
+  /// own units but must not end a turn there, so this one is planned such that
+  /// the present turn ends on a free field. Null if there is no route.
+  List<int>? _flight(Unit unit, Iterable<int> goals) {
     final passable = _passable(unit, avoidOwn: true);
-    if (rules[unit.type].domain != Domain.air || unit.movesLeft > 1) {
-      return passable;
-    }
+    final aims = goals.toSet();
+    final direct = findNearest(grid, unit.pos, passable, aims.contains);
+    if (direct == null || unit.movesLeft < 1) return direct;
     final taken = {
       for (final o in units)
         if (o.id != unit.id &&
             o.host == null &&
             o.flight == null &&
             !knownCities.containsKey(o.pos) &&
-            !canHost(o, unit) &&
-            grid.distance(unit.pos, o.pos) == 1)
+            hostAt(unit, o.pos) == null)
           o.pos,
     };
-    return (pos) => !taken.contains(pos) && passable(pos);
+    final moves = unit.movesLeft;
+    final stop = direct.length < moves ? null : direct[moves - 1];
+    if (stop == null || !taken.contains(stop)) return direct;
+    final left = distances(grid, aims, direct.length + moves, passable);
+    final near = distances(grid, [unit.pos], moves, passable);
+    int? best;
+    for (final pos in near.keys) {
+      if (pos == unit.pos || taken.contains(pos)) continue;
+      final steps = left[pos];
+      if (steps == null) continue;
+      if (best == null || steps < left[best]!) best = pos;
+    }
+    if (best == null) return direct;
+    final first = findPath(grid, unit.pos, best, passable);
+    if (first == null) return direct;
+    if (aims.contains(best)) return first;
+    final rest = findNearest(grid, best, passable, aims.contains);
+    return rest == null ? direct : [...first, ...rest];
   }
+
+  /// Where an aircraft can land, or stay if it is on board.
+  Iterable<int> _bases(Unit unit) => [
+    for (final c in knownCities.entries)
+      if (c.value == player) c.key,
+    for (final h in units)
+      if (h.id == unit.host || hostAt(unit, h.pos) != null) h.pos,
+  ];
 
   /// Whether the order of [unit] brings it home this turn if its fuel runs
   /// out.
@@ -247,54 +276,99 @@ class RoutePlanner {
       unit.movesLeft > 0 &&
       routeHome(unit) != null;
 
-  /// The way of a unit that explores. Aircraft only go where they can come
-  /// back from, and otherwise home for fuel. Empty if [unit] waits there to
-  /// be refuelled, null if there is nothing left it could get to.
-  List<int>? routeToExplore(Unit unit) {
+  /// Explorers rather go up to this many steps further than to where others
+  /// are heading. The best value in games with armies, ships and aircraft.
+  static const _apart = 14;
+
+  /// The way of a unit that explores and the field it is heading for.
+  ///
+  /// Aircraft only go where they can come back from, and otherwise home for
+  /// fuel, without a target. The path is empty if [unit] waits there to be
+  /// refuelled, null if there is nothing left it could get to.
+  ({List<int>? path, int? target}) explore(Unit unit) {
+    ({List<int>? path, int? target}) to(List<int>? path) =>
+        (path: path, target: path?.last);
     final stats = rules[unit.type];
     final fuel = unit.fuel;
     if (fuel == null || stats.domain != Domain.air) {
-      return routeToUnexplored(unit);
+      return to(_routeToUnexplored(unit, null));
     }
-    // One step in reserve, in case somebody is in the way.
-    final range = unit.movesLeft + (fuel - 1) * stats.speed - 1;
-    final path = _routeAndBack(unit, range);
-    if (path != null) return path;
-    if (!isHome(unit)) return routeHome(unit);
-    final full = stats.fuel! * stats.speed - 1;
-    return full > range && _routeAndBack(unit, full) != null ? const [] : null;
+    // One step in reserve for the end of each turn, where somebody may be in
+    // the way.
+    int inTurns(int turns) => turns * (stats.speed - 1);
+    final range = unit.movesLeft + inTurns(fuel - 1);
+    final path = _routeToUnexplored(unit, range);
+    if (path != null) return to(path);
+    if (!isHome(unit)) return (path: routeHome(unit), target: null);
+    final full = stats.speed + inTurns(stats.fuel! - 1);
+    final waits = full > range && _routeToUnexplored(unit, full) != null;
+    return (path: waits ? const [] : null, target: null);
   }
 
-  /// The route to the nearest field that borders unexplored territory and is
-  /// near enough to land somewhere afterwards, all within [range] steps.
-  List<int>? _routeAndBack(Unit unit, int range) {
-    final passable = _landable(unit);
-    final back = distances(
-      grid,
-      [
-        for (final c in knownCities.entries)
-          if (c.value == player) c.key,
-        for (final h in units)
-          if (h.id == unit.host || hostAt(unit, h.pos) != null) h.pos,
-      ],
-      range,
-      _passable(unit, avoidOwn: true),
-    );
+  /// The route to a field that borders unexplored territory: the one [unit] is
+  /// already heading for, else the nearest, if possible away from where others
+  /// are heading. With a [range], it must be possible
+  /// to land somewhere afterwards, all within so many steps.
+  List<int>? _routeToUnexplored(Unit unit, int? range) {
+    final allowed = _passable(unit, avoidOwn: true);
+    bool passable(int pos) => terrainAt(pos) != null && allowed(pos);
+    final cost = _cost(unit), link = _link(unit);
     final there = distances(
       grid,
       [unit.pos],
-      range,
-      (pos) => terrainAt(pos) != null && passable(pos),
+      range ?? 1 << 30,
+      passable,
+      cost: cost,
+      link: link,
     );
-    return findNearest(
-      grid,
-      unit.pos,
-      (pos) => there.containsKey(pos),
-      (pos) =>
-          back[pos] != null &&
-          there[pos]! + back[pos]! <= range &&
-          grid.neighbors(pos).any((n) => terrainAt(n) == null),
-    );
+    final back = range == null
+        ? null
+        : distances(
+            grid,
+            [
+              for (final c in knownCities.entries)
+                if (c.value == player) c.key,
+              for (final h in units)
+                if (h.id == unit.host || hostAt(unit, h.pos) != null) h.pos,
+            ],
+            range,
+            _passable(unit, avoidOwn: true),
+          );
+    bool wanted(int pos) {
+      final steps = there[pos];
+      if (steps == null || pos == unit.pos) return false;
+      if (back != null) {
+        final home = back[pos];
+        if (home == null || steps + home > range!) return false;
+      }
+      return grid.neighbors(pos).any((n) => terrainAt(n) == null);
+    }
+
+    int? best;
+    if (unit.order case Explore(:final target?) when wanted(target)) {
+      best = target;
+    } else {
+      final claimed = [
+        for (final o in units)
+          if (o.order case Explore(:final target?) when o.id != unit.id) target,
+      ];
+      var least = 1 << 30;
+      for (final MapEntry(key: pos, value: steps) in there.entries) {
+        if (steps >= least || !wanted(pos)) continue;
+        var near = 0;
+        for (final other in claimed) {
+          near = max(near, _apart - grid.distance(pos, other));
+        }
+        final score = steps + near;
+        if (score < least) {
+          least = score;
+          best = pos;
+        }
+      }
+    }
+    if (best == null) return null;
+    if (rules[unit.type].domain == Domain.air) return _flight(unit, [best]);
+    return findPath(grid, unit.pos, best, passable, cost: cost, link: link);
   }
 
   /// Where [unit] can get to without fighting. Unexplored fields only count
@@ -407,18 +481,5 @@ class RoutePlanner {
       if (path != null) return path;
     }
     return null;
-  }
-
-  /// The route to the nearest field that borders unexplored territory.
-  List<int>? routeToUnexplored(Unit unit) {
-    final passable = _passable(unit, avoidOwn: true);
-    return findNearest(
-      grid,
-      unit.pos,
-      (pos) => terrainAt(pos) != null && passable(pos),
-      (pos) => grid.neighbors(pos).any((n) => terrainAt(n) == null),
-      cost: _cost(unit),
-      link: _link(unit),
-    );
   }
 }

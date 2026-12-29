@@ -1,3 +1,4 @@
-* „Erkunden“: Flugzeuge fliegen von selbst zum Tanken heim und suchen danach weiter
+* „Erkunden“: Mehrere Einheiten teilen sich auf und suchen in verschiedenen Richtungen
+* Flugzeuge fliegen beim Erkunden von selbst zum Tanken heim und suchen danach weiter
 * Sie melden sich erst, wenn in Reichweite nichts Neues mehr zu finden ist
 * Behoben: Flugzeuge, die am Ende eines Zuges anhielten, konnten danach oft nicht mehr zurück

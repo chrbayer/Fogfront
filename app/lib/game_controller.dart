@@ -250,7 +250,7 @@ class GameController extends ChangeNotifier {
         final path = routes.routeHome(u);
         return path == null ? null : along(path.last, path);
       case Explore():
-        final path = routes.routeToExplore(u);
+        final path = routes.explore(u).path;
         return path == null || path.isEmpty
             ? null
             : PlannedRoute(path.last, path);
