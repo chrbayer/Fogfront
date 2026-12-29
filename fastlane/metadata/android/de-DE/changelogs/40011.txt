@@ -1,0 +1,2 @@
+* „Erkunden“: Flugzeuge ziehen zu einer anderen Stadt oder einem Träger um, wenn es von dort mehr zu entdecken gibt
+* Mehrere Jäger verteilen sich dabei auf verschiedene Städte

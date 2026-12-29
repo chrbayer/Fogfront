@@ -13,7 +13,7 @@ sealed class Order {
     'digIn' => const DigIn(),
     'work' => Construct(Work.values.byName(j['work'] as String)),
     'roadTo' => RoadTo(j['target'] as int),
-    'explore' => Explore(j['target'] as int?),
+    'explore' => Explore(j['target'] as int?, j['via'] as int?),
     'home' => const GoHome(),
     'load' => const Loading(),
     'goTo' => GoTo(j['target'] as int),
@@ -57,13 +57,20 @@ class RoadTo extends Order {
 /// Move to the nearest place that borders unexplored territory. Aircraft fly
 /// home for fuel in between.
 class Explore extends Order {
-  const Explore([this.target]);
+  const Explore([this.target, this.via]);
 
   /// Where the unit is heading, so that others go elsewhere. The engine keeps
   /// it up to date; null if it has not decided yet.
   final int? target;
+
+  /// The base an aircraft moves to first, null if it needs no other one.
+  final int? via;
   @override
-  Map<String, dynamic> toJson() => {'order': 'explore', 'target': ?target};
+  Map<String, dynamic> toJson() => {
+    'order': 'explore',
+    'target': ?target,
+    'via': ?via,
+  };
 }
 
 /// Move to the nearest own city, aircraft also to a carrier with room.

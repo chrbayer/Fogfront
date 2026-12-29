@@ -1435,8 +1435,8 @@ class _Engine {
           next = path.first;
         case Explore():
           final planner = _plannerFor(u);
-          final (:path, :target) = planner.explore(u);
-          u.order = Explore(target);
+          final (:path, :target, :via) = planner.explore(u);
+          u.order = Explore(target, via);
           if (path == null) {
             // Aircraft wait at home. In the air, home is out of reach.
             final lost = u.fuel != null && !_isOrbital(u) && !planner.isHome(u);

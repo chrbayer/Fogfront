@@ -19,6 +19,9 @@ typedef Reach = ({
   Set<int> later,
 });
 
+/// Where an exploring unit goes, see [RoutePlanner.explore].
+typedef Exploration = ({List<int>? path, int? target, int? via});
+
 /// Plans routes using only what the owner of the units knows.
 ///
 /// The engine and the interface share this code, so a previewed route is the
@@ -280,95 +283,192 @@ class RoutePlanner {
   /// are heading. The best value in games with armies, ships and aircraft.
   static const _apart = 14;
 
-  /// The way of a unit that explores and the field it is heading for.
-  ///
-  /// Aircraft only go where they can come back from, and otherwise home for
-  /// fuel, without a target. The path is empty if [unit] waits there to be
-  /// refuelled, null if there is nothing left it could get to.
-  ({List<int>? path, int? target}) explore(Unit unit) {
-    ({List<int>? path, int? target}) to(List<int>? path) =>
-        (path: path, target: path?.last);
-    final stats = rules[unit.type];
-    final fuel = unit.fuel;
-    if (fuel == null || stats.domain != Domain.air) {
-      return to(_routeToUnexplored(unit, null));
+  /// How far [pos] is from being well away from where others are heading.
+  int _crowd(int pos, List<int> claimed) {
+    var near = 0;
+    for (final other in claimed) {
+      near = max(near, _apart - grid.distance(pos, other));
     }
-    // One step in reserve for the end of each turn, where somebody may be in
-    // the way.
-    int inTurns(int turns) => turns * (stats.speed - 1);
-    final range = unit.movesLeft + inTurns(fuel - 1);
-    final path = _routeToUnexplored(unit, range);
-    if (path != null) return to(path);
-    if (!isHome(unit)) return (path: routeHome(unit), target: null);
-    final full = stats.speed + inTurns(stats.fuel! - 1);
-    final waits = full > range && _routeToUnexplored(unit, full) != null;
-    return (path: waits ? const [] : null, target: null);
+    return near;
   }
 
-  /// The route to a field that borders unexplored territory: the one [unit] is
-  /// already heading for, else the nearest, if possible away from where others
-  /// are heading. With a [range], it must be possible
-  /// to land somewhere afterwards, all within so many steps.
-  List<int>? _routeToUnexplored(Unit unit, int? range) {
+  bool _isBorder(int pos) =>
+      grid.neighbors(pos).any((n) => terrainAt(n) == null);
+
+  /// Where the others who explore are heading.
+  List<int> _claimed(Unit unit) => [
+    for (final o in units)
+      if (o.order case Explore(:final target?) when o.id != unit.id) target,
+  ];
+
+  /// The way of a unit that explores and the field it is heading for: the one
+  /// it has chosen before, else the nearest that borders unexplored territory,
+  /// if possible away from where others are heading.
+  ///
+  /// The path is empty if an aircraft waits to be refuelled, null if there is
+  /// nothing left the unit could get to. See [_scout] for `via`.
+  Exploration explore(Unit unit) {
+    if (unit.fuel != null && rules[unit.type].domain == Domain.air) {
+      return _scout(unit);
+    }
     final allowed = _passable(unit, avoidOwn: true);
     bool passable(int pos) => terrainAt(pos) != null && allowed(pos);
     final cost = _cost(unit), link = _link(unit);
     final there = distances(
       grid,
       [unit.pos],
-      range ?? 1 << 30,
+      1 << 30,
       passable,
       cost: cost,
       link: link,
     );
-    final back = range == null
-        ? null
-        : distances(
-            grid,
-            [
-              for (final c in knownCities.entries)
-                if (c.value == player) c.key,
-              for (final h in units)
-                if (h.id == unit.host || hostAt(unit, h.pos) != null) h.pos,
-            ],
-            range,
-            _passable(unit, avoidOwn: true),
-          );
-    bool wanted(int pos) {
-      final steps = there[pos];
-      if (steps == null || pos == unit.pos) return false;
-      if (back != null) {
-        final home = back[pos];
-        if (home == null || steps + home > range!) return false;
+    final target = _choose(unit, there, (pos) => 0);
+    if (target == null) return (path: null, target: null, via: null);
+    return (
+      path: findPath(grid, unit.pos, target, passable, cost: cost, link: link),
+      target: target,
+      via: null,
+    );
+  }
+
+  /// The best of the fields in [there] to explore from. [extra] is what comes
+  /// on top of the steps to get there, null if the field is out of question.
+  int? _choose(Unit unit, Map<int, int> there, int? Function(int) extra) {
+    bool wanted(int pos) =>
+        pos != unit.pos &&
+        there.containsKey(pos) &&
+        extra(pos) != null &&
+        _isBorder(pos);
+    if (unit.order case Explore(:final target?) when wanted(target)) {
+      return target;
+    }
+    final claimed = _claimed(unit);
+    int? best;
+    var least = 1 << 30;
+    for (final MapEntry(key: pos, value: steps) in there.entries) {
+      if (steps >= least || !wanted(pos)) continue;
+      final score = steps + _crowd(pos, claimed);
+      if (score < least) {
+        least = score;
+        best = pos;
       }
-      return grid.neighbors(pos).any((n) => terrainAt(n) == null);
+    }
+    return best;
+  }
+
+  /// The way of an aircraft that explores. It only goes where it can come back
+  /// from. For fuel, and if it is worth it, it flies to the base from which
+  /// there is most to be gained, `via`, over others if necessary.
+  Exploration _scout(Unit unit) {
+    final stats = rules[unit.type];
+    final speed = stats.speed;
+    // One step in reserve for the end of each turn, where somebody may be in
+    // the way.
+    final range = unit.movesLeft + (unit.fuel! - 1) * (speed - 1);
+    final full = speed + (stats.fuel! - 1) * (speed - 1);
+    final allowed = _passable(unit, avoidOwn: true);
+    bool passable(int pos) => terrainAt(pos) != null && allowed(pos);
+    final bases = _bases(unit).toSet();
+    final back = distances(grid, bases, full, allowed);
+    final home = isHome(unit);
+
+    Exploration direct(int target) =>
+        (path: _flight(unit, [target]), target: target, via: null);
+    Exploration over(int via, int? target, int steps) => (
+      path: steps > range ? const [] : _flight(unit, [via]),
+      target: target,
+      via: via,
+    );
+
+    // Straight there and back.
+    final there = distances(grid, [unit.pos], range, passable);
+    final now = _choose(unit, there, (pos) {
+      final home = back[pos];
+      return home == null || there[pos]! + home > range ? null : 0;
+    });
+    final before = unit.order;
+    if (now != null && (!home || before is Explore && before.target == now)) {
+      return direct(now);
     }
 
-    int? best;
-    if (unit.order case Explore(:final target?) when wanted(target)) {
-      best = target;
-    } else {
-      final claimed = [
-        for (final o in units)
-          if (o.order case Explore(:final target?) when o.id != unit.id) target,
-      ];
-      var least = 1 << 30;
-      for (final MapEntry(key: pos, value: steps) in there.entries) {
-        if (steps >= least || !wanted(pos)) continue;
-        var near = 0;
-        for (final other in claimed) {
-          near = max(near, _apart - grid.distance(pos, other));
-        }
-        final score = steps + near;
-        if (score < least) {
-          least = score;
-          best = pos;
+    // Stay with the plan to go to another base first.
+    final reach = distances(grid, [unit.pos], home ? full : range, allowed);
+    if (before case Explore(:final target?, :final via?)
+        when via != unit.pos &&
+            bases.contains(via) &&
+            reach.containsKey(via) &&
+            _isBorder(target)) {
+      return over(via, target, reach[via]!);
+    }
+
+    final claimed = _claimed(unit);
+    // Border fields as seen from [base], if better than [limit].
+    ({int target, int score})? from(int base, int limit) {
+      ({int target, int score})? best;
+      final steps = distances(grid, [base], min(full, limit), passable);
+      for (final MapEntry(key: pos, value: n) in steps.entries) {
+        if (pos == base || n + (back[pos] ?? full) > full) continue;
+        if (best != null && n >= best.score || !_isBorder(pos)) continue;
+        final score = n + back[pos]! + _crowd(pos, claimed);
+        if (score < (best?.score ?? limit)) {
+          best = (target: pos, score: score);
         }
       }
+      return best;
     }
-    if (best == null) return null;
-    if (rules[unit.type].domain == Domain.air) return _flight(unit, [best]);
-    return findPath(grid, unit.pos, best, passable, cost: cost, link: link);
+
+    // Every landing takes the rest of the turn.
+    int turns(int steps) => (steps + speed - 1) ~/ speed * speed;
+    ({int via, int target, int score})? best;
+    final cost = {
+      for (final base in bases)
+        if (base != unit.pos)
+          if (reach[base] case final steps?) base: (turns(steps), base),
+    };
+    const endless = 1 << 30;
+    final open = {...cost.keys};
+    while (open.isNotEmpty) {
+      final base = open.reduce((a, b) => cost[b]!.$1 < cost[a]!.$1 ? b : a);
+      open.remove(base);
+      final (spent, via) = cost[base]!;
+      // Whatever comes now takes even longer.
+      if (best != null && spent >= best.score) break;
+      if (from(base, (best?.score ?? endless) - spent) case (
+        :final target,
+        :final score,
+      )) {
+        best = (via: via, target: target, score: spent + score);
+      }
+      // Another hop takes at least a turn.
+      if (best != null && spent + speed >= best.score) continue;
+      final further = distances(grid, [base], full, allowed);
+      for (final next in bases) {
+        if (next == base || next == unit.pos) continue;
+        final steps = further[next];
+        if (steps == null) continue;
+        final then = spent + turns(steps);
+        if (cost[next] case (final known, _) when known <= then) continue;
+        cost[next] = (then, via);
+        open.add(next);
+      }
+    }
+
+    if (!home) {
+      return best == null
+          ? (path: routeHome(unit), target: null, via: null)
+          : over(best.via, best.target, reach[best.via]!);
+    }
+    if (now != null) {
+      final score = there[now]! + back[now]! + _crowd(now, claimed);
+      if (best == null || score <= best.score) return direct(now);
+    } else if (range < full) {
+      final here = from(unit.pos, (best?.score ?? endless - 1) + 1);
+      if (here != null) {
+        return (path: const [], target: here.target, via: null);
+      }
+    }
+    if (best == null) return (path: null, target: null, via: null);
+    return over(best.via, best.target, reach[best.via]!);
   }
 
   /// Where [unit] can get to without fighting. Unexplored fields only count

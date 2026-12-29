@@ -1,0 +1,2 @@
+* “Explore”: aircraft move to another city or carrier if there is more to discover from there
+* Several fighters spread over different cities

@@ -226,6 +226,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get orderRefuels => 'Erkundet (tankt)';
 
   @override
+  String get orderMoves => 'Erkundet (verlegt)';
+
+  @override
   String get orderGoTo => 'Unterwegs';
 
   @override
@@ -1503,7 +1506,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get manualHome =>
-      '„Heimkehren“ schickt Jäger zur nächsten eigenen Stadt oder zu einem Träger. „Erkunden“ lässt Flugzeuge von selbst zum Tanken heimfliegen und danach weitersuchen. Sie melden sich, wenn von ihrem Landeplatz aus nichts Neues mehr zu erreichen ist.';
+      '„Heimkehren“ schickt Jäger zur nächsten eigenen Stadt oder zu einem Träger. „Erkunden“ lässt Flugzeuge von selbst zum Tanken heimfliegen und danach weitersuchen. Lohnt es sich, ziehen sie dafür zu einer anderen Stadt oder einem Träger um. Sie melden sich, wenn von keinem Landeplatz aus, den sie erreichen, noch etwas Neues zu finden ist.';
 
   @override
   String get manualFights => 'Kampf';

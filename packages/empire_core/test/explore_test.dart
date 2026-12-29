@@ -187,6 +187,73 @@ void main() {
     expect((Order.fromJson({'order': 'explore'}) as Explore).target, isNull);
   });
 
+  /// A strip of sea with cities of player 0 at [xs], known up to [known].
+  TestGame strip(List<int> xs, int known) {
+    final row = [for (var x = 0; x < 90; x++) xs.contains(x) ? '0' : '.'];
+    final g = TestGame(
+      [
+        for (var y = 0; y < 9; y++)
+          y == 4 ? row.join() : '${'.' * 89}${y == 0 ? 1 : '.'}',
+      ].join('\n'),
+    );
+    for (var pos = 0; pos < g.state.grid.size; pos++) {
+      if (pos % 90 <= known) g.state.players[0].explored[pos] = 1;
+    }
+    return g;
+  }
+
+  test('a fighter moves on to where there is something left', () {
+    // It takes two hops to get there.
+    final g = strip([0, 14, 28], 36);
+    final id = g.add(0, UnitType.fighter, 0, 4);
+    g.run(SetOrder(id, const Explore()));
+    expect((g.unit(id).order! as Explore).via, g.at(14, 4));
+    final halts = <HaltReason>[];
+    for (var i = 0; i < 60 && g.unit(id).order != null; i++) {
+      for (var p = 0; p < 2; p++) {
+        g.run(const EndTurn());
+        halts.addAll(g.events<OrderHalted>(0).map((e) => e.reason));
+      }
+      expect(g.exists(id), isTrue, reason: 'round $i');
+    }
+    expect(halts, [HaltReason.nothingToExplore]);
+    expect(g.unit(id).pos, g.at(28, 4));
+    expect(viewFor(g.state, 0).terrain[g.at(34, 4)], isNotNull);
+  });
+
+  test('fighters from one city spread over the others in reach', () {
+    // Known around the middle, unknown beyond both cities at the ends.
+    final g = strip([30, 44, 58], 0);
+    for (var pos = 0; pos < g.state.grid.size; pos++) {
+      final x = pos % 90;
+      g.state.players[0].explored[pos] = x >= 26 && x <= 62 ? 1 : 0;
+    }
+    final ids = [for (var i = 0; i < 2; i++) g.add(0, UnitType.fighter, 44, 4)];
+    for (final id in ids) {
+      g.run(SetOrder(id, const Explore()));
+    }
+    expect(
+      {for (final id in ids) (g.unit(id).order! as Explore).via},
+      {g.at(30, 4), g.at(58, 4)},
+    );
+    final order = g.unit(ids.first).order! as Explore;
+    expect((Order.fromJson(order.toJson()) as Explore).via, order.via);
+  });
+
+  test('it plans anew if the base it was heading for is lost', () {
+    final g = strip([0, 14, 28], 36);
+    final id = g.add(0, UnitType.fighter, 0, 4);
+    g.run(SetOrder(id, const Explore()));
+    g.state.cities[g.at(14, 4)]!.owner = 1;
+    g.state.players[0].knownCities[g.at(14, 4)] = 1;
+    for (var i = 0; i < 4; i++) {
+      g.endRound();
+      expect(g.exists(id), isTrue);
+    }
+    expect(g.unit(id).pos, g.at(0, 4));
+    expect(g.unit(id).order, isNull);
+  });
+
   for (final rules in [
     ...RuleSet.all,
     RuleSet.expertWith(RuleOption.values.toSet()),
@@ -205,6 +272,10 @@ void main() {
           );
         final home = g.state.cities.values.firstWhere((c) => c.owner == 0).pos;
         final (x, y) = (home % 60, home ~/ 60);
+        // Half of the time there are other bases to move to.
+        for (final c in g.state.cities.values) {
+          if (seed.isEven && c.owner == null && c.pos % 3 == 0) c.owner = 0;
+        }
         final ids = [
           for (final t in types)
             for (var i = 0; i < 6 ~/ types.length + 1; i++) g.add(0, t, x, y),

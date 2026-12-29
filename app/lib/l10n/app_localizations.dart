@@ -443,6 +443,12 @@ abstract class AppLocalizations {
   /// **'Exploring (refuelling)'**
   String get orderRefuels;
 
+  /// No description provided for @orderMoves.
+  ///
+  /// In en, this message translates to:
+  /// **'Exploring (changing base)'**
+  String get orderMoves;
+
   /// No description provided for @orderGoTo.
   ///
   /// In en, this message translates to:
@@ -2468,7 +2474,7 @@ abstract class AppLocalizations {
   /// No description provided for @manualHome.
   ///
   /// In en, this message translates to:
-  /// **'“Go home” sends fighters to your nearest city or to a carrier. With “Explore”, aircraft fly home for fuel by themselves and go on afterwards. They report once there is nothing new within reach of where they landed.'**
+  /// **'“Go home” sends fighters to your nearest city or to a carrier. With “Explore”, aircraft fly home for fuel by themselves and go on afterwards. If it is worth it, they move to another city or carrier. They report once there is nothing new to be found from any base they can get to.'**
   String get manualHome;
 
   /// No description provided for @manualFights.

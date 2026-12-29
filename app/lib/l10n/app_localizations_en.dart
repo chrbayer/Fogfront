@@ -225,6 +225,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get orderRefuels => 'Exploring (refuelling)';
 
   @override
+  String get orderMoves => 'Exploring (changing base)';
+
+  @override
   String get orderGoTo => 'On the way';
 
   @override
@@ -1499,7 +1502,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get manualHome =>
-      '“Go home” sends fighters to your nearest city or to a carrier. With “Explore”, aircraft fly home for fuel by themselves and go on afterwards. They report once there is nothing new within reach of where they landed.';
+      '“Go home” sends fighters to your nearest city or to a carrier. With “Explore”, aircraft fly home for fuel by themselves and go on afterwards. If it is worth it, they move to another city or carrier. They report once there is nothing new to be found from any base they can get to.';
 
   @override
   String get manualFights => 'Combat';
