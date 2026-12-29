@@ -182,7 +182,7 @@ class _Info extends StatelessWidget {
                 controller.loadOf(unit),
                 view.rules.capacity(unit.type, unit.hp),
               ),
-      if (unit.order != null) l.orderName(unit.order!),
+      ?l.orderOf(unit, view.routes),
       if (switch (unit.order) {
             Construct(:final work) => view.turnsForWork(unit, work),
             RoadTo() => view.turnsForWork(unit, Work.road),

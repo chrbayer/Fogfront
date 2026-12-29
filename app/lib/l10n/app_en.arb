@@ -143,6 +143,7 @@
   },
   "orderSentry": "On sentry",
   "orderExplore": "Exploring",
+  "orderRefuels": "Exploring (refuelling)",
   "orderGoTo": "On the way",
   "orderPatrol": "On patrol",
   "skip": "Skip",
@@ -517,7 +518,7 @@
       }
     }
   },
-  "evHaltExplored": "{unit}: nothing left to explore",
+  "evHaltExplored": "{unit}: nothing left to explore within reach",
   "@evHaltExplored": {
     "placeholders": {
       "unit": {
@@ -1008,7 +1009,7 @@
   "manualCities": "Cities",
   "manualCitiesText": "Every city builds only one type of unit, one after another. Tap the city to change that.\n\nIf you switch halfway, the new one begins from the start. If you return to the old one right away, its progress is still there.\n\nOnly cities on the coast build ships. Damaged ships are repaired there as well: 1 hit point per turn as long as they do not move.\n\nA rally point sends new units somewhere by themselves.\n\nA city has room for any number of units. They do not help to defend it though, and are lost if it falls.\n\nThe city sign at the top opens the list of all cities. There you can also change several at once.",
   "manualRepeat": "If a city builds the same again, it takes about a sixth less time.",
-  "manualHome": "“Go home” sends fighters to your nearest city or to a carrier.",
+  "manualHome": "“Go home” sends fighters to your nearest city or to a carrier. With “Explore”, aircraft fly home for fuel by themselves and go on afterwards. They report once there is nothing new within reach of where they landed.",
   "manualFights": "Combat",
   "manualFightsText": "Whoever moves onto the field of an enemy attacks. A fight goes on in rounds until one of them is destroyed. In each round either the attacker or the defender hits, usually with 50%.\n\nOnly armies capture cities. Each attempt succeeds with 50%, and the army is used up either way. So better send several.\n\nIf enemies or foreign cities are next to the selected unit, the map shows the chance of winning. It assumes an undamaged enemy and can be switched off in the settings.\n\nDamage stays until it is repaired in a city.\n\nAt the end of a turn there is only one unit on a field, except in cities and aboard ships.\n\n“Units” shows who is good against whom.",
   "manualSubmarines": "Only cities, destroyers, cruisers and other submarines see submarines. They hit hard but defend themselves badly.\n\nCarriers hold up to 8 fighters. When attacking, they fight with half their strength only.",

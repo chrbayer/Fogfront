@@ -437,6 +437,12 @@ abstract class AppLocalizations {
   /// **'Exploring'**
   String get orderExplore;
 
+  /// No description provided for @orderRefuels.
+  ///
+  /// In en, this message translates to:
+  /// **'Exploring (refuelling)'**
+  String get orderRefuels;
+
   /// No description provided for @orderGoTo.
   ///
   /// In en, this message translates to:
@@ -1118,7 +1124,7 @@ abstract class AppLocalizations {
   /// No description provided for @evHaltExplored.
   ///
   /// In en, this message translates to:
-  /// **'{unit}: nothing left to explore'**
+  /// **'{unit}: nothing left to explore within reach'**
   String evHaltExplored(String unit);
 
   /// No description provided for @evHaltFuel.
@@ -2462,7 +2468,7 @@ abstract class AppLocalizations {
   /// No description provided for @manualHome.
   ///
   /// In en, this message translates to:
-  /// **'“Go home” sends fighters to your nearest city or to a carrier.'**
+  /// **'“Go home” sends fighters to your nearest city or to a carrier. With “Explore”, aircraft fly home for fuel by themselves and go on afterwards. They report once there is nothing new within reach of where they landed.'**
   String get manualHome;
 
   /// No description provided for @manualFights.

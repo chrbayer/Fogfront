@@ -223,6 +223,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get orderExplore => 'Erkundet';
 
   @override
+  String get orderRefuels => 'Erkundet (tankt)';
+
+  @override
   String get orderGoTo => 'Unterwegs';
 
   @override
@@ -683,7 +686,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String evHaltExplored(String unit) {
-    return '$unit: nichts mehr zu erkunden';
+    return '$unit: in Reichweite ist nichts mehr zu erkunden';
   }
 
   @override
@@ -1500,7 +1503,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get manualHome =>
-      '„Heimkehren“ schickt Jäger zur nächsten eigenen Stadt oder zu einem Träger.';
+      '„Heimkehren“ schickt Jäger zur nächsten eigenen Stadt oder zu einem Träger. „Erkunden“ lässt Flugzeuge von selbst zum Tanken heimfliegen und danach weitersuchen. Sie melden sich, wenn von ihrem Landeplatz aus nichts Neues mehr zu erreichen ist.';
 
   @override
   String get manualFights => 'Kampf';

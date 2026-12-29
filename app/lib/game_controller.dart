@@ -250,7 +250,7 @@ class GameController extends ChangeNotifier {
         final path = routes.routeHome(u);
         return path == null ? null : along(path.last, path);
       case Explore():
-        final path = routes.routeToUnexplored(u);
+        final path = routes.routeToExplore(u);
         return path == null || path.isEmpty
             ? null
             : PlannedRoute(path.last, path);
@@ -1095,6 +1095,7 @@ class GameController extends ChangeNotifier {
     (u) =>
         u.fuel == 1 &&
         u.host == null &&
+        !view.routes.landsAlone(u) &&
         (u.flight != null ||
             !_isOrbital(u) &&
                 !view.isOnGround(u) &&

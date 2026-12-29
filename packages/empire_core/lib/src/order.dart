@@ -54,7 +54,8 @@ class RoadTo extends Order {
   Map<String, dynamic> toJson() => {'order': 'roadTo', 'target': target};
 }
 
-/// Move to the nearest place that borders unexplored territory.
+/// Move to the nearest place that borders unexplored territory. Aircraft fly
+/// home for fuel in between.
 class Explore extends Order {
   const Explore();
   @override

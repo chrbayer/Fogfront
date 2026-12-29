@@ -143,7 +143,7 @@ class _UnitListState extends State<UnitList> {
     final arrival = plan == null ? null : l.arrival(plan);
     final cargo = stats.hosts.isEmpty ? 0 : widget.controller.loadOf(u);
     final details = [
-      if (u.order case final order?) l.orderName(order),
+      ?l.orderOf(u, widget.controller.view.routes),
       ?arrival,
       if (u.order == null && u.host == null)
         l.movesOf(u.movesLeft, view.rules.speed(u.type, u.hp)),

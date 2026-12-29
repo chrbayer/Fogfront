@@ -91,6 +91,15 @@ extension GameTexts on AppLocalizations {
   /// A chance in percent. Nothing is ever quite certain.
   String percent(double chance) => percentOf(percentage(chance));
 
+  /// What [u] does by itself, null without an order.
+  String? orderOf(Unit u, RoutePlanner routes) => switch (u.order) {
+    null => null,
+    Explore()
+        when u.fuel != null && (routes.routeToExplore(u)?.isEmpty ?? false) =>
+      orderRefuels,
+    final order => orderName(order),
+  };
+
   String orderName(Order order) => switch (order) {
     Sentry() => orderSentry,
     DigIn() => orderDugIn,

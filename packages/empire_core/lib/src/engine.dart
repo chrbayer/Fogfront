@@ -1375,12 +1375,45 @@ class _Engine {
     }
   }
 
+  /// Whether a player's turn is ending: whoever stops now loses the rest of
+  /// the moves.
+  bool _ending = false;
+
   void _halt(Unit u, HaltReason reason) {
-    u.order = null;
+    final flees = _ending && _cannotWait(u);
+    u.order = flees ? const GoHome() : null;
+    // What came into sight is reported anyway.
+    if (flees &&
+        (reason == HaltReason.enemySighted ||
+            reason == HaltReason.cityDiscovered)) {
+      return;
+    }
     _tell(u.owner, OrderHalted(u.id, u.pos, reason));
   }
 
+  /// Whether an aircraft can still get home, but not if it stays here for the
+  /// rest of the turn.
+  bool _cannotWait(Unit u) {
+    final fuel = u.fuel;
+    if (fuel == null || u.movesLeft == 0 || _isOrbital(u) || s.isLanded(u)) {
+      return false;
+    }
+    final planner = _plannerFor(u);
+    if (planner.routeHome(u) == null) return false;
+    final later = u.clone()
+      ..fuel = fuel - 1
+      ..movesLeft = rules[u.type].speed;
+    return planner.routeHome(later) == null;
+  }
+
   void _runOrder(Unit u) {
+    final before = u.order;
+    _followOrder(u);
+    // It has just turned back and must not lose any time.
+    if (_ending && before is! GoHome && u.order is GoHome) _followOrder(u);
+  }
+
+  void _followOrder(Unit u) {
     if (u.order is Loading) return _load(u);
     if (u.order is Escort && _escortedBy(u) == null) {
       return _halt(u, HaltReason.escortedLost);
@@ -1400,8 +1433,17 @@ class _Engine {
           if (path == null) return _halt(u, HaltReason.noRoute);
           next = path.first;
         case Explore():
-          final path = _plannerFor(u).routeToUnexplored(u);
-          if (path == null) return _halt(u, HaltReason.nothingToExplore);
+          final planner = _plannerFor(u);
+          final path = planner.routeToExplore(u);
+          if (path == null) {
+            // Aircraft wait at home. In the air, home is out of reach.
+            final lost = u.fuel != null && !_isOrbital(u) && !planner.isHome(u);
+            return _halt(
+              u,
+              lost ? HaltReason.noRoute : HaltReason.nothingToExplore,
+            );
+          }
+          if (path.isEmpty) return; // Gets fuel at the end of the turn.
           next = path.first;
         case Escort():
           final path = _plannerFor(u).routeToShip(u, _escortedBy(u)!);
@@ -1421,7 +1463,10 @@ class _Engine {
           if (path == null) return _halt(u, HaltReason.noRoute);
           next = path.first;
       }
-      if (_strandsAircraft(u, next)) return _halt(u, HaltReason.lowFuel);
+      // Explorers have planned their way back.
+      if ((u.order is! Explore || _isOrbital(u)) && _strandsAircraft(u, next)) {
+        return _halt(u, HaltReason.lowFuel);
+      }
 
       // An enemy the player did not know about, such as a submarine.
       final hidden = _met(u, next).where((o) => o.owner != u.owner);
@@ -1608,6 +1653,12 @@ class _Engine {
   /// Units of [player] that see [pos] themselves wait for new orders.
   void _haltNear(int player, int pos, HaltReason reason) {
     for (final u in s.unitsOf(player).toList()) {
+      // Aircraft cannot take a city, so they go on exploring.
+      if (reason == HaltReason.cityDiscovered &&
+          u.order is Explore &&
+          rules[u.type].domain == Domain.air) {
+        continue;
+      }
       if (u.order != null &&
           !u.isDugIn &&
           u.host == null &&
@@ -1637,7 +1688,9 @@ class _Engine {
     for (final c in s.cities.values) {
       if (c.owner == player) c.former = null;
     }
+    _ending = true;
     _runOrders(player);
+    _ending = false;
     for (final u in s.unitsOf(player).toList()) {
       if (u.fuel != null) _landOrBurnFuel(u);
     }
@@ -1649,8 +1702,9 @@ class _Engine {
   /// something to happen from waiting forever.
   static const _maxSkipped = 20;
 
-  /// Whether nobody needs to ask [player] for anything this turn.
-  bool _canSkip(int player) {
+  /// Whether nobody needs to ask [player] for anything this turn. If [moved],
+  /// the orders have been carried out already.
+  bool _canSkip(int player, {bool moved = false}) {
     final me = s.players[player];
     if (me.news || me.skipped >= _maxSkipped) return false;
     if (s.cities.values.any((c) => c.owner == player && c.isIdle)) {
@@ -1664,7 +1718,8 @@ class _Engine {
           (u) =>
               u.host != null ||
               rules[u.type].isBuilding ||
-              (u.order != null && !_falling(u)),
+              (u.order != null &&
+                  (!_falling(u) || !moved && _plannerFor(u).landsAlone(u))),
         );
   }
 
@@ -1679,7 +1734,7 @@ class _Engine {
     final me = s.players[player];
     if (_canSkip(player)) {
       _runOrders(player);
-      if (_canSkip(player)) {
+      if (_canSkip(player, moved: true)) {
         me.skipped++;
         _finishTurn(player);
         return s.winner == null && s.currentPlayer == player;

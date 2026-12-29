@@ -282,7 +282,7 @@ void main() {
         jsonEncode(s.toJson(withHistory: false))
             .replaceAll(RegExp(r',"losses":\d+'), ''),
       ),
-      3401606267,
+      955225573,
     );
   });
 

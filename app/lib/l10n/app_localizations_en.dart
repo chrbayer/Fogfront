@@ -222,6 +222,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get orderExplore => 'Exploring';
 
   @override
+  String get orderRefuels => 'Exploring (refuelling)';
+
+  @override
   String get orderGoTo => 'On the way';
 
   @override
@@ -682,7 +685,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String evHaltExplored(String unit) {
-    return '$unit: nothing left to explore';
+    return '$unit: nothing left to explore within reach';
   }
 
   @override
@@ -1496,7 +1499,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get manualHome =>
-      '“Go home” sends fighters to your nearest city or to a carrier.';
+      '“Go home” sends fighters to your nearest city or to a carrier. With “Explore”, aircraft fly home for fuel by themselves and go on afterwards. They report once there is nothing new within reach of where they landed.';
 
   @override
   String get manualFights => 'Combat';
