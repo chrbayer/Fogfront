@@ -627,6 +627,67 @@ void main() {
     });
   });
 
+  group('troops and targets above or on the water', () {
+    // Row 0: land, row 1: sea next to it, row 2: open sea, row 3: far land.
+    TestGame game() => TestGame('0####\n.....\n.....\n####1');
+
+    test('nobody attacks from on board what is out at sea', () {
+      for (final type in [
+        UnitType.fighter,
+        UnitType.transport,
+        UnitType.destroyer,
+      ]) {
+        final g = game();
+        final ship = g.add(0, UnitType.transport, 2, 1);
+        final army = g.add(0, UnitType.army, 2, 1, host: ship);
+        final enemy = g.add(1, type, 2, 2);
+        expect(
+          viewFor(g.state, 0).attackChance(g.unit(army), g.at(2, 2)),
+          isNull,
+        );
+        g.reject(MoveUnit(army, g.at(2, 2)), Violation.cannotAttack);
+        expect(g.unit(army).host, ship);
+        expect(g.exists(enemy), isTrue);
+      }
+    });
+
+    test('from on board, troops still attack the shore', () {
+      for (final type in [UnitType.army, UnitType.fighter]) {
+        final g = game();
+        final ship = g.add(0, UnitType.transport, 2, 2);
+        final army = g.add(0, UnitType.army, 2, 2, host: ship);
+        g.add(1, type, 2, 3);
+        expect(
+          viewFor(g.state, 0).attackChance(g.unit(army), g.at(2, 3)),
+          isNotNull,
+        );
+        g.run(MoveUnit(army, g.at(2, 3)));
+        expect(g.events<Combat>(0), hasLength(1));
+      }
+    });
+
+    test('from the shore, armies attack ships but no aircraft at sea', () {
+      final g = game();
+      final army = g.add(0, UnitType.army, 2, 0);
+      final fighter = g.add(1, UnitType.fighter, 2, 1);
+      g.reject(MoveUnit(army, g.at(2, 1)), Violation.cannotAttack);
+      g.unit(fighter).pos = g.at(4, 2);
+      g.add(1, UnitType.destroyer, 2, 1);
+      g.run(MoveUnit(army, g.at(2, 1)));
+      expect(g.events<Combat>(0), hasLength(1));
+    });
+
+    test('aircraft and ships attack out there as before', () {
+      for (final type in [UnitType.fighter, UnitType.destroyer]) {
+        final g = game();
+        final own = g.add(0, type, 2, 1);
+        g.add(1, UnitType.fighter, 2, 2);
+        g.run(MoveUnit(own, g.at(2, 2)));
+        expect(g.events<Combat>(0), hasLength(1));
+      }
+    });
+  });
+
   group('hidden information', () {
     test('a view contains no unexplored fields or unseen enemies', () {
       final g = TestGame(coast);

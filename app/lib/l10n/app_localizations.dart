@@ -2330,7 +2330,7 @@ abstract class AppLocalizations {
   /// No description provided for @guideArmy.
   ///
   /// In en, this message translates to:
-  /// **'The only unit that captures cities, and always used up by it. Cannot attack submarines. Defends only half as well when shelled by ships.'**
+  /// **'The only unit that captures cities, and always used up by it. Cannot attack submarines. Defends only half as well when shelled by ships. It never reaches aircraft above water, and from on board only targets on land.'**
   String get guideArmy;
 
   /// No description provided for @guideFighter.
@@ -2726,7 +2726,7 @@ abstract class AppLocalizations {
   /// No description provided for @guideArmyAdvanced.
   ///
   /// In en, this message translates to:
-  /// **'Cheap and useful everywhere, only peaks are too steep. Captures cities and is always used up doing so. On plains and in deserts it can become an air base.'**
+  /// **'Cheap and useful everywhere, only peaks are too steep. Captures cities and is always used up doing so. On plains and in deserts it can become an air base. It never reaches aircraft above water, and from on board only targets on land.'**
   String get guideArmyAdvanced;
 
   /// No description provided for @guideFighterAdvanced.

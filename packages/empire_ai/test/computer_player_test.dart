@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:empire_ai/empire_ai.dart';
 import 'package:empire_core/empire_core.dart';
+import 'package:empire_core/src/engine.dart' show updateKnowledge;
 import 'package:test/test.dart';
 
 GameState small(int seed, {int players = 2, int land = 45}) => newGame(
@@ -87,6 +88,50 @@ void main() {
     expect(refused * 100, lessThan(applied));
     // Rarely, enemies turn up and block the way back.
     expect(crashed, lessThanOrEqualTo(1));
+  });
+
+  test('troops on board leave aircraft above the water alone', () {
+    for (final level in ComputerLevel.values) {
+      final s = small(3, land: 25);
+      final near = [
+        for (var pos = 0; pos < s.grid.size; pos++)
+          if (s.grid.within(pos, 2).every((n) => s.terrain[n] == Terrain.sea))
+            pos,
+      ];
+      final at = near.first;
+      Unit put(int id, int owner, UnitType type, int pos, {int? host}) =>
+          s.units[id] = Unit(
+            id: id,
+            owner: owner,
+            type: type,
+            pos: pos,
+            hp: s.rules[type].hp,
+            movesLeft: s.rules[type].speed,
+            fuel: s.rules[type].fuel,
+            host: host,
+          );
+      final army = put(1004, 0, UnitType.army, at, host: 1000);
+      put(1000, 0, UnitType.transport, at);
+      put(1001, 1, UnitType.fighter, s.grid.neighbors(at).first);
+      updateKnowledge(s);
+      expect(viewFor(s, 0).contacts, isNotEmpty);
+      var fought = false, refused = 0;
+      final turn = ComputerTurn(
+        s,
+        level,
+        onApplied: (step) => fought |= step
+            .eventsFor(0)
+            .whereType<Combat>()
+            .any((e) => e.attacker == army.type),
+      );
+      while (!turn.isOver) {
+        final before = turn.state;
+        turn.step();
+        if (identical(before, turn.state)) refused++;
+      }
+      expect(fought, isFalse);
+      expect(refused, 0, reason: level.name);
+    }
   });
 
   test('normal beats easy most of the time', () {

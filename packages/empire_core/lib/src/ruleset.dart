@@ -545,6 +545,19 @@ class RuleSet {
         Domain.orbit => this[defender].domain == Domain.orbit,
       };
 
+  /// Whether [attacker] on [from] gets at [defender] next to it on [to].
+  /// Troops on the shore attack ships, but no aircraft above the water, and
+  /// those on board nothing out there at all.
+  bool canReach(
+    UnitType attacker,
+    UnitType defender, {
+    required Terrain from,
+    required Terrain to,
+  }) =>
+      this[attacker].domain != Domain.land ||
+      to != Terrain.sea ||
+      from != Terrain.sea && this[defender].domain != Domain.air;
+
   /// Whether [shooter] can hit [target] from a distance.
   bool canFireAt(UnitType shooter, UnitType target) =>
       canAimAt(shooter, this[target].domain) && !this[target].stealth;

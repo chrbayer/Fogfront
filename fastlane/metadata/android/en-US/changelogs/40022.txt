@@ -1,0 +1,2 @@
+* Fixed: armies could attack aircraft and ships at sea from on board a transport
+* Troops on board now only attack targets on land, and aircraft above water are always out of reach for armies

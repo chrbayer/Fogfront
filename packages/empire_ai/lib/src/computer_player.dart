@@ -623,13 +623,15 @@ class ComputerPlayer {
     for (final n in _w.near[u.pos]) {
       if (_w.isForeignCity(n)) return MoveUnit(u.id, n);
       if (!_v.contacts.contains(n)) continue;
+      final chance = _v.attackChance(u, n);
+      if (chance == null) continue;
       final type = _v.sightings[n]!.type;
       if (_isFerry(type)) {
         // Unlikely to succeed, but up to six armies may be on board.
         enemy = n;
       } else if (type == UnitType.army ||
           type == UnitType.fighter ||
-          (_v.attackChance(u, n) ?? 0) > 0.45) {
+          chance > 0.45) {
         enemy ??= n;
       }
     }

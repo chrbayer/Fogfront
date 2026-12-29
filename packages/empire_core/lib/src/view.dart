@@ -151,6 +151,14 @@ class PlayerView {
       );
     }
     if (enemy == null || !rules.canAttack(unit.type, enemy.type)) return null;
+    if (!rules.canReach(
+      unit.type,
+      enemy.type,
+      from: terrain[unit.pos] ?? Terrain.land,
+      to: terrain[pos] ?? Terrain.land,
+    )) {
+      return null;
+    }
     return winChance(
       rules,
       unit.type,

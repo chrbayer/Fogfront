@@ -1109,6 +1109,14 @@ class _Engine {
             : Violation.impassable,
       );
     }
+    if (!rules.canReach(
+      att.type,
+      def.type,
+      from: s.terrain[att.pos],
+      to: s.terrain[def.pos],
+    )) {
+      _reject(Violation.cannotAttack);
+    }
     final attSpeed = s.speedOf(att), defSpeed = s.speedOf(def);
     att.movesLeft--;
     final chance = rules.hitChanceFor(

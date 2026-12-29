@@ -1419,7 +1419,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get guideArmy =>
-      'Erobert als einzige Einheit Städte und wird dabei immer verbraucht. Kann U-Boote nicht angreifen. Gegen Beschuss von Schiffen verteidigt sie sich nur halb so gut.';
+      'Erobert als einzige Einheit Städte und wird dabei immer verbraucht. Kann U-Boote nicht angreifen. Gegen Beschuss von Schiffen verteidigt sie sich nur halb so gut. Flugzeuge über dem Wasser erreicht sie nie, von Bord aus nur Ziele an Land.';
 
   @override
   String get guideFighter =>
@@ -1665,7 +1665,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get guideArmyAdvanced =>
-      'Billig und überall zu gebrauchen, nur Gipfel sind ihr zu steil. Erobert Städte und wird dabei immer verbraucht. Auf Ebene und Wüste kann sie zum Fliegerhorst werden.';
+      'Billig und überall zu gebrauchen, nur Gipfel sind ihr zu steil. Erobert Städte und wird dabei immer verbraucht. Auf Ebene und Wüste kann sie zum Fliegerhorst werden. Flugzeuge über dem Wasser erreicht sie nie, von Bord aus nur Ziele an Land.';
 
   @override
   String get guideFighterAdvanced =>

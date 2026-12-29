@@ -1415,7 +1415,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get guideArmy =>
-      'The only unit that captures cities, and always used up by it. Cannot attack submarines. Defends only half as well when shelled by ships.';
+      'The only unit that captures cities, and always used up by it. Cannot attack submarines. Defends only half as well when shelled by ships. It never reaches aircraft above water, and from on board only targets on land.';
 
   @override
   String get guideFighter =>
@@ -1661,7 +1661,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get guideArmyAdvanced =>
-      'Cheap and useful everywhere, only peaks are too steep. Captures cities and is always used up doing so. On plains and in deserts it can become an air base.';
+      'Cheap and useful everywhere, only peaks are too steep. Captures cities and is always used up doing so. On plains and in deserts it can become an air base. It never reaches aircraft above water, and from on board only targets on land.';
 
   @override
   String get guideFighterAdvanced =>
