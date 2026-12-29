@@ -330,7 +330,7 @@ void main() {
     ManualScreen.open(context, view: viewFor(game, 0), unit: UnitType.cruiser);
     await tester.pumpAndSettle();
     // Unfolded right there, without looking for it.
-    expect(find.text('35 Züge').hitTestable(), findsOneWidget);
+    expect(find.text('36 Züge').hitTestable(), findsOneWidget);
     expect(tester.takeException(), isNull);
     Table table() => tester.widget<Table>(find.byType(Table));
     String cell(int row, int column) =>

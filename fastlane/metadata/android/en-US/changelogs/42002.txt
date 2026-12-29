@@ -1,0 +1,1 @@
+* New, following the manuals: cruisers take 36 turns everywhere, submarines do not notice aircraft, and armies defend themselves fully against patrol boats and sea bees

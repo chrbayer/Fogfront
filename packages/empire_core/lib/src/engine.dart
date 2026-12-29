@@ -1571,7 +1571,7 @@ class _Engine {
               u.host == null &&
               u.flight == null &&
               !rules[u.type].deep &&
-              vision[u.pos] >= (rules[u.type].stealth ? 3 : 1))
+              vision[u.pos] & _neededFor(u.type) != 0)
             u.pos: u,
       };
       // Whoever is in sight is no longer where they were seen before. Games
@@ -1617,13 +1617,20 @@ class _Engine {
         }
         if (near[pos] == 0) continue;
         _tell(p, EnemySighted(enemy.owner, enemy.type, pos));
-        _haltNear(p, pos, HaltReason.enemySighted);
+        _haltNear(p, pos, HaltReason.enemySighted, by: enemy.type);
       }
       if (rules.has(UnitType.scoutSatellite)) _watchSky(p);
       _scout(p);
       if (rules.builds) _survey(p, vision);
     }
   }
+
+  /// The bit of [GameState.visionOf] it takes to notice a unit of [type].
+  int _neededFor(UnitType type) => rules[type].stealth
+      ? GameState.seesStealth
+      : rules[type].domain == Domain.air
+      ? GameState.seesAir
+      : GameState.seesField;
 
   /// Notes the satellites and missiles in sight.
   void _watchSky(int player) {
@@ -1664,8 +1671,10 @@ class _Engine {
   }
 
   /// Units of [player] that see [pos] themselves wait for new orders.
-  void _haltNear(int player, int pos, HaltReason reason) {
+  void _haltNear(int player, int pos, HaltReason reason, {UnitType? by}) {
+    final air = by != null && rules[by].domain == Domain.air;
     for (final u in s.unitsOf(player).toList()) {
+      if (air && !rules[u.type].seesAircraft) continue;
       // Aircraft cannot take a city, so they go on exploring.
       if (reason == HaltReason.cityDiscovered &&
           u.order is Explore &&

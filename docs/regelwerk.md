@@ -49,7 +49,7 @@ Partien von vor 0.33.0 behalten *Luftlandung*, *Tiefsee* und *Bauen*. Mit allen 
 - **Fernkampf:** Beschossen wird ein Feld, nicht eine Einheit, also auch jemand, den man nicht sieht. Niemand schießt zurück. Die Salve geht weiter, solange jeder Schuss trifft. Wer feuert, darf in diesem Zug weder gezogen sein noch gefeuert haben und muss im Freien stehen. [H] Danach ist der Zug der Einheit vorbei. Wer ein leeres Feld beschießt oder jemanden verfehlt, den er nicht sieht, erfährt keinen Unterschied. U-Boote sind sicher. Schiffe beschießen Landeinheiten auch aus der Ferne mit dem Vorteil aus dem Nahkampf. [A]
 - **Leichte Artillerie:** Bauzeit 12, Bewegung 1, Trefferpunkte 1, Platzbedarf 2, Reichweite 2, Schaden 1. **Schwere Artillerie:** Bauzeit 24, Bewegung 0, Platzbedarf 2, Reichweite 3, Schaden 2. Beide treffen Land und Schiffe und greifen nicht im Nahkampf an. [H] Die leichte verteidigt sich mit halber Stärke. [E] Die schwere lässt sich einmal pro Zug aus einer Stadt, von einem Schiff oder Lastwagen auf ein Nachbarfeld ziehen und zurück. [A]
 - **Flugabwehr:** Bauzeit 18, Bewegung 1, Platzbedarf 2, Reichweite 2, Schaden 1, nur gegen Flugzeuge, auch im Zug des Gegners. [H] Verteidigt sich mit halber Stärke. [E] Dann eine Salve je Gegner und Runde, auf das erste Flugzeug, das sie in Reichweite sieht. Sie sieht 2 Felder weit und schießt nicht aus einer Stadt heraus. [A] Im Zug des Gegners feuert sie nur, wenn sie im eigenen Zug weder gezogen ist noch gefeuert hat. [E, seit 0.35.0]
-- **Kreuzer und Schlachtschiffe** feuern 2 Felder weit mit Schaden 1. Ein Kreuzer braucht hier 36 Züge. [H] Sie beschießen auch Städte und werfen dort die Produktion zurück, senken aber die Effizienz nicht. [H] In 0.30.0 fehlten Schiffe als Ziel der leichten Artillerie und Städte als Ziel der Schiffe.
+- **Kreuzer und Schlachtschiffe** feuern 2 Felder weit mit Schaden 1. [H] Sie beschießen auch Städte und werfen dort die Produktion zurück, senken aber die Effizienz nicht. [H] In 0.30.0 fehlten Schiffe als Ziel der leichten Artillerie und Städte als Ziel der Schiffe.
 - **Städte:** Artillerie trifft wie ein Bomber: Eine Einheit darin wird zerstört, sonst Produktion zurückgeworfen und Effizienz gesenkt. [H] Je Zug ein Schuss mit 50 %, und neutrale Städte sind tabu. [A]
 - **Deckung:** In Wald, Gebirge und auf Gipfeln trifft Artillerie zu 33 statt 50 %. [H]
 - **Eingraben:** nur Armeen, nur im Freien. Wer eingegraben ist, zieht nicht und greift nicht an. [H] Gegen sie trifft man zu 33 %, mit Deckung zu 25 %. Ein- und Ausgraben kostet jeweils einen ganzen Zug. [E, bis 0.34.0 den Rest des Zuges] Alle sehen den Graben. [A]
@@ -150,7 +150,7 @@ Weggelassen, damit nie zwei Einheiten auf einem Feld stehen: Im Original passen 
 - Den Typ gesichteter Einheiten sieht man sofort, die Besatzung fremder Städte nie. [A]
 - Wer eine Stadt verliert, erfährt es immer. [A]
 - Ein Jäger direkt neben einer feindlichen Stadt sieht, was sie baut. [Am] Das Wissen bleibt als Stand jenes Zuges erhalten, bis die Stadt den Besitzer wechselt. An Bord eines Trägers klärt er nicht auf. [A]
-- U-Boote werden nur von Städten, Zerstörern, Kreuzern und U-Booten gesehen. [H]
+- U-Boote werden nur von Städten, Zerstörern, Kreuzern und U-Booten gesehen. [H] Getaucht bemerken sie selbst keine Flugzeuge. [O/E, seit 0.42.0]
 - Beim Anlegen wählbar, für alle Spieler gleich [A]: **Nebel** (Vorgabe, wie oben), **Karte bekannt** (Land und alle Städte mit Startbesitzer sind von Anfang an bekannt, Einheiten und spätere Eroberungen sieht man nur in Sichtweite) oder **Alles** (auch Einheiten und Stadtbesitzer sind immer zu sehen, nur U-Boote und das Innere fremder Städte bleiben verborgen). Meldungen und das Anhalten von Befehlen gibt es weiter nur für das, was in der Nähe geschieht.
 
 ## Einheiten [H]
@@ -162,13 +162,13 @@ Weggelassen, damit nie zwei Einheiten auf einem Feld stehen: Im Original passen 
 | Zerstörer | 24 | 3 | 3 | 1 | sieht U-Boote |
 | U-Boot | 24 | 2 | 2 | 3 | getarnt |
 | Transporter | 30 | 2 | 3 | 1 | trägt 6 Armeen, beschädigt weniger |
-| Kreuzer | 35 | 2 | 8 | 2 | greift Landeinheiten an der Küste an, sieht U-Boote |
+| Kreuzer | 36 | 2 | 8 | 2 | greift Landeinheiten an der Küste an, sieht U-Boote |
 | Träger | 48 | 2 | 8 | 1 | trägt 8 Jäger, beschädigt weniger |
 | Schlachtschiff | 60 | 2 | 12 | 3 | greift Landeinheiten an der Küste an |
 
 Bauzeiten gelten in Zügen.
 
-- Kampfstärke: Transporter kämpfen immer mit halber Kampfeffizienz, Träger im Angriff, U-Boote in der Verteidigung und Armeen, die von Schiffen beschossen werden. [O]
+- Kampfstärke: Transporter kämpfen immer mit halber Kampfeffizienz, Träger im Angriff, U-Boote in der Verteidigung und Armeen, die von Kreuzern oder Schlachtschiffen beschossen werden. [O] Gegen Patrouillenboote und Seepioniere wehren sie sich voll. [O/E, seit 0.42.0]
 - Schiffe, die mindestens die Hälfte ihrer Trefferpunkte verloren haben, fahren nur 1 Feld pro Zug. [O] Das gilt sofort, auch für den Rest des Zuges. [A]
 - Armeen können U-Boote nicht angreifen, andere Schiffe vom Nachbarfeld an Land aus schon. [O] Flugzeuge über dem Wasser greifen sie nie an, auch nicht vom Ufer aus. [Bewusst enger als das Handbuch, seit 0.40.2]
 
@@ -183,6 +183,7 @@ Bauzeiten gelten in Zügen.
 
 - Jede eigene Stadt baut genau einen Einheitentyp. [H]
 - Schiffe können nur Küstenstädte bauen. [O/H]
+- Kreuzer brauchen 36 Züge [H, bis 0.41.1 35 wie im Original].
 - Folgebauten desselben Typs dauern rund ein Sechstel kürzer. [H] Also 5, 10, 20, 20, 25, 30, 40 und 50 Züge in der Reihenfolge der Tabelle. [O]
 - Ein Wechsel des Typs verwirft den Fortschritt. Wer noch im selben Zug zurückwechselt, behält Fortschritt und Folgebau. [A]
 - Neue und eroberte Städte bauen nichts, bis der Besitzer etwas wählt. [A]

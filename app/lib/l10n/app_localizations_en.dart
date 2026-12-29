@@ -1415,7 +1415,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get guideArmy =>
-      'The only unit that captures cities, and always used up by it. Cannot attack submarines. Defends only half as well when shelled by ships. It never reaches aircraft above water, and from on board only targets on land.';
+      'The only unit that captures cities, and always used up by it. Cannot attack submarines. Defends only half as well when shelled by cruisers and battleships. It never reaches aircraft above water, and from on board only targets on land.';
 
   @override
   String get guideFighter =>
@@ -1427,7 +1427,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get guideSubmarine =>
-      'Only seen by cities, destroyers, cruisers and other submarines. Hits hard but defends only half as well. Cannot attack armies on land.';
+      'Only seen by cities, destroyers, cruisers and other submarines. Does not notice aircraft itself. Hits hard but defends only half as well. Cannot attack armies on land.';
 
   @override
   String get guideTransport =>
@@ -1513,7 +1513,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get manualSubmarines =>
-      'Only cities, destroyers, cruisers and other submarines see submarines. They hit hard but defend themselves badly.\n\nCarriers hold up to 8 fighters. When attacking, they fight with half their strength only.';
+      'Only cities, destroyers, cruisers and other submarines see submarines. They do not notice aircraft themselves. They hit hard but defend themselves badly.\n\nCarriers hold up to 8 fighters. When attacking, they fight with half their strength only.';
 
   @override
   String get manualSightText =>
@@ -2021,7 +2021,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get guideDeepSub =>
-      'The best place to hide: nobody sees it, and neither aircraft nor artillery can reach it. Only a ship that sails onto its very field runs into it. Exists in deep water only, attacks with half its strength and defends itself fully.';
+      'The best place to hide: nobody sees it, and neither aircraft nor artillery can reach it. Only a ship that sails onto its very field runs into it. Exists in deep water only, attacks with half its strength and defends itself fully. Does not notice aircraft.';
 
   @override
   String get guideBaseTroops =>

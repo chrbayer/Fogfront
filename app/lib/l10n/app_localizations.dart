@@ -2330,7 +2330,7 @@ abstract class AppLocalizations {
   /// No description provided for @guideArmy.
   ///
   /// In en, this message translates to:
-  /// **'The only unit that captures cities, and always used up by it. Cannot attack submarines. Defends only half as well when shelled by ships. It never reaches aircraft above water, and from on board only targets on land.'**
+  /// **'The only unit that captures cities, and always used up by it. Cannot attack submarines. Defends only half as well when shelled by cruisers and battleships. It never reaches aircraft above water, and from on board only targets on land.'**
   String get guideArmy;
 
   /// No description provided for @guideFighter.
@@ -2348,7 +2348,7 @@ abstract class AppLocalizations {
   /// No description provided for @guideSubmarine.
   ///
   /// In en, this message translates to:
-  /// **'Only seen by cities, destroyers, cruisers and other submarines. Hits hard but defends only half as well. Cannot attack armies on land.'**
+  /// **'Only seen by cities, destroyers, cruisers and other submarines. Does not notice aircraft itself. Hits hard but defends only half as well. Cannot attack armies on land.'**
   String get guideSubmarine;
 
   /// No description provided for @guideTransport.
@@ -2492,7 +2492,7 @@ abstract class AppLocalizations {
   /// No description provided for @manualSubmarines.
   ///
   /// In en, this message translates to:
-  /// **'Only cities, destroyers, cruisers and other submarines see submarines. They hit hard but defend themselves badly.\n\nCarriers hold up to 8 fighters. When attacking, they fight with half their strength only.'**
+  /// **'Only cities, destroyers, cruisers and other submarines see submarines. They do not notice aircraft themselves. They hit hard but defend themselves badly.\n\nCarriers hold up to 8 fighters. When attacking, they fight with half their strength only.'**
   String get manualSubmarines;
 
   /// No description provided for @manualSightText.
@@ -3296,7 +3296,7 @@ abstract class AppLocalizations {
   /// No description provided for @guideDeepSub.
   ///
   /// In en, this message translates to:
-  /// **'The best place to hide: nobody sees it, and neither aircraft nor artillery can reach it. Only a ship that sails onto its very field runs into it. Exists in deep water only, attacks with half its strength and defends itself fully.'**
+  /// **'The best place to hide: nobody sees it, and neither aircraft nor artillery can reach it. Only a ship that sails onto its very field runs into it. Exists in deep water only, attacks with half its strength and defends itself fully. Does not notice aircraft.'**
   String get guideDeepSub;
 
   /// No description provided for @guideBaseTroops.

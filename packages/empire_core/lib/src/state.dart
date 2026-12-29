@@ -908,7 +908,13 @@ class GameState {
   /// Whether [player] notices a unit of [type] at [pos].
   bool notices(int player, UnitType type, int pos, {bool near = false}) =>
       !rules[type].deep &&
-      sees(player, pos, stealth: rules[type].stealth, near: near);
+      sees(
+        player,
+        pos,
+        stealth: rules[type].stealth,
+        air: rules[type].domain == Domain.air,
+        near: near,
+      );
 
   /// Whether an aircraft stands on open ground, where it needs no fuel.
   bool isLanded(Unit u) =>
@@ -983,9 +989,16 @@ class GameState {
       ? seesOrbit(player, pos, near: near)
       : notices(player, u.type, pos, near: near);
 
-  /// Whether [player] currently sees [pos], or a stealthy unit there. With
+  /// Whether [player] currently sees [pos], or a stealthy unit or an aircraft
+  /// there. With
   /// [near], own units or cities have to be there, whatever [sight] says.
-  bool sees(int player, int pos, {bool stealth = false, bool near = false}) {
+  bool sees(
+    int player,
+    int pos, {
+    bool stealth = false,
+    bool air = false,
+    bool near = false,
+  }) {
     if (sight == Sight.all && !stealth && !near) return true;
     for (final c in cities.values) {
       if (c.owner == player &&
@@ -997,16 +1010,23 @@ class GameState {
       if (u.owner != player) continue;
       final stats = statsOf(u);
       if (stealth && !stats.detectsStealth) continue;
+      if (air && !stats.seesAircraft) continue;
       if (grid.distance(u.pos, pos) <= sightOf(u)) return true;
     }
     return false;
   }
 
-  /// What [player] currently sees: for every field 0 for nothing, 1 for
-  /// visible, 3 if stealthy units would be noticed as well.
+  /// Bits of [visionOf].
+  static const seesField = 1, seesStealth = 2, seesAir = 4;
+
+  /// What [player] currently sees: for every field 0 for nothing, or
+  /// [seesField], with [seesStealth] and [seesAir] if stealthy units and
+  /// aircraft would be noticed as well.
   Uint8List visionOf(int player, {bool near = false}) {
     final vision = Uint8List(grid.size);
-    if (sight == Sight.all && !near) vision.fillRange(0, grid.size, 1);
+    if (sight == Sight.all && !near) {
+      vision.fillRange(0, grid.size, seesField | seesAir);
+    }
     void look(int pos, int radius, int level) {
       final px = grid.x(pos), py = grid.y(pos);
       for (var y = py - radius; y <= py + radius; y++) {
@@ -1019,14 +1039,20 @@ class GameState {
 
     for (final c in cities.values) {
       if (c.owner != player) continue;
-      look(c.pos, rules.citySight, 1);
+      look(c.pos, rules.citySight, seesField | seesAir);
       // Submarines are only noticed right next to it.
-      look(c.pos, 1, 3);
+      look(c.pos, 1, seesField | seesStealth);
     }
     for (final u in units.values) {
       if (u.owner != player) continue;
       final stats = statsOf(u);
-      look(u.pos, sightOf(u), stats.detectsStealth ? 3 : 1);
+      look(
+        u.pos,
+        sightOf(u),
+        seesField |
+            (stats.detectsStealth ? seesStealth : 0) |
+            (stats.seesAircraft ? seesAir : 0),
+      );
     }
     return vision;
   }

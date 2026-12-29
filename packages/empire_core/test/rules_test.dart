@@ -714,6 +714,47 @@ void main() {
     });
   });
 
+  group('submarines and aircraft', () {
+    test('submarines do not notice aircraft next to them', () {
+      final g = TestGame('0......1');
+      final sub = g.add(0, UnitType.submarine, 4, 0);
+      final fighter = g.add(1, UnitType.fighter, 6, 0);
+      g.run(SetOrder(sub, const Sentry()));
+      g.run(const EndTurn());
+      g.run(MoveUnit(fighter, 5));
+      expect(viewFor(g.state, 0).contacts, isEmpty);
+      expect(viewFor(g.state, 0).visible, contains(5));
+      expect(g.events<EnemySighted>(0), isEmpty);
+      expect(g.unit(sub).order, isA<Sentry>());
+    });
+
+    test('others do, and ships are seen by submarines as well', () {
+      for (final (mine, theirs) in [
+        (UnitType.destroyer, UnitType.fighter),
+        (UnitType.submarine, UnitType.destroyer),
+      ]) {
+        final g = TestGame('0......1');
+        g.add(0, mine, 4, 0);
+        final enemy = g.add(1, theirs, 6, 0);
+        g.run(const EndTurn());
+        g.run(MoveUnit(enemy, 5));
+        expect(viewFor(g.state, 0).contacts, {5});
+      }
+    });
+  });
+
+  test('only cruisers and battleships catch troops at a disadvantage', () {
+    final r = RuleSet.fullExpert;
+    for (final (type, chance) in [
+      (UnitType.cruiser, 67),
+      (UnitType.battleship, 67),
+      (UnitType.patrolBoat, 50),
+      (UnitType.seaBee, 50),
+    ]) {
+      expect(r.hitChanceFor(type, UnitType.army), chance, reason: type.name);
+    }
+  });
+
   group('hidden information', () {
     test('a view contains no unexplored fields or unseen enemies', () {
       final g = TestGame(coast);

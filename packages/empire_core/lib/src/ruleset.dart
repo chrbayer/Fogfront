@@ -94,6 +94,8 @@ class UnitStats {
     this.stealth = false,
     this.detectsStealth = false,
     this.attacksLand = false,
+    this.heavyGuns = false,
+    this.seesAircraft = true,
     this.capturesCities = false,
     this.bombsCities = false,
     this.wrecksCities = false,
@@ -224,6 +226,12 @@ class UnitStats {
 
   /// Whether a ship may attack land units.
   final bool attacksLand;
+
+  /// Whether troops defend themselves worse against it, see [shelledDefense].
+  final bool heavyGuns;
+
+  /// Submarines under water do not notice what flies above them.
+  final bool seesAircraft;
   final bool capturesCities;
   final bool bombsCities;
 
@@ -728,8 +736,9 @@ class RuleSet {
   int _defense(UnitType attacker, UnitType defender, Ground ground) {
     final stats = this[defender];
     if (stats.shallow && ground == Ground.deep) return stats.defense ~/ 2;
-    final shelled = this[attacker].domain == Domain.sea;
-    return shelled ? stats.shelledDefense ?? stats.defense : stats.defense;
+    return this[attacker].heavyGuns
+        ? stats.shelledDefense ?? stats.defense
+        : stats.defense;
   }
 
   // Only the efficiency of the attacker counts against a city.
@@ -876,6 +885,7 @@ class RuleSet {
     damage: 3,
     defense: 50,
     stealth: true,
+    seesAircraft: false,
     detectsStealth: true,
   );
   static const _transport = UnitStats(
@@ -891,12 +901,13 @@ class RuleSet {
   );
   static const _cruiser = UnitStats(
     domain: Domain.sea,
-    buildTime: 35,
+    buildTime: 36,
     speed: 2,
     hp: 8,
     damage: 2,
     detectsStealth: true,
     attacksLand: true,
+    heavyGuns: true,
   );
   static const _carrier = UnitStats(
     domain: Domain.sea,
@@ -915,6 +926,7 @@ class RuleSet {
     hp: 12,
     damage: 3,
     attacksLand: true,
+    heavyGuns: true,
   );
 
   /// Few units, nothing to explore: for getting to know the game.
@@ -1299,6 +1311,7 @@ class RuleSet {
         damage: 3,
         attack: 50,
         stealth: true,
+        seesAircraft: false,
         detectsStealth: true,
         deep: true,
       ),
@@ -1321,6 +1334,7 @@ class RuleSet {
         damage: 2,
         detectsStealth: true,
         attacksLand: true,
+        heavyGuns: true,
         fireRange: 2,
         fireDamage: 1,
         firesAt: _guns,
@@ -1343,6 +1357,7 @@ class RuleSet {
         hp: 12,
         damage: 3,
         attacksLand: true,
+        heavyGuns: true,
         fireRange: 2,
         fireDamage: 1,
         firesAt: _guns,

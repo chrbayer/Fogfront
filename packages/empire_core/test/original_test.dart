@@ -31,7 +31,7 @@ void main() {
       UnitType.destroyer: (24, 20),
       UnitType.submarine: (24, 20),
       UnitType.transport: (30, 25),
-      UnitType.cruiser: (35, 30),
+      UnitType.cruiser: (36, 30),
       UnitType.carrier: (48, 40),
       UnitType.battleship: (60, 50),
     };

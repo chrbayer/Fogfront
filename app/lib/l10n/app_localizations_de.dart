@@ -1419,7 +1419,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get guideArmy =>
-      'Erobert als einzige Einheit Städte und wird dabei immer verbraucht. Kann U-Boote nicht angreifen. Gegen Beschuss von Schiffen verteidigt sie sich nur halb so gut. Flugzeuge über dem Wasser erreicht sie nie, von Bord aus nur Ziele an Land.';
+      'Erobert als einzige Einheit Städte und wird dabei immer verbraucht. Kann U-Boote nicht angreifen. Gegen Beschuss von Kreuzern und Schlachtschiffen verteidigt sie sich nur halb so gut. Flugzeuge über dem Wasser erreicht sie nie, von Bord aus nur Ziele an Land.';
 
   @override
   String get guideFighter =>
@@ -1431,7 +1431,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get guideSubmarine =>
-      'Nur Städte, Zerstörer, Kreuzer und andere U-Boote sehen es. Trifft hart, verteidigt sich aber nur halb so gut. Kann keine Armeen an Land angreifen.';
+      'Nur Städte, Zerstörer, Kreuzer und andere U-Boote sehen es. Selbst bemerkt es keine Flugzeuge. Trifft hart, verteidigt sich aber nur halb so gut. Kann keine Armeen an Land angreifen.';
 
   @override
   String get guideTransport =>
@@ -1517,7 +1517,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get manualSubmarines =>
-      'U-Boote sehen nur Städte, Zerstörer, Kreuzer und andere U-Boote. Sie treffen hart, verteidigen sich aber schwach.\n\nTräger nehmen bis zu 8 Jäger auf. Beim Angriff kämpfen sie nur mit halber Stärke.';
+      'U-Boote sehen nur Städte, Zerstörer, Kreuzer und andere U-Boote. Selbst bemerken sie keine Flugzeuge. Sie treffen hart, verteidigen sich aber schwach.\n\nTräger nehmen bis zu 8 Jäger auf. Beim Angriff kämpfen sie nur mit halber Stärke.';
 
   @override
   String get manualSightText =>
@@ -2027,7 +2027,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get guideDeepSub =>
-      'Das beste Versteck: Niemand sieht es, und Flugzeuge und Artillerie erreichen es nicht. Nur ein Schiff, das genau auf sein Feld fährt, stößt darauf. Kommt nur in der Tiefsee vor, greift mit halber Stärke an und verteidigt sich voll.';
+      'Das beste Versteck: Niemand sieht es, und Flugzeuge und Artillerie erreichen es nicht. Nur ein Schiff, das genau auf sein Feld fährt, stößt darauf. Kommt nur in der Tiefsee vor, greift mit halber Stärke an und verteidigt sich voll. Bemerkt keine Flugzeuge.';
 
   @override
   String get guideBaseTroops =>
