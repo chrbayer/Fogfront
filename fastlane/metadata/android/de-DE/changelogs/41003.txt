@@ -1,0 +1,2 @@
+* Neu: Statistik zu jeder Partie, im Menü und nach dem Ende: gewonnene und verlorene Kämpfe, auch nach Einheiten, dazu Städte und Beschuss
+* Behoben: Armeen konnten von einem Transporter aus Flugzeuge und Schiffe auf See angreifen. Truppen an Bord greifen nur noch Ziele an Land an.

@@ -9,6 +9,7 @@ import '../map/glyphs.dart';
 import '../map/overview.dart';
 import '../theme.dart';
 import 'manual_screen.dart';
+import 'stats_screen.dart';
 
 /// What the curves show.
 enum Metric {
@@ -30,12 +31,16 @@ class ReviewScreen extends StatefulWidget {
     super.key,
     required this.review,
     required this.names,
+    this.player = 0,
     this.gaveUp,
     this.autoplay = false,
   });
 
   final Review review;
   final List<String> names;
+
+  /// Whose numbers the statistics show first.
+  final int player;
 
   /// Who gave up and in which turn, if computers went on from there.
   final ({int turn, int player})? gaveUp;
@@ -47,6 +52,7 @@ class ReviewScreen extends StatefulWidget {
     BuildContext context,
     Review review,
     List<String> names, {
+    int player = 0,
     ({int turn, int player})? gaveUp,
     bool autoplay = false,
   }) => Navigator.push(
@@ -55,6 +61,7 @@ class ReviewScreen extends StatefulWidget {
       builder: (_) => ReviewScreen(
         review: review,
         names: names,
+        player: player,
         gaveUp: gaveUp,
         autoplay: autoplay,
       ),
@@ -275,7 +282,24 @@ class _ReviewScreenState extends State<ReviewScreen> {
       appBar: AppBar(
         toolbarHeight: 48,
         title: Text(l.review),
-        actions: const [ManualButton()],
+        actions: [
+          if (review.records.isNotEmpty)
+            IconButton(
+              icon: const Icon(Icons.bar_chart),
+              tooltip: l.stats,
+              onPressed: () {
+                setState(_stop);
+                StatsScreen.open(
+                  context,
+                  records: review.records.asMap(),
+                  names: widget.names,
+                  player: widget.player,
+                  gaveUp: widget.gaveUp,
+                );
+              },
+            ),
+          const ManualButton(),
+        ],
       ),
       body: SafeArea(
         child: LayoutBuilder(

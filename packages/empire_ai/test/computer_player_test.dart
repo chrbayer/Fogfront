@@ -771,6 +771,7 @@ void main() {
     expect(
       jsonEncode(a.toJson(withHistory: false))
           .replaceAll(RegExp(r',"losses":\d+'), '')
+          .replaceAll(RegExp(r',"record":\{[^}]*\}'), '')
           .codeUnits
           .fold<int>(7, (h, c) => (h * 31 + c) % 1000003),
       679565,

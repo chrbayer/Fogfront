@@ -280,7 +280,8 @@ void main() {
     expect(
       checksum(
         jsonEncode(s.toJson(withHistory: false))
-            .replaceAll(RegExp(r',"losses":\d+'), ''),
+            .replaceAll(RegExp(r',"losses":\d+'), '')
+            .replaceAll(RegExp(r',"record":\{[^}]*\}'), ''),
       ),
       3651173418,
     );

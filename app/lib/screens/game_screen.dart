@@ -35,6 +35,7 @@ import 'scenery.dart';
 import 'report_sheet.dart';
 import 'review_screen.dart';
 import 'settings_sheet.dart';
+import 'stats_screen.dart';
 import 'unit_list.dart';
 import 'unit_panel.dart';
 
@@ -390,26 +391,49 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     _ => _session.isOver ? _openReview : null,
   };
 
+  Future<Review?> _fetchReview() async => switch (_session) {
+    LocalSession(:final review) => review,
+    OnlineSession(:final server, :final ticket) => await request(
+      context,
+      server,
+      (api) => api.review(ticket),
+    ),
+    _ => null,
+  };
+
+  ({int turn, int player})? get _handover => switch (_gaveUp) {
+    final turn? => (turn: turn, player: _session.view.player),
+    null => null,
+  };
+
   Future<void> _openReview({bool autoplay = false}) async {
-    final review = switch (_session) {
-      LocalSession(:final review) => review,
-      OnlineSession(:final server, :final ticket) => await request(
-        context,
-        server,
-        (api) => api.review(ticket),
-      ),
-      _ => null,
-    };
+    final review = await _fetchReview();
     if (review == null || !mounted) return;
     await ReviewScreen.open(
       context,
       review,
       _session.names,
-      gaveUp: switch (_gaveUp) {
-        final turn? => (turn: turn, player: _session.view.player),
-        null => null,
-      },
+      player: _session.view.player,
+      gaveUp: _handover,
       autoplay: autoplay,
+    );
+  }
+
+  /// Only the own numbers until the game is over for everybody.
+  Future<void> _openStats() async {
+    final view = _session.view;
+    var records = {view.player: ?view.record};
+    if (_review != null) {
+      final review = await _fetchReview();
+      if (review == null || !mounted) return;
+      if (review.records.isNotEmpty) records = review.records.asMap();
+    }
+    await StatsScreen.open(
+      context,
+      records: records,
+      names: _session.names,
+      player: view.player,
+      gaveUp: _handover,
     );
   }
 
@@ -492,6 +516,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       context,
       review,
       online.names,
+      player: me,
       gaveUp: (turn: turn, player: me),
       autoplay: true,
     );
@@ -825,6 +850,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
         eliminated: _online != null,
         onShowMap: () => setState(() => _resultClosed = true),
         onReview: _review,
+        onStats: _openStats,
         onMessages: _messages,
         onManual: _openManual,
       );
@@ -1001,6 +1027,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
               PopupMenuItem(value: open, child: Text(l.messages)),
             if (_review case final open?)
               PopupMenuItem(value: open, child: Text(l.review)),
+            PopupMenuItem(value: _openStats, child: Text(l.stats)),
             PopupMenuItem(value: _openManual, child: Text(l.manual)),
             if (_coach case final coach? when !_session.isOver)
               CheckedPopupMenuItem(
@@ -1132,6 +1159,7 @@ class _ResultScreen extends StatelessWidget {
     required this.eliminated,
     required this.onShowMap,
     required this.onManual,
+    required this.onStats,
     this.onReview,
     this.onMessages,
   });
@@ -1149,6 +1177,7 @@ class _ResultScreen extends StatelessWidget {
   final int turn;
   final VoidCallback onShowMap;
   final VoidCallback onManual;
+  final VoidCallback onStats;
   final VoidCallback? onReview;
   final VoidCallback? onMessages;
 
@@ -1189,6 +1218,7 @@ class _ResultScreen extends StatelessWidget {
         const SizedBox(height: 12),
         if (onReview != null)
           TextButton(onPressed: onReview, child: Text(l.review)),
+        TextButton(onPressed: onStats, child: Text(l.stats)),
         TextButton(onPressed: onShowMap, child: Text(l.showMap)),
         if (onMessages != null)
           TextButton(onPressed: onMessages, child: Text(l.messages)),

@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'grid.dart';
 import 'ground.dart';
 import 'history.dart';
+import 'record.dart';
 import 'order.dart';
 import 'rng.dart';
 import 'ruleset.dart';
@@ -515,6 +516,7 @@ class PlayerState {
     this.news = false,
     this.skipped = 0,
     this.losses = 0,
+    this.record = const FightRecord(),
     this.autoCargo = true,
     this.surrender = Surrender.none,
     this.efficiency = const Efficiency(),
@@ -529,7 +531,8 @@ class PlayerState {
        knownCities = knownCities ?? {},
        scouted = scouted ?? {};
 
-  factory PlayerState.fromJson(Map<String, dynamic> j) {
+  /// Games from before 0.41.0 have no record yet, it begins in [turn].
+  factory PlayerState.fromJson(Map<String, dynamic> j, {int turn = 1}) {
     final explored = j['explored'] as String;
     return PlayerState(
       explored: Uint8List.fromList([
@@ -563,6 +566,10 @@ class PlayerState {
       news: j['news'] as bool? ?? false,
       skipped: j['skipped'] as int? ?? 0,
       losses: j['losses'] as int? ?? 0,
+      record: switch (j['record']) {
+        null => FightRecord(since: turn),
+        final r => FightRecord.fromJson(r as Map<String, dynamic>),
+      },
       autoCargo: j['autoCargo'] as bool? ?? true,
       surrender: Surrender.values.byName(j['surrender'] as String? ?? 'none'),
       efficiency: switch (j['efficiency']) {
@@ -607,6 +614,9 @@ class PlayerState {
   /// Units lost so far, without those disbanded or used up for a city.
   int losses;
 
+  /// Fights won and lost.
+  FightRecord record;
+
   /// Whether transports load and unload by themselves in own cities.
   bool autoCargo;
 
@@ -629,6 +639,7 @@ class PlayerState {
     news: news,
     skipped: skipped,
     losses: losses,
+    record: record,
     autoCargo: autoCargo,
     surrender: surrender,
     efficiency: efficiency,
@@ -662,6 +673,7 @@ class PlayerState {
     'news': news,
     'skipped': skipped,
     'losses': losses,
+    'record': record.toJson(),
     if (!autoCargo) 'autoCargo': false,
     if (surrender != Surrender.none) 'surrender': surrender.name,
     if (!efficiency.isNormal) 'efficiency': efficiency.toJson(),
@@ -738,7 +750,10 @@ class GameState {
       },
       players: [
         for (final p in j['players'] as List)
-          PlayerState.fromJson(p as Map<String, dynamic>),
+          PlayerState.fromJson(
+            p as Map<String, dynamic>,
+            turn: j['turn'] as int,
+          ),
       ],
       rng: Rng.fromJson(j['rng'] as List),
       turn: j['turn'] as int,

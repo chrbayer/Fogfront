@@ -2540,7 +2540,7 @@ abstract class AppLocalizations {
   /// No description provided for @manualAfterText.
   ///
   /// In en, this message translates to:
-  /// **'“Resign” is in the menu of the game. If you play alone against computers, the computer can take over your side and play to the end.\n\nAfter the end, the review shows the whole map in time lapse, with curves for cities, units and losses.\n\nGames on this device are saved by themselves. The backup on the start page writes all of them into one file, also for a new device.'**
+  /// **'“Resign” is in the menu of the game. If you play alone against computers, the computer can take over your side and play to the end.\n\nAfter the end, the review shows the whole map in time lapse, with curves for cities, units and losses.\n\nGames on this device are saved by themselves. The backup on the start page writes all of them into one file, also for a new device.\n\n“Statistics” in the menu shows how often you won and lost fights, also by unit. During the game you only see your own numbers, after its end those of everybody.'**
   String get manualAfterText;
 
   /// No description provided for @manualKeys.
@@ -4402,6 +4402,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'© 2026 Christoph Bayer\nFree software under the GNU GPL, version 3, without any warranty.\nSource code: {url}'**
   String legalese(String url);
+
+  /// No description provided for @stats.
+  ///
+  /// In en, this message translates to:
+  /// **'Statistics'**
+  String get stats;
+
+  /// No description provided for @statsTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'{won} won, {lost} lost'**
+  String statsTotal(int won, int lost);
+
+  /// No description provided for @statsQuota.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{{share} of 1 fight won} other{{share} of {n} fights won}}'**
+  String statsQuota(String share, int n);
+
+  /// No description provided for @statsAttacks.
+  ///
+  /// In en, this message translates to:
+  /// **'Own attacks'**
+  String get statsAttacks;
+
+  /// No description provided for @statsDefenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Defences'**
+  String get statsDefenses;
+
+  /// No description provided for @statsByUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'By unit'**
+  String get statsByUnit;
+
+  /// No description provided for @statsAttackOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Attack: {won} won, {lost} lost'**
+  String statsAttackOf(int won, int lost);
+
+  /// No description provided for @statsDefenseOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Defence: {won} won, {lost} lost'**
+  String statsDefenseOf(int won, int lost);
+
+  /// No description provided for @statsCities.
+  ///
+  /// In en, this message translates to:
+  /// **'Cities'**
+  String get statsCities;
+
+  /// No description provided for @statsCaptured.
+  ///
+  /// In en, this message translates to:
+  /// **'Captured'**
+  String get statsCaptured;
+
+  /// No description provided for @statsBombed.
+  ///
+  /// In en, this message translates to:
+  /// **'Hit by bombs or guns'**
+  String get statsBombed;
+
+  /// No description provided for @statsFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed attacks'**
+  String get statsFailed;
+
+  /// No description provided for @statsHeld.
+  ///
+  /// In en, this message translates to:
+  /// **'Attackers fought off'**
+  String get statsHeld;
+
+  /// No description provided for @statsCityLost.
+  ///
+  /// In en, this message translates to:
+  /// **'Lost to enemies'**
+  String get statsCityLost;
+
+  /// No description provided for @statsFire.
+  ///
+  /// In en, this message translates to:
+  /// **'Fire from a distance'**
+  String get statsFire;
+
+  /// No description provided for @statsFireWon.
+  ///
+  /// In en, this message translates to:
+  /// **'Enemies destroyed'**
+  String get statsFireWon;
+
+  /// No description provided for @statsFireLost.
+  ///
+  /// In en, this message translates to:
+  /// **'Own units lost'**
+  String get statsFireLost;
+
+  /// No description provided for @statsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No fights between units yet.'**
+  String get statsNone;
+
+  /// No description provided for @statsSince.
+  ///
+  /// In en, this message translates to:
+  /// **'Counted since turn {n}'**
+  String statsSince(int n);
+
+  /// No description provided for @statsMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no numbers for this game. The server only counts them from version 0.41.0 on.'**
+  String get statsMissing;
 }
 
 class _AppLocalizationsDelegate

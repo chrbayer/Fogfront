@@ -88,7 +88,9 @@ class _Engine {
 
   void _tell(int player, GameEvent event) {
     events[player].add(event);
-    if (_isLoss(event, player)) s.players[player].losses++;
+    final p = s.players[player];
+    if (_isLoss(event, player)) p.losses++;
+    p.record = p.record.after(event, player);
     // A new unit asks for an order itself unless the city gave it one.
     if (event is! UnitMoved &&
         event is! UnitBuilt &&

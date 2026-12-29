@@ -1021,7 +1021,7 @@
   "manualOthers": "Playing with others",
   "manualOthersText": "On one device: set several players to “Human” when you create a new game. The map is hidden before every change until the next player begins their turn.\n\nOnline: whoever creates a game gets a code to pass on. The others type it in or scan the picture. There are no accounts.\n\nEverybody can move as soon as it is their turn. With a time limit, a missed turn ends by itself. After three missed turns the computer takes over until the player returns.\n\nUnder “Messages” you can send each other short phrases.",
   "manualAfter": "Giving up and looking back",
-  "manualAfterText": "“Resign” is in the menu of the game. If you play alone against computers, the computer can take over your side and play to the end.\n\nAfter the end, the review shows the whole map in time lapse, with curves for cities, units and losses.\n\nGames on this device are saved by themselves. The backup on the start page writes all of them into one file, also for a new device.",
+  "manualAfterText": "“Resign” is in the menu of the game. If you play alone against computers, the computer can take over your side and play to the end.\n\nAfter the end, the review shows the whole map in time lapse, with curves for cities, units and losses.\n\nGames on this device are saved by themselves. The backup on the start page writes all of them into one file, also for a new device.\n\n“Statistics” in the menu shows how often you won and lost fights, also by unit. During the game you only see your own numbers, after its end those of everybody.",
   "manualKeys": "Keyboard",
   "manualKeysText": "Arrows or number pad: move and attack\nSpace: skip\nN: next unit\nS: sentry\nE: explore\nH: go home\nL: wait for cargo\nG: escort\nEsc: cancel the selection",
   "lessonGraduate": "You have taken a city from the enemy! You know the basics and can manage the rest on your own. After that, the next guided game is waiting: “{rules}”.",
@@ -1756,6 +1756,73 @@
     "placeholders": {
       "url": {
         "type": "String"
+      }
+    }
+  },
+  "stats": "Statistics",
+  "statsTotal": "{won} won, {lost} lost",
+  "statsQuota": "{n, plural, =1{{share} of 1 fight won} other{{share} of {n} fights won}}",
+  "statsAttacks": "Own attacks",
+  "statsDefenses": "Defences",
+  "statsByUnit": "By unit",
+  "statsAttackOf": "Attack: {won} won, {lost} lost",
+  "statsDefenseOf": "Defence: {won} won, {lost} lost",
+  "statsCities": "Cities",
+  "statsCaptured": "Captured",
+  "statsBombed": "Hit by bombs or guns",
+  "statsFailed": "Failed attacks",
+  "statsHeld": "Attackers fought off",
+  "statsCityLost": "Lost to enemies",
+  "statsFire": "Fire from a distance",
+  "statsFireWon": "Enemies destroyed",
+  "statsFireLost": "Own units lost",
+  "statsNone": "No fights between units yet.",
+  "statsSince": "Counted since turn {n}",
+  "statsMissing": "There are no numbers for this game. The server only counts them from version 0.41.0 on.",
+  "@statsTotal": {
+    "placeholders": {
+      "won": {
+        "type": "int"
+      },
+      "lost": {
+        "type": "int"
+      }
+    }
+  },
+  "@statsAttackOf": {
+    "placeholders": {
+      "won": {
+        "type": "int"
+      },
+      "lost": {
+        "type": "int"
+      }
+    }
+  },
+  "@statsDefenseOf": {
+    "placeholders": {
+      "won": {
+        "type": "int"
+      },
+      "lost": {
+        "type": "int"
+      }
+    }
+  },
+  "@statsSince": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "@statsQuota": {
+    "placeholders": {
+      "share": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
       }
     }
   }

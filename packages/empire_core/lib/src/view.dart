@@ -1,6 +1,7 @@
 import 'grid.dart';
 import 'ground.dart';
 import 'odds.dart';
+import 'record.dart';
 import 'route.dart';
 import 'ruleset.dart';
 import 'state.dart';
@@ -29,6 +30,7 @@ class PlayerView {
     required this.contacts,
     required this.scouted,
     required this.autoCargo,
+    this.record,
     required this.surrenderOffers,
     required this.roads,
     required this.mines,
@@ -98,6 +100,9 @@ class PlayerView {
 
   /// Whether own transports load and unload by themselves in own cities.
   final bool autoCargo;
+
+  /// Own fights so far. Null from servers before 0.41.0.
+  final FightRecord? record;
 
   /// Players who offer to give up and wait for an answer.
   final Set<int> surrenderOffers;
@@ -469,6 +474,10 @@ class PlayerView {
           (s as Map<String, dynamic>)['pos'] as int: ScoutReport.fromJson(s),
       },
       autoCargo: j['autoCargo'] as bool,
+      record: switch (j['record']) {
+        null => null,
+        final r => FightRecord.fromJson(r as Map<String, dynamic>),
+      },
       surrenderOffers: {...(j['surrender'] as List? ?? const []).cast<int>()},
       resources: {...(j['resources'] as List? ?? const []).cast<int>()},
       deliveries: [
@@ -518,6 +527,7 @@ class PlayerView {
       for (final e in scouted.entries) {'pos': e.key, ...e.value.toJson()},
     ],
     'autoCargo': autoCargo,
+    if (record case final record?) 'record': record.toJson(),
     if (resources.isNotEmpty) 'resources': [...resources],
     if (deliveries.isNotEmpty)
       'deliveries': [for (final d in deliveries) d.toJson()],
@@ -572,6 +582,7 @@ PlayerView viewFor(GameState state, int player) {
     contacts: state.contactsOf(player),
     scouted: {...me.scouted},
     autoCargo: me.autoCargo,
+    record: me.record,
     resources: {
       for (final pos in state.resources)
         if (me.explored[pos] == 1 && state.hasResource(pos)) pos,

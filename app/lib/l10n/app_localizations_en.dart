@@ -1542,7 +1542,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get manualAfterText =>
-      '“Resign” is in the menu of the game. If you play alone against computers, the computer can take over your side and play to the end.\n\nAfter the end, the review shows the whole map in time lapse, with curves for cities, units and losses.\n\nGames on this device are saved by themselves. The backup on the start page writes all of them into one file, also for a new device.';
+      '“Resign” is in the menu of the game. If you play alone against computers, the computer can take over your side and play to the end.\n\nAfter the end, the review shows the whole map in time lapse, with curves for cities, units and losses.\n\nGames on this device are saved by themselves. The backup on the start page writes all of them into one file, also for a new device.\n\n“Statistics” in the menu shows how often you won and lost fights, also by unit. During the game you only see your own numbers, after its end those of everybody.';
 
   @override
   String get manualKeys => 'Keyboard';
@@ -2750,4 +2750,81 @@ class AppLocalizationsEn extends AppLocalizations {
   String legalese(String url) {
     return '© 2026 Christoph Bayer\nFree software under the GNU GPL, version 3, without any warranty.\nSource code: $url';
   }
+
+  @override
+  String get stats => 'Statistics';
+
+  @override
+  String statsTotal(int won, int lost) {
+    return '$won won, $lost lost';
+  }
+
+  @override
+  String statsQuota(String share, int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$share of $n fights won',
+      one: '$share of 1 fight won',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get statsAttacks => 'Own attacks';
+
+  @override
+  String get statsDefenses => 'Defences';
+
+  @override
+  String get statsByUnit => 'By unit';
+
+  @override
+  String statsAttackOf(int won, int lost) {
+    return 'Attack: $won won, $lost lost';
+  }
+
+  @override
+  String statsDefenseOf(int won, int lost) {
+    return 'Defence: $won won, $lost lost';
+  }
+
+  @override
+  String get statsCities => 'Cities';
+
+  @override
+  String get statsCaptured => 'Captured';
+
+  @override
+  String get statsBombed => 'Hit by bombs or guns';
+
+  @override
+  String get statsFailed => 'Failed attacks';
+
+  @override
+  String get statsHeld => 'Attackers fought off';
+
+  @override
+  String get statsCityLost => 'Lost to enemies';
+
+  @override
+  String get statsFire => 'Fire from a distance';
+
+  @override
+  String get statsFireWon => 'Enemies destroyed';
+
+  @override
+  String get statsFireLost => 'Own units lost';
+
+  @override
+  String get statsNone => 'No fights between units yet.';
+
+  @override
+  String statsSince(int n) {
+    return 'Counted since turn $n';
+  }
+
+  @override
+  String get statsMissing =>
+      'There are no numbers for this game. The server only counts them from version 0.41.0 on.';
 }

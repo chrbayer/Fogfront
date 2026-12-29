@@ -1,0 +1,2 @@
+* New: statistics for every game, in the menu and after its end: fights won and lost, also by unit, plus cities and fire from a distance
+* Fixed: armies could attack aircraft and ships at sea from on board a transport. Troops on board now only attack targets on land.

@@ -1546,7 +1546,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get manualAfterText =>
-      '„Aufgeben“ steht im Menü der Partie. Spielst du allein gegen Computer, kann die KI deine Seite übernehmen und zu Ende spielen.\n\nNach dem Ende zeigt der Rückblick die ganze Karte im Zeitraffer, dazu Kurven für Städte, Einheiten und Verluste.\n\nPartien auf dem Gerät werden von selbst gespeichert. „Partien sichern“ auf dem Startbildschirm schreibt alle in eine Datei, auch für ein neues Gerät.';
+      '„Aufgeben“ steht im Menü der Partie. Spielst du allein gegen Computer, kann die KI deine Seite übernehmen und zu Ende spielen.\n\nNach dem Ende zeigt der Rückblick die ganze Karte im Zeitraffer, dazu Kurven für Städte, Einheiten und Verluste.\n\nPartien auf dem Gerät werden von selbst gespeichert. „Partien sichern“ auf dem Startbildschirm schreibt alle in eine Datei, auch für ein neues Gerät.\n\n„Statistik“ im Menü zeigt, wie oft du Kämpfe gewonnen und verloren hast, auch nach Einheiten. Während der Partie siehst du nur deine eigenen Zahlen, nach dem Ende die von allen.';
 
   @override
   String get manualKeys => 'Tastatur';
@@ -2750,4 +2750,81 @@ class AppLocalizationsDe extends AppLocalizations {
   String legalese(String url) {
     return '© 2026 Christoph Bayer\nFreie Software unter der GNU GPL, Version 3, ohne jede Gewährleistung.\nQuellcode: $url';
   }
+
+  @override
+  String get stats => 'Statistik';
+
+  @override
+  String statsTotal(int won, int lost) {
+    return '$won gewonnen, $lost verloren';
+  }
+
+  @override
+  String statsQuota(String share, int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$share von $n Kämpfen gewonnen',
+      one: '$share von 1 Kampf gewonnen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get statsAttacks => 'Eigene Angriffe';
+
+  @override
+  String get statsDefenses => 'Verteidigungen';
+
+  @override
+  String get statsByUnit => 'Nach Einheiten';
+
+  @override
+  String statsAttackOf(int won, int lost) {
+    return 'Angriff: $won gewonnen, $lost verloren';
+  }
+
+  @override
+  String statsDefenseOf(int won, int lost) {
+    return 'Verteidigung: $won gewonnen, $lost verloren';
+  }
+
+  @override
+  String get statsCities => 'Städte';
+
+  @override
+  String get statsCaptured => 'Erobert';
+
+  @override
+  String get statsBombed => 'Mit Bomben oder Geschützen getroffen';
+
+  @override
+  String get statsFailed => 'Gescheiterte Angriffe';
+
+  @override
+  String get statsHeld => 'Angreifer abgewehrt';
+
+  @override
+  String get statsCityLost => 'An Gegner verloren';
+
+  @override
+  String get statsFire => 'Beschuss';
+
+  @override
+  String get statsFireWon => 'Gegner zerstört';
+
+  @override
+  String get statsFireLost => 'Eigene Einheiten verloren';
+
+  @override
+  String get statsNone => 'Noch keine Kämpfe zwischen Einheiten.';
+
+  @override
+  String statsSince(int n) {
+    return 'Gezählt ab Zug $n';
+  }
+
+  @override
+  String get statsMissing =>
+      'Für diese Partie gibt es keine Zahlen. Der Server zählt sie erst ab Version 0.41.0.';
 }

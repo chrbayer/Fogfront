@@ -1,4 +1,5 @@
 import 'grid.dart';
+import 'record.dart';
 import 'ruleset.dart';
 import 'state.dart';
 
@@ -106,6 +107,7 @@ class Review {
     required this.terrain,
     required this.cities,
     required this.frames,
+    this.records = const [],
   });
 
   /// The present state is always the last frame.
@@ -114,6 +116,7 @@ class Review {
     terrain: s.terrain,
     cities: s.allCities,
     frames: [...s.history, Frame.of(s)],
+    records: [for (final p in s.players) p.record],
   );
 
   factory Review.fromJson(Map<String, dynamic> j) {
@@ -128,6 +131,10 @@ class Review {
         for (final f in j['frames'] as List)
           Frame.fromJson(f as Map<String, dynamic>),
       ],
+      records: [
+        for (final r in j['records'] as List? ?? const [])
+          FightRecord.fromJson(r as Map<String, dynamic>),
+      ],
     );
     if (review.frames.isEmpty) throw const FormatException('Empty review');
     return review;
@@ -140,11 +147,15 @@ class Review {
   final List<int> cities;
   final List<Frame> frames;
 
+  /// Fights by player. Empty if the server is older than 0.41.0.
+  final List<FightRecord> records;
+
   Map<String, dynamic> toJson() => {
     'width': grid.width,
     'height': grid.height,
     'terrain': [for (final t in terrain) t == Terrain.land ? '1' : '0'].join(),
     'cities': cities,
     'frames': [for (final f in frames) f.toJson()],
+    'records': [for (final r in records) r.toJson()],
   };
 }

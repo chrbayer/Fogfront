@@ -11,6 +11,7 @@ export 'src/new_game.dart';
 export 'src/odds.dart';
 export 'src/order.dart';
 export 'src/pathfinding.dart';
+export 'src/record.dart';
 export 'src/rng.dart';
 export 'src/route.dart';
 export 'src/ruleset.dart';
