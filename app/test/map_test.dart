@@ -79,6 +79,18 @@ void main() {
     expect(overview, findsNothing);
   });
 
+  test('the fields stay where they are while the panel grows', () {
+    final camera = MapCamera(const Grid(60, 40))
+      ..resize(const Size(400, 600))
+      ..moveTo(const Offset(30, 20));
+    const finger = Offset(100, 200);
+    final pos = camera.posAt(finger);
+    camera.resize(const Size(400, 470));
+    expect(camera.posAt(finger), pos);
+    camera.resize(const Size(400, 600));
+    expect(camera.center, const Offset(30, 20));
+  });
+
   test('fields below the overview do not count as visible', () {
     final camera = MapCamera(const Grid(60, 40))
       ..resize(const Size(400, 600))
@@ -109,6 +121,8 @@ void main() {
       isTrue,
     );
     map.controller.choosePatrol();
+    expect(map.controller.reach!.now, reach.now);
+    map.controller.chooseRoad();
     expect(map.controller.reach, isNull);
     map.controller.cancelMode();
     map.controller.select(null);

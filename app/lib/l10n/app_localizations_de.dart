@@ -487,7 +487,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get helpOrdersText =>
-      'Tippe auf ein Feld neben der Einheit, um zu ziehen oder anzugreifen.\n\nTippe auf ein entferntes Feld, um den Weg zu sehen, und noch einmal, um loszugehen.\n\n„Nächste“ führt reihum zu allen Einheiten ohne Befehl und danach zu Städten, die nichts bauen.\n\nDie Medaille oben öffnet die Liste aller Einheiten. Ein Tipp wählt eine aus, auch wenn sie gerade einen Befehl ausführt.\n\n„Vorspulen“ beendet den Zug und führt Dauerbefehle weiter aus, bis etwas passiert oder eine Einheit einen Befehl braucht.\n\n„Heimkehren“ schickt Schiffe zur nächsten eigenen Stadt. „Auf Ladung warten“ lässt ein Schiff Einheiten ohne Befehl aufnehmen, die neben ihm stehen, bis es voll ist.\n\n„Erkunden“ schickt eine Einheit selbst auf die Suche. Erkunden mehrere Einheiten, teilen sie sich auf und suchen in verschiedenen Richtungen.';
+      'Tippe auf ein Feld neben der Einheit, um zu ziehen oder anzugreifen.\n\nTippe auf ein entferntes Feld, um den Weg zu sehen, und noch einmal oder auf „Los“, um loszugehen. „Abbrechen“ verwirft den Plan, danach kannst du eine andere Einheit antippen. Genauso planst du Patrouillen, Straßen und Sammelpunkte.\n\nIst die Karte stark verkleinert, fragt die App auch vor einem Schritt auf das Nachbarfeld nach.\n\nDas Kästchen-Symbol rechts neben den Befehlen zeigt alle auf einmal.\n\n„Nächste“ führt reihum zu allen Einheiten ohne Befehl und danach zu Städten, die nichts bauen.\n\nDie Medaille oben öffnet die Liste aller Einheiten. Ein Tipp wählt eine aus, auch wenn sie gerade einen Befehl ausführt.\n\n„Vorspulen“ beendet den Zug und führt Dauerbefehle weiter aus, bis etwas passiert oder eine Einheit einen Befehl braucht.\n\n„Heimkehren“ schickt Schiffe zur nächsten eigenen Stadt. „Auf Ladung warten“ lässt ein Schiff Einheiten ohne Befehl aufnehmen, die neben ihm stehen, bis es voll ist.\n\n„Erkunden“ schickt eine Einheit selbst auf die Suche. Erkunden mehrere Einheiten, teilen sie sich auf und suchen in verschiedenen Richtungen.';
 
   @override
   String get helpShips => 'Schiffe';
@@ -501,7 +501,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get helpFightersText =>
-      'Jäger müssen rechtzeitig in einer Stadt oder auf einem Träger landen.\n\nEin Jäger neben einer feindlichen Stadt sieht, was sie baut.\n\nJäger können Städte bombardieren, aber nicht erobern.';
+      'Jäger müssen rechtzeitig in einer Stadt oder auf einem Träger landen.\n\nDer gelbe Rahmen zeigt, wie weit sie kommen und danach noch landen können. Der rot gestrichelte zeigt, wie weit der Treibstoff ohne Rückflug reicht. Von roten Feldern gibt es keinen Weg zurück.\n\nEin Flug über den gelben Rahmen hinaus hält am letzten Punkt zur Umkehr an. Wählst du das Ziel dort noch einmal, fliegt der Jäger ohne Rückweg weiter.\n\nBeginnt eine Patrouille in einer Stadt, tankt der Jäger dort nach jeder Runde.\n\nEin Jäger neben einer feindlichen Stadt sieht, was sie baut.\n\nJäger können Städte bombardieren, aber nicht erobern.';
 
   @override
   String get guidedGameHint =>
@@ -2827,4 +2827,57 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get statsMissing =>
       'Für diese Partie gibt es keine Zahlen. Der Server zählt sie erst ab Version 0.41.0.';
+
+  @override
+  String get reachReturn => 'mit Rückflug';
+
+  @override
+  String get reachOneWay => 'ohne Rückflug';
+
+  @override
+  String get allActions => 'Alle Befehle';
+
+  @override
+  String get planStep => 'Auf dieses Feld ziehen';
+
+  @override
+  String get planAttack => 'Angriff';
+
+  @override
+  String planRoad(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n Felder',
+      one: '1 Feld',
+    );
+    return 'Straße über $_temp0';
+  }
+
+  @override
+  String get planRally => 'Neue Einheiten gehen hierher.';
+
+  @override
+  String get planFireBlind => 'Hier ist kein Ziel bekannt. Trotzdem feuern?';
+
+  @override
+  String get planStrikeBlind =>
+      'Hier ist kein Ziel bekannt. Trotzdem einschlagen?';
+
+  @override
+  String get planReturns => 'Der Treibstoff reicht auch für den Rückflug.';
+
+  @override
+  String get planNoReturn =>
+      'Kein Rückflug möglich: hält am letzten Umkehrpunkt an.';
+
+  @override
+  String get planLastChance => 'Ab hier gibt es kein Zurück mehr!';
+
+  @override
+  String get planTooFar => 'So weit reicht der Treibstoff nicht.';
+
+  @override
+  String get planNoRefuel =>
+      'Hier am Startpunkt kann die Einheit nicht tanken.';
 }

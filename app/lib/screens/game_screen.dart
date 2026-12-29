@@ -804,6 +804,11 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
         if (_controller.canWaitForCargo) _controller.order(const Loading());
       case LogicalKeyboardKey.keyG:
         if (_controller.canEscort) _controller.chooseEscorted();
+      case LogicalKeyboardKey.keyP:
+        if (_controller.canPatrol) _controller.choosePatrol();
+      case LogicalKeyboardKey.enter || LogicalKeyboardKey.numpadEnter
+          when _controller.preview != null:
+        _controller.go();
       case LogicalKeyboardKey.escape:
         _controller.cancelMode();
       default:
@@ -955,7 +960,13 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                       : Column(
                           children: [
                             Expanded(child: map),
-                            panel,
+                            ConstrainedBox(
+                              constraints: BoxConstraints(
+                                maxHeight:
+                                    MediaQuery.sizeOf(context).height * 0.55,
+                              ),
+                              child: panel,
+                            ),
                           ],
                         ),
                 ),

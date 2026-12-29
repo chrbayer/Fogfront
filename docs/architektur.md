@@ -125,6 +125,7 @@ Reines Dart (`server/`), ein Prozess, eine SQLite-Datei. Betrieb: [server.md](se
 - Gespeichert wird automatisch: nach jedem Zug, kurz nach jedem Befehl und wenn die App in den Hintergrund geht. Ablage über `shared_preferences`.
 - Symbole der Einheiten sind im Code gezeichnet (`app/lib/map/glyphs.dart`).
 - Tippen neben die Einheit zieht oder greift an. Entfernte Ziele zeigen erst den Weg und werden mit einem zweiten Tipp bestätigt. Vor fremden Städten und Gegnern hält die Einheit an.
+- Alles, was sich frei auf der Karte wählen lässt, wird erst geplant (`RoutePreview`, `PlanKind`) und dann bestätigt: Patrouille, Straße, Sammelpunkt, Raketeneinschlag und Schüsse auf leere Felder. Sind die Felder kleiner als 32 Punkte, gilt das bei Berührung auch für den Schritt aufs Nachbarfeld und den Angriff. „Abbrechen“ ist immer sichtbar (seit 0.43.0).
 - Hat die gewählte Einheit einen Befehl mit einem Weg, zeigt die Karte Weg und Ziel in Gelb, bei einer Patrouille beide Enden; das Feld unten nennt die Ankunft.
 - Neben der gewählten Einheit zeigt die Karte die Chance jedes möglichen Angriffs (`PlayerView.attackChance`), gerechnet gegen einen unbeschädigten Gegner. Ein Tipp greift weiterhin sofort an. Im Menü abschaltbar.
 - Zu Zugbeginn werden fremde Angriffe auf eigene Einheiten und Städte noch einmal gezeigt; jeder Tipp und jede Taste beendet das. Städte zeigt die Karte dabei mit dem Besitzer zu diesem Zeitpunkt (`GameController.ownerOf`). Aus dem Bericht lässt es sich wiederholen.
@@ -283,7 +284,7 @@ Alles außer der Titelmusik ist selbst gemacht, damit eine Veröffentlichung auf
   Felder werden als Bild aufbewahrt und nur bei Änderungen neu gezeichnet.
   Wald und Gras sind nur Schmuck, für die Regeln ist alles Land gleich.
 - **Übersichtskarte:** `app/lib/map/overview.dart`, zeigt nur, was der Spieler kennt.
-- **Reichweite:** `RoutePlanner.reach` im Regelkern, mit demselben Wissen wie die Wegsuche. Bei Jägern zählt der Rückweg zur nächsten Stadt oder zum Träger mit.
+- **Reichweite:** `RoutePlanner.reach` im Regelkern, mit demselben Wissen wie die Wegsuche. Bei Jägern zählt der Rückweg zur nächsten Stadt oder zum Träger mit (gelb), `oneWay` nennt die Felder ohne Rückweg (rot gestrichelt). `fuelOn` beurteilt einen geplanten Weg, `isLastChance` den Punkt, an dem der Kern eine Reise anhält. Weiter geht es von dort nur mit einem einzelnen Schritt, den die App beim Bestätigen selbst voranstellt.
 - **Spieler unterscheiden:** Auf Wunsch Zeichen und eine zweite Palette (`theme.dart`), deren Farben auch bei Protan-, Deutan- und Tritanopie deutlich auseinanderliegen. In der normalen Palette sind sich Spieler 2 und 3 bei Deuteranopie sehr ähnlich.
 - **Einheiten und Städte:** Formen in `app/lib/map/glyphs.dart`.
 - **Titelbild:** `app/lib/screens/scenery.dart`.

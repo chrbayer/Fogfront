@@ -190,7 +190,11 @@ class _MapViewState extends State<MapView>
           },
           onTapUp: (d) {
             final pos = _camera.posAt(d.localPosition);
-            if (pos != null) widget.controller.tap(pos);
+            if (pos == null) return;
+            // On small fields, a finger easily hits the wrong one.
+            final precise =
+                d.kind == PointerDeviceKind.mouse || _camera.tile >= 32;
+            widget.controller.tap(pos, precise: precise);
           },
           onLongPressStart: (d) {
             final pos = _camera.posAt(d.localPosition);

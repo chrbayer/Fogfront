@@ -165,6 +165,9 @@ void main() {
       expect(c.view.units[1000], isNotNull);
       heard.clear();
       await c.tap(at(6, 5));
+      await tester.pumpAndSettle();
+      expect(c.view.units[1000], isNotNull);
+      await _press(tester, 'Los');
       await tester.pumpAndSettle(const Duration(seconds: 1));
       expect(c.view.units[1000], isNull);
       expect(heard, isNotEmpty);

@@ -82,6 +82,11 @@ class MapCamera extends ChangeNotifier {
   /// has to follow.
   bool resize(Size size) {
     if (size == _size) return false;
+    // The panel below grows and shrinks. The fields must stay where they are,
+    // or a second tap would miss.
+    if (!_size.isEmpty && size.width == _size.width) {
+      _center += Offset(0, (size.height - _size.height) / 2 / _tile);
+    }
     _size = size;
     _tile = _tile.clamp(_minTile, maxTile);
     return true;

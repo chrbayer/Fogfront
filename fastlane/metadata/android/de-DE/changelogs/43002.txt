@@ -1,0 +1,8 @@
+Planen in Ruhe:
+- Patrouillen, Straßen und Sammelpunkte zeigen erst den Plan, „Los“ startet
+- „Abbrechen“ ist beim Planen immer da
+- Jäger: gelber Rahmen mit Rückflug, rot gestrichelter ohne, mit Warnung
+- Am Umkehrpunkt lässt sich ein Jäger ohne Rückflug weiterschicken
+- „Alle Befehle“ zeigt alle Befehle auf einmal
+- Bei kleiner Karte fragt auch ein Schritt aufs Nachbarfeld nach
+- Raketen und Schüsse ins Leere werden bestätigt

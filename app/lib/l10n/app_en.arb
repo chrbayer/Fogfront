@@ -293,11 +293,11 @@
   "helpMap": "Map",
   "helpMapText": "Drag to move the map, pinch to zoom.\n\nThe overview in the lower right corner shows the whole map. Tap or drag on it to move the view.\n\nTouch and hold a city or unit to open it.\n\nBright fields are within reach of the selected unit this turn.",
   "helpOrders": "Moving and orders",
-  "helpOrdersText": "Tap a field next to the unit to move or attack.\n\nTap a field further away to see the route, tap it again to go.\n\n“Next” leads in turn to all units without an order, then to cities that build nothing.\n\nThe medal at the top opens the list of all units. Tap one to select it, even while it carries out an order.\n\n“Fast forward” ends the turn and keeps carrying out standing orders until something happens or a unit needs an order.\n\n“Go home” sends ships to your nearest city. “Wait for cargo” lets a ship take aboard units without orders next to it until it is full.\n\n“Explore” sends a unit searching on its own. If several units explore, they spread out and search in different directions.",
+  "helpOrdersText": "Tap a field next to the unit to move or attack.\n\nTap a field further away to see the route, tap it again or tap “Go” to set off. “Cancel” drops the plan, then you can tap another unit. Patrols, roads and rally points are planned the same way.\n\nIf the map is zoomed out far, the app also asks before a step to the next field.\n\nThe grid symbol to the right of the orders shows all of them at once.\n\n“Next” leads in turn to all units without an order, then to cities that build nothing.\n\nThe medal at the top opens the list of all units. Tap one to select it, even while it carries out an order.\n\n“Fast forward” ends the turn and keeps carrying out standing orders until something happens or a unit needs an order.\n\n“Go home” sends ships to your nearest city. “Wait for cargo” lets a ship take aboard units without orders next to it until it is full.\n\n“Explore” sends a unit searching on its own. If several units explore, they spread out and search in different directions.",
   "helpShips": "Ships",
   "helpShipsText": "Transports leaving a city take armies without orders along and put them ashore in own cities. Off a coast, “Unload” sends the armies ashore one by one.\n\n“Escort” lets a ship follow another one.\n\nShips that are half destroyed only move 1 field per turn until repaired in a city. Transports are weak in combat. Cruisers and battleships can shell armies on the coast.",
   "helpFighters": "Fighters",
-  "helpFightersText": "Fighters must land in a city or on a carrier in time.\n\nA fighter next to an enemy city sees what it builds.\n\nFighters can bomb cities but not capture them.",
+  "helpFightersText": "Fighters must land in a city or on a carrier in time.\n\nThe yellow frame shows how far they get and can still land afterwards. The dashed red one shows how far the fuel lasts without returning. There is no way back from red fields.\n\nA flight beyond the yellow frame stops at the last point to turn back. If you choose the target there once more, the fighter goes on without a way back.\n\nIf a patrol begins in a city, the fighter refuels there after every round.\n\nA fighter next to an enemy city sees what it builds.\n\nFighters can bomb cities but not capture them.",
   "guidedGameHint": "Small map, easy opponent, short hints while you play",
   "hints": "Hints",
   "hintsOff": "No hints",
@@ -1825,5 +1825,26 @@
         "type": "int"
       }
     }
-  }
+  },
+  "reachReturn": "with return",
+  "reachOneWay": "one way",
+  "allActions": "All orders",
+  "planStep": "Move to this field",
+  "planAttack": "Attack",
+  "planRoad": "Road over {n, plural, =1{1 field} other{{n} fields}}",
+  "@planRoad": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "planRally": "New units will go here.",
+  "planFireBlind": "No target is known here. Fire anyway?",
+  "planStrikeBlind": "No target is known here. Strike anyway?",
+  "planReturns": "There is enough fuel to return.",
+  "planNoReturn": "No return flight: stops at the last point to turn back.",
+  "planLastChance": "There is no way back from here!",
+  "planTooFar": "The fuel does not last that far.",
+  "planNoRefuel": "The unit cannot refuel here where it starts."
 }

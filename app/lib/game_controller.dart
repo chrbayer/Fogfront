@@ -7,15 +7,52 @@ import 'package:flutter/foundation.dart';
 import 'session/game_session.dart';
 import 'texts.dart';
 
-/// A route the player is looking at before confirming it.
+/// What happens once a [RoutePreview] is confirmed.
+enum PlanKind { journey, step, patrol, road, fire, strike, rally }
+
+/// What the player should know about the fuel for a [RoutePreview].
+enum FuelRisk {
+  /// Nothing to worry about.
+  none,
+
+  /// It gets there, but can neither land nor return.
+  noReturn,
+
+  /// The same, and the next step gives up the last chance to land, or it is
+  /// gone already.
+  lastChance,
+
+  /// It does not even get there.
+  tooFar,
+
+  /// A patrol that begins where there is no fuel.
+  noRefuel,
+}
+
+/// Something the player is looking at before confirming it, mostly a route.
 class RoutePreview {
-  const RoutePreview(this.target, this.path, this.turns);
+  const RoutePreview(
+    this.target,
+    this.path,
+    this.turns, {
+    this.kind = PlanKind.journey,
+    this.back,
+    this.risk,
+  });
+
+  final PlanKind kind;
+
+  /// The way back on a patrol.
+  final List<int>? back;
+
+  /// Null if no fuel is needed.
+  final FuelRisk? risk;
 
   /// The field the player tapped.
   final int target;
 
   /// Where the unit will stop: next to the target if that is hostile.
-  int? get destination => path?.last;
+  int? get destination => path?.lastOrNull;
 
   /// Null if there is no route.
   final List<int>? path;
@@ -213,7 +250,7 @@ class GameController extends ChangeNotifier {
     return route;
   }
 
-  (PlayerView, int, Reach)? _reach;
+  (PlayerView, int, bool, Reach)? _reach;
 
   /// Where the active unit can get to right now.
   Reach? get reach {
@@ -222,18 +259,28 @@ class GameController extends ChangeNotifier {
         !view.isMyTurn ||
         u.movesLeft < 1 ||
         !canTravel ||
-        mode != TapMode.normal ||
+        mode != TapMode.normal && mode != TapMode.patrol ||
         replayed != null) {
       return null;
     }
-    if (_reach case (final v, final id, final reach)
-        when identical(v, view) && id == u.id) {
+    final patrol = mode == TapMode.patrol;
+    if (_reach case (final v, final id, final p, final reach)
+        when identical(v, view) && id == u.id && p == patrol) {
       return reach;
     }
-    final reach = view.routes.reach(u);
-    _reach = (view, u.id, reach);
+    final reach = view.routes.reach(u, patrol: patrol);
+    _reach = (view, u.id, patrol, reach);
     return reach;
   }
+
+  /// City and field of a rally point that is still to be confirmed.
+  (int, int)? get rallyPreview => switch ((_origin, preview)) {
+    (final from?, RoutePreview(kind: PlanKind.rally, :final target)) => (
+      from,
+      target,
+    ),
+    _ => null,
+  };
 
   /// Where the order of [u] leads, null if it stays where it is.
   PlannedRoute? planOf(Unit u) {
@@ -372,6 +419,18 @@ class GameController extends ChangeNotifier {
             _worthAsking(u))
           u,
   ];
+
+  /// A journey always stops at the last chance to return. Only a single step
+  /// gets past that point.
+  Future<void> _passLastChance(Unit u, int first, Order then) async {
+    if (!await send(MoveUnit(u.id, first))) return;
+    final moved = view.units[u.id];
+    final arrived = then is GoTo && then.target == first;
+    if (moved == null || moved.pos != first || arrived) {
+      return _advanceSoon();
+    }
+    if (selected?.id == u.id) await order(then);
+  }
 
   /// Troops stay quiet on board unless they could attack or were told to land.
   bool _worthAsking(Unit u) {
@@ -841,6 +900,14 @@ class GameController extends ChangeNotifier {
     }
   }
 
+  bool get canPatrol {
+    final u = selected;
+    return u != null &&
+        view.isMyTurn &&
+        canTravel &&
+        !view.rules[u.type].explodes;
+  }
+
   void choosePatrol() {
     _advance?.cancel();
     mode = TapMode.patrol;
@@ -938,19 +1005,26 @@ class GameController extends ChangeNotifier {
 
   // -------------------------------------------------------------------- Taps
 
-  Future<void> tap(int pos) async {
+  /// Without [precise], the finger may have hit the wrong field. Then even the
+  /// next step has to be confirmed.
+  Future<void> tap(int pos, {bool precise = true}) async {
     if (session.locked) return;
     // While others move, there is only something to look at.
     if (!view.isMyTurn) return onInspect?.call(pos);
     if (isSwitching) return;
     final u = selected;
+    final confirms = preview?.target == pos && preview?.path != null;
     switch (mode) {
+      case TapMode.patrol || TapMode.road || TapMode.rally when confirms:
+        return go();
+      case TapMode.fire || TapMode.strike when confirms:
+        return go();
       case TapMode.patrol when u != null:
-        if (pos != u.pos) await order(Patrol(pos, u.pos));
-        return;
+        // Another tap on the unit itself starts all over again.
+        return _show(pos == u.pos ? null : _planPatrol(u, pos));
       case TapMode.road when u != null:
-        await order(RoadTo(pos));
-        return;
+        final path = view.routes.route(u, pos);
+        return _show(RoutePreview(pos, path, 0, kind: PlanKind.road));
       case TapMode.escort when u != null:
         final ships = _otherShips.where((o) => o.pos == pos).toList();
         final ship = ships.length > 1
@@ -961,17 +1035,15 @@ class GameController extends ChangeNotifier {
         return;
       case TapMode.fire when u != null:
         // Other fields are ignored: those in range are marked.
-        if (view.fireFields(u).contains(pos)) await fire(pos);
-        return;
+        if (!view.fireFields(u).contains(pos)) return;
+        if (precise && view.fireChance(u, pos) != null) return fire(pos);
+        return _show(RoutePreview(pos, const [], 0, kind: PlanKind.fire));
       case TapMode.strike when u != null:
-        if (view.strikeFields(u).contains(pos)) await strikeAt(pos);
-        return;
+        if (!view.strikeFields(u).contains(pos)) return;
+        return _show(RoutePreview(pos, const [], 0, kind: PlanKind.strike));
       case TapMode.rally:
-        final city = _origin!;
-        if (pos != city && await send(SetRallyPoint(city, pos))) {
-          onRallySet?.call();
-        }
-        return;
+        if (pos == _origin) return;
+        return _show(RoutePreview(pos, const [], 0, kind: PlanKind.rally));
       case TapMode.airRoute:
         final city = _origin!;
         // Other fields are ignored: the hint says what to tap.
@@ -1004,6 +1076,7 @@ class GameController extends ChangeNotifier {
         .firstOrNull;
     final boards = view.routes.hostAt(u, pos) != null;
     if (friend != null && !city && !boards) return select(friend.id);
+    if (confirms) return go();
 
     // Not even a journey, as planning one would give up the trench.
     if (u.isDugIn) return onRejected?.call(Violation.dugIn);
@@ -1016,22 +1089,96 @@ class GameController extends ChangeNotifier {
     }
     // Guns have no other way to attack.
     if (!stats.assaults && view.canFire(u) && view.fireChance(u, pos) != null) {
-      return fire(pos);
+      if (precise) return fire(pos);
+      return _show(RoutePreview(pos, const [], 0, kind: PlanKind.fire));
     }
     // Without moves left, the unit can only plan to go there. Orders never
     // attack, so for that it has to wait.
     final near = view.grid.distance(u.pos, pos) == 1;
-    if (near && (view.canAct(u) || _isHostile(u, pos))) return move(pos);
+    if (near && (view.canAct(u) || _isHostile(u, pos))) {
+      if (precise || !view.canAct(u)) return move(pos);
+      return _show(RoutePreview(pos, [pos], 0, kind: PlanKind.step));
+    }
     if (stats.towed) return onRejected?.call(Violation.impassable);
-    if (preview?.target == pos && preview?.path != null) return go();
     final path = view.routes.route(u, pos) ?? _approach(u, pos);
-    preview = RoutePreview(pos, path, path == null ? 0 : _turnsFor(u, path));
+    _show(
+      RoutePreview(
+        pos,
+        path,
+        path == null ? 0 : _turnsFor(u, path),
+        risk: path == null ? null : _riskOf(u, path),
+      ),
+    );
+  }
+
+  void _show(RoutePreview? plan) {
+    preview = plan;
     notifyListeners();
   }
 
-  /// Starts the journey that is being previewed.
+  FuelRisk? _riskOf(Unit u, List<int> path) {
+    final fuel = view.routes.fuelOn(u, path);
+    if (fuel == null) return null;
+    if (_isOrbital(u)) return fuel.arrives ? null : FuelRisk.tooFar;
+    if (fuel.returns) return FuelRisk.none;
+    if (!view.routes.fuelOn(u, const [])!.returns ||
+        path.isNotEmpty && view.routes.isLastChance(u, path.first)) {
+      return FuelRisk.lastChance;
+    }
+    return fuel.arrives ? FuelRisk.noReturn : FuelRisk.tooFar;
+  }
+
+  RoutePreview _planPatrol(Unit u, int to) {
+    final path = view.routes.route(u, to);
+    if (path == null) return RoutePreview(to, null, 0, kind: PlanKind.patrol);
+    final back = view.routes.route(u.clone()..pos = to, u.pos);
+    var risk = _riskOf(u, path);
+    if (risk == FuelRisk.none) {
+      if (!view.routes.isHome(u)) {
+        risk = FuelRisk.noRefuel;
+      } else if (!view.routes.fuelOn(u, [...path, ...?back])!.arrives) {
+        risk = FuelRisk.noReturn;
+      }
+    }
+    return RoutePreview(
+      to,
+      path,
+      _turnsFor(u, path),
+      kind: PlanKind.patrol,
+      back: back,
+      risk: risk,
+    );
+  }
+
+  /// Carries out what is being previewed.
   Future<void> go() async {
-    if (preview?.destination case final to?) await order(GoTo(to));
+    final plan = preview, u = selected;
+    if (plan == null || plan.path == null) return;
+    if (plan.kind == PlanKind.rally) {
+      if (await send(SetRallyPoint(_origin!, plan.target))) onRallySet?.call();
+      return;
+    }
+    if (u == null) return;
+    switch (plan.kind) {
+      case PlanKind.step:
+        await move(plan.target);
+      case PlanKind.patrol:
+        await order(Patrol(plan.target, u.pos));
+      case PlanKind.road:
+        await order(RoadTo(plan.target));
+      case PlanKind.fire:
+        await fire(plan.target);
+      case PlanKind.strike:
+        await strikeAt(plan.target);
+      case PlanKind.journey || PlanKind.rally:
+        final to = plan.destination;
+        if (to == null) return;
+        // Whoever confirms it there wants to go on.
+        if (u.movesLeft > 0 && view.routes.isLastChance(u, plan.path!.first)) {
+          return _passLastChance(u, plan.path!.first, GoTo(to));
+        }
+        await order(GoTo(to));
+    }
   }
 
   /// The shortest route to a field next to a foreign city or an enemy.

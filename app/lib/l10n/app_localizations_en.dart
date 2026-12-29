@@ -486,7 +486,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpOrdersText =>
-      'Tap a field next to the unit to move or attack.\n\nTap a field further away to see the route, tap it again to go.\n\n“Next” leads in turn to all units without an order, then to cities that build nothing.\n\nThe medal at the top opens the list of all units. Tap one to select it, even while it carries out an order.\n\n“Fast forward” ends the turn and keeps carrying out standing orders until something happens or a unit needs an order.\n\n“Go home” sends ships to your nearest city. “Wait for cargo” lets a ship take aboard units without orders next to it until it is full.\n\n“Explore” sends a unit searching on its own. If several units explore, they spread out and search in different directions.';
+      'Tap a field next to the unit to move or attack.\n\nTap a field further away to see the route, tap it again or tap “Go” to set off. “Cancel” drops the plan, then you can tap another unit. Patrols, roads and rally points are planned the same way.\n\nIf the map is zoomed out far, the app also asks before a step to the next field.\n\nThe grid symbol to the right of the orders shows all of them at once.\n\n“Next” leads in turn to all units without an order, then to cities that build nothing.\n\nThe medal at the top opens the list of all units. Tap one to select it, even while it carries out an order.\n\n“Fast forward” ends the turn and keeps carrying out standing orders until something happens or a unit needs an order.\n\n“Go home” sends ships to your nearest city. “Wait for cargo” lets a ship take aboard units without orders next to it until it is full.\n\n“Explore” sends a unit searching on its own. If several units explore, they spread out and search in different directions.';
 
   @override
   String get helpShips => 'Ships';
@@ -500,7 +500,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpFightersText =>
-      'Fighters must land in a city or on a carrier in time.\n\nA fighter next to an enemy city sees what it builds.\n\nFighters can bomb cities but not capture them.';
+      'Fighters must land in a city or on a carrier in time.\n\nThe yellow frame shows how far they get and can still land afterwards. The dashed red one shows how far the fuel lasts without returning. There is no way back from red fields.\n\nA flight beyond the yellow frame stops at the last point to turn back. If you choose the target there once more, the fighter goes on without a way back.\n\nIf a patrol begins in a city, the fighter refuels there after every round.\n\nA fighter next to an enemy city sees what it builds.\n\nFighters can bomb cities but not capture them.';
 
   @override
   String get guidedGameHint =>
@@ -2827,4 +2827,55 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get statsMissing =>
       'There are no numbers for this game. The server only counts them from version 0.41.0 on.';
+
+  @override
+  String get reachReturn => 'with return';
+
+  @override
+  String get reachOneWay => 'one way';
+
+  @override
+  String get allActions => 'All orders';
+
+  @override
+  String get planStep => 'Move to this field';
+
+  @override
+  String get planAttack => 'Attack';
+
+  @override
+  String planRoad(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n fields',
+      one: '1 field',
+    );
+    return 'Road over $_temp0';
+  }
+
+  @override
+  String get planRally => 'New units will go here.';
+
+  @override
+  String get planFireBlind => 'No target is known here. Fire anyway?';
+
+  @override
+  String get planStrikeBlind => 'No target is known here. Strike anyway?';
+
+  @override
+  String get planReturns => 'There is enough fuel to return.';
+
+  @override
+  String get planNoReturn =>
+      'No return flight: stops at the last point to turn back.';
+
+  @override
+  String get planLastChance => 'There is no way back from here!';
+
+  @override
+  String get planTooFar => 'The fuel does not last that far.';
+
+  @override
+  String get planNoRefuel => 'The unit cannot refuel here where it starts.';
 }

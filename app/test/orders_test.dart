@@ -130,6 +130,180 @@ void main() {
     expect(c.planned, isNull);
   });
 
+  test('a patrol is planned at leisure before it begins', () async {
+    final (s, add) = _session();
+    final fighter = add(UnitType.fighter, _west).id;
+    final c = GameController(s, advanceDelay: const Duration(hours: 1));
+    addTearDown(c.dispose);
+    await c.startTurn();
+    c
+      ..select(fighter)
+      ..choosePatrol();
+    expect(c.reach!.oneWay, isNotEmpty);
+    await c.tap(_west + 9);
+    expect(c.preview!.risk, FuelRisk.none);
+    expect(c.preview!.back!.last, _west);
+    expect(s.view.units[fighter]!.order, isNull);
+    // Too far to come back, so somewhere else.
+    await c.tap(_west + 14);
+    expect(c.preview!.risk, FuelRisk.noReturn);
+    await c.tap(_west);
+    expect((c.preview, c.mode), (null, TapMode.patrol));
+    c.cancelMode();
+    expect((c.selected!.id, c.mode), (fighter, TapMode.normal));
+    c.choosePatrol();
+    await c.tap(_west + 5);
+    await c.tap(_west + 5);
+    expect(s.view.units[fighter]!.order, isA<Patrol>());
+  });
+
+  test('a flight without return stops once and then goes on', () async {
+    final (s, add) = _session();
+    final fighter = add(UnitType.fighter, _west).id;
+    final c = GameController(s, advanceDelay: const Duration(hours: 1));
+    addTearDown(c.dispose);
+    await c.startTurn();
+    const goal = _west + 17;
+    c.select(fighter);
+    await c.tap(goal);
+    expect(c.preview!.risk, FuelRisk.noReturn);
+    await c.go();
+    Unit u() => s.view.units[fighter]!;
+    for (var i = 0; u().order != null; i++) {
+      expect(i, lessThan(10));
+      for (var player = 0; player < 2; player++) {
+        await s.send(const EndTurn());
+        await s.unlock();
+      }
+    }
+    // It asks while there still is a choice.
+    expect((u().pos, u().movesLeft), (_west + 10, 5));
+    expect(c.waiting.map((w) => w.id), contains(fighter));
+    c.select(fighter);
+    await c.tap(goal);
+    expect(c.preview!.risk, FuelRisk.lastChance);
+    await c.go();
+    expect((u().pos, u().movesLeft), (_west + 15, 0));
+    expect(u().order, isA<GoTo>());
+  });
+
+  test('on a small map, a step has to be confirmed', () async {
+    final (s, _) = _session();
+    final c = GameController(s, advanceDelay: const Duration(hours: 1));
+    addTearDown(c.dispose);
+    await c.startTurn();
+    final army = s.view.units.keys.last;
+    final from = s.view.units[army]!.pos;
+    c.select(army);
+    await c.tap(from + 20, precise: false);
+    expect(c.preview!.kind, PlanKind.step);
+    expect(s.view.units[army]!.pos, from);
+    await c.tap(from + 20, precise: false);
+    expect(s.view.units[army]!.pos, from + 20);
+  });
+
+  test('a rally point is confirmed as well', () async {
+    final (s, _) = _session();
+    final c = GameController(s, advanceDelay: Duration.zero);
+    addTearDown(c.dispose);
+    await c.startTurn();
+    c.chooseRallyPoint(_west);
+    await c.tap(_west + 21);
+    await c.tap(_west + 20);
+    expect(s.view.ownCities[_west]!.rallyPoint, isNull);
+    expect(c.rallyPreview, (_west, _west + 20));
+    await c.go();
+    expect(s.view.ownCities[_west]!.rallyPoint, _west + 20);
+  });
+
+  for (final (size, scale) in [
+    (const Size(320, 568), 1.0),
+    (const Size(320, 568), 1.6),
+    (const Size(400, 860), 1.0),
+    (const Size(740, 360), 1.0),
+    (const Size(740, 360), 1.6),
+    (const Size(1280, 800), 1.0),
+    (const Size(960, 600), 1.6),
+    (const Size(800, 1280), 1.0),
+  ]) {
+    testWidgets('planning on the phone at $size x$scale', (tester) async {
+      tester.view
+        ..physicalSize = size
+        ..devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      final (s, add) = _session();
+      final id = add(UnitType.fighter, _west).id;
+      final store = SaveStore(MemoryStorage());
+      await store.save(s);
+      await tester.pumpWidget(
+        EmpireApp(
+          store: store,
+          online: OnlineStore(MemoryStorage()),
+          locale: const Locale('de'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.textContaining('Anna'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.textContaining('Anna'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Zug beginnen'));
+      await tester.tap(find.text('Zug beginnen'));
+      await tester.pumpAndSettle();
+      final c = tester.widget<MapView>(find.byType(MapView)).controller;
+      c.select(id, focus: true);
+      await tester.pumpAndSettle();
+      expect(find.text('ohne Rückflug'), findsOneWidget);
+      if (find.byTooltip('Alle Befehle').evaluate().isNotEmpty) {
+        await tester.tap(find.byTooltip('Alle Befehle'));
+        await tester.pumpAndSettle();
+        await tester.scrollUntilVisible(
+          find.widgetWithText(ListTile, 'Patrouille'),
+          60,
+          scrollable: find.byType(Scrollable).last,
+        );
+        await tester.ensureVisible(find.widgetWithText(ListTile, 'Patrouille'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.widgetWithText(ListTile, 'Patrouille'));
+      } else {
+        await tester.ensureVisible(find.text('Patrouille'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Patrouille'));
+      }
+      await tester.pumpAndSettle();
+      expect(c.mode, TapMode.patrol);
+      await c.tap(_west + 14);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Kein Rückflug möglich'), findsOneWidget);
+      if (const bool.fromEnvironment('shots')) {
+        await expectLater(
+          find.byType(EmpireApp),
+          matchesGoldenFile('shot_${size.width.toInt()}_$scale.png'),
+        );
+      }
+      await tester.ensureVisible(find.text('Abbrechen'));
+      await tester.tap(find.text('Abbrechen'));
+      await tester.pumpAndSettle();
+      expect((c.mode, c.preview), (TapMode.normal, null));
+      await c.tap(_west + 9);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('auch für den Rückflug'), findsOneWidget);
+      if (const bool.fromEnvironment('shots')) {
+        await expectLater(
+          find.byType(EmpireApp),
+          matchesGoldenFile('go_${size.width.toInt()}_$scale.png'),
+        );
+      }
+      await tester.ensureVisible(find.text('Los'));
+      await tester.tap(find.text('Los'));
+      await tester.pumpAndSettle(const Duration(seconds: 1));
+      expect(c.view.units[id]!.pos, isNot(_west));
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   test('an air route is chosen on the map', () async {
     final (s, _) = _session();
     final c = GameController(s, advanceDelay: Duration.zero);

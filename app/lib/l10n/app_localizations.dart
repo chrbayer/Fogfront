@@ -842,7 +842,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpOrdersText.
   ///
   /// In en, this message translates to:
-  /// **'Tap a field next to the unit to move or attack.\n\nTap a field further away to see the route, tap it again to go.\n\n“Next” leads in turn to all units without an order, then to cities that build nothing.\n\nThe medal at the top opens the list of all units. Tap one to select it, even while it carries out an order.\n\n“Fast forward” ends the turn and keeps carrying out standing orders until something happens or a unit needs an order.\n\n“Go home” sends ships to your nearest city. “Wait for cargo” lets a ship take aboard units without orders next to it until it is full.\n\n“Explore” sends a unit searching on its own. If several units explore, they spread out and search in different directions.'**
+  /// **'Tap a field next to the unit to move or attack.\n\nTap a field further away to see the route, tap it again or tap “Go” to set off. “Cancel” drops the plan, then you can tap another unit. Patrols, roads and rally points are planned the same way.\n\nIf the map is zoomed out far, the app also asks before a step to the next field.\n\nThe grid symbol to the right of the orders shows all of them at once.\n\n“Next” leads in turn to all units without an order, then to cities that build nothing.\n\nThe medal at the top opens the list of all units. Tap one to select it, even while it carries out an order.\n\n“Fast forward” ends the turn and keeps carrying out standing orders until something happens or a unit needs an order.\n\n“Go home” sends ships to your nearest city. “Wait for cargo” lets a ship take aboard units without orders next to it until it is full.\n\n“Explore” sends a unit searching on its own. If several units explore, they spread out and search in different directions.'**
   String get helpOrdersText;
 
   /// No description provided for @helpShips.
@@ -866,7 +866,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpFightersText.
   ///
   /// In en, this message translates to:
-  /// **'Fighters must land in a city or on a carrier in time.\n\nA fighter next to an enemy city sees what it builds.\n\nFighters can bomb cities but not capture them.'**
+  /// **'Fighters must land in a city or on a carrier in time.\n\nThe yellow frame shows how far they get and can still land afterwards. The dashed red one shows how far the fuel lasts without returning. There is no way back from red fields.\n\nA flight beyond the yellow frame stops at the last point to turn back. If you choose the target there once more, the fighter goes on without a way back.\n\nIf a patrol begins in a city, the fighter refuels there after every round.\n\nA fighter next to an enemy city sees what it builds.\n\nFighters can bomb cities but not capture them.'**
   String get helpFightersText;
 
   /// No description provided for @guidedGameHint.
@@ -4522,6 +4522,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'There are no numbers for this game. The server only counts them from version 0.41.0 on.'**
   String get statsMissing;
+
+  /// No description provided for @reachReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'with return'**
+  String get reachReturn;
+
+  /// No description provided for @reachOneWay.
+  ///
+  /// In en, this message translates to:
+  /// **'one way'**
+  String get reachOneWay;
+
+  /// No description provided for @allActions.
+  ///
+  /// In en, this message translates to:
+  /// **'All orders'**
+  String get allActions;
+
+  /// No description provided for @planStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to this field'**
+  String get planStep;
+
+  /// No description provided for @planAttack.
+  ///
+  /// In en, this message translates to:
+  /// **'Attack'**
+  String get planAttack;
+
+  /// No description provided for @planRoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Road over {n, plural, =1{1 field} other{{n} fields}}'**
+  String planRoad(int n);
+
+  /// No description provided for @planRally.
+  ///
+  /// In en, this message translates to:
+  /// **'New units will go here.'**
+  String get planRally;
+
+  /// No description provided for @planFireBlind.
+  ///
+  /// In en, this message translates to:
+  /// **'No target is known here. Fire anyway?'**
+  String get planFireBlind;
+
+  /// No description provided for @planStrikeBlind.
+  ///
+  /// In en, this message translates to:
+  /// **'No target is known here. Strike anyway?'**
+  String get planStrikeBlind;
+
+  /// No description provided for @planReturns.
+  ///
+  /// In en, this message translates to:
+  /// **'There is enough fuel to return.'**
+  String get planReturns;
+
+  /// No description provided for @planNoReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'No return flight: stops at the last point to turn back.'**
+  String get planNoReturn;
+
+  /// No description provided for @planLastChance.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no way back from here!'**
+  String get planLastChance;
+
+  /// No description provided for @planTooFar.
+  ///
+  /// In en, this message translates to:
+  /// **'The fuel does not last that far.'**
+  String get planTooFar;
+
+  /// No description provided for @planNoRefuel.
+  ///
+  /// In en, this message translates to:
+  /// **'The unit cannot refuel here where it starts.'**
+  String get planNoRefuel;
 }
 
 class _AppLocalizationsDelegate

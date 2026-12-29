@@ -1,0 +1,8 @@
+Plan at your leisure:
+- Patrols, roads and rally points show the plan first, “Go” starts it
+- “Cancel” is always there while planning
+- Fighters: yellow frame with return, dashed red one without, plus a warning
+- At the last point to turn back, a fighter can be sent on one way
+- “All orders” shows every order at once
+- On a zoomed-out map, a step to the next field asks first
+- Missiles and shots at empty fields are confirmed

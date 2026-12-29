@@ -17,7 +17,13 @@ typedef Reach = ({
 
   /// Further fields an aircraft can fly to in later turns and still return.
   Set<int> later,
+
+  /// Further fields an aircraft can fly to in later turns, but not return from.
+  Set<int> oneWay,
 });
+
+/// How far the fuel of an aircraft lasts, see [RoutePlanner.fuelOn].
+typedef FuelPlan = ({bool arrives, bool returns});
 
 /// Where an exploring unit goes, see [RoutePlanner.explore].
 typedef Exploration = ({List<int>? path, int? target, int? via});
@@ -194,6 +200,51 @@ class RoutePlanner {
     return null;
   }
 
+  /// How many steps [unit] can make before it runs out of fuel. Null if it
+  /// needs none.
+  int? rangeOf(Unit unit) => unit.fuel == null
+      ? null
+      : unit.movesLeft + (unit.fuel! - 1) * rules[unit.type].speed;
+
+  /// Whether the fuel of [unit] lasts to the end of [path], and from there to
+  /// the nearest place to land. Null if it needs none.
+  FuelPlan? fuelOn(Unit unit, List<int> path) {
+    final range = rangeOf(unit);
+    if (range == null) return null;
+    final stats = rules[unit.type];
+    // Coming down from orbit takes the last move, and there is no way back.
+    if (stats.domain == Domain.orbit) {
+      return (arrives: path.length < range, returns: false);
+    }
+    final bases = _bases(unit).toSet();
+    var left = range;
+    for (final pos in path) {
+      if (--left < 0) return (arrives: false, returns: false);
+      if (bases.contains(pos)) left = stats.speed * stats.fuel!;
+    }
+    final end = path.lastOrNull ?? unit.pos;
+    final home = distances(grid, bases, left, _passable(unit, avoidOwn: true));
+    return (arrives: true, returns: home.containsKey(end));
+  }
+
+  /// Whether a journey of [unit] would stop right here, as the step to [next]
+  /// gives up the last chance to land.
+  bool isLastChance(Unit unit, int next) {
+    final range = rangeOf(unit);
+    if (range == null || rules[unit.type].domain != Domain.air) return false;
+    int? home(int from) {
+      int? best;
+      for (final pos in _bases(unit)) {
+        final d = grid.distance(from, pos);
+        if (best == null || d < best) best = d;
+      }
+      return best;
+    }
+
+    final now = home(unit.pos);
+    return now != null && now <= range && home(next)! > range - 1;
+  }
+
   /// Whether [unit] is where [routeHome] leads to.
   bool isHome(Unit unit) =>
       unit.host != null || knownCities[unit.pos] == player;
@@ -207,12 +258,9 @@ class RoutePlanner {
         isHome(unit)) {
       return null;
     }
-    final fuel = unit.fuel;
     if (stats.domain == Domain.air) {
       final path = _flight(unit, _bases(unit));
-      final range = fuel == null
-          ? 1 << 30
-          : unit.movesLeft + (fuel - 1) * stats.speed;
+      final range = rangeOf(unit) ?? 1 << 30;
       return path != null && path.length <= range ? path : null;
     }
     for (final avoidOwn in const [true, false]) {
@@ -473,7 +521,10 @@ class RoutePlanner {
 
   /// Where [unit] can get to without fighting. Unexplored fields only count
   /// for aircraft, which can cross anything.
-  Reach reach(Unit unit) {
+  ///
+  /// With [patrol], returning means to come back to where it is now, or to
+  /// land at the other end.
+  Reach reach(Unit unit, {bool patrol = false}) {
     if (rules[unit.type].domain == Domain.orbit) return _reachInOrbit(unit);
     final flies = rules[unit.type].domain == Domain.air;
     final passable = _passable(unit, avoidOwn: true);
@@ -481,10 +532,7 @@ class RoutePlanner {
       for (final h in units)
         if (hostAt(unit, h.pos) != null) h.pos,
     };
-    final fuel = unit.fuel;
-    final range = fuel == null
-        ? unit.movesLeft
-        : unit.movesLeft + (fuel - 1) * rules[unit.type].speed;
+    final range = rangeOf(unit) ?? unit.movesLeft;
     final steps = distances(
       grid,
       [unit.pos],
@@ -509,20 +557,24 @@ class RoutePlanner {
         }
       }
     }
-    if (fuel == null) return (now: now, stranded: const {}, later: const {});
+    if (unit.fuel == null) {
+      return (now: now, stranded: const {}, later: const {}, oneWay: const {});
+    }
+    final bases = {
+      for (final c in knownCities.entries)
+        if (c.value == player) c.key,
+      ...ships,
+      // It may also go back to where it is now.
+      if (unit.host != null) unit.pos,
+    };
     final home = distances(
       grid,
-      [
-        for (final c in knownCities.entries)
-          if (c.value == player) c.key,
-        ...ships,
-        // It may also go back to where it is now.
-        if (unit.host != null) unit.pos,
-      ],
+      patrol && bases.contains(unit.pos) ? [unit.pos] : bases,
       range,
       passable,
     );
     bool returns(int pos) {
+      if (bases.contains(pos)) return true;
       final back = home[pos];
       return back != null && steps[pos]! + back <= range;
     }
@@ -534,18 +586,25 @@ class RoutePlanner {
         for (final e in steps.entries)
           if (e.value > unit.movesLeft && returns(e.key)) e.key,
       },
+      oneWay: {
+        for (final e in steps.entries)
+          if (e.value > unit.movesLeft && !returns(e.key)) e.key,
+      },
     );
   }
 
   Reach _reachInOrbit(Unit unit) {
     if (unit.flight != Flight.orbit) {
-      return (now: const {}, stranded: const {}, later: const {});
+      return (
+        now: const {},
+        stranded: const {},
+        later: const {},
+        oneWay: const {},
+      );
     }
-    final fuel = unit.fuel;
     // Coming down takes the last move.
-    final range = fuel == null
-        ? unit.movesLeft
-        : unit.movesLeft + (fuel - 1) * rules[unit.type].speed - 1;
+    final fuelled = rangeOf(unit);
+    final range = fuelled == null ? unit.movesLeft : fuelled - 1;
     final steps = distances(
       grid,
       [unit.pos],
@@ -562,6 +621,7 @@ class RoutePlanner {
         for (final e in steps.entries)
           if (e.value > unit.movesLeft) e.key,
       },
+      oneWay: const {},
     );
   }
 

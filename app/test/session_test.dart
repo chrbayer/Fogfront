@@ -406,6 +406,8 @@ void main() {
       c.chooseRallyPoint(city);
       final to = landNextTo(s, city);
       await c.tap(to);
+      expect(told, 0);
+      await c.tap(to);
       expect(s.view.ownCities[city]!.rallyPoint, to);
       expect((told, c.rallyShown, c.mode), (1, city, TapMode.normal));
       c.next();

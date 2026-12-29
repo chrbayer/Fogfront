@@ -135,7 +135,12 @@ void main() {
       expect(find.textContaining('markiertes Feld'), findsOneWidget);
       await c.tap(s.grid.at(12, 5));
       expect(c.mode, TapMode.fire);
+      // Nobody is known to be there, so it has to be confirmed.
       await c.tap(s.grid.at(4, 7));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('kein Ziel bekannt'), findsOneWidget);
+      expect(c.view.units[1000]!.fired, isFalse);
+      await _press(tester, 'Los');
       await tester.pumpAndSettle(const Duration(seconds: 1));
       expect(c.mode, TapMode.normal);
       expect(c.view.units[1000]!.fired, isTrue);
@@ -324,6 +329,9 @@ void main() {
       expect(c.mode, TapMode.road);
       expect(find.textContaining('Tippe auf das Feld'), findsOneWidget);
       await c.tap(s.grid.at(5, 10));
+      await tester.pumpAndSettle();
+      expect(find.text('Straße über 2 Felder'), findsOneWidget);
+      await _press(tester, 'Los');
       await tester.pumpAndSettle(const Duration(seconds: 1));
       expect(c.view.units[1004]!.order, isA<RoadTo>());
       expect(c.planOf(c.view.units[1004]!)!.path, hasLength(2));

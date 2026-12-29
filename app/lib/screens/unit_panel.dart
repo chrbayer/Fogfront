@@ -4,8 +4,10 @@ import 'package:material_ui/material_ui.dart';
 import '../game_controller.dart';
 import '../l10n/app_localizations.dart';
 import '../map/glyphs.dart';
+import '../map/map_painter.dart';
 import '../online/online_session.dart';
 import '../online/waiting_panel.dart';
+import '../settings.dart';
 import '../sound/sounds.dart';
 import '../texts.dart';
 import '../theme.dart';
@@ -59,6 +61,8 @@ class UnitPanel extends StatelessWidget {
       }
       final unit = controller.selected;
       final waiting = controller.openIssues;
+      final planning =
+          controller.mode != TapMode.normal || controller.preview != null;
       return Material(
         color: Theme.of(context).colorScheme.surfaceContainer,
         child: Padding(
@@ -67,16 +71,33 @@ class UnitPanel extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (controller.mode != TapMode.normal)
-                _Hint(controller)
-              else if (unit != null) ...[
-                _Info(controller, unit),
-                const SizedBox(height: 8),
-                if (controller.preview != null)
-                  _Preview(controller)
-                else
-                  _Actions(controller, unit, wide: wide),
-              ],
+              // With large text on a small phone, this part has to scroll. The
+              // buttons always stay in sight.
+              if (planning || unit != null)
+                Flexible(
+                  child: SingleChildScrollView(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (planning)
+                          // The plan takes the place of the unit. Both would
+                          // be too much on a phone.
+                          _Plan(controller)
+                        else
+                          _Info(controller, unit!),
+                        if (settings[Setting.reach] &&
+                            controller.preview == null &&
+                            controller.reach?.oneWay.isNotEmpty == true)
+                          const _ReachLegend(),
+                      ],
+                    ),
+                  ),
+                ),
+              if (planning || unit != null) const SizedBox(height: 8),
+              if (planning)
+                _PlanButtons(controller)
+              else if (unit != null)
+                _Actions(controller, unit, wide: wide),
               const SizedBox(height: 8),
               Row(
                 children: [
@@ -120,30 +141,147 @@ class UnitPanel extends StatelessWidget {
   );
 }
 
-class _Hint extends StatelessWidget {
-  const _Hint(this.controller);
+/// What the frames around the reach of an aircraft mean.
+class _ReachLegend extends StatelessWidget {
+  const _ReachLegend();
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    Widget line(Color color, {bool dashed = false}) => Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 3,
+      children: [
+        for (var i = 0; i < (dashed ? 3 : 1); i++)
+          Container(width: dashed ? 6 : 24, height: 3, color: color),
+      ],
+    );
+    Widget entry(Widget line, String text) => Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 6,
+      children: [
+        line,
+        Flexible(
+          child: Text(text, style: Theme.of(context).textTheme.bodySmall),
+        ),
+      ],
+    );
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: Wrap(
+        spacing: 16,
+        children: [
+          entry(line(orderColor), l.reachReturn),
+          entry(line(oneWayColor, dashed: true), l.reachOneWay),
+        ],
+      ),
+    );
+  }
+}
+
+/// What is being chosen on the map.
+class _Plan extends StatelessWidget {
+  const _Plan(this.controller);
+  final GameController controller;
+
+  String _hint(AppLocalizations l) => switch (controller.mode) {
+    TapMode.patrol => l.choosePatrol,
+    TapMode.escort => l.chooseEscorted,
+    TapMode.fire => l.chooseTarget,
+    TapMode.road => l.chooseRoad,
+    TapMode.strike => l.chooseStrike,
+    TapMode.supply => l.chooseSupplyRoute,
+    TapMode.airRoute => l.chooseAirRoute(
+      controller.view.rules[UnitType.fighter].range!,
+    ),
+    _ => l.chooseRally,
+  };
+
+  String _summary(AppLocalizations l, RoutePreview plan) {
+    if (plan.path == null) return l.noRoute;
+    final view = controller.view, unit = controller.selected;
+    String odds(String what, double chance) => '$what: ${percentage(chance)} %';
+    final arrival = plan.turns == 0 ? l.arrivesNow : l.routeTurns(plan.turns);
+    return switch (plan.kind) {
+      PlanKind.journey => arrival,
+      PlanKind.patrol => '${l.patrol}: $arrival',
+      PlanKind.road => l.planRoad(plan.path!.length),
+      PlanKind.rally => l.planRally,
+      PlanKind.step => switch (view.attackChance(unit!, plan.target)) {
+        final chance? => odds(l.planAttack, chance),
+        null => l.planStep,
+      },
+      PlanKind.fire => switch (view.fireChance(unit!, plan.target)) {
+        final chance? => odds(l.fire, chance),
+        null => l.planFireBlind,
+      },
+      PlanKind.strike => switch (view.strikeChance(unit!, plan.target)) {
+        final chance? => odds(l.detonate, chance),
+        null => l.planStrikeBlind,
+      },
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final plan = controller.preview, unit = controller.selected;
+    final colors = Theme.of(context).colorScheme;
+    final risk = switch (plan?.risk) {
+      null => null,
+      FuelRisk.none => l.planReturns,
+      FuelRisk.noReturn => l.planNoReturn,
+      FuelRisk.lastChance => l.planLastChance,
+      FuelRisk.tooFar => l.planTooFar,
+      FuelRisk.noRefuel => l.planNoRefuel,
+    };
+    return Row(
+      spacing: 12,
+      children: [
+        if (unit != null) UnitBadge(unit.type, colorOf(unit.owner), size: 32),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(plan == null ? _hint(l) : _summary(l, plan)),
+              if (risk != null)
+                Text(
+                  risk,
+                  style: plan!.risk == FuelRisk.none
+                      ? null
+                      : TextStyle(color: colors.error),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// A way out of what is being chosen, and one to confirm it.
+class _PlanButtons extends StatelessWidget {
+  const _PlanButtons(this.controller);
   final GameController controller;
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    return Row(
+    final plan = controller.preview;
+    return Wrap(
+      alignment: WrapAlignment.end,
+      spacing: 8,
       children: [
-        Expanded(
-          child: Text(switch (controller.mode) {
-            TapMode.patrol => l.choosePatrol,
-            TapMode.escort => l.chooseEscorted,
-            TapMode.fire => l.chooseTarget,
-            TapMode.road => l.chooseRoad,
-            TapMode.strike => l.chooseStrike,
-            TapMode.supply => l.chooseSupplyRoute,
-            TapMode.airRoute => l.chooseAirRoute(
-              controller.view.rules[UnitType.fighter].range!,
-            ),
-            _ => l.chooseRally,
-          }),
-        ),
-        TextButton(onPressed: controller.cancelMode, child: Text(l.cancel)),
+        if (plan != null &&
+            plan.kind == PlanKind.journey &&
+            controller.view.ownCities.containsKey(plan.target))
+          TextButton(
+            onPressed: () => controller.open(plan.target),
+            child: Text(l.open),
+          ),
+        OutlinedButton(onPressed: controller.cancelMode, child: Text(l.cancel)),
+        if (plan?.path != null)
+          FilledButton(onPressed: controller.go, child: Text(l.go)),
       ],
     );
   }
@@ -253,40 +391,6 @@ class _Info extends StatelessWidget {
   }
 }
 
-class _Preview extends StatelessWidget {
-  const _Preview(this.controller);
-  final GameController controller;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    final preview = controller.preview!;
-    final view = controller.view;
-    return Row(
-      children: [
-        Expanded(
-          child: Text(
-            preview.path == null
-                ? l.noRoute
-                : preview.turns == 0
-                ? l.arrivesNow
-                : l.routeTurns(preview.turns),
-          ),
-        ),
-        if (view.ownCities.containsKey(preview.target))
-          TextButton(
-            onPressed: () => controller.open(preview.target),
-            child: Text(l.open),
-          ),
-        if (preview.path != null)
-          FilledButton(onPressed: controller.go, child: Text(l.go))
-        else
-          TextButton(onPressed: controller.cancelMode, child: Text(l.cancel)),
-      ],
-    );
-  }
-}
-
 class _Actions extends StatelessWidget {
   const _Actions(this.controller, this.unit, {required this.wide});
   final bool wide;
@@ -352,12 +456,8 @@ class _Actions extends StatelessWidget {
     final cargo = controller.cargoOf(unit);
     final stats = controller.view.rules[unit.type];
     final moves = controller.canTravel;
-    Widget action(IconData icon, String label, VoidCallback onPressed) =>
-        ActionChip(
-          avatar: Icon(icon),
-          label: Text(label),
-          onPressed: onPressed,
-        );
+    _Action action(IconData icon, String label, VoidCallback onPressed) =>
+        (icon: icon, label: label, onPressed: onPressed);
     final actions = [
       if (unit.order != null)
         action(
@@ -482,7 +582,7 @@ class _Actions extends StatelessWidget {
           );
           if (sure) await controller.changeDepth(UnitType.army);
         }),
-      if (moves && !stats.explodes)
+      if (controller.canPatrol)
         action(Icons.sync_alt, l.patrol, controller.choosePatrol),
       if (controller.canEscort)
         action(Icons.group_outlined, l.escort, controller.chooseEscorted),
@@ -496,13 +596,58 @@ class _Actions extends StatelessWidget {
         if (sure) await controller.disband();
       }),
     ];
-    return wide
-        ? Wrap(spacing: 8, children: actions)
-        : SingleChildScrollView(
+    final chips = [
+      for (final a in actions)
+        ActionChip(
+          avatar: Icon(a.icon),
+          label: Text(a.label),
+          onPressed: a.onPressed,
+        ),
+    ];
+    if (wide) return Wrap(spacing: 8, children: chips);
+    return Row(
+      children: [
+        Expanded(
+          child: SingleChildScrollView(
             // Every unit begins with its most important action.
             key: ValueKey(unit.id),
             scrollDirection: Axis.horizontal,
-            child: Row(spacing: 8, children: actions),
-          );
+            child: Row(spacing: 8, children: chips),
+          ),
+        ),
+        if (actions.length > 3)
+          IconButton(
+            icon: const Icon(Icons.apps),
+            tooltip: l.allActions,
+            onPressed: () => _all(context, actions),
+          ),
+      ],
+    );
+  }
+
+  /// All actions at once: in the row, most of them are out of sight.
+  Future<void> _all(BuildContext context, List<_Action> actions) async {
+    final choice = await showModalBottomSheet<VoidCallback>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      constraints: const BoxConstraints(maxWidth: 640),
+      builder: (context) => SafeArea(
+        child: ListView(
+          shrinkWrap: true,
+          children: [
+            for (final a in actions)
+              ListTile(
+                leading: Icon(a.icon),
+                title: Text(a.label),
+                onTap: () => Navigator.pop(context, a.onPressed),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (controller.selected?.id == unit.id) choice?.call();
   }
 }
+
+typedef _Action = ({IconData icon, String label, VoidCallback onPressed});

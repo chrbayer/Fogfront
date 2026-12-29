@@ -12,6 +12,12 @@ import 'camera.dart';
 import 'glyphs.dart';
 import 'terrain_art.dart';
 
+/// What a unit will do by itself, and how far an aircraft gets if it returns.
+const orderColor = Color(0xFFFFC107);
+
+/// How far an aircraft gets if it does not return.
+const oneWayColor = Color(0xFFFF5252);
+
 /// Draws the visible part of the map from a player's view.
 class MapPainter extends CustomPainter {
   MapPainter({
@@ -308,7 +314,9 @@ class MapPainter extends CustomPainter {
       final place = placeOf(selected);
       _ring(canvas, selected.flight == null ? place : skyRect(place));
     }
-    if (view.ownCities[controller.rallyShown] case City(
+    if (controller.rallyPreview case (final from, final to)?) {
+      _rally(canvas, rectOf(from).center, rectOf(to));
+    } else if (view.ownCities[controller.rallyShown] case City(
       :final pos,
       rallyPoint: final to?,
     )) {
@@ -433,7 +441,7 @@ class MapPainter extends CustomPainter {
     }
 
     /// Lines around [fields], where the neighbours are not part of it.
-    void border(Set<int> fields, Color color) {
+    void border(Set<int> fields, Color color, {bool dashed = false}) {
       final grid = controller.view.grid;
       bool inside(int x, int y) =>
           x >= 0 &&
@@ -451,9 +459,11 @@ class MapPainter extends CustomPainter {
           (!inside(x - 1, y), r.topLeft, r.bottomLeft),
         ]) {
           if (!free) continue;
+          final from = dashed ? Offset.lerp(a, b, 0.2)! : a;
+          final to = dashed ? Offset.lerp(a, b, 0.8)! : b;
           path
-            ..moveTo(a.dx, a.dy)
-            ..lineTo(b.dx, b.dy);
+            ..moveTo(from.dx, from.dy)
+            ..lineTo(to.dx, to.dy);
         }
       }
       final w = math.max(1.5, camera.tile * 0.05);
@@ -477,12 +487,24 @@ class MapPainter extends CustomPainter {
 
     fill(reach.now.difference(reach.stranded), const Color(0x38FFFFFF));
     fill(reach.stranded, const Color(0x66D32F2F));
+    if (reach.oneWay.isNotEmpty) {
+      border(
+        {
+          ...reach.oneWay,
+          ...reach.later,
+          ...reach.now,
+          ?controller.selected?.pos,
+        },
+        oneWayColor,
+        dashed: true,
+      );
+    }
     if (reach.later.isNotEmpty) {
       border({
         ...reach.later,
         ...reach.now.difference(reach.stranded),
         ?controller.selected?.pos,
-      }, _orderColor.withValues(alpha: 0.8));
+      }, orderColor.withValues(alpha: 0.8));
     }
     border({...reach.now, ?controller.selected?.pos}, const Color(0xCCFFFFFF));
   }
@@ -617,19 +639,20 @@ class MapPainter extends CustomPainter {
   /// The way being previewed or, without one, the way of the current order.
   void _route(Canvas canvas, Rect Function(int) rectOf, Unit unit) {
     if (controller.preview case final preview?) {
+      if (preview.back case final back?) {
+        _dots(canvas, rectOf, back, Colors.white60);
+      }
       _dots(canvas, rectOf, preview.path ?? const [], Colors.white);
       _goal(canvas, rectOf(preview.target), preview.path != null);
     } else if (controller.planned case final planned?) {
       if (planned.back case final back? when back.isNotEmpty) {
-        _dots(canvas, rectOf, back, _orderColor.withValues(alpha: 0.6));
-        _goal(canvas, rectOf(back.last), true, _orderColor);
+        _dots(canvas, rectOf, back, orderColor.withValues(alpha: 0.6));
+        _goal(canvas, rectOf(back.last), true, orderColor);
       }
-      _dots(canvas, rectOf, planned.path ?? const [], _orderColor);
-      _goal(canvas, rectOf(planned.target), planned.path != null, _orderColor);
+      _dots(canvas, rectOf, planned.path ?? const [], orderColor);
+      _goal(canvas, rectOf(planned.target), planned.path != null, orderColor);
     }
   }
-
-  static const _orderColor = Color(0xFFFFC107);
 
   void _dots(
     Canvas canvas,
