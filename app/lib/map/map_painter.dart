@@ -217,6 +217,28 @@ class MapPainter extends CustomPainter {
       if (e.value.dugIn) paintTrench(canvas, rectOf(e.key));
     }
 
+    for (final p in controller.passedBy) {
+      final color = colorOf(p.owner), end = p.path.last;
+      _dots(
+        canvas,
+        rectOf,
+        p.path.sublist(0, p.path.length - 1),
+        color.withValues(alpha: 0.7),
+      );
+      if (view.sightings.containsKey(end)) continue;
+      final area = view.rules[p.type].domain == Domain.orbit
+          ? skyRect(rectOf(end))
+          : rectOf(end);
+      paintUnitBadge(
+        canvas,
+        p.type,
+        color,
+        area.deflate(t * 0.12),
+        opacity: 0.45,
+        player: p.owner,
+      );
+    }
+
     for (final u in top.values) {
       final isSelected = u.id == selected?.id;
       if (!onScreen(u.pos)) continue;

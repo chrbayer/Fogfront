@@ -830,7 +830,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpMapText.
   ///
   /// In en, this message translates to:
-  /// **'Drag to move the map, pinch to zoom.\n\nThe overview in the lower right corner shows the whole map. Tap or drag on it to move the view.\n\nTouch and hold a city or unit to open it.\n\nBright fields are within reach of the selected unit this turn.'**
+  /// **'Drag to move the map, pinch to zoom.\n\nThe overview in the lower right corner shows the whole map. Tap or drag on it to move the view.\n\nTouch and hold a city or unit to open it.\n\nBright fields are within reach of the selected unit this turn.\n\nFaint units are out of sight. If one only passed by, dots show its way to where you saw it last.'**
   String get helpMapText;
 
   /// No description provided for @helpOrders.
@@ -4624,6 +4624,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Or select instead:'**
   String get pickInstead;
+
+  /// No description provided for @evPassed.
+  ///
+  /// In en, this message translates to:
+  /// **'Passed by: {unit} ({name})'**
+  String evPassed(String unit, String name);
 }
 
 class _AppLocalizationsDelegate

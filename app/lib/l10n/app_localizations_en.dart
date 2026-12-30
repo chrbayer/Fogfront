@@ -479,7 +479,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpMapText =>
-      'Drag to move the map, pinch to zoom.\n\nThe overview in the lower right corner shows the whole map. Tap or drag on it to move the view.\n\nTouch and hold a city or unit to open it.\n\nBright fields are within reach of the selected unit this turn.';
+      'Drag to move the map, pinch to zoom.\n\nThe overview in the lower right corner shows the whole map. Tap or drag on it to move the view.\n\nTouch and hold a city or unit to open it.\n\nBright fields are within reach of the selected unit this turn.\n\nFaint units are out of sight. If one only passed by, dots show its way to where you saw it last.';
 
   @override
   String get helpOrders => 'Moving and orders';
@@ -2887,4 +2887,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pickInstead => 'Or select instead:';
+
+  @override
+  String evPassed(String unit, String name) {
+    return 'Passed by: $unit ($name)';
+  }
 }

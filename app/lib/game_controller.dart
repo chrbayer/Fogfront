@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:empire_core/empire_core.dart';
 import 'package:flutter/foundation.dart';
 
+import 'passages.dart';
 import 'session/game_session.dart';
 import 'texts.dart';
 
@@ -236,6 +237,24 @@ class GameController extends ChangeNotifier {
   bool _wasIdle = true;
 
   PlayerView get view => session.view;
+
+  (List<GameEvent>, List<Passage>)? _passages;
+
+  /// What the report tells about the ways of foreign units.
+  List<Passage> get passages {
+    final report = session.report;
+    if (_passages case (final from, final known) when identical(from, report)) {
+      return known;
+    }
+    final known = passagesOf(report, view.grid, view.player);
+    _passages = (report, known);
+    return known;
+  }
+
+  /// Foreign units that only passed by since the last turn. The map shows
+  /// where they were seen last.
+  List<Passage> get passedBy =>
+      view.isMyTurn ? goneBy(passages, view.grid, view.rules) : const [];
   Unit? get selected => view.units[_selected];
 
   (PlayerView, int, PlannedRoute?)? _planned;

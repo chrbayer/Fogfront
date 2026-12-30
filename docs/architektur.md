@@ -285,6 +285,7 @@ Alles außer der Titelmusik ist selbst gemacht, damit eine Veröffentlichung auf
   Felder werden als Bild aufbewahrt und nur bei Änderungen neu gezeichnet.
   Wald und Gras sind nur Schmuck, für die Regeln ist alles Land gleich.
 - **Übersichtskarte:** `app/lib/map/overview.dart`, zeigt nur, was der Spieler kennt.
+- **Vorbeigekommene Einheiten:** `app/lib/passages.dart` setzt aus `UnitMoved` und `EnemySighted` im Bericht den Weg jeder fremden Einheit zusammen. Der Bericht hat je Einheit eine Zeile. Wer das Sichtfeld wieder verlassen hat, erscheint in diesem Zug blass am letzten gesehenen Feld, mit Punkten für den Weg davor (`GameController.passedBy`). Für Regeln und Computer zählt das nicht (seit 0.44.1).
 - **Reichweite:** `RoutePlanner.reach` im Regelkern, mit demselben Wissen wie die Wegsuche. Bei Jägern zählt der Rückweg zur nächsten Stadt oder zum Träger mit (gelb), `oneWay` nennt die Felder ohne Rückweg (rot gestrichelt). `fuelOn` beurteilt einen geplanten Weg, `isLastChance` den Punkt, an dem der Kern eine Reise anhält. Weiter geht es von dort nur mit einem einzelnen Schritt, den die App beim Bestätigen selbst voranstellt.
 - **Spieler unterscheiden:** Auf Wunsch Zeichen und eine zweite Palette (`theme.dart`), deren Farben auch bei Protan-, Deutan- und Tritanopie deutlich auseinanderliegen. In der normalen Palette sind sich Spieler 2 und 3 bei Deuteranopie sehr ähnlich.
 - **Einheiten und Städte:** Formen in `app/lib/map/glyphs.dart`.

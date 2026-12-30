@@ -480,7 +480,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get helpMapText =>
-      'Verschiebe die Karte mit einem Finger, zoome mit zweien.\n\nDie Übersichtskarte unten rechts zeigt die ganze Karte. Tippe oder ziehe darauf, um den Ausschnitt zu verschieben.\n\nHalte eine Stadt oder Einheit gedrückt, um sie zu öffnen.\n\nHelle Felder erreicht die gewählte Einheit noch in diesem Zug.';
+      'Verschiebe die Karte mit einem Finger, zoome mit zweien.\n\nDie Übersichtskarte unten rechts zeigt die ganze Karte. Tippe oder ziehe darauf, um den Ausschnitt zu verschieben.\n\nHalte eine Stadt oder Einheit gedrückt, um sie zu öffnen.\n\nHelle Felder erreicht die gewählte Einheit noch in diesem Zug.\n\nBlasse Einheiten sind nicht mehr in Sicht. Kam eine nur vorbei, zeigen Punkte ihren Weg bis dorthin, wo du sie zuletzt gesehen hast.';
 
   @override
   String get helpOrders => 'Ziehen und Befehle';
@@ -2889,4 +2889,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get pickInstead => 'Oder stattdessen auswählen:';
+
+  @override
+  String evPassed(String unit, String name) {
+    return 'Vorbeigekommen: $unit ($name)';
+  }
 }

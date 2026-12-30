@@ -194,6 +194,9 @@ class OverviewPainter extends CustomPainter {
         opacity: view.contacts.contains(pos) ? 1 : 0.4,
       );
     }
+    for (final p in controller.passedBy) {
+      pen.unit(p.path.last, colorOf(p.owner), opacity: 0.4);
+    }
     for (final MapEntry(key: pos, value: seen) in view.sky.entries) {
       pen.unit(pos, colorOf(seen.owner));
     }

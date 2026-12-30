@@ -1,0 +1,3 @@
+- If an enemy unit only passed by, the map shows it faintly where it was seen last, with dots for its way
+- The report says “Passed by” and leads to that place
+- Each sighted unit is listed only once in the report, no longer for every step

@@ -1,0 +1,3 @@
+- Ist eine gegnerische Einheit nur vorbeigekommen, zeigt die Karte sie blass dort, wo sie zuletzt zu sehen war, mit ihrem Weg als Punkte
+- Der Bericht nennt sie „Vorbeigekommen“ und führt zu dieser Stelle
+- Jede gesichtete Einheit steht nur noch einmal im Bericht, nicht mehr bei jedem Schritt

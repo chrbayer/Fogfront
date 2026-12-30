@@ -3,6 +3,7 @@ import 'package:empire_app/l10n/app_localizations_de.dart';
 import 'package:empire_app/main.dart';
 import 'package:empire_app/map/map_view.dart';
 import 'package:empire_app/online/online_store.dart';
+import 'package:empire_app/passages.dart';
 import 'package:empire_app/screens/city_sheet.dart';
 import 'package:empire_app/screens/unit_list.dart';
 import 'package:empire_app/session/game_session.dart';
@@ -303,6 +304,144 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  group('a foreign fighter', () {
+    /// Ben's fighter flies along [path] above the sea south of Anna's fighter.
+    Future<GameController> fly(List<int> path) async {
+      final (start, _) = _session();
+      final j = start.toJson();
+      final game = GameState.fromJson(j['state'] as Map<String, dynamic>);
+      final id = game.players[1].nextUnit++ * GameState.maxPlayers + 1;
+      game.units[id] = Unit(
+        id: id,
+        owner: 1,
+        type: UnitType.fighter,
+        pos: path.first,
+        hp: 1,
+        movesLeft: game.rules[UnitType.fighter].speed,
+        fuel: game.rules[UnitType.fighter].fuel,
+      );
+      updateKnowledge(game);
+      final s = LocalSession.start(
+        id: 'test',
+        names: ['Anna', 'Ben'],
+        state: game,
+      );
+      final c = GameController(s, advanceDelay: const Duration(hours: 1));
+      addTearDown(c.dispose);
+      await c.startTurn();
+      await s.send(const EndTurn());
+      await s.unlock();
+      for (final to in path.skip(1)) {
+        expect(await s.send(MoveUnit(id, to)), isNull);
+      }
+      await s.send(const EndTurn());
+      await c.startTurn();
+      return c;
+    }
+
+    int at(int x, int y) => y * 20 + x;
+
+    test('that passes by is shown where it was seen last', () async {
+      final c = await fly([
+        for (final (x, y) in [(8, 9), (9, 8), (10, 7), (9, 8), (8, 9)])
+          at(x, y),
+      ]);
+      expect(c.view.contacts, isEmpty);
+      final p = c.passedBy.single;
+      expect((p.owner, p.type), (1, UnitType.fighter));
+      expect(c.view.visible, contains(p.path.last));
+      expect(c.passages.where((p) => p.sighting != null), hasLength(1));
+      // Only in this turn.
+      await c.endTurn();
+      expect(c.passedBy, isEmpty);
+    });
+
+    test('that stays in sight is shown as before', () async {
+      final c = await fly([
+        for (final (x, y) in [(8, 9), (9, 8), (10, 7)]) at(x, y),
+      ]);
+      expect(c.view.contacts, {at(10, 7)});
+      expect(c.passedBy, isEmpty);
+      expect(c.passages.single.left, isFalse);
+    });
+  });
+
+  testWidgets('the report leads to where somebody passed by', (tester) async {
+    tester.view
+      ..physicalSize = const Size(400, 860)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final j = _session().$1.toJson();
+    const f = UnitType.fighter;
+    const way = [9 * 20 + 9, 8 * 20 + 10, 7 * 20 + 10, 6 * 20 + 10];
+    j['pending'] = [
+      [
+        for (final (i, pos) in way.indexed) ...[
+          UnitMoved(1, f, i == 0 ? null : way[i - 1], pos).toJson(),
+          EnemySighted(1, f, pos).toJson(),
+        ],
+        UnitMoved(1, f, way.last, null).toJson(),
+      ],
+      <dynamic>[],
+    ];
+    final store = SaveStore(MemoryStorage());
+    await store.save(LocalSession.fromJson(j));
+    await tester.pumpWidget(
+      EmpireApp(
+        store: store,
+        online: OnlineStore(MemoryStorage()),
+        locale: const Locale('de'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('Anna'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Zug beginnen'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Gesichtet'), findsNothing);
+    await tester.tap(find.text('Vorbeigekommen: Jäger (Ben)'));
+    await tester.pumpAndSettle();
+    final map = tester.widget<MapView>(find.byType(MapView));
+    expect(map.controller.passedBy.single.path, way);
+    expect(map.camera.shows(way.last), isTrue);
+    if (const bool.fromEnvironment('shots')) {
+      await expectLater(
+        find.byType(EmpireApp),
+        matchesGoldenFile('passed.png'),
+      );
+    }
+    map.controller.open(way.last);
+    await tester.pumpAndSettle();
+    expect(find.text('Vorbeigekommen: Jäger (Ben)'), findsOneWidget);
+    await tester.pumpAndSettle(const Duration(seconds: 6));
+  });
+
+  test('two that pass by are kept apart, found again they are hidden', () {
+    const grid = Grid(20, 16);
+    const f = UnitType.fighter;
+    List<GameEvent> pass(int row) => [
+      UnitMoved(1, f, null, row * 20 + 5),
+      EnemySighted(1, f, row * 20 + 5),
+      UnitMoved(1, f, row * 20 + 5, row * 20 + 6),
+      EnemySighted(1, f, row * 20 + 6),
+      UnitMoved(1, f, row * 20 + 6, null),
+    ];
+    List<Passage> gone(List<GameEvent> report) =>
+        goneBy(passagesOf(report, grid, 0), grid, RuleSet.standard);
+    final both = [...pass(2), ...pass(12)];
+    expect(gone(both).map((p) => p.path), [
+      [45, 46],
+      [245, 246],
+    ]);
+    // An own unit comes across the second one.
+    expect(gone([...both, const EnemySighted(1, f, 248)]).single.path, [
+      45,
+      46,
+    ]);
+    // It comes back right away and stays.
+    expect(gone([...pass(2), const UnitMoved(1, f, null, 47)]), isEmpty);
+  });
 
   test('an air route is chosen on the map', () async {
     final (s, _) = _session();

@@ -317,6 +317,9 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       );
     } else if (view.sightings[pos] case final s?) {
       _hint(l.seenInTurn(l.unitName(s.type), names[s.owner], s.turn));
+    } else if (_controller.passedBy.where((p) => p.path.last == pos).firstOrNull
+        case final p?) {
+      _hint(l.evPassed(l.unitName(p.type), names[p.owner]));
     } else if (view.knownCities.containsKey(pos)) {
       _hint(l.cityInfo(view, pos, names));
     } else if (view.ground.isNotEmpty && view.terrain[pos] != null) {
@@ -352,6 +355,8 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   List<ReportEntry> _report() {
     final l = AppLocalizations.of(context);
     final me = _session.view.player;
+    // One line for each unit, however far it went.
+    final ways = {for (final p in _controller.passages) ?p.sighting: p};
     return [
       for (final n in _session.notices)
         (
@@ -360,11 +365,25 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
           built: null,
         ),
       for (final e in _session.report)
-        for (final line in _describe([e]))
+        if (e is! EnemySighted)
+          for (final line in _describe([e]))
+            (
+              group: groupOf(e, me),
+              line: line,
+              built: e is UnitBuilt ? e.type : null,
+            )
+        else if (ways[e] case final way?)
           (
             group: groupOf(e, me),
-            line: line,
-            built: e is UnitBuilt ? e.type : null,
+            line: (
+              text: (way.left ? l.evPassed : l.evSighted)(
+                l.unitName(way.type),
+                _session.names[way.owner],
+              ),
+              pos: way.path.last,
+              unit: null,
+            ),
+            built: null,
           ),
     ];
   }
