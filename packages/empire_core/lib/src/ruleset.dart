@@ -553,10 +553,11 @@ class RuleSet {
         Domain.orbit => this[defender].domain == Domain.orbit,
       };
 
-  /// Whether [attacker] gets at [defender] next to it on [to]. Troops attack
-  /// ships from the shore or a road across the water, but no aircraft above
-  /// the water. [aboard] a ship, they reach nothing out there but other troops
-  /// and buildings on roads and in ports.
+  /// Whether [attacker] gets at [defender] next to it on [to]. Troops with
+  /// firm ground under their feet, be it the shore, a city or a road across the
+  /// water, also attack ships and aircraft out there. [aboard] a ship, they
+  /// only fight for places where they could get off: at sea, these are the
+  /// roads and ports with other troops and buildings.
   bool canReach(
     UnitType attacker,
     UnitType defender, {
@@ -567,8 +568,8 @@ class RuleSet {
       to != Terrain.sea ||
       switch (this[defender].domain) {
         Domain.land => true,
-        Domain.sea => !aboard,
-        Domain.air || Domain.orbit => false,
+        Domain.sea || Domain.air => !aboard,
+        Domain.orbit => false,
       };
 
   /// Whether [shooter] can hit [target] from a distance.

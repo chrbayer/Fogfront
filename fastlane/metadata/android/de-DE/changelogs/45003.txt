@@ -1,0 +1,5 @@
+Neue Regel: Truppen an Land greifen jetzt auch Flugzeuge über dem Wasser direkt neben sich an, so wie bisher schon Schiffe. Vom Transporter aus bleibt es dabei: Nur Ziele an Land sind erreichbar.
+
+Die Anleitung erklärt, wer wen angreifen kann.
+
+Für Online-Partien brauchen alle Mitspieler und der Server diese Version.

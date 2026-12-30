@@ -1,0 +1,5 @@
+New rule: troops on land now also attack aircraft above water right next to them, as they already do with ships. From on board a transport, only targets on land remain within reach.
+
+The manual explains who can attack whom.
+
+Online games need this version for all players and the server.

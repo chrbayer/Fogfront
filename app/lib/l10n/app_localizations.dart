@@ -866,7 +866,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpFightersText.
   ///
   /// In en, this message translates to:
-  /// **'Fighters must land in a city or on a carrier in time.\n\nThe yellow frame shows how far they get and can still land afterwards. The dashed red one shows how far the fuel lasts without returning. There is no way back from red fields.\n\nA flight beyond the yellow frame stops at the last point to turn back. If you choose the target there once more, the fighter goes on without a way back.\n\nIf a patrol begins in a city, the fighter refuels there after every round.\n\nA fighter next to an enemy city sees what it builds.\n\nFighters can bomb cities but not capture them.'**
+  /// **'Fighters must land in a city or on a carrier in time.\n\nThe yellow frame shows how far they get and can still land afterwards. The dashed red one shows how far the fuel lasts without returning. There is no way back from red fields.\n\nA flight beyond the yellow frame stops at the last point to turn back. If you choose the target there once more, the fighter goes on without a way back.\n\nIf a patrol begins in a city, the fighter refuels there after every round.\n\nEven above water, fighters are not safe if enemy troops stand on land right next to them.\n\nA fighter next to an enemy city sees what it builds.\n\nFighters can bomb cities but not capture them.'**
   String get helpFightersText;
 
   /// No description provided for @guidedGameHint.
@@ -2330,7 +2330,7 @@ abstract class AppLocalizations {
   /// No description provided for @guideArmy.
   ///
   /// In en, this message translates to:
-  /// **'The only unit that captures cities, and always used up by it. Cannot attack submarines. Defends only half as well when shelled by cruisers and battleships. It never reaches aircraft above water, and from on board only targets on land.'**
+  /// **'The only unit that captures cities, and always used up by it. Cannot attack submarines. Defends only half as well when shelled by cruisers and battleships. From land it also attacks ships and aircraft above water, from on board only targets on land.'**
   String get guideArmy;
 
   /// No description provided for @guideFighter.
@@ -2486,7 +2486,7 @@ abstract class AppLocalizations {
   /// No description provided for @manualFightsText.
   ///
   /// In en, this message translates to:
-  /// **'Whoever moves onto the field of an enemy attacks. A fight goes on in rounds until one of them is destroyed. In each round either the attacker or the defender hits, usually with 50%.\n\nOnly armies capture cities. Each attempt succeeds with 50%, and the army is used up either way. So better send several.\n\nIf enemies or foreign cities are next to the selected unit, the map shows the chance of winning. It assumes an undamaged enemy and can be switched off in the settings.\n\nDamage stays until it is repaired in a city.\n\nAt the end of a turn there is only one unit on a field, except in cities and aboard ships.\n\n“Units” shows who is good against whom.'**
+  /// **'Whoever moves onto the field of an enemy attacks. A fight goes on in rounds until one of them is destroyed. In each round either the attacker or the defender hits, usually with 50%.\n\nTroops on land attack anything right next to them, even ships and aircraft above water, but no submarines. After a victory at sea they stay ashore. On board a ship, they only fight for places where they could get off.\n\nOnly armies capture cities. Each attempt succeeds with 50%, and the army is used up either way. So better send several.\n\nIf enemies or foreign cities are next to the selected unit, the map shows the chance of winning. It assumes an undamaged enemy and can be switched off in the settings.\n\nDamage stays until it is repaired in a city.\n\nAt the end of a turn there is only one unit on a field, except in cities and aboard ships.\n\n“Units” shows who is good against whom.'**
   String get manualFightsText;
 
   /// No description provided for @manualSubmarines.
@@ -2726,7 +2726,7 @@ abstract class AppLocalizations {
   /// No description provided for @guideArmyAdvanced.
   ///
   /// In en, this message translates to:
-  /// **'Cheap and useful everywhere, only peaks are too steep. Captures cities and is always used up doing so. On plains and in deserts it can become an air base. It never reaches aircraft above water, and from on board only targets on land.'**
+  /// **'Cheap and useful everywhere, only peaks are too steep. Captures cities and is always used up doing so. On plains and in deserts it can become an air base. From land it also attacks ships and aircraft above water, from on board only targets on land.'**
   String get guideArmyAdvanced;
 
   /// No description provided for @guideFighterAdvanced.

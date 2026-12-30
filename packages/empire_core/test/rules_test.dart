@@ -629,7 +629,8 @@ void main() {
 
   group('troops and targets above or on the water', () {
     // Row 0: land, row 1: sea next to it, row 2: open sea, row 3: far land.
-    TestGame game() => TestGame('0####\n.....\n.....\n####1');
+    TestGame game([int seed = 1]) =>
+        TestGame('0####\n.....\n.....\n####1', seed: seed);
 
     test('nobody attacks from on board what is out at sea', () {
       for (final type in [
@@ -666,15 +667,46 @@ void main() {
       }
     });
 
-    test('from the shore, armies attack ships but no aircraft at sea', () {
+    test('from the shore, armies attack ships and aircraft at sea', () {
+      for (final type in [UnitType.fighter, UnitType.destroyer]) {
+        var won = 0;
+        for (var seed = 0; seed < 40; seed++) {
+          final g = game(seed);
+          final army = g.add(0, UnitType.army, 2, 0);
+          final enemy = g.add(1, type, 2, 1);
+          expect(
+            viewFor(g.state, 0).attackChance(g.unit(army), g.at(2, 1)),
+            isNotNull,
+          );
+          g.run(MoveUnit(army, g.at(2, 1)));
+          expect(g.events<Combat>(0), hasLength(1));
+          expect(g.exists(army), isNot(g.exists(enemy)));
+          if (!g.exists(army)) continue;
+          // The winner stays ashore.
+          won++;
+          expect(g.unit(army).pos, g.at(2, 0));
+        }
+        expect(won, greaterThan(0));
+      }
+    });
+
+    test('from a city at the coast, armies attack aircraft at sea', () {
+      final g = game();
+      final army = g.add(0, UnitType.army, 0, 0);
+      g.add(1, UnitType.fighter, 0, 1);
+      g.run(MoveUnit(army, g.at(0, 1)));
+      expect(g.events<Combat>(0), hasLength(1));
+    });
+
+    test('submarines stay out of reach from the shore', () {
       final g = game();
       final army = g.add(0, UnitType.army, 2, 0);
-      final fighter = g.add(1, UnitType.fighter, 2, 1);
-      g.reject(MoveUnit(army, g.at(2, 1)), Violation.cannotAttack);
-      g.unit(fighter).pos = g.at(4, 2);
-      g.add(1, UnitType.destroyer, 2, 1);
-      g.run(MoveUnit(army, g.at(2, 1)));
-      expect(g.events<Combat>(0), hasLength(1));
+      g.add(1, UnitType.submarine, 2, 1);
+      expect(
+        viewFor(g.state, 0).attackChance(g.unit(army), g.at(2, 1)),
+        isNull,
+      );
+      g.reject(MoveUnit(army, g.at(2, 1)), Violation.impassable);
     });
 
     test('on roads across the water, troops fight as on land', () {
@@ -687,20 +719,22 @@ void main() {
         g.run(MoveUnit(army, g.at(2, 2)));
         expect(g.events<Combat>(0), hasLength(1));
       }
-      // From there, ships are within reach as well, aircraft are not.
+      // From there, ships and aircraft are within reach as well.
       for (final type in [UnitType.destroyer, UnitType.fighter]) {
         final g = game();
         g.state.roads.add(g.at(2, 1));
         final army = g.add(0, UnitType.army, 2, 1);
         g.add(1, type, 2, 2);
-        final move = MoveUnit(army, g.at(2, 2));
-        if (type == UnitType.fighter) {
-          g.reject(move, Violation.cannotAttack);
-        } else {
-          g.run(move);
-          expect(g.events<Combat>(0), hasLength(1));
-        }
+        g.run(MoveUnit(army, g.at(2, 2)));
+        expect(g.events<Combat>(0), hasLength(1));
       }
+      // From on board above a road, aircraft still are not.
+      final g = game();
+      g.state.roads.addAll([g.at(2, 1), g.at(2, 2)]);
+      final ship = g.add(0, UnitType.transport, 2, 1);
+      final army = g.add(0, UnitType.army, 2, 1, host: ship);
+      g.add(1, UnitType.fighter, 2, 2);
+      g.reject(MoveUnit(army, g.at(2, 2)), Violation.cannotAttack);
     });
 
     test('aircraft and ships attack out there as before', () {

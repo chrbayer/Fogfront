@@ -170,13 +170,13 @@ Bauzeiten gelten in Zügen.
 
 - Kampfstärke: Transporter kämpfen immer mit halber Kampfeffizienz, Träger im Angriff, U-Boote in der Verteidigung und Armeen, die von Kreuzern oder Schlachtschiffen beschossen werden. [O] Gegen Patrouillenboote und Seepioniere wehren sie sich voll. [O/E, seit 0.42.0]
 - Schiffe, die mindestens die Hälfte ihrer Trefferpunkte verloren haben, fahren nur 1 Feld pro Zug. [O] Das gilt sofort, auch für den Rest des Zuges. [A]
-- Armeen können U-Boote nicht angreifen, andere Schiffe vom Nachbarfeld an Land aus schon. [O] Flugzeuge über dem Wasser greifen sie nie an, auch nicht vom Ufer aus. [Bewusst enger als das Handbuch, seit 0.40.2]
+- Armeen können U-Boote nicht angreifen, andere Schiffe vom Nachbarfeld an Land aus schon. [O] Dasselbe gilt für Flugzeuge über dem Wasser: Wer festen Boden unter den Füßen hat (Ufer, Stadt, Straße über Wasser), greift alles direkt daneben an und bleibt nach dem Sieg stehen. [H, „Movement Combat“: Das Gelände verhindert den Kampf nicht, nur das Nachrücken; seit 0.45.0, von 0.40.2 bis 0.44.1 verboten]
 
 - Schäden verringern den Platz auf Transportern und Trägern im gleichen Verhältnis: 6, 4 oder 2 Armeen bei 3, 2 oder 1 Trefferpunkten, beim Träger 1 Jäger je Trefferpunkt. Wer nicht mehr hineinpasst, geht sofort verloren [E, bei Trägern auch O; Armeen im Original erst, wenn der Transporter weiterfährt], in einer Stadt dagegen an Land. [A]
 - Einsteigen auf See kostet einen Bewegungspunkt, Laden und Entladen in einer Stadt nichts. [A]
 - Automatisches Be- und Entladen in eigenen Städten, je Spieler abschaltbar [H als Option], Vorgabe ein [A]: Läuft ein Transporter ein, gehen alle Armeen an Land und verlieren ihren Befehl. Läuft er aus, nimmt er Armeen ohne Befehl mit, bis er voll ist; Armeen mit Befehl (auch Wache) bleiben, ebenso solche, die in diesem Zug von Hand ausgeladen wurden. Fährt er mit „Ziel ansteuern“ nur durch, behält er seine Ladung. Auf Patrouille gilt das alles nicht. [A]
 - Armeen an Bord fragen nur neben einer fremden Stadt oder einem Gegner an Land nach Befehlen, sonst erst nach „Ausladen“. Das ist reine Bedienung und liegt in der App. [H]
-- Truppen an Bord dürfen direkt vom Schiff aus angreifen [H, „Transport Assault“], aber nur Ziele an Land: Städte, Truppen und Flugzeuge über der Küste. Schiffe und Flugzeuge auf See erreichen sie nicht; Truppen auf einer Straße über Wasser und Häfen dort schon. [Bewusst enger als das Handbuch, seit 0.40.2: Dort darf eine Einheit auch Gegner auf Feldern angreifen, die sie nicht betreten kann.]
+- Truppen an Bord dürfen direkt vom Schiff aus angreifen [H, „Transport Assault“], aber nur um Felder, auf die sie aussteigen könnten: Städte, Truppen und Flugzeuge über der Küste. Schiffe und Flugzeuge auf See erreichen sie nicht; Truppen auf einer Straße über Wasser und Häfen dort schon. [Bewusst enger als das Handbuch, seit 0.40.2: Dort darf eine Einheit auch Gegner auf Feldern angreifen, die sie nicht betreten kann.]
 - Jäger tanken in eigenen Städten und auf Trägern. [H]
 
 ## Produktion

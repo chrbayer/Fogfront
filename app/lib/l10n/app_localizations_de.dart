@@ -501,7 +501,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get helpFightersText =>
-      'Jäger müssen rechtzeitig in einer Stadt oder auf einem Träger landen.\n\nDer gelbe Rahmen zeigt, wie weit sie kommen und danach noch landen können. Der rot gestrichelte zeigt, wie weit der Treibstoff ohne Rückflug reicht. Von roten Feldern gibt es keinen Weg zurück.\n\nEin Flug über den gelben Rahmen hinaus hält am letzten Punkt zur Umkehr an. Wählst du das Ziel dort noch einmal, fliegt der Jäger ohne Rückweg weiter.\n\nBeginnt eine Patrouille in einer Stadt, tankt der Jäger dort nach jeder Runde.\n\nEin Jäger neben einer feindlichen Stadt sieht, was sie baut.\n\nJäger können Städte bombardieren, aber nicht erobern.';
+      'Jäger müssen rechtzeitig in einer Stadt oder auf einem Träger landen.\n\nDer gelbe Rahmen zeigt, wie weit sie kommen und danach noch landen können. Der rot gestrichelte zeigt, wie weit der Treibstoff ohne Rückflug reicht. Von roten Feldern gibt es keinen Weg zurück.\n\nEin Flug über den gelben Rahmen hinaus hält am letzten Punkt zur Umkehr an. Wählst du das Ziel dort noch einmal, fliegt der Jäger ohne Rückweg weiter.\n\nBeginnt eine Patrouille in einer Stadt, tankt der Jäger dort nach jeder Runde.\n\nAuch über dem Wasser sind Jäger nicht sicher, wenn direkt daneben an Land feindliche Truppen stehen.\n\nEin Jäger neben einer feindlichen Stadt sieht, was sie baut.\n\nJäger können Städte bombardieren, aber nicht erobern.';
 
   @override
   String get guidedGameHint =>
@@ -1419,7 +1419,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get guideArmy =>
-      'Erobert als einzige Einheit Städte und wird dabei immer verbraucht. Kann U-Boote nicht angreifen. Gegen Beschuss von Kreuzern und Schlachtschiffen verteidigt sie sich nur halb so gut. Flugzeuge über dem Wasser erreicht sie nie, von Bord aus nur Ziele an Land.';
+      'Erobert als einzige Einheit Städte und wird dabei immer verbraucht. Kann U-Boote nicht angreifen. Gegen Beschuss von Kreuzern und Schlachtschiffen verteidigt sie sich nur halb so gut. Greift von Land aus auch Schiffe und Flugzeuge über dem Wasser an, von Bord aus nur Ziele an Land.';
 
   @override
   String get guideFighter =>
@@ -1513,7 +1513,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get manualFightsText =>
-      'Wer auf das Feld eines Gegners zieht, greift ihn an. Gekämpft wird in Runden, bis einer zerstört ist. In jeder Runde trifft entweder der Angreifer oder der Verteidiger, meistens mit 50 %.\n\nNur Armeen erobern Städte. Jeder Versuch gelingt mit 50 %, und die Armee ist danach in jedem Fall verbraucht. Schick also am besten mehrere.\n\nStehen Gegner oder fremde Städte neben der gewählten Einheit, zeigt die Karte die Siegchance. Sie gilt gegen einen unbeschädigten Gegner und lässt sich in den Einstellungen abschalten.\n\nSchäden bleiben, bis sie in einer Stadt repariert sind.\n\nAuf einem Feld steht am Ende des Zuges nur eine Einheit, außer in Städten und an Bord von Schiffen.\n\nWer gegen wen gut ist, steht unter „Einheiten“.';
+      'Wer auf das Feld eines Gegners zieht, greift ihn an. Gekämpft wird in Runden, bis einer zerstört ist. In jeder Runde trifft entweder der Angreifer oder der Verteidiger, meistens mit 50 %.\n\nTruppen an Land greifen alles direkt neben sich an, auch Schiffe und Flugzeuge über dem Wasser, nur keine U-Boote. Nach einem Sieg auf See bleiben sie an Land. An Bord eines Schiffs kämpfen sie nur um Felder, auf die sie aussteigen könnten.\n\nNur Armeen erobern Städte. Jeder Versuch gelingt mit 50 %, und die Armee ist danach in jedem Fall verbraucht. Schick also am besten mehrere.\n\nStehen Gegner oder fremde Städte neben der gewählten Einheit, zeigt die Karte die Siegchance. Sie gilt gegen einen unbeschädigten Gegner und lässt sich in den Einstellungen abschalten.\n\nSchäden bleiben, bis sie in einer Stadt repariert sind.\n\nAuf einem Feld steht am Ende des Zuges nur eine Einheit, außer in Städten und an Bord von Schiffen.\n\nWer gegen wen gut ist, steht unter „Einheiten“.';
 
   @override
   String get manualSubmarines =>
@@ -1665,7 +1665,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get guideArmyAdvanced =>
-      'Billig und überall zu gebrauchen, nur Gipfel sind ihr zu steil. Erobert Städte und wird dabei immer verbraucht. Auf Ebene und Wüste kann sie zum Fliegerhorst werden. Flugzeuge über dem Wasser erreicht sie nie, von Bord aus nur Ziele an Land.';
+      'Billig und überall zu gebrauchen, nur Gipfel sind ihr zu steil. Erobert Städte und wird dabei immer verbraucht. Auf Ebene und Wüste kann sie zum Fliegerhorst werden. Greift von Land aus auch Schiffe und Flugzeuge über dem Wasser an, von Bord aus nur Ziele an Land.';
 
   @override
   String get guideFighterAdvanced =>
