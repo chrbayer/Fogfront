@@ -172,6 +172,7 @@ class CitySheet extends StatelessWidget {
             ),
             if (view.rules.hasEconomy) ..._supplies(context, c),
             const SizedBox(height: 8),
+            ..._newUnits(context, c),
             ..._destination(
               context,
               title: l.rallyPoint,
@@ -286,6 +287,35 @@ class CitySheet extends StatelessWidget {
           ),
         ),
       const SizedBox(height: 8),
+    ];
+  }
+
+  /// Whether new units join the others in a rally area.
+  List<Widget> _newUnits(BuildContext context, City c) {
+    final l = AppLocalizations.of(context);
+    final view = controller.view;
+    final own = c.rallyPoint != null;
+    if (view.areas.isEmpty) return const [];
+    Widget choice(String label, bool selected, bool keeps) => ChoiceChip(
+      label: Text(label),
+      selected: selected,
+      onSelected: view.isMyTurn
+          ? (_) => controller.send(KeepUnits(city, keeps))
+          : null,
+    );
+    return [
+      Text(l.newUnits, style: Theme.of(context).textTheme.titleMedium),
+      const SizedBox(height: 8),
+      Wrap(
+        spacing: 8,
+        children: [
+          choice(l.areaNearest, !c.keeps && !own, false),
+          choice(l.areaStay, c.keeps && !own, true),
+        ],
+      ),
+      if (own)
+        Text(l.areaOwnPoint, style: Theme.of(context).textTheme.bodySmall),
+      const SizedBox(height: 16),
     ];
   }
 

@@ -1,0 +1,5 @@
+New: rally areas. All cities send their new units to the nearest area with room, even on several continents. They wait there until you send them off together. If you like, you are told once enough have gathered.
+
+The manual explains that ships hit aircraft less often when they attack.
+
+Online games need this version for all players and the server.

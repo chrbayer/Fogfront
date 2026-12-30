@@ -37,6 +37,7 @@ import 'review_screen.dart';
 import 'settings_sheet.dart';
 import 'stats_screen.dart';
 import 'unit_list.dart';
+import 'areas_sheet.dart';
 import 'unit_panel.dart';
 
 class GameScreen extends StatefulWidget {
@@ -62,6 +63,9 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     ..onRallySet = _rallySet
     ..onAirRouteSet = _airRouteSet
     ..onSupplyRouteSet = _supplyRouteSet
+    ..onAreaSet = _areaSet
+    ..onNoRoom = _noRoom
+    ..onOpenArea = _openArea
     ..onChooseShip = _chooseShip;
 
   /// Null unless this is a guided game.
@@ -301,6 +305,15 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   void _rallySet() => _hint(AppLocalizations.of(context).rallySet);
 
   void _airRouteSet() => _hint(AppLocalizations.of(context).airRouteSet);
+
+  void _areaSet() => _hint(AppLocalizations.of(context).areaSet);
+
+  void _noRoom() => _hint(AppLocalizations.of(context).areaFull);
+
+  void _openArea(int id) =>
+      _sheet((_) => AreasSheet(controller: _controller, only: id));
+
+  void _openAreas() => _sheet((_) => AreasSheet(controller: _controller));
 
   void _supplyRouteSet() => _hint(AppLocalizations.of(context).supplyRouteSet);
 
@@ -1059,6 +1072,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
               PopupMenuItem(value: open, child: Text(l.messages)),
             if (_review case final open?)
               PopupMenuItem(value: open, child: Text(l.review)),
+            PopupMenuItem(value: _openAreas, child: Text(l.areas)),
             PopupMenuItem(value: _openStats, child: Text(l.stats)),
             PopupMenuItem(value: _openManual, child: Text(l.manual)),
             if (_coach case final coach? when !_session.isOver)

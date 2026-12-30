@@ -31,7 +31,8 @@ ReportGroup groupOf(GameEvent event, int viewer) => switch (event) {
   TurnsSkipped() ||
   TurnStarted() ||
   SuppliesLost() ||
-  CityRecovered() => ReportGroup.important,
+  CityRecovered() ||
+  AreaReady() => ReportGroup.important,
   OrderHalted() => ReportGroup.halted,
   EnemySighted() || CityDiscovered() || UnitMoved() => ReportGroup.seen,
   UnitBuilt() || WorkDone() || SupplyUsed() => ReportGroup.built,

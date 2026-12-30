@@ -1,3 +1,4 @@
+import 'area.dart';
 import 'grid.dart';
 import 'ground.dart';
 import 'odds.dart';
@@ -37,6 +38,7 @@ class PlayerView {
     this.sky = const {},
     this.resources = const {},
     this.deliveries = const [],
+    this.areas = const [],
   });
 
   final int player;
@@ -59,6 +61,9 @@ class PlayerView {
 
   /// Own supplies on their way.
   final List<Delivery> deliveries;
+
+  /// Own rally areas.
+  final List<RallyArea> areas;
 
   /// Null for unexplored fields.
   final List<Terrain?> terrain;
@@ -485,6 +490,10 @@ class PlayerView {
         for (final d in (j['deliveries'] as List? ?? const []))
           Delivery.fromJson(d as Map<String, dynamic>),
       ],
+      areas: [
+        for (final a in (j['areas'] as List? ?? const []))
+          RallyArea.fromJson(a as Map<String, dynamic>),
+      ],
       roads: {...(j['roads'] as List? ?? const []).cast<int>()},
       mines: {...(j['mines'] as List? ?? const []).cast<int>()},
       sky: {
@@ -532,6 +541,7 @@ class PlayerView {
     if (resources.isNotEmpty) 'resources': [...resources],
     if (deliveries.isNotEmpty)
       'deliveries': [for (final d in deliveries) d.toJson()],
+    if (areas.isNotEmpty) 'areas': [for (final a in areas) a.toJson()],
     if (roads.isNotEmpty) 'roads': [...roads],
     if (mines.isNotEmpty) 'mines': [...mines],
     if (sky.isNotEmpty)
@@ -589,6 +599,7 @@ PlayerView viewFor(GameState state, int player) {
         if (me.explored[pos] == 1 && state.hasResource(pos)) pos,
     },
     deliveries: me.deliveries,
+    areas: me.areas,
     roads: {...me.roads},
     mines: {...me.mines},
     sky: {for (final e in me.sky.entries) e.key: e.value.withoutUnit},

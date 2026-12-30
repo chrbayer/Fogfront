@@ -235,6 +235,7 @@ reine Bedienung und gehören in die App.
 - Dauerbefehle greifen nie an und enden, sobald ein neuer Gegner oder eine bisher unbekannte Stadt in Sichtweite der Einheit kommt. Im Original halten sie neben jeder fremden Stadt. [A]
 - Jäger brechen einen Dauerbefehl ab, bevor die sichere Rückkehr unmöglich wird. [A]
 - Dauerbefehle laufen zu Beginn des eigenen Zuges und noch einmal beim Beenden. [A]
+- Sammelflächen (seit 0.46.0): Quadrate mit 3 bis 9 Feldern Kantenlänge, bis zu 26 je Spieler. Neue Einheiten aller Städte gehen auf dem kürzesten bekannten Weg zur nächsten Fläche mit freiem Platz, füllen sie von der Mitte her und halten dort Wache. Landeinheiten nutzen Land, Schiffe Wasser. Städte in der Fläche zählen nicht als Platz, ebenso wenig unerforschte Felder. Felder, zu denen schon jemand unterwegs ist, gelten als belegt. Flugzeuge, Satelliten, Raketen und schwere Geschütze machen nicht mit. Eine Stadt kann ihre Einheiten behalten oder einen eigenen Sammelpunkt haben, der vorgeht. Wird eine Fläche verschoben oder entfernt, suchen sich alle, die noch unterwegs sind, die nächste. Eine Meldung ab einer gewählten Zahl zählt Landeinheiten und Schiffe getrennt und hält das Vorspulen an. [A]
 - Vorspulen: Der Spieler kann beim Beenden wählen, dass auch seine nächsten Züge nur mit Dauerbefehlen ablaufen. Er ist wieder dran, sobald ihm etwas gemeldet wird, eine Einheit ohne Befehl dasteht, eine Stadt nichts baut oder ein Jäger abzustürzen droht, spätestens nach 20 Zügen. Neue Einheiten mit Sammelpunkt halten das Vorspulen nicht an. [A]
 
 ## Offene Punkte

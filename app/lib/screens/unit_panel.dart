@@ -194,12 +194,17 @@ class _Plan extends StatelessWidget {
     TapMode.airRoute => l.chooseAirRoute(
       controller.view.rules[UnitType.fighter].range!,
     ),
+    TapMode.area => l.areaChoose,
+    TapMode.group => l.groupChoose(controller.groupSize),
     _ => l.chooseRally,
   };
 
   String _summary(AppLocalizations l, RoutePreview plan) {
-    if (plan.path == null) return l.noRoute;
     final view = controller.view, unit = controller.selected;
+    if (controller.areaDraft case final area? when plan.kind == PlanKind.area) {
+      return l.areaRoom(view.routes, area);
+    }
+    if (plan.path == null) return l.noRoute;
     String odds(String what, double chance) => '$what: ${percentage(chance)} %';
     final arrival = plan.turns == 0 ? l.arrivesNow : l.routeTurns(plan.turns);
     return switch (plan.kind) {
@@ -207,6 +212,11 @@ class _Plan extends StatelessWidget {
       PlanKind.patrol => '${l.patrol}: $arrival',
       PlanKind.road => l.planRoad(plan.path!.length),
       PlanKind.rally => l.planRally,
+      PlanKind.area => '',
+      PlanKind.group => l.groupPlan(
+        controller.groupPlan.length,
+        controller.groupSize,
+      ),
       PlanKind.step => switch (view.attackChance(unit!, plan.target)) {
         final chance? => odds(l.planAttack, chance),
         null when view.routes.hostAt(unit, plan.target) != null => l.planBoard,
@@ -261,6 +271,12 @@ class _Plan extends StatelessWidget {
         ),
       ],
     );
+    if (controller.areaDraft case final area?) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [text, _AreaForm(controller, area)],
+      );
+    }
     if (others.isEmpty) return text;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -292,6 +308,53 @@ class _Plan extends StatelessWidget {
   }
 }
 
+/// How large a rally area is, and when it tells the player.
+class _AreaForm extends StatelessWidget {
+  const _AreaForm(this.controller, this.area);
+  final GameController controller;
+  final RallyArea area;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final calls = area.calls ?? 0;
+    Widget row(String text, VoidCallback? less, VoidCallback? more) => Row(
+      children: [
+        Expanded(child: Text(text)),
+        IconButton(
+          icon: const Icon(Icons.remove_circle_outline),
+          tooltip: l.less,
+          onPressed: less,
+        ),
+        IconButton(
+          icon: const Icon(Icons.add_circle_outline),
+          tooltip: l.more,
+          onPressed: more,
+        ),
+      ],
+    );
+    final r = area.radius;
+    return Column(
+      children: [
+        row(
+          l.areaSize(2 * r + 1),
+          r > RallyArea.minRadius
+              ? () => controller.adjustArea(radius: r - 1)
+              : null,
+          r < RallyArea.maxRadius
+              ? () => controller.adjustArea(radius: r + 1)
+              : null,
+        ),
+        row(
+          calls == 0 ? l.areaCallsNever : l.areaCallsAt(calls),
+          calls > 0 ? () => controller.adjustArea(calls: calls - 1) : null,
+          calls < 81 ? () => controller.adjustArea(calls: calls + 1) : null,
+        ),
+      ],
+    );
+  }
+}
+
 /// A way out of what is being chosen, and one to confirm it.
 class _PlanButtons extends StatelessWidget {
   const _PlanButtons(this.controller);
@@ -314,7 +377,10 @@ class _PlanButtons extends StatelessWidget {
           ),
         OutlinedButton(onPressed: controller.cancelMode, child: Text(l.cancel)),
         if (plan?.path != null)
-          FilledButton(onPressed: controller.go, child: Text(l.go)),
+          FilledButton(
+            onPressed: controller.go,
+            child: Text(plan!.kind == PlanKind.area ? l.save : l.go),
+          ),
       ],
     );
   }
@@ -600,6 +666,8 @@ class _Actions extends StatelessWidget {
           l.explore,
           () => controller.order(const Explore()),
         ),
+      if (controller.canGather)
+        action(Icons.select_all, l.orderGather, controller.gather),
       if (controller.canRaze)
         action(Icons.remove_road, l.razeRoad, () async {
           final sure = await confirm(

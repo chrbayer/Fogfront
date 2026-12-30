@@ -197,6 +197,15 @@ class MapPainter extends CustomPainter {
       }
     }
 
+    for (final area in view.areas) {
+      if (area.id != controller.areaDraft?.id) {
+        _area(canvas, rectOf, area, const Color(0xB3FFC107));
+      }
+    }
+    if (controller.areaDraft case final area?) {
+      _area(canvas, rectOf, area, Colors.white);
+    }
+
     for (final pos in view.resources) {
       if (onScreen(pos)) paintResource(canvas, rectOf(pos));
     }
@@ -274,7 +283,7 @@ class MapPainter extends CustomPainter {
         final sign = switch (order) {
           Sentry() => 'z',
           Explore() => '?',
-          GoTo() || GoHome() => '»',
+          GoTo() || GoHome() || Gather() => '»',
           Loading() => '+',
           Patrol() => '↔',
           Escort() => '&',
@@ -360,6 +369,9 @@ class MapPainter extends CustomPainter {
       if (to != null) {
         _airRoute(canvas, rectOf(selected.pos).center, rectOf(to).center);
       }
+    }
+    for (final to in controller.groupPlan.values.toSet()) {
+      _goal(canvas, rectOf(to), true, orderColor);
     }
     for (final draw in counts) {
       draw();
@@ -718,6 +730,40 @@ class MapPainter extends CustomPainter {
           ..strokeWidth = width
           ..color = reachable ? color : const Color(0xFFFF5252),
       );
+  }
+
+  /// The border of a rally area with its letter in the corner.
+  void _area(
+    Canvas canvas,
+    Rect Function(int) rectOf,
+    RallyArea area,
+    Color color,
+  ) {
+    final grid = controller.view.grid, t = camera.tile;
+    final fields = grid.within(area.center, area.radius);
+    final frame = rectOf(fields.first)
+        .expandToInclude(rectOf(fields.last))
+        .deflate(t * 0.06);
+    final width = math.max(1.5, t * 0.06);
+    final shape = RRect.fromRectAndRadius(frame, Radius.circular(t * 0.3));
+    final paint = Paint()..style = PaintingStyle.stroke;
+    canvas
+      ..drawRRect(shape, Paint()..color = color.withValues(alpha: 0.12))
+      ..drawRRect(
+        shape,
+        paint
+          ..strokeWidth = width * 2
+          ..color = Colors.black38,
+      )
+      ..drawRRect(
+        shape,
+        paint
+          ..strokeWidth = width
+          ..color = color,
+      );
+    if (t >= 12 && area.id >= 0) {
+      _badge(canvas, frame.bottomRight, area.name, const Color(0xFF8D6E00));
+    }
   }
 
   void _rally(Canvas canvas, Offset city, Rect area) {

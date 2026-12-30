@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'area.dart';
 import 'grid.dart';
 import 'ground.dart';
 import 'history.dart';
@@ -182,6 +183,7 @@ class City {
     this.progress = 0,
     this.repeat = false,
     this.rallyPoint,
+    this.keeps = false,
     this.airRoute,
     this.former,
     this.efficiency = RuleSet.fullCity,
@@ -204,6 +206,7 @@ class City {
       progress = j['progress'] as int,
       repeat = j['repeat'] as bool,
       rallyPoint = j['rally'] as int?,
+      keeps = j['keeps'] as bool? ?? false,
       airRoute = j['airRoute'] as int?,
       former = switch (j['former']) {
         {
@@ -244,6 +247,9 @@ class City {
   /// Whether the current production follows a unit of the same type.
   bool repeat;
   int? rallyPoint;
+
+  /// Whether new units stay here although there are rally areas.
+  bool keeps;
 
   /// The own city where fighters built or landing here fly on to.
   int? airRoute;
@@ -321,6 +327,7 @@ class City {
     progress: progress,
     repeat: repeat,
     rallyPoint: rallyPoint,
+    keeps: keeps,
     airRoute: airRoute,
     former: former,
     efficiency: efficiency,
@@ -340,6 +347,7 @@ class City {
     'progress': progress,
     'repeat': repeat,
     'rally': ?rallyPoint,
+    if (keeps) 'keeps': true,
     'airRoute': ?airRoute,
     if (former case final f?)
       'former': {
@@ -532,6 +540,7 @@ class PlayerState {
     Set<int>? mines,
     Map<int, Sighting>? sky,
     this.deliveries = const [],
+    this.areas = const [],
   }) : roads = roads ?? {},
        mines = mines ?? {},
        sky = sky ?? {},
@@ -567,6 +576,10 @@ class PlayerState {
       deliveries: [
         for (final e in j['deliveries'] as List? ?? const [])
           Delivery.fromJson(e as Map<String, dynamic>),
+      ],
+      areas: [
+        for (final e in j['areas'] as List? ?? const [])
+          RallyArea.fromJson(e as Map<String, dynamic>),
       ],
       alive: j['alive'] as bool,
       nextUnit: j['nextUnit'] as int,
@@ -607,6 +620,9 @@ class PlayerState {
 
   /// Replaced as a whole, so clones can share it.
   List<Delivery> deliveries;
+
+  /// Where new units gather, by [RallyArea.id]. Replaced as a whole as well.
+  List<RallyArea> areas;
   bool alive;
   int nextUnit;
 
@@ -641,6 +657,7 @@ class PlayerState {
     mines: {...mines},
     sky: {...sky},
     deliveries: deliveries,
+    areas: areas,
     alive: alive,
     nextUnit: nextUnit,
     untilEvent: untilEvent,
@@ -675,6 +692,7 @@ class PlayerState {
       ],
     if (deliveries.isNotEmpty)
       'deliveries': [for (final d in deliveries) d.toJson()],
+    if (areas.isNotEmpty) 'areas': [for (final a in areas) a.toJson()],
     'alive': alive,
     'nextUnit': nextUnit,
     'untilEvent': untilEvent,

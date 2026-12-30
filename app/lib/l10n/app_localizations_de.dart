@@ -487,7 +487,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get helpOrdersText =>
-      'Tippe auf ein Feld neben der Einheit, um zu ziehen oder anzugreifen.\n\nTippe auf ein entferntes Feld, um den Weg zu sehen, und noch einmal oder auf „Los“, um loszugehen. „Abbrechen“ verwirft den Plan, danach kannst du eine andere Einheit antippen. Genauso planst du Patrouillen, Straßen und Sammelpunkte.\n\nDas Kreuz neben der Einheit oder ein Tipp auf sie selbst wählt sie ab. Sie wartet weiter, und du kannst in Ruhe Städte und andere Einheiten antippen. Hast du eine Einheit selbst ausgewählt, springt die App nach ihrem Befehl nicht zur nächsten.\n\nStehen in einer Stadt oder auf einem Schiff eigene Einheiten, kannst du sie nach dem ersten Tipp unten direkt auswählen.\n\nIst die Karte stark verkleinert, fragt die App auch vor einem Schritt auf das Nachbarfeld nach.\n\nDas Kästchen-Symbol rechts neben den Befehlen zeigt alle auf einmal.\n\n„Nächste“ führt reihum zu allen Einheiten ohne Befehl und danach zu Städten, die nichts bauen. Wartet nur noch die aktive Einheit, wählt der Knopf sie ab und beim nächsten Mal wieder aus.\n\nDie Medaille oben öffnet die Liste aller Einheiten. Ein Tipp wählt eine aus, auch wenn sie gerade einen Befehl ausführt.\n\n„Vorspulen“ beendet den Zug und führt Dauerbefehle weiter aus, bis etwas passiert oder eine Einheit einen Befehl braucht.\n\n„Heimkehren“ schickt Schiffe zur nächsten eigenen Stadt. „Auf Ladung warten“ lässt ein Schiff Einheiten ohne Befehl aufnehmen, die neben ihm stehen, bis es voll ist.\n\n„Erkunden“ schickt eine Einheit selbst auf die Suche. Erkunden mehrere Einheiten, teilen sie sich auf und suchen in verschiedenen Richtungen.';
+      'Tippe auf ein Feld neben der Einheit, um zu ziehen oder anzugreifen.\n\nTippe auf ein entferntes Feld, um den Weg zu sehen, und noch einmal oder auf „Los“, um loszugehen. „Abbrechen“ verwirft den Plan, danach kannst du eine andere Einheit antippen. Genauso planst du Patrouillen, Straßen und Sammelpunkte.\n\nDas Kreuz neben der Einheit oder ein Tipp auf sie selbst wählt sie ab. Sie wartet weiter, und du kannst in Ruhe Städte und andere Einheiten antippen. Hast du eine Einheit selbst ausgewählt, springt die App nach ihrem Befehl nicht zur nächsten.\n\nStehen in einer Stadt oder auf einem Schiff eigene Einheiten, kannst du sie nach dem ersten Tipp unten direkt auswählen.\n\nIst die Karte stark verkleinert, fragt die App auch vor einem Schritt auf das Nachbarfeld nach.\n\nDas Kästchen-Symbol rechts neben den Befehlen zeigt alle auf einmal.\n\n„Nächste“ führt reihum zu allen Einheiten ohne Befehl und danach zu Städten, die nichts bauen. Wartet nur noch die aktive Einheit, wählt der Knopf sie ab und beim nächsten Mal wieder aus.\n\nDie Medaille oben öffnet die Liste aller Einheiten. Ein Tipp wählt eine aus, auch wenn sie gerade einen Befehl ausführt.\n\n„Vorspulen“ beendet den Zug und führt Dauerbefehle weiter aus, bis etwas passiert oder eine Einheit einen Befehl braucht.\n\n„Zur Sammelfläche“ schickt eine Einheit zu den anderen, sobald du eine Sammelfläche angelegt hast.\n\n„Heimkehren“ schickt Schiffe zur nächsten eigenen Stadt. „Auf Ladung warten“ lässt ein Schiff Einheiten ohne Befehl aufnehmen, die neben ihm stehen, bis es voll ist.\n\n„Erkunden“ schickt eine Einheit selbst auf die Suche. Erkunden mehrere Einheiten, teilen sie sich auf und suchen in verschiedenen Richtungen.';
 
   @override
   String get helpShips => 'Schiffe';
@@ -1498,7 +1498,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get manualCitiesText =>
-      'Jede Stadt baut immer nur eine Art von Einheit, eine nach der anderen. Tippe auf die Stadt, um das zu ändern.\n\nWechselst du mitten im Bau, beginnt das Neue von vorn. Kehrst du gleich zum Alten zurück, ist dessen Fortschritt noch da.\n\nSchiffe bauen nur Städte an der Küste. Dort werden beschädigte Schiffe auch repariert: 1 Trefferpunkt pro Zug, solange sie sich nicht bewegen.\n\nEin Sammelpunkt schickt neue Einheiten von selbst an einen Ort.\n\nIn einer Stadt ist Platz für beliebig viele Einheiten. Sie helfen aber nicht bei der Verteidigung, und fällt die Stadt, sind sie verloren.\n\nDas Städtesymbol oben öffnet die Liste aller Städte. Dort kannst du auch mehrere auf einmal umstellen.';
+      'Jede Stadt baut immer nur eine Art von Einheit, eine nach der anderen. Tippe auf die Stadt, um das zu ändern.\n\nWechselst du mitten im Bau, beginnt das Neue von vorn. Kehrst du gleich zum Alten zurück, ist dessen Fortschritt noch da.\n\nSchiffe bauen nur Städte an der Küste. Dort werden beschädigte Schiffe auch repariert: 1 Trefferpunkt pro Zug, solange sie sich nicht bewegen.\n\nEin Sammelpunkt schickt neue Einheiten einer Stadt von selbst auf ein bestimmtes Feld.\n\nMit Sammelflächen geht das für alle Städte zugleich. Du legst sie im Menü unter „Sammelflächen“ an, auch mehrere auf verschiedenen Kontinenten. Jede neue Einheit geht zur nächsten Fläche, die sie erreichen kann und die noch Platz hat, und wartet dort auf Wache. Armeen nutzen die Landfelder, Schiffe das Wasser. Flugzeuge bleiben in der Stadt. Ist nirgends Platz, fragt die Einheit wie sonst nach einem Befehl.\n\nTippe auf ein leeres Feld einer Sammelfläche, um zu sehen, wer da ist. „Losschicken“ gibt allen zusammen ein Ziel, „Wecken“ lässt sie nacheinander nach Befehlen fragen. Auf Wunsch meldet sich die Fläche, sobald genug Einheiten da sind.\n\nIn jeder Stadt kannst du einstellen, dass neue Einheiten dort bleiben. Ein eigener Sammelpunkt der Stadt geht vor.\n\nIn einer Stadt ist Platz für beliebig viele Einheiten. Sie helfen aber nicht bei der Verteidigung, und fällt die Stadt, sind sie verloren.\n\nDas Städtesymbol oben öffnet die Liste aller Städte. Dort kannst du auch mehrere auf einmal umstellen.';
 
   @override
   String get manualRepeat =>
@@ -1513,7 +1513,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get manualFightsText =>
-      'Wer auf das Feld eines Gegners zieht, greift ihn an. Gekämpft wird in Runden, bis einer zerstört ist. In jeder Runde trifft entweder der Angreifer oder der Verteidiger, meistens mit 50 %.\n\nTruppen an Land greifen alles direkt neben sich an, auch Schiffe und Flugzeuge über dem Wasser, nur keine U-Boote. Nach einem Sieg auf See bleiben sie an Land. An Bord eines Schiffs kämpfen sie nur um Felder, auf die sie aussteigen könnten.\n\nNur Armeen erobern Städte. Jeder Versuch gelingt mit 50 %, und die Armee ist danach in jedem Fall verbraucht. Schick also am besten mehrere.\n\nStehen Gegner oder fremde Städte neben der gewählten Einheit, zeigt die Karte die Siegchance. Sie gilt gegen einen unbeschädigten Gegner und lässt sich in den Einstellungen abschalten.\n\nSchäden bleiben, bis sie in einer Stadt repariert sind.\n\nAuf einem Feld steht am Ende des Zuges nur eine Einheit, außer in Städten und an Bord von Schiffen.\n\nWer gegen wen gut ist, steht unter „Einheiten“.';
+      'Wer auf das Feld eines Gegners zieht, greift ihn an. Gekämpft wird in Runden, bis einer zerstört ist. In jeder Runde trifft entweder der Angreifer oder der Verteidiger, meistens mit 50 %. Schiffe treffen Flugzeuge nur mit 33 %, wenn sie selbst angreifen. Lass sie also lieber kommen.\n\nTruppen an Land greifen alles direkt neben sich an, auch Schiffe und Flugzeuge über dem Wasser, nur keine U-Boote. Nach einem Sieg auf See bleiben sie an Land. An Bord eines Schiffs kämpfen sie nur um Felder, auf die sie aussteigen könnten.\n\nNur Armeen erobern Städte. Jeder Versuch gelingt mit 50 %, und die Armee ist danach in jedem Fall verbraucht. Schick also am besten mehrere.\n\nStehen Gegner oder fremde Städte neben der gewählten Einheit, zeigt die Karte die Siegchance. Sie gilt gegen einen unbeschädigten Gegner und lässt sich in den Einstellungen abschalten.\n\nSchäden bleiben, bis sie in einer Stadt repariert sind.\n\nAuf einem Feld steht am Ende des Zuges nur eine Einheit, außer in Städten und an Bord von Schiffen.\n\nWer gegen wen gut ist, steht unter „Einheiten“.';
 
   @override
   String get manualSubmarines =>
@@ -2894,4 +2894,152 @@ class AppLocalizationsDe extends AppLocalizations {
   String evPassed(String unit, String name) {
     return 'Vorbeigekommen: $unit ($name)';
   }
+
+  @override
+  String get areas => 'Sammelflächen';
+
+  @override
+  String get areasNone =>
+      'Noch keine. Sobald es eine gibt, schicken alle Städte ihre neuen Einheiten zur nächsten mit freiem Platz.';
+
+  @override
+  String get areasHint =>
+      'Neue Einheiten gehen zur nächsten erreichbaren Fläche mit freiem Platz und warten dort. In jeder Stadt kannst du das ändern.';
+
+  @override
+  String get areaNew => 'Sammelfläche anlegen';
+
+  @override
+  String areaName(String name) {
+    return 'Sammelfläche $name';
+  }
+
+  @override
+  String get areaChange => 'Ändern';
+
+  @override
+  String get areaRemove => 'Entfernen';
+
+  @override
+  String get areaSend => 'Losschicken';
+
+  @override
+  String get areaWake => 'Wecken';
+
+  @override
+  String get areaEmpty => 'Noch niemand da.';
+
+  @override
+  String areaComing(int count) {
+    return '$count unterwegs';
+  }
+
+  @override
+  String areaRoomLand(int count) {
+    return 'Platz für $count an Land';
+  }
+
+  @override
+  String areaRoomSea(int count) {
+    return '$count auf dem Wasser';
+  }
+
+  @override
+  String get areaNoRoom => 'Hier ist kein Platz bekannt.';
+
+  @override
+  String areaSize(int side) {
+    return 'Größe: $side × $side Felder';
+  }
+
+  @override
+  String get areaCallsNever => 'Keine Meldung';
+
+  @override
+  String areaCallsAt(int count) {
+    return 'Meldung ab $count';
+  }
+
+  @override
+  String get areaChoose => 'Tippe auf die Mitte der Sammelfläche.';
+
+  @override
+  String get areaSet => 'Neue Einheiten gehen jetzt zur nächsten Sammelfläche.';
+
+  @override
+  String get areaFull => 'Keine erreichbare Sammelfläche hat noch Platz.';
+
+  @override
+  String get areaNearest => 'Zur Sammelfläche';
+
+  @override
+  String get areaStay => 'Bleiben hier';
+
+  @override
+  String get areaOwnPoint => 'Der eigene Sammelpunkt geht vor.';
+
+  @override
+  String get newUnits => 'Neue Einheiten';
+
+  @override
+  String get orderGather => 'Zur Sammelfläche';
+
+  @override
+  String groupChoose(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Einheiten',
+      one: '1 Einheit',
+    );
+    return 'Tippe auf das Ziel für $_temp0.';
+  }
+
+  @override
+  String groupPlan(int count, int all) {
+    String _temp0 = intl.Intl.pluralLogic(
+      all,
+      locale: localeName,
+      other:
+          '$count von $all Einheiten gehen dorthin. Jede bekommt ihr eigenes Feld.',
+      one: 'Die Einheit geht dorthin.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String evHaltRoom(String unit) {
+    return '$unit: Keine erreichbare Sammelfläche hat noch Platz';
+  }
+
+  @override
+  String evAreaTroops(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Landeinheiten sind',
+      one: '1 Landeinheit ist',
+    );
+    return 'Sammelfläche $name: $_temp0 da';
+  }
+
+  @override
+  String evAreaShips(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Schiffe sind',
+      one: '1 Schiff ist',
+    );
+    return 'Sammelfläche $name: $_temp0 da';
+  }
+
+  @override
+  String get less => 'Weniger';
+
+  @override
+  String get more => 'Mehr';
+
+  @override
+  String get save => 'Speichern';
 }

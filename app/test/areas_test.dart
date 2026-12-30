@@ -1,0 +1,295 @@
+import 'package:empire_app/game_controller.dart';
+import 'package:empire_app/main.dart';
+import 'package:empire_app/map/map_view.dart';
+import 'package:empire_app/online/online_store.dart';
+import 'package:empire_app/session/game_session.dart';
+import 'package:empire_app/session/save_store.dart';
+import 'package:empire_core/empire_core.dart';
+import 'package:empire_core/src/engine.dart' show updateKnowledge;
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'helpers.dart';
+
+int _at(int x, int y) => y * 20 + x;
+final _city = _at(2, 2);
+
+/// Land in the west with an own city, the sea in the middle, and the enemy in
+/// the east. Six armies stand in the north and a transport lies at the coast.
+LocalSession _session() {
+  const grid = Grid(20, 16);
+  final game = GameState(
+    rules: RuleSet.standard,
+    grid: grid,
+    terrain: [
+      for (var p = 0; p < grid.size; p++)
+        grid.x(p) < 8 || grid.x(p) > 13 ? Terrain.land : Terrain.sea,
+    ],
+    cities: {
+      _city: City(pos: _city, owner: 0, production: UnitType.army),
+      _at(17, 8): City(pos: _at(17, 8), owner: 1, production: UnitType.cruiser),
+    },
+    units: {},
+    players: [
+      for (var i = 0; i < 2; i++)
+        PlayerState(explored: Uint8List(grid.size)..fillRange(0, grid.size, 1)),
+    ],
+    rng: Rng(1),
+  );
+  for (final (type, pos) in [
+    for (var x = 1; x < 7; x++) (UnitType.army, _at(x, 4)),
+    (UnitType.transport, _at(8, 12)),
+    (UnitType.fighter, _city),
+  ]) {
+    final id = game.players[0].nextUnit++ * GameState.maxPlayers;
+    game.units[id] = Unit(
+      id: id,
+      owner: 0,
+      type: type,
+      pos: pos,
+      hp: game.rules[type].hp,
+      movesLeft: game.rules[type].speed,
+      fuel: game.rules[type].fuel,
+    );
+  }
+  updateKnowledge(game);
+  return LocalSession.start(id: 'test', names: ['Anna', 'Ben'], state: game);
+}
+
+void main() {
+  Future<(LocalSession, GameController)> start() async {
+    final s = _session();
+    final c = GameController(s, advanceDelay: Duration.zero);
+    addTearDown(c.dispose);
+    await c.startTurn();
+    return (s, c);
+  }
+
+  Future<void> round(LocalSession s, GameController c) async {
+    await c.endTurn();
+    await s.unlock();
+    await s.send(const EndTurn());
+    await c.startTurn();
+  }
+
+  test('an area is marked, resized, saved, changed and removed', () async {
+    final (s, c) = await start();
+    var told = 0;
+    c.onAreaSet = () => told++;
+    c.chooseArea();
+    expect((c.mode, c.preview), (TapMode.area, null));
+    await c.tap(_at(4, 10));
+    expect(c.areaDraft!.radius, 1);
+    c
+      ..adjustArea(radius: 2)
+      ..adjustArea(calls: 6);
+    await c.tap(_at(5, 10));
+    expect(
+      (c.areaDraft!.center, c.areaDraft!.radius, c.areaDraft!.calls),
+      (_at(5, 10), 2, 6),
+    );
+    expect(s.view.areas, isEmpty);
+    // A second tap confirms, as with everything that is planned.
+    await c.tap(_at(5, 10));
+    expect((told, c.mode, c.areaDraft), (1, TapMode.normal, null));
+    expect((s.view.areas.single.name, s.view.areas.single.calls), ('A', 6));
+
+    c.chooseArea(s.view.areas.single);
+    c.adjustArea(calls: 0);
+    c.cancelMode();
+    expect((c.areaDraft, s.view.areas.single.calls), (null, 6));
+    c.chooseArea(s.view.areas.single);
+    c
+      ..adjustArea(calls: 0)
+      ..adjustArea(radius: 9);
+    await c.go();
+    expect(s.view.areas, hasLength(1));
+    expect((s.view.areas.single.calls, s.view.areas.single.radius), (null, 4));
+    await c.send(const RemoveArea(0));
+    expect(s.view.areas, isEmpty);
+  });
+
+  test('units are sent there, wait, and go on together', () async {
+    final (s, c) = await start();
+    final armies = [
+      for (final u in s.view.units.values)
+        if (u.type == UnitType.army) u.id,
+    ];
+    final ship = s.view.units.values
+        .firstWhere((u) => u.type == UnitType.transport)
+        .id;
+    c.select(armies.first);
+    expect(c.canGather, isFalse);
+    await c.send(SetArea(center: _at(6, 7), radius: 1));
+    final area = s.view.areas.single;
+    for (final id in armies) {
+      c.select(id);
+      expect(c.canGather, isTrue);
+      await c.gather();
+    }
+    expect(c.comingTo(area), 6);
+    c.select(armies.first);
+    expect(c.planned!.target, isNot(s.view.units[armies.first]!.pos));
+    // Ships find no water there.
+    var full = 0;
+    c
+      ..onNoRoom = (() => full++)
+      ..select(ship);
+    await c.gather();
+    expect((full, s.view.units[ship]!.order), (1, null));
+    for (var i = 0; i < 8; i++) {
+      await round(s, c);
+    }
+    final there = c.gatheredIn(area, ships: false);
+    expect({for (final u in there) u.id}, containsAll(armies));
+    expect(c.gatheredIn(area, ships: true), isEmpty);
+    expect(c.waiting.where((u) => armies.contains(u.id)), isEmpty);
+
+    // All of them board the ship at once.
+    c.chooseGroupTarget([for (final id in armies) s.view.units[id]!]);
+    expect((c.mode, c.groupSize), (TapMode.group, 6));
+    await c.tap(s.view.units[ship]!.pos);
+    expect(c.groupPlan.values.toSet(), {s.view.units[ship]!.pos});
+    await c.go();
+    expect(c.mode, TapMode.normal);
+    expect(c.groupPlan, isEmpty);
+    for (var i = 0; i < 9; i++) {
+      await round(s, c);
+    }
+    expect(s.view.units.values.where((u) => u.host == ship), hasLength(6));
+  });
+
+  test('all can be woken at once', () async {
+    final (s, c) = await start();
+    await c.send(SetArea(center: _at(3, 4), radius: 2));
+    final area = s.view.areas.single;
+    for (final u in c.gatheredIn(area)) {
+      await c.send(SetOrder(u.id, const Sentry()));
+    }
+    final units = c.gatheredIn(area);
+    expect(units, hasLength(5));
+    await c.wake(units);
+    expect(units.map((u) => s.view.units[u.id]!.order), everyElement(isNull));
+    expect(units.map((u) => u.id), contains(c.selected!.id));
+  });
+
+  test('a tap on an empty field opens the area', () async {
+    final (s, c) = await start();
+    final opened = <int>[], looked = <int>[];
+    c
+      ..onOpenArea = opened.add
+      ..onInspect = looked.add;
+    await c.send(SetArea(center: _at(5, 10), radius: 1));
+    c
+      ..select(null)
+      ..open(_at(5, 11))
+      ..open(_at(5, 13));
+    expect(opened, [0]);
+    expect(looked, [_at(5, 13)]);
+    expect(s.view.areas, hasLength(1));
+  });
+
+  for (final (size, scale) in [
+    (const Size(320, 568), 1.6),
+    (const Size(400, 860), 1.0),
+    (const Size(740, 360), 1.0),
+    (const Size(1280, 800), 1.0),
+    (const Size(800, 1280), 1.0),
+  ]) {
+    testWidgets('by hand at $size x$scale', (tester) async {
+      tester.view
+        ..physicalSize = size
+        ..devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      Future<void> shot(String name) async {
+        if (!const bool.fromEnvironment('shots')) return;
+        await expectLater(
+          find.byType(EmpireApp),
+          matchesGoldenFile('${name}_${size.width.toInt()}_$scale.png'),
+        );
+      }
+
+      Future<void> press(Finder what) async {
+        // Lists only build what is close to being seen.
+        if (what.evaluate().isEmpty) {
+          await tester.scrollUntilVisible(
+            what,
+            60,
+            scrollable: find.byType(Scrollable).last,
+          );
+        }
+        await tester.ensureVisible(what);
+        await tester.pumpAndSettle();
+        await tester.tap(what);
+        await tester.pumpAndSettle();
+      }
+
+      final store = SaveStore(MemoryStorage());
+      await store.save(_session());
+      await tester.pumpWidget(
+        EmpireApp(
+          store: store,
+          online: OnlineStore(MemoryStorage()),
+          locale: const Locale('de'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await press(find.textContaining('Anna'));
+      await press(find.text('Zug beginnen'));
+      final c = tester.widget<MapView>(find.byType(MapView)).controller;
+
+      await tester.tap(find.byType(PopupMenuButton<VoidCallback>));
+      await tester.pumpAndSettle();
+      await press(find.text('Sammelflächen'));
+      await press(find.text('Sammelfläche anlegen'));
+      expect(find.textContaining('Tippe auf die Mitte'), findsOneWidget);
+      expect(find.text('Speichern'), findsNothing);
+      await c.tap(_at(7, 5));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('6 an Land'), findsOneWidget);
+      await press(find.byTooltip('Mehr').first);
+      expect(find.text('Größe: 5 × 5 Felder'), findsOneWidget);
+      for (var i = 0; i < 2; i++) {
+        await press(find.byTooltip('Mehr').last);
+      }
+      expect(find.text('Meldung ab 2'), findsOneWidget);
+      await shot('mark');
+      await press(find.text('Speichern'));
+      expect(c.view.areas.single.calls, 2);
+
+      c.show(_at(7, 5));
+      await tester.pumpAndSettle();
+      await shot('map');
+      c.open(_at(7, 7));
+      await tester.pumpAndSettle();
+      expect(find.text('Sammelfläche A'), findsOneWidget);
+      expect(find.text('2 × Armee'), findsOneWidget);
+      await shot('area');
+      await press(find.text('Losschicken'));
+      expect(find.textContaining('Ziel für 2 Einheiten'), findsOneWidget);
+      await c.tap(_at(4, 9));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('2 von 2 Einheiten'), findsOneWidget);
+      await shot('group');
+      await press(find.text('Los'));
+      expect(c.view.units.values.where((u) => u.order is GoTo), hasLength(2));
+
+      c.onOpenCity!(_city);
+      await tester.pumpAndSettle();
+      final stay = find.text('Bleiben hier');
+      await tester.scrollUntilVisible(
+        stay,
+        80,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await press(stay);
+      expect(c.view.ownCities[_city]!.keeps, isTrue);
+      await shot('city');
+      expect(tester.takeException(), isNull);
+      await tester.pumpAndSettle(const Duration(seconds: 6));
+    });
+  }
+}

@@ -31,6 +31,14 @@ sealed class Command {
       final t => _unitType(t as String),
     }),
     'rally' => SetRallyPoint(j['city'] as int, j['to'] as int?),
+    'keep' => KeepUnits(j['city'] as int, j['on'] as bool),
+    'area' => SetArea(
+      id: j['id'] as int?,
+      center: j['center'] as int,
+      radius: j['radius'] as int,
+      calls: j['calls'] as int?,
+    ),
+    'removeArea' => RemoveArea(j['id'] as int),
     'airRoute' => SetAirRoute(j['city'] as int, j['to'] as int?),
     'supply' => SetSupply(
       j['city'] as int,
@@ -182,6 +190,47 @@ class SetRallyPoint extends Command {
   final int? to;
   @override
   Map<String, dynamic> toJson() => {'cmd': 'rally', 'city': city, 'to': to};
+}
+
+/// Whether new units of a city stay there although there are rally areas.
+/// Takes the place of a rally point.
+class KeepUnits extends Command {
+  const KeepUnits(this.city, this.on);
+  final int city;
+  final bool on;
+  @override
+  Map<String, dynamic> toJson() => {'cmd': 'keep', 'city': city, 'on': on};
+}
+
+/// Mark a new rally area, or change the one called [id].
+class SetArea extends Command {
+  const SetArea({
+    this.id,
+    required this.center,
+    required this.radius,
+    this.calls,
+  });
+  final int? id;
+  final int center;
+  final int radius;
+
+  /// How many units have to be there for the player to be told.
+  final int? calls;
+  @override
+  Map<String, dynamic> toJson() => {
+    'cmd': 'area',
+    'id': ?id,
+    'center': center,
+    'radius': radius,
+    'calls': ?calls,
+  };
+}
+
+class RemoveArea extends Command {
+  const RemoveArea(this.id);
+  final int id;
+  @override
+  Map<String, dynamic> toJson() => {'cmd': 'removeArea', 'id': id};
 }
 
 /// Send fighters built in a city or landing there on to the own city [to].

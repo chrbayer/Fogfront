@@ -61,6 +61,7 @@ class _UnitListState extends State<UnitList> {
                 Sentry() || DigIn() || Loading() => resting,
                 Construct() || RoadTo() => working,
                 GoTo() ||
+                Gather() ||
                 GoHome() ||
                 Patrol() ||
                 Escort() ||

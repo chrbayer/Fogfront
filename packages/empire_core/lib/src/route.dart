@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'area.dart';
 import 'grid.dart';
 import 'ground.dart';
 import 'order.dart';
@@ -27,6 +28,9 @@ typedef FuelPlan = ({bool arrives, bool returns});
 
 /// Where an exploring unit goes, see [RoutePlanner.explore].
 typedef Exploration = ({List<int>? path, int? target, int? via});
+
+/// Where a unit gathers with others, see [RoutePlanner.gather].
+typedef Gathering = ({List<int> path, int spot});
 
 /// Plans routes using only what the owner of the units knows.
 ///
@@ -338,6 +342,177 @@ class RoutePlanner {
       near = max(near, _apart - grid.distance(pos, other));
     }
     return near;
+  }
+
+  /// Whether units of [type] go to rally areas. Aircraft have to land, others
+  /// cannot move on their own.
+  bool canGather(UnitType type) =>
+      switch (rules[type].domain) {
+        Domain.land || Domain.sea => true,
+        Domain.air || Domain.orbit => false,
+      } &&
+      rules[type].speed > 0 &&
+      !rules[type].towed;
+
+  /// Own units that stand in [area], those in cities and on board aside.
+  Iterable<Unit> gatheredIn(RallyArea area) => units.where(
+    (u) =>
+        u.host == null &&
+        u.flight == null &&
+        !knownCities.containsKey(u.pos) &&
+        area.covers(grid, u.pos),
+  );
+
+  /// How many troops and ships find room in [area], as far as it is known.
+  ({int troops, int ships}) roomIn(RallyArea area) {
+    var troops = 0, ships = 0;
+    for (final pos in grid.within(area.center, area.radius)) {
+      final terrain = terrainAt(pos);
+      if (terrain == null || knownCities.containsKey(pos)) continue;
+      if (terrain == Terrain.sea) {
+        ships++;
+      } else if (rules.enterCost(UnitType.army, terrain, groundAt(pos)) !=
+          null) {
+        troops++;
+      }
+    }
+    return (troops: troops, ships: ships);
+  }
+
+  /// The way of [unit] to a free field in the nearest of [areas]. It keeps to
+  /// the field it has chosen before as long as that is free. Null if there is
+  /// no room anywhere it could get to. The path is empty if it can stay.
+  Gathering? gather(Unit unit, List<RallyArea> areas) {
+    if (areas.isEmpty || !canGather(unit.type)) return null;
+    bool inArea(int pos) => areas.any((a) => a.covers(grid, pos));
+    final before = switch (unit.order) {
+      Gather(:final spot) => spot,
+      _ => null,
+    };
+    final settled =
+        unit.host == null &&
+        !knownCities.containsKey(unit.pos) &&
+        inArea(unit.pos);
+    if (settled && (before == null || before == unit.pos)) {
+      return (path: const [], spot: unit.pos);
+    }
+    final taken = {
+      for (final o in units)
+        if (o.id != unit.id) ...[
+          if (o.host == null && o.flight == null) o.pos,
+          if (o.order case Gather(:final spot?)) spot,
+        ],
+    };
+    bool free(int pos) =>
+        !knownCities.containsKey(pos) && !taken.contains(pos) && inArea(pos);
+    final cost = _cost(unit), link = _link(unit);
+    for (final avoidOwn in const [true, false]) {
+      final allowed = _passable(unit, avoidOwn: avoidOwn);
+      bool passable(int pos) => terrainAt(pos) != null && allowed(pos);
+      List<int>? way(int to) =>
+          findPath(grid, unit.pos, to, passable, cost: cost, link: link);
+      if (before != null && free(before)) {
+        if (way(before) case final path?) return (path: path, spot: before);
+      }
+      final steps = distances(
+        grid,
+        [unit.pos],
+        1 << 30,
+        passable,
+        cost: cost,
+        link: link,
+      );
+      ({int near, int steps, int spot, int middle})? best;
+      for (final area in areas) {
+        ({int near, int steps, int spot, int middle})? own;
+        for (final pos in grid.within(area.center, area.radius)) {
+          final n = steps[pos];
+          if (n == null || !free(pos) || pos == unit.pos && !settled) continue;
+          // From the middle, so that nobody bars the way for those to come.
+          final middle = grid.distance(area.center, pos);
+          final nearer =
+              own == null ||
+              middle < own.middle ||
+              middle == own.middle && n < own.steps;
+          final least = own == null || n < own.near ? n : own.near;
+          own = nearer
+              ? (near: least, steps: n, spot: pos, middle: middle)
+              : (
+                  near: least,
+                  steps: own.steps,
+                  spot: own.spot,
+                  middle: own.middle,
+                );
+        }
+        if (own != null && (best == null || own.near < best.near)) best = own;
+      }
+      if (best != null) {
+        return (path: way(best.spot) ?? const [], spot: best.spot);
+      }
+    }
+    return null;
+  }
+
+  /// Which field each unit of [group] should go to if all are sent to [target]
+  /// together: as many as fit into a ship or city there, the others next to
+  /// it. Whoever cannot get near is left out.
+  Map<int, int> spread(List<Unit> group, int target) {
+    // Further away it would be a different place.
+    const near = 4;
+    final result = <int, int>{};
+    final taken = {
+      for (final o in units)
+        if (o.host == null && o.flight == null) o.pos,
+    };
+    var loaded = 0, guests = 0;
+    final waiting = [...group]
+      ..sort((a, b) {
+        final d = grid.distance(a.pos, target) - grid.distance(b.pos, target);
+        return d != 0 ? d : a.id - b.id;
+      });
+    for (final unit in waiting) {
+      if (unit.pos == target) continue;
+      final ship = hostAt(unit, target);
+      final weight = rules[unit.type].weight + loadOf(unit);
+      final fits =
+          ship != null &&
+          loadOf(ship) + loaded + weight <=
+              rules.capacity(ship.type, ship.hp) &&
+          cargoCount(ship) + guests < (rules[ship.type].maxGuests ?? 1 << 30);
+      if (fits || knownCities[target] == player) {
+        if (route(unit, target) == null) continue;
+        result[unit.id] = target;
+        if (fits) {
+          loaded += weight;
+          guests++;
+        }
+        continue;
+      }
+      final allowed = _passable(unit, avoidOwn: true);
+      final steps = distances(
+        grid,
+        [unit.pos],
+        1 << 30,
+        (pos) => terrainAt(pos) != null && allowed(pos),
+        cost: _cost(unit),
+        link: _link(unit),
+      );
+      int? best;
+      for (final pos in grid.within(target, near)) {
+        final n = steps[pos];
+        if (n == null || knownCities.containsKey(pos)) continue;
+        if (pos != unit.pos && taken.contains(pos)) continue;
+        if (best != null) {
+          final d = grid.distance(target, pos) - grid.distance(target, best);
+          if (d > 0 || d == 0 && n >= steps[best]!) continue;
+        }
+        best = pos;
+      }
+      if (best == null) continue;
+      taken.add(best);
+      if (best != unit.pos) result[unit.id] = best;
+    }
+    return result;
   }
 
   bool _isBorder(int pos) =>

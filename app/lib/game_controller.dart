@@ -9,7 +9,7 @@ import 'session/game_session.dart';
 import 'texts.dart';
 
 /// What happens once a [RoutePreview] is confirmed.
-enum PlanKind { journey, step, patrol, road, fire, strike, rally }
+enum PlanKind { journey, step, patrol, road, fire, strike, rally, area, group }
 
 /// What the player should know about the fuel for a [RoutePreview].
 enum FuelRisk {
@@ -97,6 +97,12 @@ enum TapMode {
 
   /// Choosing the city that supplies go to.
   supply,
+
+  /// Choosing the middle of a rally area.
+  area,
+
+  /// Choosing where several units go together.
+  group,
 }
 
 /// Things worth asking about before a turn ends.
@@ -217,6 +223,17 @@ class GameController extends ChangeNotifier {
   /// The city for which a rally point or an air route is being chosen.
   int? _origin;
 
+  /// The rally area that is being marked, null until its middle is chosen. A
+  /// new one has the id -1.
+  RallyArea? areaDraft;
+  static const _newArea = -1;
+
+  /// The units that are being sent off together.
+  List<int> _group = const [];
+
+  /// Where each of them would go.
+  Map<int, int> groupPlan = const {};
+
   /// The city whose rally point is drawn on the map.
   int? rallyShown;
 
@@ -231,6 +248,15 @@ class GameController extends ChangeNotifier {
 
   /// Called after an air route was chosen on the map.
   VoidCallback? onAirRouteSet;
+
+  /// Called after a rally area was marked on the map.
+  VoidCallback? onAreaSet;
+
+  /// Called if there is no rally area with room for the active unit.
+  VoidCallback? onNoRoom;
+
+  /// Opens a rally area; set by the screen.
+  void Function(int id)? onOpenArea;
   VoidCallback? onSupplyRouteSet;
   Timer? _advance;
   Timer? _settle;
@@ -319,6 +345,11 @@ class GameController extends ChangeNotifier {
       case GoHome():
         final path = routes.routeHome(u);
         return path == null ? null : along(path.last, path);
+      case Gather():
+        final aim = routes.gather(u, view.areas);
+        return aim == null || aim.path.isEmpty
+            ? null
+            : along(aim.spot, aim.path);
       case Explore():
         final path = routes.explore(u).path;
         return path == null || path.isEmpty
@@ -365,8 +396,15 @@ class GameController extends ChangeNotifier {
     rallyShown = null;
     airRoutesShown = false;
     supplyRoutesShown = false;
+    _forgetPlans();
     preview = null;
     mode = TapMode.normal;
+  }
+
+  void _forgetPlans() {
+    areaDraft = null;
+    _group = const [];
+    groupPlan = const {};
   }
 
   /// Begins the turn and selects the first unit waiting for an order.
@@ -415,6 +453,7 @@ class GameController extends ChangeNotifier {
     rallyShown = null;
     airRoutesShown = false;
     supplyRoutesShown = false;
+    _forgetPlans();
     preview = null;
     mode = TapMode.normal;
     final u = selected;
@@ -1061,7 +1100,141 @@ class GameController extends ChangeNotifier {
     rallyShown = null;
     airRoutesShown = false;
     supplyRoutesShown = false;
+    _forgetPlans();
     notifyListeners();
+  }
+
+  // ------------------------------------------------------------- Rally areas
+
+  /// Units that wait in [area], troops or [ships] only if wanted.
+  List<Unit> gatheredIn(RallyArea area, {bool? ships}) => [
+    for (final u in view.routes.gatheredIn(area))
+      if (view.routes.canGather(u.type) &&
+          (ships == null || ships == (view.rules[u.type].domain == Domain.sea)))
+        u,
+  ];
+
+  /// How many units are on their way to [area].
+  int comingTo(RallyArea area) => view.units.values
+      .where(
+        (u) => switch (u.order) {
+          Gather(:final spot?) => area.covers(view.grid, spot),
+          _ => false,
+        },
+      )
+      .length;
+
+  /// Whether the active unit could be sent to a rally area.
+  bool get canGather {
+    final u = selected;
+    return u != null &&
+        view.isMyTurn &&
+        view.areas.isNotEmpty &&
+        view.routes.canGather(u.type) &&
+        u.order is! Gather &&
+        (u.host != null ||
+            view.ownCities.containsKey(u.pos) ||
+            view.areas.every((a) => !a.covers(view.grid, u.pos)));
+  }
+
+  Future<void> gather() async {
+    final u = selected;
+    if (u == null) return;
+    if (view.routes.gather(u.clone()..order = null, view.areas) == null) {
+      return onNoRoom?.call();
+    }
+    await order(const Gather());
+  }
+
+  /// Lets the player mark a rally area, or change [area].
+  void chooseArea([RallyArea? area]) {
+    select(null);
+    mode = TapMode.area;
+    if (area != null) {
+      onFocus?.call(area.center);
+      _draft(area);
+    } else {
+      notifyListeners();
+    }
+  }
+
+  void _draft(RallyArea area) {
+    areaDraft = area;
+    final (:troops, :ships) = view.routes.roomIn(area);
+    _show(
+      RoutePreview(
+        area.center,
+        troops + ships == 0 ? null : const [],
+        0,
+        kind: PlanKind.area,
+      ),
+    );
+  }
+
+  /// Changes what is being marked. Zero [calls] means not to be told.
+  void adjustArea({int? center, int? radius, int? calls}) {
+    final now = areaDraft;
+    if (now == null && center == null) return;
+    final told = calls ?? now?.calls ?? 0;
+    _draft(
+      RallyArea(
+        id: now?.id ?? _newArea,
+        center: center ?? now!.center,
+        radius: (radius ?? now?.radius ?? 1).clamp(
+          RallyArea.minRadius,
+          RallyArea.maxRadius,
+        ),
+        calls: told < 1 ? null : told,
+      ),
+    );
+  }
+
+  /// Lets [units] ask for orders one after another.
+  Future<void> wake(List<Unit> units) async {
+    for (final u in units) {
+      _skipped.remove(u.id);
+      if (u.order != null && !await send(SetOrder(u.id, null))) return;
+    }
+    final first = units.where((u) => view.units[u.id]?.movesLeft != 0);
+    select(
+      (first.firstOrNull ?? units.firstOrNull)?.id,
+      focus: true,
+      led: true,
+    );
+  }
+
+  /// Lets the player choose where [units] go together.
+  void chooseGroupTarget(List<Unit> units) {
+    select(null);
+    mode = TapMode.group;
+    _group = [for (final u in units) u.id];
+    notifyListeners();
+  }
+
+  int get groupSize => _group.length;
+
+  void _planGroup(int to) {
+    groupPlan = view.routes.spread([
+      for (final id in _group) ?view.units[id],
+    ], to);
+    _show(
+      RoutePreview(
+        to,
+        groupPlan.isEmpty ? null : const [],
+        0,
+        kind: PlanKind.group,
+      ),
+    );
+  }
+
+  Future<void> _sendGroup() async {
+    final plan = groupPlan;
+    _forgetPlans();
+    for (final MapEntry(key: id, value: to) in plan.entries) {
+      // One of them may have been lost on the way.
+      final u = view.units[id];
+      if (u != null && u.pos != to) await send(SetOrder(id, GoTo(to)));
+    }
   }
 
   // -------------------------------------------------------------------- Taps
@@ -1076,7 +1249,12 @@ class GameController extends ChangeNotifier {
     final u = selected;
     final confirms = preview?.target == pos && preview?.path != null;
     switch (mode) {
-      case TapMode.patrol || TapMode.road || TapMode.rally when confirms:
+      case TapMode.patrol ||
+              TapMode.road ||
+              TapMode.rally ||
+              TapMode.area ||
+              TapMode.group
+          when confirms:
         return go();
       case TapMode.fire || TapMode.strike when confirms:
         return go();
@@ -1105,6 +1283,10 @@ class GameController extends ChangeNotifier {
       case TapMode.rally:
         if (pos == _origin) return;
         return _show(RoutePreview(pos, const [], 0, kind: PlanKind.rally));
+      case TapMode.area:
+        return adjustArea(center: pos);
+      case TapMode.group:
+        return _planGroup(pos);
       case TapMode.airRoute:
         final city = _origin!;
         // Other fields are ignored: the hint says what to tap.
@@ -1228,6 +1410,21 @@ class GameController extends ChangeNotifier {
       if (await send(SetRallyPoint(_origin!, plan.target))) onRallySet?.call();
       return;
     }
+    if (areaDraft case final a? when plan.kind == PlanKind.area) {
+      final done = await send(
+        SetArea(
+          id: a.id == _newArea ? null : a.id,
+          center: a.center,
+          radius: a.radius,
+          calls: a.calls,
+        ),
+      );
+      _forgetPlans();
+      notifyListeners();
+      if (done) onAreaSet?.call();
+      return;
+    }
+    if (plan.kind == PlanKind.group) return _sendGroup();
     if (u == null) return;
     switch (plan.kind) {
       case PlanKind.step:
@@ -1240,7 +1437,10 @@ class GameController extends ChangeNotifier {
         await fire(plan.target);
       case PlanKind.strike:
         await strikeAt(plan.target);
-      case PlanKind.journey || PlanKind.rally:
+      case PlanKind.journey ||
+          PlanKind.rally ||
+          PlanKind.area ||
+          PlanKind.group:
         final to = plan.destination;
         if (to == null) return;
         // Whoever confirms it there wants to go on.
@@ -1296,7 +1496,14 @@ class GameController extends ChangeNotifier {
       select(here[(at + 1) % here.length].id);
     } else {
       if (selected != null) select(null);
-      onInspect?.call(pos);
+      final area = view.areas
+          .where((a) => a.covers(view.grid, pos))
+          .firstOrNull;
+      final foreign =
+          view.sightings.containsKey(pos) || view.knownCities.containsKey(pos);
+      area == null || foreign || onOpenArea == null
+          ? onInspect?.call(pos)
+          : onOpenArea!(area.id);
     }
   }
 

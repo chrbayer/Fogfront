@@ -112,11 +112,33 @@ extension GameTexts on AppLocalizations {
     RoadTo() => orderRoadTo,
     Explore() => orderExplore,
     GoTo() => orderGoTo,
+    Gather() => orderGather,
     Escort() => orderEscort,
     GoHome() => orderHome,
     Loading() => orderLoading,
     Patrol() => orderPatrol,
   };
+
+  /// How many units find room in a rally area.
+  String areaRoom(RoutePlanner routes, RallyArea area) {
+    final (:troops, :ships) = routes.roomIn(area);
+    return troops + ships == 0
+        ? areaNoRoom
+        : [
+            if (troops > 0) areaRoomLand(troops),
+            if (ships > 0) areaRoomSea(ships),
+          ].join(' · ');
+  }
+
+  /// Such as "4 × Army, 1 × Tank".
+  String unitCounts(Iterable<Unit> units) {
+    final counts = <UnitType, int>{};
+    for (final u in units) {
+      counts[u.type] = (counts[u.type] ?? 0) + 1;
+    }
+    return [for (final e in counts.entries) '${e.value} × ${unitName(e.key)}']
+        .join(', ');
+  }
 
   String workName(Work work) => switch (work) {
     Work.road => workRoad,
@@ -577,7 +599,11 @@ extension GameTexts on AppLocalizations {
           HaltReason.loaded => evLoaded(unit),
           HaltReason.cityDiscovered => evHaltCity(unit),
           HaltReason.escortedLost => evHaltEscort(unit),
+          HaltReason.noRoom => evHaltRoom(unit),
         };
+      case AreaReady(:final area, :final count, :final ships):
+        final name = String.fromCharCode(0x41 + area);
+        return (ships ? evAreaShips : evAreaTroops)(name, count);
       case EnemySighted(:final type, :final owner):
         return evSighted(unitName(type), names[owner]);
       case CityDiscovered():
@@ -621,6 +647,7 @@ int? positionOf(GameEvent event) => switch (event) {
   UnitLost(:final pos) => pos,
   OrderHalted(:final pos) => pos,
   EnemySighted(:final pos) => pos,
+  AreaReady(:final pos) => pos,
   CityDiscovered(:final city) => city,
   TurnStarted() ||
   SupplyUsed() ||

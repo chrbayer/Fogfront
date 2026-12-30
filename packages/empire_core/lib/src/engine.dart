@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'area.dart';
 import 'command.dart';
 import 'event.dart';
 import 'ground.dart';
@@ -145,7 +146,10 @@ class _Engine {
         final u = _ownUnit(player, unit);
         // A gun without wheels would wait forever.
         if (rules[u.type].towed &&
-            (order is GoTo || order is Patrol || order is Explore)) {
+            (order is GoTo ||
+                order is Patrol ||
+                order is Explore ||
+                order is Gather)) {
           _reject(Violation.invalidTarget);
         }
         if (_isOrbital(u) &&
@@ -195,11 +199,22 @@ class _Engine {
             }
           case Escort(:final ship):
             _checkEscort(u, _ownUnit(player, ship));
+          case Gather():
+            // Whatever it did before no longer counts.
+            final idle = u.clone()..order = null;
+            final areas = s.players[player].areas;
+            if (_plannerFor(u).gather(idle, areas) == null) {
+              _reject(Violation.invalidTarget);
+            }
           case Sentry() || Explore() || null:
         }
         if (u.isDugIn || order is DigIn) u.movesLeft = 0;
         // It decides for itself where to go.
-        u.order = order is Explore ? const Explore() : order;
+        u.order = switch (order) {
+          Explore() => const Explore(),
+          Gather() => const Gather(),
+          _ => order,
+        };
         _runOrder(u);
         _runEscorts(player);
       case Board(:final unit, :final host):
@@ -301,7 +316,47 @@ class _Engine {
           _checkPos(to);
           if (to == city) _reject(Violation.invalidTarget);
         }
-        c.rallyPoint = to;
+        c
+          ..rallyPoint = to
+          ..keeps = false;
+      case KeepUnits(:final city, :final on):
+        _ownCity(player, city)
+          ..rallyPoint = null
+          ..keeps = on;
+      case SetArea(:final id, :final center, :final radius, :final calls):
+        _checkPos(center);
+        final p = s.players[player];
+        if (radius < RallyArea.minRadius ||
+            radius > RallyArea.maxRadius ||
+            calls != null && calls < 1 ||
+            id != null && p.areas.every((a) => a.id != id) ||
+            id == null && p.areas.length >= RallyArea.most) {
+          _reject(Violation.invalidTarget);
+        }
+        final used = {for (final a in p.areas) a.id};
+        var free = 0;
+        while (used.contains(free)) {
+          free++;
+        }
+        p.areas = [
+          for (final a in p.areas)
+            if (a.id != id) a,
+          RallyArea(
+            id: id ?? free,
+            center: center,
+            radius: radius,
+            calls: calls,
+          ),
+        ]..sort((a, b) => a.id - b.id);
+      case RemoveArea(:final id):
+        final p = s.players[player];
+        if (p.areas.every((a) => a.id != id)) {
+          _reject(Violation.invalidTarget);
+        }
+        p.areas = [
+          for (final a in p.areas)
+            if (a.id != id) a,
+        ];
       case SetAirRoute(:final city, :final to):
         final c = _ownCity(player, city);
         if (to != null) {
@@ -1218,6 +1273,7 @@ class _Engine {
           ..progress = 0
           ..repeat = false
           ..rallyPoint = null
+          ..keeps = false
           ..airRoute = null
           ..saves = false
           ..supplyRoute = null
@@ -1458,6 +1514,12 @@ class _Engine {
           }
           if (path.isEmpty) return; // Gets fuel at the end of the turn.
           next = path.first;
+        case Gather():
+          final aim = _plannerFor(u).gather(u, s.players[u.owner].areas);
+          if (aim == null) return _halt(u, HaltReason.noRoom);
+          u.order = Gather(aim.spot);
+          if (aim.path.isEmpty) return _gathered(u);
+          next = aim.path.first;
         case Escort():
           final path = _plannerFor(u).routeToShip(u, _escortedBy(u)!);
           if (path == null) return _halt(u, HaltReason.noRoute);
@@ -1502,6 +1564,7 @@ class _Engine {
           when target == u.pos) {
         _arrived(u);
       }
+      if (u.order case Gather(:final spot) when spot == u.pos) _gathered(u);
       if (u.order is GoHome && _plannerFor(u).isHome(u)) u.order = null;
     }
   }
@@ -1511,6 +1574,27 @@ class _Engine {
       Patrol(:final target, :final back) => Patrol(back, target),
       _ => null,
     };
+  }
+
+  /// Waits with the others from now on.
+  void _gathered(Unit u) {
+    u.order = const Sentry();
+    final planner = _plannerFor(u);
+    final domain = rules[u.type].domain;
+    for (final area in s.players[u.owner].areas) {
+      final calls = area.calls;
+      if (calls == null || !area.covers(s.grid, u.pos)) continue;
+      final there = planner
+          .gatheredIn(area)
+          .where((o) => rules[o.type].domain == domain)
+          .length;
+      if (there == calls) {
+        _tell(
+          u.owner,
+          AreaReady(area.id, area.center, there, ships: domain == Domain.sea),
+        );
+      }
+    }
   }
 
   RoutePlanner _plannerFor(Unit u) {
@@ -1924,7 +2008,7 @@ class _Engine {
     };
     // Ids are counted per player, so they reveal nothing about others.
     final id = s.players[player].nextUnit++ * GameState.maxPlayers + player;
-    s.units[id] = Unit(
+    final unit = s.units[id] = Unit(
       id: id,
       owner: player,
       type: type,
@@ -1936,6 +2020,11 @@ class _Engine {
           ? null
           : GoTo(to),
     );
+    // Nobody is sent away without knowing where to.
+    if (unit.order == null && !c.keeps) {
+      final aim = _plannerFor(unit).gather(unit, s.players[player].areas);
+      if (aim != null) unit.order = Gather(aim.spot);
+    }
     c
       ..progress = 0
       ..repeat = rules.fasterRepeats
@@ -2105,6 +2194,7 @@ class _Engine {
         ..progress = 0
         ..repeat = false
         ..rallyPoint = null
+        ..keeps = false
         ..airRoute = null
         ..saves = false
         ..supplyRoute = null

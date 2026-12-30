@@ -293,7 +293,7 @@
   "helpMap": "Map",
   "helpMapText": "Drag to move the map, pinch to zoom.\n\nThe overview in the lower right corner shows the whole map. Tap or drag on it to move the view.\n\nTouch and hold a city or unit to open it.\n\nBright fields are within reach of the selected unit this turn.\n\nFaint units are out of sight. If one only passed by, dots show its way to where you saw it last. The report lists it as “Passed by”, and a tap on that leads to the place. After your turn it disappears again.",
   "helpOrders": "Moving and orders",
-  "helpOrdersText": "Tap a field next to the unit to move or attack.\n\nTap a field further away to see the route, tap it again or tap “Go” to set off. “Cancel” drops the plan, then you can tap another unit. Patrols, roads and rally points are planned the same way.\n\nThe cross next to the unit or a tap on the unit itself deselects it. It goes on waiting, and you can tap cities and other units at your leisure. If you selected a unit yourself, the app does not move on to the next one after its order.\n\nIf there are units of yours in a city or on a ship, you can select them below after the first tap.\n\nIf the map is zoomed out far, the app also asks before a step to the next field.\n\nThe grid symbol to the right of the orders shows all of them at once.\n\n“Next” leads in turn to all units without an order, then to cities that build nothing. If only the active unit is still waiting, the button deselects it and selects it again the next time.\n\nThe medal at the top opens the list of all units. Tap one to select it, even while it carries out an order.\n\n“Fast forward” ends the turn and keeps carrying out standing orders until something happens or a unit needs an order.\n\n“Go home” sends ships to your nearest city. “Wait for cargo” lets a ship take aboard units without orders next to it until it is full.\n\n“Explore” sends a unit searching on its own. If several units explore, they spread out and search in different directions.",
+  "helpOrdersText": "Tap a field next to the unit to move or attack.\n\nTap a field further away to see the route, tap it again or tap “Go” to set off. “Cancel” drops the plan, then you can tap another unit. Patrols, roads and rally points are planned the same way.\n\nThe cross next to the unit or a tap on the unit itself deselects it. It goes on waiting, and you can tap cities and other units at your leisure. If you selected a unit yourself, the app does not move on to the next one after its order.\n\nIf there are units of yours in a city or on a ship, you can select them below after the first tap.\n\nIf the map is zoomed out far, the app also asks before a step to the next field.\n\nThe grid symbol to the right of the orders shows all of them at once.\n\n“Next” leads in turn to all units without an order, then to cities that build nothing. If only the active unit is still waiting, the button deselects it and selects it again the next time.\n\nThe medal at the top opens the list of all units. Tap one to select it, even while it carries out an order.\n\n“Fast forward” ends the turn and keeps carrying out standing orders until something happens or a unit needs an order.\n\n“To rally area” sends a unit to the others once you have added a rally area.\n\n“Go home” sends ships to your nearest city. “Wait for cargo” lets a ship take aboard units without orders next to it until it is full.\n\n“Explore” sends a unit searching on its own. If several units explore, they spread out and search in different directions.",
   "helpShips": "Ships",
   "helpShipsText": "Transports leaving a city take armies without orders along and put them ashore in own cities. Off a coast, “Unload” sends the armies ashore one by one.\n\n“Escort” lets a ship follow another one.\n\nShips that are half destroyed only move 1 field per turn until repaired in a city. Transports are weak in combat. Cruisers and battleships can shell armies on the coast.",
   "helpFighters": "Fighters",
@@ -1008,11 +1008,11 @@
   "manualGoal": "Goal and course of the game",
   "manualGoalText": "The last one who has cities or can still capture some wins.\n\nEverybody begins with one city on the coast. All others are free. Whoever captures one can build there as well.\n\nThe players take turns. In yours, you move your units, attack and decide what your cities build. “End turn” passes on.\n\nWhen the last computer opponent is beaten, it offers to surrender. You can refuse and play to the end.",
   "manualCities": "Cities",
-  "manualCitiesText": "Every city builds only one type of unit, one after another. Tap the city to change that.\n\nIf you switch halfway, the new one begins from the start. If you return to the old one right away, its progress is still there.\n\nOnly cities on the coast build ships. Damaged ships are repaired there as well: 1 hit point per turn as long as they do not move.\n\nA rally point sends new units somewhere by themselves.\n\nA city has room for any number of units. They do not help to defend it though, and are lost if it falls.\n\nThe city sign at the top opens the list of all cities. There you can also change several at once.",
+  "manualCitiesText": "Every city builds only one type of unit, one after another. Tap the city to change that.\n\nIf you switch halfway, the new one begins from the start. If you return to the old one right away, its progress is still there.\n\nOnly cities on the coast build ships. Damaged ships are repaired there as well: 1 hit point per turn as long as they do not move.\n\nA rally point sends the new units of a city to one field by themselves.\n\nRally areas do this for all cities at once. You add them in the menu under “Rally areas”, even several on different continents. Every new unit goes to the nearest area that it can reach and that has room, and stands guard there. Armies use the land, ships the water. Aircraft stay in the city. If there is no room anywhere, the unit asks for an order as usual.\n\nTap an empty field of a rally area to see who is there. “Send off” gives all of them a target together, “Wake” lets them ask for orders one after another. If you like, the area tells you once enough units are there.\n\nIn every city you can choose that new units stay there. A rally point of the city itself comes first.\n\nA city has room for any number of units. They do not help to defend it though, and are lost if it falls.\n\nThe city sign at the top opens the list of all cities. There you can also change several at once.",
   "manualRepeat": "If a city builds the same again, it takes about a sixth less time.",
   "manualHome": "“Go home” sends fighters to your nearest city or to a carrier. With “Explore”, aircraft fly home for fuel by themselves and go on afterwards. If it is worth it, they move to another city or carrier. They report once there is nothing new to be found from any base they can get to.",
   "manualFights": "Combat",
-  "manualFightsText": "Whoever moves onto the field of an enemy attacks. A fight goes on in rounds until one of them is destroyed. In each round either the attacker or the defender hits, usually with 50%.\n\nTroops on land attack anything right next to them, even ships and aircraft above water, but no submarines. After a victory at sea they stay ashore. On board a ship, they only fight for places where they could get off.\n\nOnly armies capture cities. Each attempt succeeds with 50%, and the army is used up either way. So better send several.\n\nIf enemies or foreign cities are next to the selected unit, the map shows the chance of winning. It assumes an undamaged enemy and can be switched off in the settings.\n\nDamage stays until it is repaired in a city.\n\nAt the end of a turn there is only one unit on a field, except in cities and aboard ships.\n\n“Units” shows who is good against whom.",
+  "manualFightsText": "Whoever moves onto the field of an enemy attacks. A fight goes on in rounds until one of them is destroyed. In each round either the attacker or the defender hits, usually with 50%. Ships hit aircraft with only 33% when they attack themselves. So better let them come.\n\nTroops on land attack anything right next to them, even ships and aircraft above water, but no submarines. After a victory at sea they stay ashore. On board a ship, they only fight for places where they could get off.\n\nOnly armies capture cities. Each attempt succeeds with 50%, and the army is used up either way. So better send several.\n\nIf enemies or foreign cities are next to the selected unit, the map shows the chance of winning. It assumes an undamaged enemy and can be switched off in the settings.\n\nDamage stays until it is repaired in a city.\n\nAt the end of a turn there is only one unit on a field, except in cities and aboard ships.\n\n“Units” shows who is good against whom.",
   "manualSubmarines": "Only cities, destroyers, cruisers and other submarines see submarines. They do not notice aircraft themselves. They hit hard but defend themselves badly.\n\nCarriers hold up to 8 fighters. When attacking, they fight with half their strength only.",
   "manualSightText": "When setting up a game, you choose what everybody sees:\n\nFog: the map is dark at first and uncovered by moving. You see enemies only right next to your units and cities. Whoever was there before stays as a faint last sighting.\n\nKnown map: everybody knows land and cities from the beginning. Units and captured cities are only seen close by.\n\nEverything: everybody sees everything except submarines and the inside of foreign cities.",
   "manualReach": "From red fields a fighter cannot return. The yellow line shows how far it can fly and still get back.",
@@ -1860,5 +1860,124 @@
         "type": "String"
       }
     }
-  }
+  },
+  "areas": "Rally areas",
+  "areasNone": "None yet. As soon as there is one, all cities send their new units to the nearest with room.",
+  "areasHint": "New units go to the nearest area within reach that has room, and wait there. You can change that in every city.",
+  "areaNew": "Add rally area",
+  "areaName": "Rally area {name}",
+  "@areaName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "areaChange": "Change",
+  "areaRemove": "Remove",
+  "areaSend": "Send off",
+  "areaWake": "Wake",
+  "areaEmpty": "Nobody there yet.",
+  "areaComing": "{count} on the way",
+  "@areaComing": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "areaRoomLand": "Room for {count} on land",
+  "@areaRoomLand": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "areaRoomSea": "{count} on the water",
+  "@areaRoomSea": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "areaNoRoom": "No room is known here.",
+  "areaSize": "Size: {side} × {side} fields",
+  "@areaSize": {
+    "placeholders": {
+      "side": {
+        "type": "int"
+      }
+    }
+  },
+  "areaCallsNever": "No message",
+  "areaCallsAt": "Message at {count}",
+  "@areaCallsAt": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "areaChoose": "Tap the middle of the rally area.",
+  "areaSet": "New units now go to the nearest rally area.",
+  "areaFull": "No rally area within reach has room left.",
+  "areaNearest": "To a rally area",
+  "areaStay": "Stay here",
+  "areaOwnPoint": "The rally point of this city comes first.",
+  "newUnits": "New units",
+  "orderGather": "To rally area",
+  "groupChoose": "Tap where {count, plural, =1{1 unit} other{{count} units}} should go.",
+  "@groupChoose": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "groupPlan": "{all, plural, =1{The unit goes there.} other{{count} of {all} units go there. Each gets a field of its own.}}",
+  "@groupPlan": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "all": {
+        "type": "int"
+      }
+    }
+  },
+  "evHaltRoom": "{unit}: no rally area within reach has room left",
+  "@evHaltRoom": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "evAreaTroops": "Rally area {name}: {count, plural, =1{1 unit of troops is} other{{count} units of troops are}} there",
+  "@evAreaTroops": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "evAreaShips": "Rally area {name}: {count, plural, =1{1 ship is} other{{count} ships are}} there",
+  "@evAreaShips": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "less": "Less",
+  "more": "More",
+  "save": "Save"
 }

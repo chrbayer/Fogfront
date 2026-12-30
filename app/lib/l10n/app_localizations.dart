@@ -842,7 +842,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpOrdersText.
   ///
   /// In en, this message translates to:
-  /// **'Tap a field next to the unit to move or attack.\n\nTap a field further away to see the route, tap it again or tap “Go” to set off. “Cancel” drops the plan, then you can tap another unit. Patrols, roads and rally points are planned the same way.\n\nThe cross next to the unit or a tap on the unit itself deselects it. It goes on waiting, and you can tap cities and other units at your leisure. If you selected a unit yourself, the app does not move on to the next one after its order.\n\nIf there are units of yours in a city or on a ship, you can select them below after the first tap.\n\nIf the map is zoomed out far, the app also asks before a step to the next field.\n\nThe grid symbol to the right of the orders shows all of them at once.\n\n“Next” leads in turn to all units without an order, then to cities that build nothing. If only the active unit is still waiting, the button deselects it and selects it again the next time.\n\nThe medal at the top opens the list of all units. Tap one to select it, even while it carries out an order.\n\n“Fast forward” ends the turn and keeps carrying out standing orders until something happens or a unit needs an order.\n\n“Go home” sends ships to your nearest city. “Wait for cargo” lets a ship take aboard units without orders next to it until it is full.\n\n“Explore” sends a unit searching on its own. If several units explore, they spread out and search in different directions.'**
+  /// **'Tap a field next to the unit to move or attack.\n\nTap a field further away to see the route, tap it again or tap “Go” to set off. “Cancel” drops the plan, then you can tap another unit. Patrols, roads and rally points are planned the same way.\n\nThe cross next to the unit or a tap on the unit itself deselects it. It goes on waiting, and you can tap cities and other units at your leisure. If you selected a unit yourself, the app does not move on to the next one after its order.\n\nIf there are units of yours in a city or on a ship, you can select them below after the first tap.\n\nIf the map is zoomed out far, the app also asks before a step to the next field.\n\nThe grid symbol to the right of the orders shows all of them at once.\n\n“Next” leads in turn to all units without an order, then to cities that build nothing. If only the active unit is still waiting, the button deselects it and selects it again the next time.\n\nThe medal at the top opens the list of all units. Tap one to select it, even while it carries out an order.\n\n“Fast forward” ends the turn and keeps carrying out standing orders until something happens or a unit needs an order.\n\n“To rally area” sends a unit to the others once you have added a rally area.\n\n“Go home” sends ships to your nearest city. “Wait for cargo” lets a ship take aboard units without orders next to it until it is full.\n\n“Explore” sends a unit searching on its own. If several units explore, they spread out and search in different directions.'**
   String get helpOrdersText;
 
   /// No description provided for @helpShips.
@@ -2462,7 +2462,7 @@ abstract class AppLocalizations {
   /// No description provided for @manualCitiesText.
   ///
   /// In en, this message translates to:
-  /// **'Every city builds only one type of unit, one after another. Tap the city to change that.\n\nIf you switch halfway, the new one begins from the start. If you return to the old one right away, its progress is still there.\n\nOnly cities on the coast build ships. Damaged ships are repaired there as well: 1 hit point per turn as long as they do not move.\n\nA rally point sends new units somewhere by themselves.\n\nA city has room for any number of units. They do not help to defend it though, and are lost if it falls.\n\nThe city sign at the top opens the list of all cities. There you can also change several at once.'**
+  /// **'Every city builds only one type of unit, one after another. Tap the city to change that.\n\nIf you switch halfway, the new one begins from the start. If you return to the old one right away, its progress is still there.\n\nOnly cities on the coast build ships. Damaged ships are repaired there as well: 1 hit point per turn as long as they do not move.\n\nA rally point sends the new units of a city to one field by themselves.\n\nRally areas do this for all cities at once. You add them in the menu under “Rally areas”, even several on different continents. Every new unit goes to the nearest area that it can reach and that has room, and stands guard there. Armies use the land, ships the water. Aircraft stay in the city. If there is no room anywhere, the unit asks for an order as usual.\n\nTap an empty field of a rally area to see who is there. “Send off” gives all of them a target together, “Wake” lets them ask for orders one after another. If you like, the area tells you once enough units are there.\n\nIn every city you can choose that new units stay there. A rally point of the city itself comes first.\n\nA city has room for any number of units. They do not help to defend it though, and are lost if it falls.\n\nThe city sign at the top opens the list of all cities. There you can also change several at once.'**
   String get manualCitiesText;
 
   /// No description provided for @manualRepeat.
@@ -2486,7 +2486,7 @@ abstract class AppLocalizations {
   /// No description provided for @manualFightsText.
   ///
   /// In en, this message translates to:
-  /// **'Whoever moves onto the field of an enemy attacks. A fight goes on in rounds until one of them is destroyed. In each round either the attacker or the defender hits, usually with 50%.\n\nTroops on land attack anything right next to them, even ships and aircraft above water, but no submarines. After a victory at sea they stay ashore. On board a ship, they only fight for places where they could get off.\n\nOnly armies capture cities. Each attempt succeeds with 50%, and the army is used up either way. So better send several.\n\nIf enemies or foreign cities are next to the selected unit, the map shows the chance of winning. It assumes an undamaged enemy and can be switched off in the settings.\n\nDamage stays until it is repaired in a city.\n\nAt the end of a turn there is only one unit on a field, except in cities and aboard ships.\n\n“Units” shows who is good against whom.'**
+  /// **'Whoever moves onto the field of an enemy attacks. A fight goes on in rounds until one of them is destroyed. In each round either the attacker or the defender hits, usually with 50%. Ships hit aircraft with only 33% when they attack themselves. So better let them come.\n\nTroops on land attack anything right next to them, even ships and aircraft above water, but no submarines. After a victory at sea they stay ashore. On board a ship, they only fight for places where they could get off.\n\nOnly armies capture cities. Each attempt succeeds with 50%, and the army is used up either way. So better send several.\n\nIf enemies or foreign cities are next to the selected unit, the map shows the chance of winning. It assumes an undamaged enemy and can be switched off in the settings.\n\nDamage stays until it is repaired in a city.\n\nAt the end of a turn there is only one unit on a field, except in cities and aboard ships.\n\n“Units” shows who is good against whom.'**
   String get manualFightsText;
 
   /// No description provided for @manualSubmarines.
@@ -4630,6 +4630,204 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Passed by: {unit} ({name})'**
   String evPassed(String unit, String name);
+
+  /// No description provided for @areas.
+  ///
+  /// In en, this message translates to:
+  /// **'Rally areas'**
+  String get areas;
+
+  /// No description provided for @areasNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None yet. As soon as there is one, all cities send their new units to the nearest with room.'**
+  String get areasNone;
+
+  /// No description provided for @areasHint.
+  ///
+  /// In en, this message translates to:
+  /// **'New units go to the nearest area within reach that has room, and wait there. You can change that in every city.'**
+  String get areasHint;
+
+  /// No description provided for @areaNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Add rally area'**
+  String get areaNew;
+
+  /// No description provided for @areaName.
+  ///
+  /// In en, this message translates to:
+  /// **'Rally area {name}'**
+  String areaName(String name);
+
+  /// No description provided for @areaChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get areaChange;
+
+  /// No description provided for @areaRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get areaRemove;
+
+  /// No description provided for @areaSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send off'**
+  String get areaSend;
+
+  /// No description provided for @areaWake.
+  ///
+  /// In en, this message translates to:
+  /// **'Wake'**
+  String get areaWake;
+
+  /// No description provided for @areaEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody there yet.'**
+  String get areaEmpty;
+
+  /// No description provided for @areaComing.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} on the way'**
+  String areaComing(int count);
+
+  /// No description provided for @areaRoomLand.
+  ///
+  /// In en, this message translates to:
+  /// **'Room for {count} on land'**
+  String areaRoomLand(int count);
+
+  /// No description provided for @areaRoomSea.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} on the water'**
+  String areaRoomSea(int count);
+
+  /// No description provided for @areaNoRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'No room is known here.'**
+  String get areaNoRoom;
+
+  /// No description provided for @areaSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Size: {side} × {side} fields'**
+  String areaSize(int side);
+
+  /// No description provided for @areaCallsNever.
+  ///
+  /// In en, this message translates to:
+  /// **'No message'**
+  String get areaCallsNever;
+
+  /// No description provided for @areaCallsAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Message at {count}'**
+  String areaCallsAt(int count);
+
+  /// No description provided for @areaChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the middle of the rally area.'**
+  String get areaChoose;
+
+  /// No description provided for @areaSet.
+  ///
+  /// In en, this message translates to:
+  /// **'New units now go to the nearest rally area.'**
+  String get areaSet;
+
+  /// No description provided for @areaFull.
+  ///
+  /// In en, this message translates to:
+  /// **'No rally area within reach has room left.'**
+  String get areaFull;
+
+  /// No description provided for @areaNearest.
+  ///
+  /// In en, this message translates to:
+  /// **'To a rally area'**
+  String get areaNearest;
+
+  /// No description provided for @areaStay.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay here'**
+  String get areaStay;
+
+  /// No description provided for @areaOwnPoint.
+  ///
+  /// In en, this message translates to:
+  /// **'The rally point of this city comes first.'**
+  String get areaOwnPoint;
+
+  /// No description provided for @newUnits.
+  ///
+  /// In en, this message translates to:
+  /// **'New units'**
+  String get newUnits;
+
+  /// No description provided for @orderGather.
+  ///
+  /// In en, this message translates to:
+  /// **'To rally area'**
+  String get orderGather;
+
+  /// No description provided for @groupChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap where {count, plural, =1{1 unit} other{{count} units}} should go.'**
+  String groupChoose(int count);
+
+  /// No description provided for @groupPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'{all, plural, =1{The unit goes there.} other{{count} of {all} units go there. Each gets a field of its own.}}'**
+  String groupPlan(int count, int all);
+
+  /// No description provided for @evHaltRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'{unit}: no rally area within reach has room left'**
+  String evHaltRoom(String unit);
+
+  /// No description provided for @evAreaTroops.
+  ///
+  /// In en, this message translates to:
+  /// **'Rally area {name}: {count, plural, =1{1 unit of troops is} other{{count} units of troops are}} there'**
+  String evAreaTroops(String name, int count);
+
+  /// No description provided for @evAreaShips.
+  ///
+  /// In en, this message translates to:
+  /// **'Rally area {name}: {count, plural, =1{1 ship is} other{{count} ships are}} there'**
+  String evAreaShips(String name, int count);
+
+  /// No description provided for @less.
+  ///
+  /// In en, this message translates to:
+  /// **'Less'**
+  String get less;
+
+  /// No description provided for @more.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get more;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
 }
 
 class _AppLocalizationsDelegate

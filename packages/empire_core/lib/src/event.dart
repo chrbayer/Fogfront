@@ -86,6 +86,12 @@ sealed class GameEvent {
         number('pos'),
         HaltReason.values.byName(j['reason'] as String),
       ),
+      'gathered' => AreaReady(
+        number('area'),
+        number('pos'),
+        number('count'),
+        ships: j['ships'] == true,
+      ),
       'sighted' => EnemySighted(number('owner'), type('type'), number('pos')),
       'discovered' => CityDiscovered(number('city'), optional('owner')),
       'turn' => TurnStarted(number('player'), number('turn')),
@@ -409,6 +415,7 @@ enum HaltReason {
   loaded,
   cityDiscovered,
   escortedLost,
+  noRoom,
 }
 
 /// The standing order of an own unit ended early.
@@ -423,6 +430,25 @@ class OrderHalted extends GameEvent {
     'unit': unit,
     'pos': pos,
     'reason': reason.name,
+  };
+}
+
+/// As many units as wanted have gathered in the rally area [area].
+class AreaReady extends GameEvent {
+  const AreaReady(this.area, this.pos, this.count, {this.ships = false});
+  final int area;
+  final int pos;
+  final int count;
+
+  /// Whether ships were counted, or else troops.
+  final bool ships;
+  @override
+  Map<String, dynamic> toJson() => {
+    'event': 'gathered',
+    'area': area,
+    'pos': pos,
+    'count': count,
+    if (ships) 'ships': true,
   };
 }
 

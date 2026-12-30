@@ -486,7 +486,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpOrdersText =>
-      'Tap a field next to the unit to move or attack.\n\nTap a field further away to see the route, tap it again or tap “Go” to set off. “Cancel” drops the plan, then you can tap another unit. Patrols, roads and rally points are planned the same way.\n\nThe cross next to the unit or a tap on the unit itself deselects it. It goes on waiting, and you can tap cities and other units at your leisure. If you selected a unit yourself, the app does not move on to the next one after its order.\n\nIf there are units of yours in a city or on a ship, you can select them below after the first tap.\n\nIf the map is zoomed out far, the app also asks before a step to the next field.\n\nThe grid symbol to the right of the orders shows all of them at once.\n\n“Next” leads in turn to all units without an order, then to cities that build nothing. If only the active unit is still waiting, the button deselects it and selects it again the next time.\n\nThe medal at the top opens the list of all units. Tap one to select it, even while it carries out an order.\n\n“Fast forward” ends the turn and keeps carrying out standing orders until something happens or a unit needs an order.\n\n“Go home” sends ships to your nearest city. “Wait for cargo” lets a ship take aboard units without orders next to it until it is full.\n\n“Explore” sends a unit searching on its own. If several units explore, they spread out and search in different directions.';
+      'Tap a field next to the unit to move or attack.\n\nTap a field further away to see the route, tap it again or tap “Go” to set off. “Cancel” drops the plan, then you can tap another unit. Patrols, roads and rally points are planned the same way.\n\nThe cross next to the unit or a tap on the unit itself deselects it. It goes on waiting, and you can tap cities and other units at your leisure. If you selected a unit yourself, the app does not move on to the next one after its order.\n\nIf there are units of yours in a city or on a ship, you can select them below after the first tap.\n\nIf the map is zoomed out far, the app also asks before a step to the next field.\n\nThe grid symbol to the right of the orders shows all of them at once.\n\n“Next” leads in turn to all units without an order, then to cities that build nothing. If only the active unit is still waiting, the button deselects it and selects it again the next time.\n\nThe medal at the top opens the list of all units. Tap one to select it, even while it carries out an order.\n\n“Fast forward” ends the turn and keeps carrying out standing orders until something happens or a unit needs an order.\n\n“To rally area” sends a unit to the others once you have added a rally area.\n\n“Go home” sends ships to your nearest city. “Wait for cargo” lets a ship take aboard units without orders next to it until it is full.\n\n“Explore” sends a unit searching on its own. If several units explore, they spread out and search in different directions.';
 
   @override
   String get helpShips => 'Ships';
@@ -1494,7 +1494,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get manualCitiesText =>
-      'Every city builds only one type of unit, one after another. Tap the city to change that.\n\nIf you switch halfway, the new one begins from the start. If you return to the old one right away, its progress is still there.\n\nOnly cities on the coast build ships. Damaged ships are repaired there as well: 1 hit point per turn as long as they do not move.\n\nA rally point sends new units somewhere by themselves.\n\nA city has room for any number of units. They do not help to defend it though, and are lost if it falls.\n\nThe city sign at the top opens the list of all cities. There you can also change several at once.';
+      'Every city builds only one type of unit, one after another. Tap the city to change that.\n\nIf you switch halfway, the new one begins from the start. If you return to the old one right away, its progress is still there.\n\nOnly cities on the coast build ships. Damaged ships are repaired there as well: 1 hit point per turn as long as they do not move.\n\nA rally point sends the new units of a city to one field by themselves.\n\nRally areas do this for all cities at once. You add them in the menu under “Rally areas”, even several on different continents. Every new unit goes to the nearest area that it can reach and that has room, and stands guard there. Armies use the land, ships the water. Aircraft stay in the city. If there is no room anywhere, the unit asks for an order as usual.\n\nTap an empty field of a rally area to see who is there. “Send off” gives all of them a target together, “Wake” lets them ask for orders one after another. If you like, the area tells you once enough units are there.\n\nIn every city you can choose that new units stay there. A rally point of the city itself comes first.\n\nA city has room for any number of units. They do not help to defend it though, and are lost if it falls.\n\nThe city sign at the top opens the list of all cities. There you can also change several at once.';
 
   @override
   String get manualRepeat =>
@@ -1509,7 +1509,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get manualFightsText =>
-      'Whoever moves onto the field of an enemy attacks. A fight goes on in rounds until one of them is destroyed. In each round either the attacker or the defender hits, usually with 50%.\n\nTroops on land attack anything right next to them, even ships and aircraft above water, but no submarines. After a victory at sea they stay ashore. On board a ship, they only fight for places where they could get off.\n\nOnly armies capture cities. Each attempt succeeds with 50%, and the army is used up either way. So better send several.\n\nIf enemies or foreign cities are next to the selected unit, the map shows the chance of winning. It assumes an undamaged enemy and can be switched off in the settings.\n\nDamage stays until it is repaired in a city.\n\nAt the end of a turn there is only one unit on a field, except in cities and aboard ships.\n\n“Units” shows who is good against whom.';
+      'Whoever moves onto the field of an enemy attacks. A fight goes on in rounds until one of them is destroyed. In each round either the attacker or the defender hits, usually with 50%. Ships hit aircraft with only 33% when they attack themselves. So better let them come.\n\nTroops on land attack anything right next to them, even ships and aircraft above water, but no submarines. After a victory at sea they stay ashore. On board a ship, they only fight for places where they could get off.\n\nOnly armies capture cities. Each attempt succeeds with 50%, and the army is used up either way. So better send several.\n\nIf enemies or foreign cities are next to the selected unit, the map shows the chance of winning. It assumes an undamaged enemy and can be switched off in the settings.\n\nDamage stays until it is repaired in a city.\n\nAt the end of a turn there is only one unit on a field, except in cities and aboard ships.\n\n“Units” shows who is good against whom.';
 
   @override
   String get manualSubmarines =>
@@ -2892,4 +2892,151 @@ class AppLocalizationsEn extends AppLocalizations {
   String evPassed(String unit, String name) {
     return 'Passed by: $unit ($name)';
   }
+
+  @override
+  String get areas => 'Rally areas';
+
+  @override
+  String get areasNone =>
+      'None yet. As soon as there is one, all cities send their new units to the nearest with room.';
+
+  @override
+  String get areasHint =>
+      'New units go to the nearest area within reach that has room, and wait there. You can change that in every city.';
+
+  @override
+  String get areaNew => 'Add rally area';
+
+  @override
+  String areaName(String name) {
+    return 'Rally area $name';
+  }
+
+  @override
+  String get areaChange => 'Change';
+
+  @override
+  String get areaRemove => 'Remove';
+
+  @override
+  String get areaSend => 'Send off';
+
+  @override
+  String get areaWake => 'Wake';
+
+  @override
+  String get areaEmpty => 'Nobody there yet.';
+
+  @override
+  String areaComing(int count) {
+    return '$count on the way';
+  }
+
+  @override
+  String areaRoomLand(int count) {
+    return 'Room for $count on land';
+  }
+
+  @override
+  String areaRoomSea(int count) {
+    return '$count on the water';
+  }
+
+  @override
+  String get areaNoRoom => 'No room is known here.';
+
+  @override
+  String areaSize(int side) {
+    return 'Size: $side × $side fields';
+  }
+
+  @override
+  String get areaCallsNever => 'No message';
+
+  @override
+  String areaCallsAt(int count) {
+    return 'Message at $count';
+  }
+
+  @override
+  String get areaChoose => 'Tap the middle of the rally area.';
+
+  @override
+  String get areaSet => 'New units now go to the nearest rally area.';
+
+  @override
+  String get areaFull => 'No rally area within reach has room left.';
+
+  @override
+  String get areaNearest => 'To a rally area';
+
+  @override
+  String get areaStay => 'Stay here';
+
+  @override
+  String get areaOwnPoint => 'The rally point of this city comes first.';
+
+  @override
+  String get newUnits => 'New units';
+
+  @override
+  String get orderGather => 'To rally area';
+
+  @override
+  String groupChoose(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count units',
+      one: '1 unit',
+    );
+    return 'Tap where $_temp0 should go.';
+  }
+
+  @override
+  String groupPlan(int count, int all) {
+    String _temp0 = intl.Intl.pluralLogic(
+      all,
+      locale: localeName,
+      other: '$count of $all units go there. Each gets a field of its own.',
+      one: 'The unit goes there.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String evHaltRoom(String unit) {
+    return '$unit: no rally area within reach has room left';
+  }
+
+  @override
+  String evAreaTroops(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count units of troops are',
+      one: '1 unit of troops is',
+    );
+    return 'Rally area $name: $_temp0 there';
+  }
+
+  @override
+  String evAreaShips(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ships are',
+      one: '1 ship is',
+    );
+    return 'Rally area $name: $_temp0 there';
+  }
+
+  @override
+  String get less => 'Less';
+
+  @override
+  String get more => 'More';
+
+  @override
+  String get save => 'Save';
 }

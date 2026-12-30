@@ -16,6 +16,7 @@ sealed class Order {
     'explore' => Explore(j['target'] as int?, j['via'] as int?),
     'home' => const GoHome(),
     'load' => const Loading(),
+    'gather' => Gather(j['spot'] as int?),
     'goTo' => GoTo(j['target'] as int),
     'escort' => Escort(j['ship'] as int),
     'patrol' => Patrol(j['target'] as int, j['back'] as int),
@@ -96,6 +97,17 @@ class Escort extends Order {
   final int ship;
   @override
   Map<String, dynamic> toJson() => {'order': 'escort', 'ship': ship};
+}
+
+/// Move to a free field of the nearest rally area and wait there.
+class Gather extends Order {
+  const Gather([this.spot]);
+
+  /// The field the unit is heading for, so that others go elsewhere. The
+  /// engine keeps it up to date; null if it has not decided yet.
+  final int? spot;
+  @override
+  Map<String, dynamic> toJson() => {'order': 'gather', 'spot': ?spot};
 }
 
 class GoTo extends Order {

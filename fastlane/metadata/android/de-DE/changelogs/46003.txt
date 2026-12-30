@@ -1,0 +1,5 @@
+Neu: Sammelflächen. Alle Städte schicken ihre neuen Einheiten zur nächsten Fläche mit freiem Platz, auch auf mehreren Kontinenten. Dort warten sie, bis du sie gemeinsam losschickst. Auf Wunsch kommt eine Meldung, sobald genug da sind.
+
+Die Anleitung erklärt, dass Schiffe Flugzeuge beim Angriff schlechter treffen.
+
+Für Online-Partien brauchen alle Mitspieler und der Server diese Version.
