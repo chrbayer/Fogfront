@@ -7,7 +7,8 @@ Hier steht nur, was noch offen ist. Was in welcher Version dazukam, steht in den
 - [ ] Eigene Karten, Szenarien und Kampagnen per Link oder QR-Code weitergeben:
       „Veröffentlichen“ legt das Werk auf den Server, wer den Link öffnet, hat
       es in der App. Keine öffentliche Liste und keine Suche. Braucht Löschen
-      und eine Möglichkeit, etwas zu melden
+      und eine Möglichkeit, etwas zu melden. Den Link auch über „Teilen“ von
+      Android verschicken können
 
 ## Ideen – noch nicht entschieden
 
