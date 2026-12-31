@@ -10,9 +10,9 @@ Hier steht nur, was noch offen ist. Was in welcher Version dazukam, steht in den
       und eine Möglichkeit, etwas zu melden. Den Link auch über „Teilen“ von
       Android verschicken können
 
-- [ ] Titelmusik im Karteneditor: Sie läuft heute überall außerhalb einer
-      Partie. Festlegen, wo sie spielen soll und wo sie stört
-      (Vorschlag: im Editor still)
+- [ ] Titelmusik nicht mehr im Karteneditor. Dort stattdessen leise die
+      Geräusche der Landschaft, passend zum Kartenausschnitt. Zum Ausprobieren:
+      Wenn es nervt, bleibt der Editor still. In der Anleitung Musik leiser
 
 ## Ideen – noch nicht entschieden
 
