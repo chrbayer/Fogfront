@@ -8,6 +8,7 @@ A turn-based strategy game in the tradition of *Empire*, the classic about explo
 
 - **Alone** against the computer, in several strengths
 - **Hotseat** for two to four players on one device
+- **Campaign** for one player: six missions with their own goals.
 - **Online**, live or one turn at a time with a time limit of your choice. No account needed: a code, link or QR code is enough. Games can also be open to everyone.
 - **Four sets of rules**, from *Basic* for a first game to *Expert* with artillery, roads, supplies and satellites. Each has a guided game, and the manual is part of the app.
 - In English and German, without advertising or tracking

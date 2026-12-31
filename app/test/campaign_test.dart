@@ -1,0 +1,369 @@
+import 'dart:convert';
+
+import 'package:empire_ai/empire_ai.dart';
+import 'package:empire_app/city_names.dart';
+import 'package:empire_app/l10n/app_localizations.dart';
+import 'package:empire_app/main.dart';
+import 'package:empire_app/online/online_store.dart';
+import 'package:empire_app/screens/campaign_screen.dart';
+import 'package:empire_app/session/backup.dart';
+import 'package:empire_app/session/campaign.dart';
+import 'package:empire_app/session/career.dart';
+import 'package:empire_app/session/game_session.dart';
+import 'package:empire_app/session/missions.dart';
+import 'package:empire_app/session/save_store.dart';
+import 'package:empire_app/texts.dart';
+import 'package:empire_core/empire_core.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'helpers.dart';
+
+void main() {
+  (GameState, MissionRun) begin(
+    MissionId id, [
+    MissionLevel level = MissionLevel.normal,
+  ]) {
+    final (state, tags) = Mission.of(id).begin(1);
+    return (state, MissionRun(id, level, tags));
+  }
+
+  group('the missions', () {
+    test('are in order and fit together', () async {
+      expect([for (final m in missions) m.id], MissionId.values);
+      final de = await AppLocalizations.delegate.load(const Locale('de'));
+      final en = await AppLocalizations.delegate.load(const Locale('en'));
+      for (final m in missions) {
+        final (state, tags) = m.begin(1);
+        final grid = state.grid;
+        expect(m.map.map((r) => r.length).toSet(), hasLength(1));
+        expect(m.names.keys.toSet(), state.cities.keys.toSet());
+        for (final u in state.units.values) {
+          final sea = state.rules[u.type].domain == Domain.sea;
+          final onSea = state.terrain[u.pos] == Terrain.sea;
+          expect(
+            sea || u.host != null ? onSea : !onSea,
+            isTrue,
+            reason: '${m.id} ${u.type}',
+          );
+        }
+        // Eisental is the only one that lies inland on purpose.
+        for (final c in state.cities.keys) {
+          if (m.names[c] == 'Eisental') continue;
+          expect(
+            grid.neighbors(c).any((n) => state.terrain[n] == Terrain.sea),
+            isTrue,
+            reason: m.names[c],
+          );
+        }
+        if (m.goal is Sink) expect(tags[Tag.target], hasLength(1));
+        if (m.bonuses.any((b) => b is Keep)) expect(tags[Tag.keep], isNotEmpty);
+        if (m.bonuses.any((b) => b is Hunt)) expect(tags[Tag.hunt], isNotEmpty);
+        for (final l in [de, en]) {
+          final texts = l.missionText(m.id);
+          expect(texts.bonuses, hasLength(m.bonuses.length));
+          expect(m.bonuses, hasLength(2));
+          if (m.goal case Conquer(:final cities)) {
+            for (final c in cities) {
+              expect('${texts.goal} ${l.sandvikGoal}', contains(m.cities[c]));
+            }
+          }
+        }
+      }
+      expect(begin(MissionId.convoy).$2.tags[Tag.keep], hasLength(10));
+      expect(begin(MissionId.convoy).$2.tags[Tag.hunt], hasLength(2));
+      expect(begin(MissionId.brennholm).$2.tags[Tag.hunt], hasLength(2));
+    });
+
+    test('begin open: nothing is decided, and goals are known', () {
+      for (final id in MissionId.values) {
+        final (state, run) = begin(id);
+        run.judge(state);
+        expect(run.won, isNull, reason: id.name);
+        final view = viewFor(state, 0);
+        for (final pos in run.goalsOf(view)) {
+          expect(view.knownCities, contains(pos));
+        }
+      }
+      final (state, _) = begin(MissionId.crow);
+      expect(
+        viewFor(state, 0).sightings.values.map((s) => s.type),
+        contains(UnitType.battleship),
+      );
+    });
+
+    test('conquering takes all cities at once, in time', () {
+      final (state, run) = begin(MissionId.sandvik);
+      final m = run.mission;
+      final all = [for (final f in (m.goal as Conquer).cities) m.posOf(f)];
+      state.cities[all[0]]!.owner = 0;
+      state.cities[all[1]]!.owner = 0;
+      run.judge(state);
+      expect(run.won, isNull);
+      state.cities[all[2]]!.owner = 0;
+      state.turn = 18;
+      run.judge(state);
+      expect(run.won, isTrue);
+      expect(run.stars, {0, 1, 2});
+      final (late, second) = begin(MissionId.sandvik);
+      late.turn = 30;
+      second.judge(late);
+      expect(second.won, isNull);
+      late.turn = 31;
+      second.judge(late);
+      expect(second.won, isFalse);
+      expect(second.stars, isEmpty);
+    });
+
+    test('a bonus is lost with the ship', () {
+      final (state, run) = begin(MissionId.sandvik);
+      for (final f in (run.mission.goal as Conquer).cities) {
+        state.cities[run.mission.posOf(f)]!.owner = 0;
+      }
+      state.units.remove(run.tags[Tag.keep]!.first);
+      state.turn = 19;
+      run.judge(state);
+      expect(run.stars, {0});
+    });
+
+    test('defending ends with the city or the time', () {
+      final (state, run) = begin(MissionId.brennholm);
+      state.turn = 30;
+      run.judge(state);
+      expect(run.won, isNull);
+      state.turn = 31;
+      run.judge(state);
+      expect(run.won, isTrue);
+      expect(run.stars, {0, 1});
+      final (lost, second) = begin(MissionId.brennholm);
+      lost.cities[second.mission.posOf((14, 8))]!.owner = 1;
+      second.judge(lost);
+      expect(second.won, isFalse);
+      expect(
+        MissionLevel.hard.roundsOf(second.mission),
+        greaterThan(MissionLevel.easy.roundsOf(second.mission)),
+      );
+    });
+
+    test('the convoy counts who is ashore on the right island', () {
+      final (state, run) = begin(MissionId.convoy);
+      final m = run.mission;
+      final island = m.posOf((41, 6));
+      final armies = run.tags[Tag.keep]!.toList();
+      final beach = [
+        for (final p in state.grid.within(island, 2))
+          if (state.terrain[p] == Terrain.land && p != island) p,
+      ];
+      for (var i = 0; i < 6; i++) {
+        run.judge(state);
+        expect(run.won, isNull);
+        expect(run.ashoreOf(viewFor(state, 0)), i);
+        state.units[armies[i]]!
+          ..host = null
+          ..pos = beach[i];
+      }
+      run.judge(state);
+      expect(run.won, isTrue);
+      expect(run.stars, {0, 1});
+      final (lost, second) = begin(MissionId.convoy);
+      second.tags[Tag.keep]!.take(5).forEach(lost.units.remove);
+      second.judge(lost);
+      expect(second.won, isFalse);
+    });
+
+    test('only the marked battleship counts', () {
+      final (state, run) = begin(MissionId.crow);
+      final ship = run.tags[Tag.target]!.single;
+      expect(state.units[ship]!.hp, 7);
+      state.units.remove(ship);
+      run.judge(state);
+      expect(run.won, isTrue);
+      expect(run.stars, {0, 1, 2});
+    });
+
+    test('can be saved in the middle and always come to an end', () {
+      for (final id in MissionId.values) {
+        for (final level in [MissionLevel.easy, MissionLevel.hard]) {
+          var (state, run) = begin(id, level);
+          while (run.won == null) {
+            final turn = ComputerTurn(state, level.computerOf(run.mission));
+            while (!turn.isOver) {
+              turn.step();
+            }
+            state = turn.state;
+            run = MissionRun.fromJson(
+              jsonDecode(jsonEncode(run.toJson())) as Map<String, dynamic>,
+            )..judge(state);
+          }
+          expect(state.turn, lessThanOrEqualTo(run.rounds + 1));
+        }
+      }
+    });
+  });
+
+  group('the progress', () {
+    MissionRun run(MissionId id, {required bool won, Set<int>? stars}) =>
+        MissionRun.fromJson({
+          'id': id.name,
+          'level': 'normal',
+          'won': won,
+          'tags': <String, dynamic>{},
+          'stars': [...?stars],
+        });
+
+    test('opens the next mission after a victory or two defeats', () async {
+      final c = Campaign(MemoryStorage());
+      Future<List<bool>> open() async {
+        final r = await c.results();
+        return [for (final id in MissionId.values) Campaign.isOpen(id, r)];
+      }
+
+      expect(await open(), [true, false, false, false, false, false]);
+      await c.add(run(MissionId.sandvik, won: true, stars: {0}));
+      expect((await open()).take(3), [true, true, false]);
+      await c.add(run(MissionId.brennholm, won: false));
+      expect((await open())[2], isFalse);
+      await c.add(run(MissionId.brennholm, won: false));
+      expect((await open()).take(4), [true, true, true, false]);
+    });
+
+    test('collects stars and takes the best from a backup', () async {
+      final c = Campaign(MemoryStorage());
+      await c.add(run(MissionId.sandvik, won: true, stars: {0, 1}));
+      await c.add(run(MissionId.sandvik, won: true, stars: {0, 2}));
+      expect((await c.results())[MissionId.sandvik]!.stars, {0, 1, 2});
+      final saves = SaveStore(MemoryStorage());
+      final online = OnlineStore(MemoryStorage());
+      await saves.campaign.add(run(MissionId.sandvik, won: true, stars: {0}));
+      final text = await writeBackup(saves, online);
+      final other = SaveStore(MemoryStorage());
+      await other.campaign.add(run(MissionId.sandvik, won: false));
+      await readBackup(text, other, online);
+      final result = (await other.campaign.results())[MissionId.sandvik]!;
+      expect(result.stars, {0});
+      expect(result.failed, 1);
+      // Backups from before there was a campaign, and damaged ones.
+      await other.campaign.import(null);
+      await other.campaign.import({'sandvik': 5});
+      expect((await other.campaign.results()), hasLength(1));
+    });
+  });
+
+  test(
+    'a session ends with the goal and does not count for the career',
+    () async {
+      final session = beginMission(MissionId.brennholm, MissionLevel.easy);
+      await session.unlock();
+      expect(session.goals, {Mission.of(MissionId.brennholm).posOf((14, 8))});
+      expect(await session.send(const Resign()), isNull);
+      expect(session.isOver, isTrue);
+      expect(session.humanWon, isFalse);
+      expect(session.mission!.gaveUp, isTrue);
+      expect(session.view.isMyTurn, isFalse);
+      expect(Outcome.of(session), isNull);
+      final again = LocalSession.fromJson(
+        jsonDecode(jsonEncode(session.toJson())) as Map<String, dynamic>,
+      );
+      expect(again.mission!.won, isFalse);
+    },
+  );
+
+  for (final (size, scale) in const [
+    (Size(400, 860), 1.0),
+    (Size(360, 640), 1.6),
+    (Size(740, 360), 1.0),
+  ]) {
+    testWidgets('a mission from the start page to its end, $size x $scale', (
+      tester,
+    ) async {
+      tester.view
+        ..physicalSize = size
+        ..devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearAllTestValues);
+      final store = SaveStore(MemoryStorage());
+      await tester.pumpWidget(
+        EmpireApp(
+          store: store,
+          online: OnlineStore(MemoryStorage()),
+          locale: const Locale('de'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      Future<void> tap(Finder finder) async {
+        await tester.ensureVisible(finder);
+        await tester.pumpAndSettle();
+        await tester.tap(finder);
+        await tester.pump(const Duration(milliseconds: 600));
+        await tester.pump(const Duration(milliseconds: 600));
+      }
+
+      Future<void> find_(Finder finder) => tester.scrollUntilVisible(
+        finder,
+        100,
+        scrollable: find.byType(Scrollable).last,
+      );
+
+      Future<void> giveUp() async {
+        await tap(find.byType(PopupMenuButton<VoidCallback>));
+        await tap(find.text('Aufgeben'));
+        expect(find.textContaining('KI'), findsNothing);
+        await tap(find.widgetWithText(FilledButton, 'Aufgeben'));
+        await tester.pump(const Duration(seconds: 1));
+      }
+
+      await tap(find.text('Kampagne'));
+      expect(find.text('Der Nebelkrieg'), findsOneWidget);
+      await find_(find.text('Nebel über Sandvik'));
+      await tap(find.text('Nebel über Sandvik'));
+      await find_(find.text('Mission beginnen'));
+      await tap(find.text('Mission beginnen'));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.textContaining('Städte: 0 von 3'), findsOneWidget);
+      expect(find.textContaining('noch 30 Züge'), findsOneWidget);
+      final m = Mission.of(MissionId.sandvik);
+      expect(cityName(m.posOf((17, 5))), 'Sandvik');
+      await tap(find.textContaining('Städte: 0 von 3'));
+      expect(find.textContaining('Frist: 30'), findsOneWidget);
+      await tap(find.text('Schließen'));
+      await tester.pump(const Duration(seconds: 2));
+
+      // It can be left and goes on.
+      await tester
+          .state<NavigatorState>(find.byType(Navigator).first)
+          .maybePop();
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Begonnen, Zug 1'), findsOneWidget);
+      expect(cityName(m.posOf((17, 5))), isNot('Sandvik'));
+      await find_(find.text('Nebel über Sandvik'));
+      await tap(find.text('Nebel über Sandvik'));
+      await find_(find.textContaining('Weiterspielen'));
+      await tap(find.textContaining('Weiterspielen'));
+      await tester.pump(const Duration(seconds: 1));
+      await giveUp();
+      expect(find.text('Auftrag gescheitert'), findsOneWidget);
+      expect(find.textContaining('abgebrochen'), findsOneWidget);
+      expect(find.text('Nächste Mission'), findsNothing);
+      expect(await store.list(), isEmpty);
+
+      // After the second defeat the next one is open.
+      await tap(find.text('Noch einmal'));
+      await find_(find.text('Mission beginnen'));
+      await tap(find.text('Mission beginnen'));
+      await tester.pumpAndSettle();
+      expect(cityName(m.posOf((17, 5))), 'Sandvik');
+      await giveUp();
+      expect(find.textContaining('trotzdem offen'), findsOneWidget);
+      await tap(find.text('Nächste Mission'));
+      expect(find.textContaining('Haltet Brennholm'), findsWidgets);
+      await find_(find.text('Mission beginnen'));
+      await tap(find.text('Mission beginnen'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Brennholm halten'), findsOneWidget);
+      expect((await store.career.games()), isEmpty);
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 5));
+    });
+  }
+}

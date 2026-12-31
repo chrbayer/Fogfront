@@ -1,0 +1,4 @@
+• Campaign “The Fog War”: six missions with a story, their own goals and stars, in three difficulties
+• Your cities show on the map what they are building
+• For cities of others, the sign fades once the scouting is older
+• The smoke over battlefields curls

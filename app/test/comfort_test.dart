@@ -60,6 +60,7 @@ void main() {
     await settings.start(storage);
     await open(t);
     await t.ensureVisible(find.text('Einstellungen'));
+    await t.pumpAndSettle();
     await t.tap(find.text('Einstellungen'));
     await t.pumpAndSettle();
     await t.scrollUntilVisible(

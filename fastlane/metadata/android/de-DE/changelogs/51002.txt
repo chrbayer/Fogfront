@@ -1,0 +1,4 @@
+• Kampagne „Der Nebelkrieg“: sechs Missionen mit Geschichte, eigenen Zielen und Sternen, in drei Schwierigkeiten
+• Eigene Städte zeigen auf der Karte, was sie gerade bauen
+• Bei fremden Städten verblasst das Zeichen, sobald die Erkundung älter ist
+• Der Rauch über Schlachtfeldern kräuselt sich

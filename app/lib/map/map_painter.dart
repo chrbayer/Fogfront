@@ -235,6 +235,10 @@ class MapPainter extends CustomPainter {
               t * 0.4,
               t * 0.4,
             ),
+            // By now it may build something else, like units out of sight.
+            opacity: own == null && view.scouted[e.key]!.turn < view.turn
+                ? 0.5
+                : 1,
           ),
         );
       }
@@ -248,6 +252,28 @@ class MapPainter extends CustomPainter {
               _badge(canvas, rectOf(e.key).topRight, '$count', Colors.black87),
         );
       }
+    }
+
+    for (final pos in controller.session.goals) {
+      if (!onScreen(pos)) continue;
+      final frame = RRect.fromRectAndRadius(
+        rectOf(pos).inflate(t * 0.03),
+        Radius.circular(t * 0.22),
+      );
+      final line = Paint()..style = PaintingStyle.stroke;
+      canvas
+        ..drawRRect(
+          frame,
+          line
+            ..strokeWidth = math.max(4, t * 0.13)
+            ..color = Colors.black54,
+        )
+        ..drawRRect(
+          frame,
+          line
+            ..strokeWidth = math.max(2, t * 0.07)
+            ..color = const Color(0xFFFFD166),
+        );
     }
 
     for (final area in view.areas) {

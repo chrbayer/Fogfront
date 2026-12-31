@@ -47,7 +47,8 @@ class Outcome {
           ),
       };
 
-  /// Null for games that do not count: unfinished and guided ones, and those
+  /// Null for games that do not count: unfinished and guided ones, missions of
+  /// the campaign, and those
   /// in which several people share the device.
   static Outcome? of(GameSession session, {DateTime? at}) {
     if (!session.isOver || session.locked) return null;
@@ -70,7 +71,7 @@ class Outcome {
     };
     switch (session) {
       case final LocalSession s:
-        if (!s.isSolo || s.guide != null) return null;
+        if (!s.isSolo || s.guide != null || s.mission != null) return null;
         // Given up online and played to its end here: it counts online.
         if (s.config == null && s.gaveUp != null) return null;
         id = s.id;

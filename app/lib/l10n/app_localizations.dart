@@ -5446,6 +5446,414 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cities captured'**
   String get careerCities;
+
+  /// No description provided for @campaign.
+  ///
+  /// In en, this message translates to:
+  /// **'Campaign'**
+  String get campaign;
+
+  /// No description provided for @campaignTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The Fog War'**
+  String get campaignTitle;
+
+  /// No description provided for @campaignIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'The island republic of Halmar lives on trade. To the east, the realm of Varn has been arming for years. On a foggy night in autumn, Varn lands on the island of Sandvik. You lead the forces of Halmar through six missions.'**
+  String get campaignIntro;
+
+  /// No description provided for @campaignHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Every mission has its own forces, nothing is carried over. You can collect the stars one after the other. Whoever fails twice may move on.'**
+  String get campaignHint;
+
+  /// No description provided for @campaignDone.
+  ///
+  /// In en, this message translates to:
+  /// **'The war is over. {n} of {all} stars collected.'**
+  String campaignDone(int n, int all);
+
+  /// No description provided for @missionN.
+  ///
+  /// In en, this message translates to:
+  /// **'Mission {n}: {name}'**
+  String missionN(int n, String name);
+
+  /// No description provided for @missionStars.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 of 3 stars} other{{n} of 3 stars}}'**
+  String missionStars(int n);
+
+  /// No description provided for @missionLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Still locked'**
+  String get missionLocked;
+
+  /// No description provided for @missionRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Begun, turn {n}'**
+  String missionRunning(int n);
+
+  /// No description provided for @missionStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Begin the mission'**
+  String get missionStart;
+
+  /// No description provided for @missionRestart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start over'**
+  String get missionRestart;
+
+  /// No description provided for @missionRestartQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'The mission in progress will be lost.'**
+  String get missionRestartQuestion;
+
+  /// No description provided for @missionContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get missionContinue;
+
+  /// No description provided for @missionNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next mission'**
+  String get missionNext;
+
+  /// No description provided for @missionAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get missionAgain;
+
+  /// No description provided for @missionWon.
+  ///
+  /// In en, this message translates to:
+  /// **'Mission accomplished'**
+  String get missionWon;
+
+  /// No description provided for @missionLost.
+  ///
+  /// In en, this message translates to:
+  /// **'Mission failed'**
+  String get missionLost;
+
+  /// No description provided for @missionLostTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time has run out.'**
+  String get missionLostTime;
+
+  /// No description provided for @missionLostForces.
+  ///
+  /// In en, this message translates to:
+  /// **'The goal can no longer be reached with these forces.'**
+  String get missionLostForces;
+
+  /// No description provided for @missionMaySkip.
+  ///
+  /// In en, this message translates to:
+  /// **'The next mission is open to you now nevertheless.'**
+  String get missionMaySkip;
+
+  /// No description provided for @missionGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Mission'**
+  String get missionGoal;
+
+  /// No description provided for @missionLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Time limit: {n} turns'**
+  String missionLimit(int n);
+
+  /// No description provided for @missionLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Difficulty'**
+  String get missionLevel;
+
+  /// No description provided for @missionEasy.
+  ///
+  /// In en, this message translates to:
+  /// **'Easy'**
+  String get missionEasy;
+
+  /// No description provided for @missionNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal'**
+  String get missionNormal;
+
+  /// No description provided for @missionHard.
+  ///
+  /// In en, this message translates to:
+  /// **'Hard'**
+  String get missionHard;
+
+  /// No description provided for @missionWonOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Accomplished on “{level}”'**
+  String missionWonOn(String level);
+
+  /// No description provided for @missionLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{last turn} other{{n} turns left}}'**
+  String missionLeft(int n);
+
+  /// No description provided for @goalCities.
+  ///
+  /// In en, this message translates to:
+  /// **'Cities: {n} of {all}'**
+  String goalCities(int n, int all);
+
+  /// No description provided for @goalAshore.
+  ///
+  /// In en, this message translates to:
+  /// **'Ashore: {n} of {all} armies'**
+  String goalAshore(int n, int all);
+
+  /// No description provided for @goalHold.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold {city}'**
+  String goalHold(String city);
+
+  /// No description provided for @goalSink.
+  ///
+  /// In en, this message translates to:
+  /// **'Sink the battleship'**
+  String get goalSink;
+
+  /// No description provided for @bonusWithin.
+  ///
+  /// In en, this message translates to:
+  /// **'Within {n} turns'**
+  String bonusWithin(int n);
+
+  /// No description provided for @sandvikName.
+  ///
+  /// In en, this message translates to:
+  /// **'Fog over Sandvik'**
+  String get sandvikName;
+
+  /// No description provided for @sandvikGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Capture all three cities of the island: Sandvik, Torsund and Kieley.'**
+  String get sandvikGoal;
+
+  /// No description provided for @sandvikBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Sandvik has not answered since last night. A fisherman saw foreign ships in the fog. Four armies are at sea already. Take the island back before Varn digs in there.'**
+  String get sandvikBefore;
+
+  /// No description provided for @sandvikAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Sandvik is free. In the headquarters lies a chart on which Brennholm is circled in red. Next to it is a date: the day after tomorrow.'**
+  String get sandvikAfter;
+
+  /// No description provided for @sandvikKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'The transport and the destroyer from the start survive'**
+  String get sandvikKeep;
+
+  /// No description provided for @brennholmName.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold Brennholm'**
+  String get brennholmName;
+
+  /// No description provided for @brennholmGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold Brennholm until the fleet arrives. If the city falls, all is lost.'**
+  String get brennholmGoal;
+
+  /// No description provided for @brennholmBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Varn is coming from two sides. The fleet needs a month to get here. Until then, Brennholm is on its own.'**
+  String get brennholmBefore;
+
+  /// No description provided for @brennholmAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'The beach has held. But on the besieged island of Ostkap supplies are running out, and the way there leads through the waters of Varn.'**
+  String get brennholmAfter;
+
+  /// No description provided for @brennholmOwns.
+  ///
+  /// In en, this message translates to:
+  /// **'Südhaven is yours in the end'**
+  String get brennholmOwns;
+
+  /// No description provided for @brennholmHunt.
+  ///
+  /// In en, this message translates to:
+  /// **'Both transports of the first wave sunk'**
+  String get brennholmHunt;
+
+  /// No description provided for @convoyName.
+  ///
+  /// In en, this message translates to:
+  /// **'The Convoy'**
+  String get convoyName;
+
+  /// No description provided for @convoyGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Get six armies ashore on the island of Ostkap.'**
+  String get convoyGoal;
+
+  /// No description provided for @convoyBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Two transports, ten armies, three escorts. The short way leads right through the middle, where submarines are waiting. The detour takes time. It is your decision.'**
+  String get convoyBefore;
+
+  /// No description provided for @convoyAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Ostkap holds. The survivors tell of a battleship that destroyed a whole vanguard on its own. The sailors call it the Iron Crow.'**
+  String get convoyAfter;
+
+  /// No description provided for @convoyKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'None of the ten armies lost by then'**
+  String get convoyKeep;
+
+  /// No description provided for @convoyHunt.
+  ///
+  /// In en, this message translates to:
+  /// **'Both submarines sunk'**
+  String get convoyHunt;
+
+  /// No description provided for @crowName.
+  ///
+  /// In en, this message translates to:
+  /// **'The Iron Crow'**
+  String get crowName;
+
+  /// No description provided for @crowGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Find and sink the battleship.'**
+  String get crowGoal;
+
+  /// No description provided for @crowBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'The Crow has struck a mine. She was last seen east of Mittelgrund. In five weeks she will be fully fit for action again, and never as vulnerable as now.'**
+  String get crowBefore;
+
+  /// No description provided for @crowAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Without the Crow, the coast of Varn lies open. For the first time in this war, the ships are heading east.'**
+  String get crowAfter;
+
+  /// No description provided for @crowKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'The carrier survives'**
+  String get crowKeep;
+
+  /// No description provided for @shipyardsName.
+  ///
+  /// In en, this message translates to:
+  /// **'Behind the Lines'**
+  String get shipyardsName;
+
+  /// No description provided for @shipyardsGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Own Kolm and Rasvik at the same time.'**
+  String get shipyardsGoal;
+
+  /// No description provided for @shipyardsBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'In Kolm and Rasvik, Varn is building the ships for spring. Twelve armies go ashore tonight. You have no city there, but whoever captures one can build in it.'**
+  String get shipyardsBefore;
+
+  /// No description provided for @shipyardsAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'The shipyards stand still. Varn offers to negotiate and gathers troops before its capital at the same time. Halmar no longer answers with letters.'**
+  String get shipyardsAfter;
+
+  /// No description provided for @shipyardsOwns.
+  ///
+  /// In en, this message translates to:
+  /// **'Eisental is yours as well by then'**
+  String get shipyardsOwns;
+
+  /// No description provided for @varnstadtName.
+  ///
+  /// In en, this message translates to:
+  /// **'The Last Port of Varn'**
+  String get varnstadtName;
+
+  /// No description provided for @varnstadtGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Capture the capital, Varnstadt.'**
+  String get varnstadtGoal;
+
+  /// No description provided for @varnstadtBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'One more city. It is better protected than any before, and this time Varn knows that we are coming.'**
+  String get varnstadtBefore;
+
+  /// No description provided for @varnstadtAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'In the morning the fog lifts over Varnstadt. For the first time since autumn you can see to the horizon, and there is nothing but water.'**
+  String get varnstadtAfter;
+
+  /// No description provided for @varnstadtOwns.
+  ///
+  /// In en, this message translates to:
+  /// **'Halmar, Lindhaven and Brennholm are yours in the end'**
+  String get varnstadtOwns;
+
+  /// No description provided for @manualCampaignText.
+  ///
+  /// In en, this message translates to:
+  /// **'“Campaign” on the start page tells a story in six missions with the Original rules. Each one has a goal and a time limit, both shown above the map. A golden frame marks the cities it is about. A tap on the goal shows everything again.\n\nThe goal earns a star, two further tasks one more each. You choose the difficulty before every mission: it changes the computer and the time limit. Missions do not count in your career.'**
+  String get manualCampaignText;
+
+  /// No description provided for @missionLostCity.
+  ///
+  /// In en, this message translates to:
+  /// **'{city} has fallen.'**
+  String missionLostCity(String city);
+
+  /// No description provided for @missionLostGaveUp.
+  ///
+  /// In en, this message translates to:
+  /// **'You have called off the mission.'**
+  String get missionLostGaveUp;
 }
 
 class _AppLocalizationsDelegate

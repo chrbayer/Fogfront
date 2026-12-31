@@ -138,11 +138,16 @@ GameState newGame(GameConfig config) {
         });
       }
     }
-    updateKnowledge(state);
-    state.history = [Frame.of(state)];
+    putInPlay(state);
     return state;
   }
   throw ArgumentError('No suitable map found for this configuration');
+}
+
+/// Makes a [state] that was put together by hand ready to be played.
+void putInPlay(GameState state) {
+  updateKnowledge(state);
+  state.history = [Frame.of(state)];
 }
 
 /// Cities with an efficiency from 80 to 110, one of three with a specialty.

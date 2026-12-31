@@ -511,6 +511,7 @@ class _ManualScreenState extends State<ManualScreen> {
         null,
         [l.manualComputersText],
       ),
+      (Icons.flag_outlined, l.campaign, null, [l.manualCampaignText]),
       (Icons.group_outlined, l.manualOthers, null, [l.manualOthersText]),
       (Icons.history, l.manualAfter, null, [l.manualAfterText]),
       if (_hasKeyboard)

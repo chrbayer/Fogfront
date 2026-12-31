@@ -256,6 +256,10 @@ Spieler können sich nur feste Sätze schicken (`Phrase`), freien Text gibt es a
 
 `app/lib/session/career.dart` hält zu jeder beendeten Partie ein `Outcome` fest, unabhängig davon, ob der Spielstand später gelöscht wird. Gezählt wird nur, wer allein am Gerät spielt; geführte Spiele zählen nicht, Aufgeben ist eine Niederlage. Auszeichnungen (`Award`) stehen nirgends, sie werden aus den Partien berechnet. Beendete Spielstände aus der Zeit davor kommen beim Öffnen der Seite dazu.
 
+## Kampagne
+
+Sechs Missionen mit eigenen Zielen, siehe [kampagne.md](kampagne.md).
+
 ## Karten teilen
 
 `app/lib/session/map_code.dart` packt die `GameConfig` in etwa 20 Zeichen mit Prüfsumme; dasselbe Alphabet wie bei den Codes der Online-Partien. Er enthält alles, womit eine Partie beginnt, aber nicht, wer sie spielt. Geteilt werden kann beim Anlegen und nach dem Ende, nie während der Partie. Online würfelt der Server die Karte, dort gibt es keinen Code.

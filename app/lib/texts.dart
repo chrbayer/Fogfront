@@ -4,6 +4,7 @@ import 'package:empire_protocol/empire_protocol.dart';
 import 'game_controller.dart';
 import 'city_names.dart';
 import 'l10n/app_localizations.dart';
+import 'session/campaign.dart';
 import 'session/career.dart';
 import 'session/guide.dart';
 
@@ -331,6 +332,69 @@ extension GameTexts on AppLocalizations {
     Rival.hard => computerHard,
     Rival.veryHard => computerVeryHard,
     Rival.human => rivalHuman,
+  };
+
+  /// Everything that is told about a mission. The bonuses are in the order of
+  /// [Mission.bonuses].
+  ({
+    String name,
+    String goal,
+    String before,
+    String after,
+    List<String> bonuses,
+  })
+  missionText(MissionId id) => switch (id) {
+    MissionId.sandvik => (
+      name: sandvikName,
+      goal: sandvikGoal,
+      before: sandvikBefore,
+      after: sandvikAfter,
+      bonuses: [bonusWithin(_within(id)), sandvikKeep],
+    ),
+    MissionId.brennholm => (
+      name: brennholmName,
+      goal: brennholmGoal,
+      before: brennholmBefore,
+      after: brennholmAfter,
+      bonuses: [brennholmOwns, brennholmHunt],
+    ),
+    MissionId.convoy => (
+      name: convoyName,
+      goal: convoyGoal,
+      before: convoyBefore,
+      after: convoyAfter,
+      bonuses: [convoyKeep, convoyHunt],
+    ),
+    MissionId.crow => (
+      name: crowName,
+      goal: crowGoal,
+      before: crowBefore,
+      after: crowAfter,
+      bonuses: [crowKeep, bonusWithin(_within(id))],
+    ),
+    MissionId.shipyards => (
+      name: shipyardsName,
+      goal: shipyardsGoal,
+      before: shipyardsBefore,
+      after: shipyardsAfter,
+      bonuses: [bonusWithin(_within(id)), shipyardsOwns],
+    ),
+    MissionId.varnstadt => (
+      name: varnstadtName,
+      goal: varnstadtGoal,
+      before: varnstadtBefore,
+      after: varnstadtAfter,
+      bonuses: [bonusWithin(_within(id)), varnstadtOwns],
+    ),
+  };
+
+  int _within(MissionId id) =>
+      Mission.of(id).bonuses.whereType<Within>().single.turns;
+
+  String missionLevelName(MissionLevel level) => switch (level) {
+    MissionLevel.easy => missionEasy,
+    MissionLevel.normal => missionNormal,
+    MissionLevel.hard => missionHard,
   };
 
   String awardName(Award award) => switch (award) {

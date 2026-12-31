@@ -20,6 +20,7 @@ import '../online/online_session.dart';
 import '../online/players_sheet.dart';
 import '../online/online_store.dart';
 import '../online/request.dart';
+import '../session/campaign.dart';
 import '../session/career.dart';
 import '../session/game_session.dart';
 import '../session/highlights.dart';
@@ -33,6 +34,7 @@ import '../sound/sounds.dart';
 import '../sound/vibration.dart';
 import '../texts.dart';
 import '../theme.dart';
+import 'campaign_screen.dart';
 import 'city_list.dart';
 import 'city_sheet.dart';
 import 'dialogs.dart';
@@ -141,6 +143,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
+    placeNames = _names;
     music.enterGame();
     _camera.addListener(_listenSoon);
     _controller.addListener(_listenSoon);
@@ -212,6 +215,8 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
 
   @override
   void dispose() {
+    // The next game may have begun already.
+    if (identical(placeNames, _names)) placeNames = null;
     _clock?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     _session.removeListener(_changed);
@@ -243,8 +248,83 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       final store?,
       final LocalSession session,
     )) {
-      await store.save(session);
+      final run = session.mission;
+      if (run == null || !session.isOver) return store.save(session);
+      if (_missionDone) return;
+      _missionDone = true;
+      // Only the stars are kept, or the list would fill with old missions.
+      await store.campaign.add(run);
+      await store.delete(session.id);
+      final results = await store.campaign.results();
+      if (mounted) setState(() => _results = results);
     }
+  }
+
+  // ---------------------------------------------------------------- Campaign
+
+  bool _missionDone = false;
+  Map<MissionId, MissionResult> _results = const {};
+
+  MissionRun? get _mission => switch (_session) {
+    LocalSession(:final mission) => mission,
+    _ => null,
+  };
+
+  /// The names of the cities, as long as this screen is there.
+  late final Map<int, String>? _names = _mission?.mission.names;
+
+  /// Null after the last one, or if it is still locked.
+  MissionId? get _nextMission {
+    final next = MissionId.values.elementAtOrNull(_mission!.id.index + 1);
+    return next != null && Campaign.isOpen(next, _results) ? next : null;
+  }
+
+  /// The screen that opened this one starts it.
+  Future<void> _playMission(MissionId id) async {
+    final choice = await MissionSheet.open(
+      context,
+      id,
+      result: _results[id],
+      level: _mission!.level,
+    );
+    if (choice == null || !mounted) return;
+    Navigator.pop(context, beginMission(id, choice.level!));
+  }
+
+  Widget _missionResult(MissionRun run) {
+    final l = AppLocalizations.of(context);
+    final view = _session.view, won = run.won ?? false;
+    final next = _nextMission;
+    final reason = switch (run.mission.goal) {
+      _ when run.gaveUp => l.missionLostGaveUp,
+      _ when view.turn > run.rounds => l.missionLostTime,
+      Defend(:final city) => l.missionLostCity(run.mission.cities[city]!),
+      _ => l.missionLostForces,
+    };
+    return ResultScreen(
+      title: won ? l.missionWon : l.missionLost,
+      detail: won
+          ? l.missionText(run.id).after
+          : [reason, if (next != null) l.missionMaySkip].join(' '),
+      tasks: MissionTasks(run.id, earned: run.stars),
+      name: null,
+      color: colorOf(view.player),
+      turn: view.turn,
+      eliminated: false,
+      won: won,
+      onNext: next == null ? null : () => _playMission(next),
+      onAgain: widget.store == null ? null : () => _playMission(run.id),
+      past: _past,
+      best: view.record == null ? null : bestUnit(view.record!),
+      names: _session.names,
+      onShowMap: () {
+        setState(() => _resultClosed = true);
+        _listenSoon();
+      },
+      onReview: _review,
+      onStats: _openStats,
+      onManual: _openManual,
+    );
   }
 
   void _changed() {
@@ -695,7 +775,8 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     final l = AppLocalizations.of(context);
     // Whoever plays with others leaves the game to them.
     final alone = switch (_session) {
-      final LocalSession s => s.isSolo,
+      // A mission has its own end.
+      final LocalSession s => s.isSolo && s.mission == null,
       final OnlineSession s => s.isLastHuman,
       _ => false,
     };
@@ -1167,6 +1248,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       final hero = winner ?? view.player;
       if (_past == null) unawaited(_lookBack());
       unawaited(_count());
+      if (_mission case final run?) return _missionResult(run);
       return ResultScreen(
         title: switch (_gaveUp) {
           null => null,
@@ -1421,6 +1503,8 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   }
 
   Widget? _lessons() => switch (_coach) {
+    null when _mission != null =>
+      _session.isOver ? null : GoalBar(_session as LocalSession),
     null => null,
     final coach => LessonCard(
       coach,

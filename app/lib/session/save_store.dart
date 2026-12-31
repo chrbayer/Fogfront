@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'campaign.dart';
 import 'career.dart';
 import 'game_session.dart';
 
@@ -16,6 +17,7 @@ class SaveInfo {
     this.isOver, {
     this.rules,
     this.isGuided = false,
+    this.mission,
   });
 
   SaveInfo.fromJson(Map<String, dynamic> j)
@@ -25,7 +27,8 @@ class SaveInfo {
       savedAt = DateTime.fromMillisecondsSinceEpoch(j['savedAt'] as int),
       isOver = j['over'] as bool,
       rules = j['rules'] as String?,
-      isGuided = j['guided'] as bool? ?? false;
+      isGuided = j['guided'] as bool? ?? false,
+      mission = MissionId.values.asNameMap()[j['mission']];
 
   final String id;
   final List<String> names;
@@ -37,6 +40,9 @@ class SaveInfo {
   final String? rules;
   final bool isGuided;
 
+  /// Null outside of the campaign.
+  final MissionId? mission;
+
   Map<String, dynamic> toJson() => {
     'id': id,
     'names': names,
@@ -45,6 +51,7 @@ class SaveInfo {
     'over': isOver,
     'rules': ?rules,
     if (isGuided) 'guided': true,
+    'mission': ?mission?.name,
   };
 }
 
@@ -76,6 +83,9 @@ class SaveStore {
 
   /// How finished games ended.
   late final career = Career(_storage);
+
+  /// How far the player has come in the campaign.
+  late final campaign = Campaign(_storage);
 
   /// Counts up whenever a game has been saved.
   static final saved = ValueNotifier(0);
@@ -121,6 +131,7 @@ class SaveStore {
       session.isOver,
       rules: session.view.rules.id,
       isGuided: session.guide != null,
+      mission: session.mission?.id,
     );
     final done = _last.then((_) async {
       await _storage.write('game.${session.id}', game);

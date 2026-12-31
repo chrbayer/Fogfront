@@ -1,6 +1,6 @@
-# Entwurf: Kampagne „Der Nebelkrieg“ (0.51.0)
+# Kampagne „Der Nebelkrieg“
 
-Sechs Missionen im Regelsatz *Original*. Noch nichts davon ist gebaut. Die Karten zeigen alles; im Spiel liegt der Nebel darüber. Blau ist der Spieler, Rot der Gegner, Grau sind freie Städte.
+Sechs Missionen im Regelsatz *Original*, seit 0.51.0. Die Karten zeigen alles; im Spiel liegt der Nebel darüber. Blau ist der Spieler, Rot der Gegner, Grau sind freie Städte.
 
 ## Worum es geht
 
@@ -11,9 +11,9 @@ Alle Länder, Orte und Schiffe sind erfunden. Kein Pathos, keine echten Kriege: 
 ## Was für alle Missionen gilt
 
 - **Ein Ziel, eine Frist.** Beides steht jederzeit oben auf der Karte, das Ziel ist auf der Karte markiert.
-- **Sterne:** einer für das Ziel, je einer für die beiden Zusatzaufgaben. Sie bleiben, auch wenn man es noch einmal schlechter spielt.
+- **Sterne:** einer für das Ziel, je einer für die beiden Zusatzaufgaben. Sie bleiben und lassen sich auch nacheinander sammeln.
 - **Freischalten:** Die nächste Mission öffnet sich, sobald die vorige geschafft ist. Wer zweimal scheitert, darf sie überspringen.
-- **Schwierigkeit:** je Mission *Leicht*, *Normal*, *Schwer*. Sie ändert die Stufe des Computers und die Frist, nicht die Aufstellung.
+- **Schwierigkeit:** je Mission *Leicht*, *Normal*, *Schwer*. Sie ändert die Stufe des Computers und die Frist (*Leicht* 30 % mehr, *Schwer* 20 % weniger; beim Halten einer Stadt umgekehrt 20 % kürzer oder länger), nicht die Aufstellung.
 - **Nichts wird mitgenommen.** Jede Mission beginnt mit ihrer eigenen Aufstellung, so kann sich niemand die Kampagne verbauen.
 - **Vorzeitiger Sieg:** Gibt der Gegner auf oder ist er vernichtet, gilt das Ziel als erreicht.
 - **Verloren** ist die Mission, wenn die Frist abläuft, das Ziel unmöglich wird oder man selbst ausscheidet.
@@ -45,9 +45,9 @@ Alle Länder, Orte und Schiffe sind erfunden. Kein Pathos, keine echten Kriege: 
 > *Vorher:* Varn kommt von zwei Seiten. Die Flotte braucht einen Monat bis hierher. Bis dahin ist Brennholm auf sich gestellt.
 
 - **Ziel:** Brennholm nach 30 Zügen noch besitzen. Geht die Stadt verloren, ist die Mission vorbei.
-- **Dabei:** Städte Brennholm und Südhaven, sechs Armeen, ein Jäger, ein Zerstörer
-- **Gegner:** Städte Varnö und Grauort, zwei Transporter mit je vier Armeen, zwei Zerstörer, zwei Armeen als Besatzung. Nachschub baut er selbst.
-- **Zusatz:** Südhaven nie verlieren · beide Transporter der ersten Welle versenken
+- **Dabei:** Städte Brennholm und Südhaven, sieben Armeen, zwei Jäger, zwei Zerstörer
+- **Gegner:** Städte Varnö und Grauort, zwei Transporter mit je drei Armeen, zwei Zerstörer, zwei Armeen als Besatzung. Nachschub baut er selbst.
+- **Zusatz:** Südhaven gehört am Ende dir · beide Transporter der ersten Welle versenken
 
 > *Nachher:* Der Strand ist gehalten. Aber auf der belagerten Insel Ostkap gehen die Vorräte zu Ende, und der Weg dorthin führt durch Varns Gewässer.
 
@@ -63,7 +63,7 @@ Alle Länder, Orte und Schiffe sind erfunden. Kein Pathos, keine echten Kriege: 
 - **Frist:** 30 Züge
 - **Dabei:** zwei Transporter mit je fünf Armeen, zwei Zerstörer, ein Kreuzer
 - **Gegner:** Städte Rabenfels und Klipport, zwei U-Boote, ein Zerstörer, ein Jäger, zwei Armeen
-- **Zusatz:** alle zehn Armeen kommen an · beide U-Boote versenken
+- **Zusatz:** bis dahin keine der zehn Armeen verloren · beide U-Boote versenken
 
 > *Nachher:* Ostkap hält. Die Überlebenden berichten von einem Schlachtschiff, das allein eine ganze Vorhut vernichtet hat. Die Matrosen nennen es die Eiserne Krähe.
 
@@ -73,7 +73,7 @@ Alle Länder, Orte und Schiffe sind erfunden. Kein Pathos, keine echten Kriege: 
 
 **Neu dabei:** Träger und Jäger, gemeinsam angreifen.
 
-> *Vorher:* Die Krähe ist auf eine Mine gelaufen und schleppt sich nach Hause. Noch ist sie langsam und verwundbar. Findet sie, bevor sie repariert ist.
+> *Vorher:* Die Krähe ist auf eine Mine gelaufen. Zuletzt wurde sie östlich von Mittelgrund gesehen. In fünf Wochen ist sie wieder voll einsatzbereit, so verwundbar wie jetzt wird sie nie wieder sein.
 
 - **Ziel:** das Schlachtschiff versenken
 - **Frist:** 35 Züge
@@ -94,8 +94,8 @@ Alle Länder, Orte und Schiffe sind erfunden. Kein Pathos, keine echten Kriege: 
 - **Ziel:** Kolm und Rasvik gleichzeitig besitzen
 - **Frist:** 30 Züge
 - **Dabei:** zwei Transporter mit je sechs Armeen, ein Zerstörer, ein U-Boot, keine Stadt
-- **Gegner:** Städte Kolm, Rasvik, Hohenvarn und Eisental, fünf Armeen, ein Zerstörer
-- **Zusatz:** in 18 Zügen fertig · zusätzlich Eisental erobern
+- **Gegner:** Städte Kolm, Rasvik, Hohenvarn und Eisental, acht Armeen, ein Zerstörer
+- **Zusatz:** in 18 Zügen fertig · dann gehört dir auch Eisental
 
 > *Nachher:* Die Werften stehen still. Varn bietet Verhandlungen an und zieht gleichzeitig Truppen vor der Hauptstadt zusammen. Halmar antwortet nicht mehr mit Briefen.
 
@@ -111,7 +111,7 @@ Alle Länder, Orte und Schiffe sind erfunden. Kein Pathos, keine echten Kriege: 
 - **Frist:** 70 Züge
 - **Dabei:** Städte Halmar, Lindhaven und Brennholm mit je einer Armee, ein Transporter mit vier Armeen, ein Zerstörer, zwei Jäger
 - **Gegner (Stufe *Schwer*):** Städte Varnstadt, Westwerft, Ostwerft und Grauort, fünf Armeen, ein Zerstörer, ein U-Boot, ein Jäger
-- **Zusatz:** in 50 Zügen fertig · keine eigene Stadt am Ende verloren
+- **Zusatz:** in 50 Zügen fertig · die drei Städte vom Anfang gehören am Ende dir
 
 > *Nachher:* Am Morgen hebt sich der Nebel über Varnstadt. Zum ersten Mal seit dem Herbst sieht man bis zum Horizont, und dort ist nichts als Wasser.
 
@@ -119,30 +119,26 @@ Alle Länder, Orte und Schiffe sind erfunden. Kein Pathos, keine echten Kriege: 
 
 ## Probepartien
 
-Jede Mission lief achtzigmal ohne Menschen. Kein Durchlauf sagt, ob sie Spaß macht, nur ob sie zu schaffen und nicht geschenkt ist.
+Jede Mission lief vierzigmal auf *Normal* ohne Menschen. Kein Durchlauf sagt, ob sie Spaß macht, nur ob sie zu schaffen und nicht geschenkt ist.
 
 - **Gewöhnlicher Computer** (*Schwer*): kennt das Ziel nicht und spielt einfach die Partie.
 - **Sturer Angreifer:** geht ohne jede Taktik auf kürzestem Weg aufs Ziel los und kennt den Ort des Schlachtschiffs. Taugt nur für Angriffsmissionen.
 
-| Mission | Gewöhnlicher Computer | Sturer Angreifer | Züge des sturen Angreifers (kürzeste / mittlere) | Einschätzung |
-|---|---|---|---|---|
-| 1. Sandvik | 0 % | 75 % | 8 / 9 | passt als Einstieg |
-| 2. Brennholm | 14 % | – | – | eher schwer, beim Bauen leichter einstellen |
-| 3. Geleitzug | – | 35 % | 17 / 17 | gut: Drauflosfahren geht meistens schief |
-| 4. Krähe | 0 % | 85 % | 5 / 5 | Kampf ist leicht, die Suche ist die Aufgabe |
-| 5. Linien | 0 % | 95 % | 10 / 13 | eher leicht, Gegner etwas verstärken |
-| 6. Varnstadt | 8 % | 48 % | 14 / 39 | passt als Abschluss |
+| Mission | Gewöhnlicher Computer | Sturer Angreifer | Züge des sturen Angreifers (kürzeste / mittlere) |
+|---|---|---|---|
+| 1. Sandvik | 0 % | 70 % | 8 / 9 |
+| 2. Brennholm | 43 % | – | – |
+| 3. Geleitzug | – | 35 % | 17 / 17 |
+| 4. Krähe | 0 % | 88 % | 5 / 5 |
+| 5. Linien | 0 % | 60 % | 10 / 14 |
+| 6. Varnstadt | 8 % | 45 % | 14 / 39 |
 
-Die Zahlen gelten für die Aufstellungen oben. Endgültig eingestellt wird beim Bauen und nach dem Probespielen.
+In Mission 4 ist der Kampf leicht, die Suche ist die Aufgabe; der sture Angreifer kennt den Ort. In Mission 3 geht Drauflosfahren meistens schief.
 
-## Was dafür gebaut werden muss
+## Wie es gebaut ist
 
-- **Missionen als feste Dateien:** Karte, Städte mit Namen, Einheiten, Ziel, Texte. Keine Startzahl, damit eine Änderung am Kartenerzeuger nichts verschiebt.
-- **Ziele prüft die App**, der Regelkern bleibt unverändert. Vier Arten: Städte besitzen, Stadt halten, Einheiten an Land bringen, ein bestimmtes Schiff versenken.
-- **Bildschirme:** Kampagne mit sechs Missionen und Sternen, Lagemeldung davor, Ergebnis danach, Zielzeile während des Spiels.
-- **Speichern:** Fortschritt auf dem Gerät und in der Sicherung.
-- **Computer:** bleibt vorerst, wie er ist. Dass er seine Schlachtschiffe von sich aus zur Reparatur bringt, muss noch geprüft werden, sonst wird der Text von Mission 4 angepasst.
-- **Bilanz:** Missionen zählen dort nicht mit, sie haben ihre Sterne.
-- Nur am Gerät, der Server bleibt unverändert.
-
-Die fertigen Missionen lassen sich danach auch einzeln als Szenarien anbieten.
+- `app/lib/session/missions.dart` enthält Karten, Aufstellungen und Ziele als feste Daten. `campaign.dart` beschreibt, was eine Mission ist, prüft das Ziel nach jedem Befehl und jedem Zug des Computers (`MissionRun.judge`) und merkt sich den Fortschritt (`Campaign`, auch in der Sicherung).
+- Die Regeln wissen nichts von Missionen. Am Ende trägt `LocalSession` den Sieger ein, damit endet die Partie wie jede andere.
+- Die Städte heißen in einer Mission anders als sonst: `placeNames` in `city_names.dart`, gesetzt, solange der Spielbildschirm offen ist.
+- Jede Mission hat genau einen Speicherplatz. Nach dem Ende wird er gelöscht, nur die Sterne bleiben. In der Bilanz zählen Missionen nicht.
+- Nur am Gerät, der Server weiß nichts davon.

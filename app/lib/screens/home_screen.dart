@@ -20,6 +20,7 @@ import '../sound/sounds.dart';
 import '../texts.dart';
 import '../theme.dart';
 import 'dialogs.dart';
+import 'campaign_screen.dart';
 import 'career_screen.dart';
 import 'guided_sheet.dart';
 import 'manual_screen.dart';
@@ -113,6 +114,19 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  Future<void> _campaign() async {
+    await CampaignScreen.open(context, widget.store);
+    await _refresh();
+  }
+
+  String _titleOf(SaveInfo info) {
+    final l = AppLocalizations.of(context);
+    return switch (info.mission) {
+      final id? => l.missionN(id.index + 1, l.missionText(id).name),
+      null => info.names.join(', '),
+    };
+  }
+
   /// Null for games saved by older or newer versions.
   RuleSet? _rulesOf(SaveInfo info) {
     try {
@@ -127,7 +141,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final sure = await confirm(
       context,
       title: l.deleteGameQuestion,
-      text: info.names.join(', '),
+      text: _titleOf(info),
       action: l.delete,
     );
     if (!sure) return;
@@ -235,7 +249,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             children: [
                               Text(l.resumeGame),
                               Text(
-                                '${last.names.join(', ')} · '
+                                '${_titleOf(last)} · '
                                 '${l.turnN(last.turn)}',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
@@ -269,6 +283,15 @@ class _HomeScreenState extends State<HomeScreen> {
                             minimumSize: const Size.fromHeight(56),
                           ),
                         ),
+                      const SizedBox(height: 12),
+                      OutlinedButton.icon(
+                        onPressed: _campaign,
+                        icon: const Icon(Icons.flag_outlined),
+                        label: Text(l.campaign),
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size.fromHeight(48),
+                        ),
+                      ),
                       // Later it is found further down.
                       if (saves != null && saves.isEmpty)
                         _FirstGame(onStart: _guidedGame),
@@ -287,7 +310,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       for (final info in saves ?? const <SaveInfo>[])
                         Card(
                           child: ListTile(
-                            title: Text(info.names.join(', ')),
+                            title: Text(_titleOf(info)),
                             subtitle: Text(
                               [
                                 if (_rulesOf(info) case final rules?)

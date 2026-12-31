@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:empire_core/empire_core.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -24,6 +26,8 @@ class ResultScreen extends StatelessWidget {
     required this.onManual,
     required this.onStats,
     this.onAgain,
+    this.onNext,
+    this.tasks,
     this.onShare,
     this.awards = const {},
     this.past,
@@ -58,6 +62,12 @@ class ResultScreen extends StatelessWidget {
 
   /// Null if it is not known how the game began.
   final VoidCallback? onAgain;
+
+  /// Only in the campaign, if there is another mission to play.
+  final VoidCallback? onNext;
+
+  /// Only in the campaign: what was to be done, and what of it was.
+  final Widget? tasks;
 
   /// Null if the map cannot be played again.
   final VoidCallback? onShare;
@@ -103,6 +113,7 @@ class ResultScreen extends StatelessWidget {
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 16),
+        if (tasks != null) ...[tasks!, const SizedBox(height: 16)],
         for (final award in awards)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
@@ -122,25 +133,27 @@ class ResultScreen extends StatelessWidget {
           ),
         if (past != null || best != null) _Highlights(this),
         const SizedBox(height: 24),
-        if (onAgain case final again?) ...[
-          FilledButton.icon(
-            onPressed: again,
-            style: FilledButton.styleFrom(minimumSize: const Size(220, 56)),
-            icon: const Icon(Icons.replay),
-            label: Text(l.playAgain),
-          ),
-          const SizedBox(height: 12),
-          OutlinedButton(
-            onPressed: () => Navigator.maybePop(context),
-            style: OutlinedButton.styleFrom(minimumSize: const Size(220, 48)),
-            child: Text(l.backToMenu),
-          ),
-        ] else
-          FilledButton(
-            onPressed: () => Navigator.maybePop(context),
-            style: FilledButton.styleFrom(minimumSize: const Size(220, 56)),
-            child: Text(l.backToMenu),
-          ),
+        for (final (i, (label, icon, action)) in [
+          if (onNext case final next?) (l.missionNext, Icons.flag, next),
+          if (onAgain case final again?)
+            (tasks == null ? l.playAgain : l.missionAgain, Icons.replay, again),
+          (l.backToMenu, null, () => unawaited(Navigator.maybePop(context))),
+        ].indexed) ...[
+          if (i > 0) const SizedBox(height: 12),
+          if (i == 0)
+            FilledButton.icon(
+              onPressed: action,
+              style: FilledButton.styleFrom(minimumSize: const Size(220, 56)),
+              icon: icon == null ? null : Icon(icon),
+              label: Text(label),
+            )
+          else
+            OutlinedButton(
+              onPressed: action,
+              style: OutlinedButton.styleFrom(minimumSize: const Size(220, 48)),
+              child: Text(label),
+            ),
+        ],
         const SizedBox(height: 12),
         if (onReview != null)
           TextButton(onPressed: onReview, child: Text(l.review)),

@@ -5,6 +5,7 @@ import 'package:empire_core/empire_core.dart';
 import 'package:empire_protocol/empire_protocol.dart';
 import 'package:flutter/foundation.dart';
 
+import 'campaign.dart';
 import 'computers.dart';
 import 'guide.dart';
 import 'new_session.dart';
@@ -46,6 +47,9 @@ abstract class GameSession extends ChangeNotifier {
   /// What just happened, for showing it at once.
   Stream<List<GameEvent>> get events;
 
+  /// Fields the player is told to care about.
+  Set<int> get goals => const {};
+
   /// Returns null if the command was carried out.
   Future<Violation?> send(Command command);
 
@@ -65,6 +69,7 @@ class LocalSession extends GameSession {
     List<ComputerLevel?>? computers,
     this.guide,
     this.config,
+    this.mission,
   }) : computers = computers ?? List.filled(names.length, null),
        _pending = [for (final _ in names) []] {
     _viewer = _nextHuman();
@@ -83,6 +88,10 @@ class LocalSession extends GameSession {
       _state = GameState.fromJson(j['state'] as Map<String, dynamic>),
       _gaveUp = j['gaveUp'] as int?,
       config = configFromJson(j['config']),
+      mission = switch (j['mission']) {
+        final Map<String, dynamic> m => MissionRun.fromJson(m),
+        _ => null,
+      },
       guide = switch (j['guide']) {
         final Map<String, dynamic> g => Guide.fromJson(g),
         _ => null,
@@ -110,6 +119,12 @@ class LocalSession extends GameSession {
 
   /// Only in a guided game.
   final Guide? guide;
+
+  /// Only in the campaign.
+  final MissionRun? mission;
+
+  @override
+  Set<int> get goals => isOver ? const {} : mission?.goalsOf(view) ?? const {};
 
   /// Has the progress shown and saved.
   void guideChanged() => notifyListeners();
@@ -158,6 +173,7 @@ class LocalSession extends GameSession {
     'computers': [for (final c in computers) c?.name],
     'state': _state.toJson(),
     'guide': ?guide?.toJson(),
+    'mission': ?mission?.toJson(),
     if (config case final config?) 'config': configToJson(config),
     'gaveUp': ?_gaveUp,
     'pending': [
@@ -200,6 +216,7 @@ class LocalSession extends GameSession {
   @override
   Future<Violation?> send(Command command) async {
     if (_locked || _busy) return Violation.notYourTurn;
+    if (isOver) return Violation.gameOver;
     switch (applyCommand(_state, _viewer, command)) {
       case Rejected(:final reason):
         return reason;
@@ -207,6 +224,8 @@ class LocalSession extends GameSession {
         final before = _state.turn;
         _state = result.state;
         _view = null;
+        if (command is Resign) mission?.gaveUp = true;
+        _judge();
         // The others may have had nothing to do.
         final nextTurn =
             _state.currentPlayer != _viewer || _state.turn != before;
@@ -292,6 +311,20 @@ class LocalSession extends GameSession {
     return true;
   }
 
+  /// The goal of a mission ends the game for everybody.
+  void _judge() {
+    final run = mission;
+    if (run == null) return;
+    run.judge(_state);
+    if (run.won case final won? when _state.winner == null) {
+      final winner = won
+          ? computers.indexOf(null)
+          : computers.indexWhere((c) => c != null);
+      _state = _state.clone()..winner = winner;
+      _view = null;
+    }
+  }
+
   void _remember(int player, List<GameEvent> events) {
     if (computers[player] == null) _pending[player].addAll(events);
   }
@@ -299,7 +332,7 @@ class LocalSession extends GameSession {
   /// Lets the computers play and hands over to the next human.
   Future<void> _passOn({bool resuming = false}) async {
     final previous = _viewer;
-    if (isComputerUp(_state, computers)) {
+    if (!isOver && isComputerUp(_state, computers)) {
       _busy = true;
       // Whoever is next must not see the map of the previous player.
       if (!isSolo) _locked = true;
@@ -321,6 +354,7 @@ class LocalSession extends GameSession {
           _remember(p, offer.eventsFor(p));
         }
       }
+      _judge();
     }
     if (isOver) {
       _locked = false;
@@ -363,6 +397,7 @@ class LocalSession extends GameSession {
       for (var p = 0; p < names.length; p++) {
         _remember(p, result.eventsFor(p));
       }
+      _judge();
     }
     _report = List.of(_pending[_viewer]);
     _pending[_viewer].clear();

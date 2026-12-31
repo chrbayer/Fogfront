@@ -3463,4 +3463,265 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get careerCities => 'Cities captured';
+
+  @override
+  String get campaign => 'Campaign';
+
+  @override
+  String get campaignTitle => 'The Fog War';
+
+  @override
+  String get campaignIntro =>
+      'The island republic of Halmar lives on trade. To the east, the realm of Varn has been arming for years. On a foggy night in autumn, Varn lands on the island of Sandvik. You lead the forces of Halmar through six missions.';
+
+  @override
+  String get campaignHint =>
+      'Every mission has its own forces, nothing is carried over. You can collect the stars one after the other. Whoever fails twice may move on.';
+
+  @override
+  String campaignDone(int n, int all) {
+    return 'The war is over. $n of $all stars collected.';
+  }
+
+  @override
+  String missionN(int n, String name) {
+    return 'Mission $n: $name';
+  }
+
+  @override
+  String missionStars(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n of 3 stars',
+      one: '1 of 3 stars',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get missionLocked => 'Still locked';
+
+  @override
+  String missionRunning(int n) {
+    return 'Begun, turn $n';
+  }
+
+  @override
+  String get missionStart => 'Begin the mission';
+
+  @override
+  String get missionRestart => 'Start over';
+
+  @override
+  String get missionRestartQuestion => 'The mission in progress will be lost.';
+
+  @override
+  String get missionContinue => 'Continue';
+
+  @override
+  String get missionNext => 'Next mission';
+
+  @override
+  String get missionAgain => 'Try again';
+
+  @override
+  String get missionWon => 'Mission accomplished';
+
+  @override
+  String get missionLost => 'Mission failed';
+
+  @override
+  String get missionLostTime => 'Time has run out.';
+
+  @override
+  String get missionLostForces =>
+      'The goal can no longer be reached with these forces.';
+
+  @override
+  String get missionMaySkip =>
+      'The next mission is open to you now nevertheless.';
+
+  @override
+  String get missionGoal => 'Mission';
+
+  @override
+  String missionLimit(int n) {
+    return 'Time limit: $n turns';
+  }
+
+  @override
+  String get missionLevel => 'Difficulty';
+
+  @override
+  String get missionEasy => 'Easy';
+
+  @override
+  String get missionNormal => 'Normal';
+
+  @override
+  String get missionHard => 'Hard';
+
+  @override
+  String missionWonOn(String level) {
+    return 'Accomplished on “$level”';
+  }
+
+  @override
+  String missionLeft(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n turns left',
+      one: 'last turn',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String goalCities(int n, int all) {
+    return 'Cities: $n of $all';
+  }
+
+  @override
+  String goalAshore(int n, int all) {
+    return 'Ashore: $n of $all armies';
+  }
+
+  @override
+  String goalHold(String city) {
+    return 'Hold $city';
+  }
+
+  @override
+  String get goalSink => 'Sink the battleship';
+
+  @override
+  String bonusWithin(int n) {
+    return 'Within $n turns';
+  }
+
+  @override
+  String get sandvikName => 'Fog over Sandvik';
+
+  @override
+  String get sandvikGoal =>
+      'Capture all three cities of the island: Sandvik, Torsund and Kieley.';
+
+  @override
+  String get sandvikBefore =>
+      'Sandvik has not answered since last night. A fisherman saw foreign ships in the fog. Four armies are at sea already. Take the island back before Varn digs in there.';
+
+  @override
+  String get sandvikAfter =>
+      'Sandvik is free. In the headquarters lies a chart on which Brennholm is circled in red. Next to it is a date: the day after tomorrow.';
+
+  @override
+  String get sandvikKeep =>
+      'The transport and the destroyer from the start survive';
+
+  @override
+  String get brennholmName => 'Hold Brennholm';
+
+  @override
+  String get brennholmGoal =>
+      'Hold Brennholm until the fleet arrives. If the city falls, all is lost.';
+
+  @override
+  String get brennholmBefore =>
+      'Varn is coming from two sides. The fleet needs a month to get here. Until then, Brennholm is on its own.';
+
+  @override
+  String get brennholmAfter =>
+      'The beach has held. But on the besieged island of Ostkap supplies are running out, and the way there leads through the waters of Varn.';
+
+  @override
+  String get brennholmOwns => 'Südhaven is yours in the end';
+
+  @override
+  String get brennholmHunt => 'Both transports of the first wave sunk';
+
+  @override
+  String get convoyName => 'The Convoy';
+
+  @override
+  String get convoyGoal => 'Get six armies ashore on the island of Ostkap.';
+
+  @override
+  String get convoyBefore =>
+      'Two transports, ten armies, three escorts. The short way leads right through the middle, where submarines are waiting. The detour takes time. It is your decision.';
+
+  @override
+  String get convoyAfter =>
+      'Ostkap holds. The survivors tell of a battleship that destroyed a whole vanguard on its own. The sailors call it the Iron Crow.';
+
+  @override
+  String get convoyKeep => 'None of the ten armies lost by then';
+
+  @override
+  String get convoyHunt => 'Both submarines sunk';
+
+  @override
+  String get crowName => 'The Iron Crow';
+
+  @override
+  String get crowGoal => 'Find and sink the battleship.';
+
+  @override
+  String get crowBefore =>
+      'The Crow has struck a mine. She was last seen east of Mittelgrund. In five weeks she will be fully fit for action again, and never as vulnerable as now.';
+
+  @override
+  String get crowAfter =>
+      'Without the Crow, the coast of Varn lies open. For the first time in this war, the ships are heading east.';
+
+  @override
+  String get crowKeep => 'The carrier survives';
+
+  @override
+  String get shipyardsName => 'Behind the Lines';
+
+  @override
+  String get shipyardsGoal => 'Own Kolm and Rasvik at the same time.';
+
+  @override
+  String get shipyardsBefore =>
+      'In Kolm and Rasvik, Varn is building the ships for spring. Twelve armies go ashore tonight. You have no city there, but whoever captures one can build in it.';
+
+  @override
+  String get shipyardsAfter =>
+      'The shipyards stand still. Varn offers to negotiate and gathers troops before its capital at the same time. Halmar no longer answers with letters.';
+
+  @override
+  String get shipyardsOwns => 'Eisental is yours as well by then';
+
+  @override
+  String get varnstadtName => 'The Last Port of Varn';
+
+  @override
+  String get varnstadtGoal => 'Capture the capital, Varnstadt.';
+
+  @override
+  String get varnstadtBefore =>
+      'One more city. It is better protected than any before, and this time Varn knows that we are coming.';
+
+  @override
+  String get varnstadtAfter =>
+      'In the morning the fog lifts over Varnstadt. For the first time since autumn you can see to the horizon, and there is nothing but water.';
+
+  @override
+  String get varnstadtOwns =>
+      'Halmar, Lindhaven and Brennholm are yours in the end';
+
+  @override
+  String get manualCampaignText =>
+      '“Campaign” on the start page tells a story in six missions with the Original rules. Each one has a goal and a time limit, both shown above the map. A golden frame marks the cities it is about. A tap on the goal shows everything again.\n\nThe goal earns a star, two further tasks one more each. You choose the difficulty before every mission: it changes the computer and the time limit. Missions do not count in your career.';
+
+  @override
+  String missionLostCity(String city) {
+    return '$city has fallen.';
+  }
+
+  @override
+  String get missionLostGaveUp => 'You have called off the mission.';
 }

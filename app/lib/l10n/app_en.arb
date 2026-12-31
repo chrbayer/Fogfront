@@ -2332,5 +2332,169 @@
   "liveMap": "Living map",
   "liveMapHint": "Smoke and wrecks after fights, moving water. In power saving mode, both stand still.",
   "useMap": "Use it",
-  "careerCities": "Cities captured"
+  "careerCities": "Cities captured",
+  "campaign": "Campaign",
+  "campaignTitle": "The Fog War",
+  "campaignIntro": "The island republic of Halmar lives on trade. To the east, the realm of Varn has been arming for years. On a foggy night in autumn, Varn lands on the island of Sandvik. You lead the forces of Halmar through six missions.",
+  "campaignHint": "Every mission has its own forces, nothing is carried over. You can collect the stars one after the other. Whoever fails twice may move on.",
+  "campaignDone": "The war is over. {n} of {all} stars collected.",
+  "@campaignDone": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "all": {
+        "type": "int"
+      }
+    }
+  },
+  "missionN": "Mission {n}: {name}",
+  "@missionN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "missionStars": "{n, plural, =1{1 of 3 stars} other{{n} of 3 stars}}",
+  "@missionStars": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "missionLocked": "Still locked",
+  "missionRunning": "Begun, turn {n}",
+  "@missionRunning": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "missionStart": "Begin the mission",
+  "missionRestart": "Start over",
+  "missionRestartQuestion": "The mission in progress will be lost.",
+  "missionContinue": "Continue",
+  "missionNext": "Next mission",
+  "missionAgain": "Try again",
+  "missionWon": "Mission accomplished",
+  "missionLost": "Mission failed",
+  "missionLostTime": "Time has run out.",
+  "missionLostForces": "The goal can no longer be reached with these forces.",
+  "missionMaySkip": "The next mission is open to you now nevertheless.",
+  "missionGoal": "Mission",
+  "missionLimit": "Time limit: {n} turns",
+  "@missionLimit": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "missionLevel": "Difficulty",
+  "missionEasy": "Easy",
+  "missionNormal": "Normal",
+  "missionHard": "Hard",
+  "missionWonOn": "Accomplished on “{level}”",
+  "@missionWonOn": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "missionLeft": "{n, plural, =1{last turn} other{{n} turns left}}",
+  "@missionLeft": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "goalCities": "Cities: {n} of {all}",
+  "@goalCities": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "all": {
+        "type": "int"
+      }
+    }
+  },
+  "goalAshore": "Ashore: {n} of {all} armies",
+  "@goalAshore": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "all": {
+        "type": "int"
+      }
+    }
+  },
+  "goalHold": "Hold {city}",
+  "@goalHold": {
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "goalSink": "Sink the battleship",
+  "bonusWithin": "Within {n} turns",
+  "@bonusWithin": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sandvikName": "Fog over Sandvik",
+  "sandvikGoal": "Capture all three cities of the island: Sandvik, Torsund and Kieley.",
+  "sandvikBefore": "Sandvik has not answered since last night. A fisherman saw foreign ships in the fog. Four armies are at sea already. Take the island back before Varn digs in there.",
+  "sandvikAfter": "Sandvik is free. In the headquarters lies a chart on which Brennholm is circled in red. Next to it is a date: the day after tomorrow.",
+  "sandvikKeep": "The transport and the destroyer from the start survive",
+  "brennholmName": "Hold Brennholm",
+  "brennholmGoal": "Hold Brennholm until the fleet arrives. If the city falls, all is lost.",
+  "brennholmBefore": "Varn is coming from two sides. The fleet needs a month to get here. Until then, Brennholm is on its own.",
+  "brennholmAfter": "The beach has held. But on the besieged island of Ostkap supplies are running out, and the way there leads through the waters of Varn.",
+  "brennholmOwns": "Südhaven is yours in the end",
+  "brennholmHunt": "Both transports of the first wave sunk",
+  "convoyName": "The Convoy",
+  "convoyGoal": "Get six armies ashore on the island of Ostkap.",
+  "convoyBefore": "Two transports, ten armies, three escorts. The short way leads right through the middle, where submarines are waiting. The detour takes time. It is your decision.",
+  "convoyAfter": "Ostkap holds. The survivors tell of a battleship that destroyed a whole vanguard on its own. The sailors call it the Iron Crow.",
+  "convoyKeep": "None of the ten armies lost by then",
+  "convoyHunt": "Both submarines sunk",
+  "crowName": "The Iron Crow",
+  "crowGoal": "Find and sink the battleship.",
+  "crowBefore": "The Crow has struck a mine. She was last seen east of Mittelgrund. In five weeks she will be fully fit for action again, and never as vulnerable as now.",
+  "crowAfter": "Without the Crow, the coast of Varn lies open. For the first time in this war, the ships are heading east.",
+  "crowKeep": "The carrier survives",
+  "shipyardsName": "Behind the Lines",
+  "shipyardsGoal": "Own Kolm and Rasvik at the same time.",
+  "shipyardsBefore": "In Kolm and Rasvik, Varn is building the ships for spring. Twelve armies go ashore tonight. You have no city there, but whoever captures one can build in it.",
+  "shipyardsAfter": "The shipyards stand still. Varn offers to negotiate and gathers troops before its capital at the same time. Halmar no longer answers with letters.",
+  "shipyardsOwns": "Eisental is yours as well by then",
+  "varnstadtName": "The Last Port of Varn",
+  "varnstadtGoal": "Capture the capital, Varnstadt.",
+  "varnstadtBefore": "One more city. It is better protected than any before, and this time Varn knows that we are coming.",
+  "varnstadtAfter": "In the morning the fog lifts over Varnstadt. For the first time since autumn you can see to the horizon, and there is nothing but water.",
+  "varnstadtOwns": "Halmar, Lindhaven and Brennholm are yours in the end",
+  "manualCampaignText": "“Campaign” on the start page tells a story in six missions with the Original rules. Each one has a goal and a time limit, both shown above the map. A golden frame marks the cities it is about. A tap on the goal shows everything again.\n\nThe goal earns a star, two further tasks one more each. You choose the difficulty before every mission: it changes the computer and the time limit. Missions do not count in your career.",
+  "missionLostCity": "{city} has fallen.",
+  "@missionLostCity": {
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "missionLostGaveUp": "You have called off the mission."
 }

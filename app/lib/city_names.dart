@@ -22,9 +22,14 @@ const _last = [
   'strand', 'thal', 'ton', 'vik', 'wald', 'wick', 'wig', 'worth', //
 ];
 
+/// What cities are called in the mission on screen, by field. Null in all other
+/// games.
+Map<int, String>? placeNames;
+
 /// How the city at [pos] is called. Everybody who sees it knows the same name,
 /// without the game having to tell: every field of a map has its own.
 String cityName(int pos) {
+  if (placeNames?[pos] case final name?) return name;
   final all = _first.length * _last.length;
   // Without a common factor no two fields share a name, and neighbours differ.
   final n = (pos * 2971 + 1234) % all;

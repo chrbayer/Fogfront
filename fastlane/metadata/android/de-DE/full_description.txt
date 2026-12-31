@@ -6,6 +6,7 @@ Fogfront steht in der Tradition von Empire, dem Klassiker der Rundenstrategie.
 
 * Allein gegen den Computer, in mehreren Stärken
 * Zu zweit bis zu viert an einem Gerät
+* Kampagne für einen Spieler: sechs Missionen mit eigenen Zielen
 * Online, live oder mit einem Zug am Tag. Ein Konto ist nicht nötig, ein Code, Link oder QR-Code genügt. Offenen Partien kann jeder beitreten.
 
 <b>Vier Regelsätze</b>

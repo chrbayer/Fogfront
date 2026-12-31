@@ -38,13 +38,13 @@ Stand: 31. Dezember 2026, Ergebnis der Durchsicht von Oberfläche und Bedienung.
       verabreden kann; verwaiste Einträge werden gelöscht, und alles übersteht
       einen Neustart des Servers
 
-## 0.51.0 – im Entwurf
+## 0.51.0 – fertig
 
-- [ ] Kampagne für einen Spieler mit sechs Missionen im Regelsatz *Original*,
-      siehe [docs/kampagne.md](docs/kampagne.md). Gebaut wird erst, wenn der
-      Entwurf gefällt
+- [x] Kampagne „Der Nebelkrieg“ für einen Spieler mit sechs Missionen im
+      Regelsatz *Original*, siehe [docs/kampagne.md](docs/kampagne.md)
 - [x] Der Rauch über Trümmern kräuselt sich, abschaltbar zusammen mit den Wellen
-- [x] Auch eigene Städte zeigen auf der Karte, was sie gerade bauen
+- [x] Auch eigene Städte zeigen auf der Karte, was sie gerade bauen; bei fremden
+      verblasst das Zeichen nach dem Zug der Erkundung
 
 ## Ideen – noch nicht entschieden
 
