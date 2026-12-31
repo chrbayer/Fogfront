@@ -3848,9 +3848,264 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get manualCampaignText =>
-      '“Campaign” on the start page has two parts. The “Basic Training” teaches you the game in seven short exercises, with hints and without a time limit. “The Fog War” tells a story in six missions.\n\nEvery mission has a goal, which is shown above the map. A golden frame marks the cities it is about. A tap on the goal shows everything again.\n\nIn the Fog War there is also a time limit, and two further tasks that earn a star each. You choose the difficulty before every mission: it changes the computer and the time limit. Missions do not count in your career.';
+      '“Campaign” on the start page teaches you the game and tells a story. Every campaign says which rules it is played with, and at the top you can filter by them.\n\nThree campaigns are courses with short exercises and hints: the “Basic Training” for “Basic” and “Original”, the “Advanced Course” for “Advanced” and the “Master Course” for “Expert”, with an exercise for each option. “The Fog War” tells a story in six missions.\n\nEvery mission has a goal, which is shown above the map. A golden frame marks the cities it is about. A tap on the goal shows everything again.\n\nIn the Fog War there is also a time limit, and two further tasks that earn a star each. You choose the difficulty before every mission: it changes the computer and the time limit. Missions do not count in your career.';
 
   @override
   String get guidedSkipsHint =>
       'You take over as soon as there is something new to try.';
+
+  @override
+  String get passesName => 'Across the Mountains';
+
+  @override
+  String get passesGoal => 'Capture Bergrot beyond the mountains.';
+
+  @override
+  String get passesBefore =>
+      'Peaks block the direct way. Armies can cross the mountains in the middle, tanks have to go around in the north.';
+
+  @override
+  String get passesAfter =>
+      'The ground decides who gets through where, and who has cover. A look at the map before you set out saves many turns.';
+
+  @override
+  String get workshopsName => 'Three Workshops';
+
+  @override
+  String get workshopsGoal => 'Raise three tanks.';
+
+  @override
+  String get workshopsBefore =>
+      'Not every city does everything equally well. Panzerau builds tanks especially fast, Lindhaven fighters, and Moorby only works at 70 %. Hand out the orders wisely.';
+
+  @override
+  String get workshopsAfter =>
+      'Three tanks are ready. Whoever has each city build what it does best soon has the larger force.';
+
+  @override
+  String get bombingName => 'Bombers Inbound';
+
+  @override
+  String get bombingGoal => 'Sink both transports.';
+
+  @override
+  String get bombingBefore =>
+      'Two transports are heading for Lindhaven, escorted by a destroyer. Six bombers are ready. Mind the fuel, they have to get back as well.';
+
+  @override
+  String get bombingAfter =>
+      'Both transports are sunk, and no enemy came ashore. Little is as strong against ships as bombers.';
+
+  @override
+  String get outpostName => 'The Air Base';
+
+  @override
+  String get outpostGoal => 'Build an air base on the island in the east.';
+
+  @override
+  String get outpostBefore =>
+      'From Lindhaven your fighters do not get far. Cross over with three armies and have one of them build a place to land.';
+
+  @override
+  String get outpostAfter =>
+      'The air base stands. It cost an army and brings your aircraft a good deal closer to the enemy.';
+
+  @override
+  String get pincerName => 'All Together';
+
+  @override
+  String get pincerGoal => 'Capture Rotburg and Rotby.';
+
+  @override
+  String get pincerBefore =>
+      'Tanks, armies, bombers and fighters: this time you have it all. Two cities on the island across are waiting for you, and they are defended.';
+
+  @override
+  String get pincerAfter =>
+      'Both cities are yours. That is all it takes for a game with the Advanced rules.';
+
+  @override
+  String get barrageName => 'Fire from Afar';
+
+  @override
+  String get barrageGoal => 'Capture Rotfels.';
+
+  @override
+  String get barrageBefore =>
+      'Enemies have taken cover in the forest before Rotfels. Three light guns hit them from two fields away. Fire first, then advance.';
+
+  @override
+  String get barrageAfter =>
+      'Rotfels has fallen. Whoever fires before the assault loses fewer armies.';
+
+  @override
+  String get trenchesName => 'Dug In';
+
+  @override
+  String get trenchesGoal => 'Hold Lindhaven for twelve turns.';
+
+  @override
+  String get trenchesBefore =>
+      'The enemy is coming from both sides. You are outnumbered, but you have time for trenches.';
+
+  @override
+  String get trenchesAfter =>
+      'Lindhaven has held out. Units in trenches are hard to hit, and rested ones fight better than tired ones.';
+
+  @override
+  String get haulageName => 'Heavy Equipment';
+
+  @override
+  String get haulageGoal => 'Capture Rotwall.';
+
+  @override
+  String get haulageBefore =>
+      'Heavy artillery fires three fields far, but cannot move on its own. Two trucks bring it forward. The anti-aircraft gun keeps the bomber in Rotwall away.';
+
+  @override
+  String get haulageAfter =>
+      'Rotwall is yours. Trucks turn a gun that only stands there into one that goes along with the advance.';
+
+  @override
+  String get paradropName => 'Over the Cliffs';
+
+  @override
+  String get paradropGoal => 'Capture Adlerhorst.';
+
+  @override
+  String get paradropBefore =>
+      'Peaks protect the western side of the island in the east. Three helicopters and an air transport simply carry your armies across.';
+
+  @override
+  String get paradropAfter =>
+      'Adlerhorst has fallen, without a single ship. From the air, no coast is safe.';
+
+  @override
+  String get stalkingName => 'Silent Running';
+
+  @override
+  String get stalkingGoal => 'Sink both transports.';
+
+  @override
+  String get stalkingBefore =>
+      'Four submarines are under way on the surface, where everyone can see them. Submerged they are slower, but hit three times as hard.';
+
+  @override
+  String get stalkingAfter =>
+      'Both transports are sunk. On the surface you get there fast, submerged you strike.';
+
+  @override
+  String get roadworksName => 'The Mountain Road';
+
+  @override
+  String get roadworksGoal => 'Capture Hinterrot.';
+
+  @override
+  String get roadworksBefore =>
+      'A wall of peaks with a mountain pass in the middle. Tanks only get through there on a road. Have your engineers build three fields: before the pass, on the pass and behind it.';
+
+  @override
+  String get roadworksAfter =>
+      'The road is done and the tanks are through. Engineers open ways the enemy does not expect.';
+
+  @override
+  String get orbitingName => 'In Orbit';
+
+  @override
+  String get orbitingGoal => 'Find and destroy both heavy guns.';
+
+  @override
+  String get orbitingBefore =>
+      'Two heavy guns stand on the island next door, but nobody knows exactly where. The satellite finds them, the missiles do the rest.';
+
+  @override
+  String get orbitingAfter =>
+      'Both guns are silent. From above nothing stays hidden, and a missile needs no way over land.';
+
+  @override
+  String get falloutName => 'Scorched Earth';
+
+  @override
+  String get falloutGoal => 'Wipe out Rotfeste.';
+
+  @override
+  String get falloutBefore =>
+      'Rotfeste is strongly defended and protected by peaks. Four nuclear missiles are ready, but on average every other one fails.';
+
+  @override
+  String get falloutAfter =>
+      'Rotfeste no longer exists, and nothing will ever stand there again. A captured city would have built for you. Wasteland does not.';
+
+  @override
+  String get blackGoldName => 'Black Gold';
+
+  @override
+  String get blackGoldGoal => 'Build two oil fields.';
+
+  @override
+  String get blackGoldBefore =>
+      'There is oil below this island, in two places. Your engineers build oil fields on it, and those deliver supplies to your cities.';
+
+  @override
+  String get blackGoldAfter =>
+      'Both oil fields stand. Their supplies make your cities build faster, as long as nobody takes them from you.';
+
+  @override
+  String get advancedTitle => 'Advanced Course';
+
+  @override
+  String get advancedIntro =>
+      'Back at the naval school of Lindhaven. Now the ground matters, there are tanks and bombers, and no two cities are alike. Five exercises show you what counts.';
+
+  @override
+  String get advancedShort =>
+      'Ground, tanks, bombers and air bases in five exercises';
+
+  @override
+  String get advancedDone =>
+      'Course passed. Time for a game with the Advanced rules.';
+
+  @override
+  String get expertTitle => 'Master Course';
+
+  @override
+  String get expertIntro =>
+      'The last course. Three exercises show artillery, trenches and trucks, which are part of every game with the Expert rules. Then each of the six options has its turn.';
+
+  @override
+  String get expertShort =>
+      'Artillery, trenches and trucks, and an exercise for each option';
+
+  @override
+  String get expertDone => 'There is nothing more anyone here could teach you.';
+
+  @override
+  String get courseHint =>
+      'Hints appear as soon as they help. You can play every exercise as often as you like and in any order.';
+
+  @override
+  String rulesOf(String rules) {
+    return 'Rules: $rules';
+  }
+
+  @override
+  String get allCampaigns => 'All';
+
+  @override
+  String goalHave(String unit, int n, int count) {
+    return '$unit: $n of $count';
+  }
+
+  @override
+  String goalRaze(String city) {
+    return 'Wipe out $city';
+  }
+
+  @override
+  String get goalSinkGuns => 'Find and destroy the guns';
+
+  @override
+  String optionLabel(String options) {
+    return 'Option: $options';
+  }
 }

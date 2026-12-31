@@ -163,3 +163,38 @@ Sieben kurze Übungen, seit 0.52.0. Sie ersetzen die geführten Spiele für *Bas
 - Ein Ziel mit `secret` wird erst gezeigt, wenn es gefunden ist.
 
 Die Zugzahlen stammen aus je zwölf Partien, in denen ein starker Computer den Menschen vertrat. In Übung 6 kannte er den Ort der Schiffe. Verloren hat er einmal in Übung 4 und einmal in Übung 6; Übung 7 war dreimal nach 80 Zügen noch offen. Züge ohne Aufgaben werden übersprungen.
+
+# Die Lehrgänge für *Erweitert* und *Experte*
+
+Seit 0.53.0, gebaut wie die Grundausbildung: Hinweise, ein Stern je Übung, alle von Anfang an offen, keine Frist außer beim Halten einer Stadt. Die Karten stehen in `app/lib/session/courses.dart`.
+
+**Aufbaulehrgang** (*Erweitert*)
+
+| Übung | Ziel | Thema | Züge des Computers |
+|---|---|---|---|
+| 1. Über die Berge | Bergrot erobern | Gelände, Panzer | meist 6 |
+| 2. Drei Werkstätten | drei Panzer aufstellen | Spezialitäten, Leistung der Städte | 18 |
+| 3. Bomber im Anflug | zwei Transporter versenken | Bomber | 9 bis 14 |
+| 4. Der Fliegerhorst | Fliegerhorst auf der Nachbarinsel bauen | Fliegerhorst | 6 |
+| 5. Alles zusammen | Rotburg und Rotby erobern | alles | 8 bis 62 |
+
+**Meisterlehrgang** (*Experte*)
+
+| Übung | Option | Ziel | Züge des Computers |
+|---|---|---|---|
+| 1. Feuer aus der Ferne | – | Rotfels erobern | 8 bis 47 |
+| 2. Eingegraben | – | Lindhaven zwölf Züge halten | bis 13 |
+| 3. Schweres Gerät | – | Rotwall erobern | 12 bis 21 |
+| 4. Über die Klippen | Luftlandung | Adlerhorst erobern | 8 bis 20 |
+| 5. Auf Tauchstation | Tiefsee | zwei Transporter versenken | 4 |
+| 6. Die Passstraße | Bauen | Hinterrot erobern | 18 bis 20 |
+| 7. In der Umlaufbahn | Raketen | zwei versteckte Geschütze zerstören | 4 bis 38 |
+| 8. Verbrannte Erde | Raketen, Atomwaffen | Rotfeste auslöschen | 4 |
+| 9. Schwarzes Gold | Bauen, Wirtschaft | zwei Ölfelder bauen | 31 |
+
+- Das Gelände steht als Buchstabe in der Karte (`Mission._grounds`), dazu kommen `quality`, `specialties`, `resources` und `supply`.
+- In „Drei Werkstätten“, „Der Fliegerhorst“, „Die Passstraße“ und „Schwarzes Gold“ tut der Gegner nichts.
+- Neue Ziele: `Have` (so viele Einheiten oder Bauten haben, auf Wunsch nur in einer Gegend) und `Raze` (der Gegner verliert die Stadt, auch wenn nichts von ihr bleibt).
+- Ziele an Land werden anders als Schiffe zu Beginn nicht gezeigt, man muss sie finden.
+
+Je zwölf Partien auf zwei Stufen, wie bei der Grundausbildung. Wo der Computer das Thema nicht von selbst angeht, bekam er feste Anweisungen: beim Bauen, Tauchen, Fliegen, für Raketen und Straße. In den Übungen 5, 7 und 8 kannte er den Ort der Ziele. Nicht gewonnen hat er einzelne Partien in „Über die Berge“, „Bomber im Anflug“, „Alles zusammen“ und „Eingegraben“, höchstens zwei von zwölf.

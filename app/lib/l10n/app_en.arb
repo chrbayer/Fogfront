@@ -2527,6 +2527,111 @@
     }
   },
   "careerHint": "Counts finished games you played alone on this device, including online ones. Missions, practice games and games with several people on one device do not count, giving up counts as a defeat. Everything stays on this device and is part of the backup.",
-  "manualCampaignText": "“Campaign” on the start page has two parts. The “Basic Training” teaches you the game in seven short exercises, with hints and without a time limit. “The Fog War” tells a story in six missions.\n\nEvery mission has a goal, which is shown above the map. A golden frame marks the cities it is about. A tap on the goal shows everything again.\n\nIn the Fog War there is also a time limit, and two further tasks that earn a star each. You choose the difficulty before every mission: it changes the computer and the time limit. Missions do not count in your career.",
-  "guidedSkipsHint": "You take over as soon as there is something new to try."
+  "manualCampaignText": "“Campaign” on the start page teaches you the game and tells a story. Every campaign says which rules it is played with, and at the top you can filter by them.\n\nThree campaigns are courses with short exercises and hints: the “Basic Training” for “Basic” and “Original”, the “Advanced Course” for “Advanced” and the “Master Course” for “Expert”, with an exercise for each option. “The Fog War” tells a story in six missions.\n\nEvery mission has a goal, which is shown above the map. A golden frame marks the cities it is about. A tap on the goal shows everything again.\n\nIn the Fog War there is also a time limit, and two further tasks that earn a star each. You choose the difficulty before every mission: it changes the computer and the time limit. Missions do not count in your career.",
+  "guidedSkipsHint": "You take over as soon as there is something new to try.",
+  "passesName": "Across the Mountains",
+  "passesGoal": "Capture Bergrot beyond the mountains.",
+  "passesBefore": "Peaks block the direct way. Armies can cross the mountains in the middle, tanks have to go around in the north.",
+  "passesAfter": "The ground decides who gets through where, and who has cover. A look at the map before you set out saves many turns.",
+  "workshopsName": "Three Workshops",
+  "workshopsGoal": "Raise three tanks.",
+  "workshopsBefore": "Not every city does everything equally well. Panzerau builds tanks especially fast, Lindhaven fighters, and Moorby only works at 70 %. Hand out the orders wisely.",
+  "workshopsAfter": "Three tanks are ready. Whoever has each city build what it does best soon has the larger force.",
+  "bombingName": "Bombers Inbound",
+  "bombingGoal": "Sink both transports.",
+  "bombingBefore": "Two transports are heading for Lindhaven, escorted by a destroyer. Six bombers are ready. Mind the fuel, they have to get back as well.",
+  "bombingAfter": "Both transports are sunk, and no enemy came ashore. Little is as strong against ships as bombers.",
+  "outpostName": "The Air Base",
+  "outpostGoal": "Build an air base on the island in the east.",
+  "outpostBefore": "From Lindhaven your fighters do not get far. Cross over with three armies and have one of them build a place to land.",
+  "outpostAfter": "The air base stands. It cost an army and brings your aircraft a good deal closer to the enemy.",
+  "pincerName": "All Together",
+  "pincerGoal": "Capture Rotburg and Rotby.",
+  "pincerBefore": "Tanks, armies, bombers and fighters: this time you have it all. Two cities on the island across are waiting for you, and they are defended.",
+  "pincerAfter": "Both cities are yours. That is all it takes for a game with the Advanced rules.",
+  "barrageName": "Fire from Afar",
+  "barrageGoal": "Capture Rotfels.",
+  "barrageBefore": "Enemies have taken cover in the forest before Rotfels. Three light guns hit them from two fields away. Fire first, then advance.",
+  "barrageAfter": "Rotfels has fallen. Whoever fires before the assault loses fewer armies.",
+  "trenchesName": "Dug In",
+  "trenchesGoal": "Hold Lindhaven for twelve turns.",
+  "trenchesBefore": "The enemy is coming from both sides. You are outnumbered, but you have time for trenches.",
+  "trenchesAfter": "Lindhaven has held out. Units in trenches are hard to hit, and rested ones fight better than tired ones.",
+  "haulageName": "Heavy Equipment",
+  "haulageGoal": "Capture Rotwall.",
+  "haulageBefore": "Heavy artillery fires three fields far, but cannot move on its own. Two trucks bring it forward. The anti-aircraft gun keeps the bomber in Rotwall away.",
+  "haulageAfter": "Rotwall is yours. Trucks turn a gun that only stands there into one that goes along with the advance.",
+  "paradropName": "Over the Cliffs",
+  "paradropGoal": "Capture Adlerhorst.",
+  "paradropBefore": "Peaks protect the western side of the island in the east. Three helicopters and an air transport simply carry your armies across.",
+  "paradropAfter": "Adlerhorst has fallen, without a single ship. From the air, no coast is safe.",
+  "stalkingName": "Silent Running",
+  "stalkingGoal": "Sink both transports.",
+  "stalkingBefore": "Four submarines are under way on the surface, where everyone can see them. Submerged they are slower, but hit three times as hard.",
+  "stalkingAfter": "Both transports are sunk. On the surface you get there fast, submerged you strike.",
+  "roadworksName": "The Mountain Road",
+  "roadworksGoal": "Capture Hinterrot.",
+  "roadworksBefore": "A wall of peaks with a mountain pass in the middle. Tanks only get through there on a road. Have your engineers build three fields: before the pass, on the pass and behind it.",
+  "roadworksAfter": "The road is done and the tanks are through. Engineers open ways the enemy does not expect.",
+  "orbitingName": "In Orbit",
+  "orbitingGoal": "Find and destroy both heavy guns.",
+  "orbitingBefore": "Two heavy guns stand on the island next door, but nobody knows exactly where. The satellite finds them, the missiles do the rest.",
+  "orbitingAfter": "Both guns are silent. From above nothing stays hidden, and a missile needs no way over land.",
+  "falloutName": "Scorched Earth",
+  "falloutGoal": "Wipe out Rotfeste.",
+  "falloutBefore": "Rotfeste is strongly defended and protected by peaks. Four nuclear missiles are ready, but on average every other one fails.",
+  "falloutAfter": "Rotfeste no longer exists, and nothing will ever stand there again. A captured city would have built for you. Wasteland does not.",
+  "blackGoldName": "Black Gold",
+  "blackGoldGoal": "Build two oil fields.",
+  "blackGoldBefore": "There is oil below this island, in two places. Your engineers build oil fields on it, and those deliver supplies to your cities.",
+  "blackGoldAfter": "Both oil fields stand. Their supplies make your cities build faster, as long as nobody takes them from you.",
+  "advancedTitle": "Advanced Course",
+  "advancedIntro": "Back at the naval school of Lindhaven. Now the ground matters, there are tanks and bombers, and no two cities are alike. Five exercises show you what counts.",
+  "advancedShort": "Ground, tanks, bombers and air bases in five exercises",
+  "advancedDone": "Course passed. Time for a game with the Advanced rules.",
+  "expertTitle": "Master Course",
+  "expertIntro": "The last course. Three exercises show artillery, trenches and trucks, which are part of every game with the Expert rules. Then each of the six options has its turn.",
+  "expertShort": "Artillery, trenches and trucks, and an exercise for each option",
+  "expertDone": "There is nothing more anyone here could teach you.",
+  "courseHint": "Hints appear as soon as they help. You can play every exercise as often as you like and in any order.",
+  "rulesOf": "Rules: {rules}",
+  "@rulesOf": {
+    "placeholders": {
+      "rules": {
+        "type": "String"
+      }
+    }
+  },
+  "allCampaigns": "All",
+  "goalHave": "{unit}: {n} of {count}",
+  "@goalHave": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "goalRaze": "Wipe out {city}",
+  "@goalRaze": {
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "goalSinkGuns": "Find and destroy the guns",
+  "optionLabel": "Option: {options}",
+  "@optionLabel": {
+    "placeholders": {
+      "options": {
+        "type": "String"
+      }
+    }
+  }
 }

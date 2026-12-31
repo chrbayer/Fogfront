@@ -12,6 +12,7 @@ import 'package:empire_app/session/career.dart';
 import 'package:empire_app/session/game_session.dart';
 import 'package:empire_app/session/missions.dart';
 import 'package:empire_app/session/save_store.dart';
+import 'package:empire_app/session/courses.dart';
 import 'package:empire_app/session/training.dart';
 import 'package:empire_app/coach.dart';
 import 'package:empire_app/game_controller.dart';
@@ -35,11 +36,17 @@ void main() {
   group('the missions', () {
     test('are in order and fit together', () async {
       expect([
-        for (final m in [...training, ...missions]) m.id,
+        for (final m in [
+          ...training,
+          ...missions,
+          ...advancedCourse,
+          ...expertCourse,
+        ])
+          m.id,
       ], MissionId.values);
       final de = await AppLocalizations.delegate.load(const Locale('de'));
       final en = await AppLocalizations.delegate.load(const Locale('en'));
-      for (final m in [...training, ...missions]) {
+      for (final m in [for (final id in MissionId.values) Mission.of(id)]) {
         final (state, tags) = m.begin(1);
         final grid = state.grid;
         expect(m.map.map((r) => r.length).toSet(), hasLength(1));
@@ -71,10 +78,7 @@ void main() {
         for (final l in [de, en]) {
           final texts = l.missionText(m.id);
           expect(texts.bonuses, hasLength(m.bonuses.length));
-          expect(
-            m.bonuses,
-            hasLength(m.id.part == CampaignPart.training ? 0 : 2),
-          );
+          expect(m.bonuses, hasLength(m.id.part.teaches ? 0 : 2));
           expect(m.lessons.isEmpty, m.id.part == CampaignPart.fogWar);
           if (m.goal case Conquer(:final cities)) {
             for (final c in cities) {
@@ -283,9 +287,9 @@ void main() {
     },
   );
 
-  group('the training', () {
-    LocalSession start(MissionId id) => beginMission(id, MissionLevel.normal);
+  LocalSession start(MissionId id) => beginMission(id, MissionLevel.normal);
 
+  group('the training', () {
     test('tells what each exercise is about, and nothing else', () async {
       for (final (id, first) in [
         (MissionId.steps, Lesson.move),
@@ -352,6 +356,126 @@ void main() {
         expect(session.view.surrenderOffers, isEmpty);
         expect(session.isOver, isFalse);
       }
+    });
+  });
+
+  group('the courses', () {
+    const courses = [CampaignPart.advanced, CampaignPart.expert];
+
+    test('belong to their rules, with a mission for each option', () {
+      expect(CampaignPart.training.rules, {RuleSet.basic, RuleSet.standard});
+      expect(CampaignPart.fogWar.rules, {RuleSet.standard});
+      expect(CampaignPart.advanced.rules, {RuleSet.advanced});
+      expect(CampaignPart.expert.rules, {RuleSet.expert});
+      // What needs another option comes with it.
+      expect([
+        for (final m in expertCourse) ?m.rules.options.lastOrNull,
+      ], RuleOption.values);
+    });
+
+    test('put ground, workshops and oil in their places', () {
+      final (state, run) = begin(MissionId.workshops);
+      final m = run.mission;
+      expect(state.cities[m.posOf((10, 4))]!.specialty, UnitType.tank);
+      expect(state.cities[m.posOf((13, 8))]!.efficiency, 70);
+      final (pass, _) = begin(MissionId.passes);
+      expect(pass.ground, containsAll([Ground.peak, Ground.mountain]));
+      final (oil, gold) = begin(MissionId.blackGold);
+      for (final f in gold.mission.resources) {
+        expect(oil.terrain[gold.mission.posOf(f)], Terrain.land);
+      }
+      expect(oil.resources, hasLength(2));
+      final (sea, _) = begin(MissionId.stalking);
+      expect(sea.ground, contains(Ground.deep));
+    });
+
+    test('tell something from the first turn, and nothing else', () async {
+      for (final id in [for (final c in courses) ...c.missions]) {
+        final session = start(id);
+        final controller = GameController(session, advanceDelay: Duration.zero);
+        final coach = Coach(controller, session, session.guide!);
+        await controller.startTurn(newMap: true);
+        final told = <Lesson>{};
+        while (coach.lesson != null) {
+          told.add(coach.lesson!);
+          coach.dismiss();
+        }
+        expect(told, isNotEmpty, reason: id.name);
+        expect(Mission.of(id).lessons, containsAll(told));
+        expect(Campaign.isOpen(id, const {}), isTrue);
+        coach.dispose();
+        controller.dispose();
+      }
+    });
+
+    test('count what was built, and only in the right place', () {
+      final (state, run) = begin(MissionId.outpost);
+      final m = run.mission;
+      final army = state.unitsOf(0).firstWhere((u) => u.type == UnitType.army);
+      void base(int id, Field at) => state.units[id] = Unit(
+        id: id,
+        owner: 0,
+        type: UnitType.airbase,
+        pos: m.posOf(at),
+        hp: 1,
+        movesLeft: 0,
+      );
+      base(army.id, (3, 7));
+      run.judge(state);
+      expect(run.won, isNull);
+      base(army.id, (19, 8));
+      expect(run.haveOf(viewFor(state, 0)), 1);
+      run.judge(state);
+      expect(run.won, isTrue);
+    });
+
+    test('a city that is gone is lost to the opponent', () {
+      final (state, run) = begin(MissionId.fallout);
+      run.judge(state);
+      expect(run.won, isNull);
+      state.cities.remove(run.mission.posOf((13, 7)));
+      run.judge(state);
+      expect(run.won, isTrue);
+    });
+
+    test('guns on land have to be found', () {
+      final (state, run) = begin(MissionId.orbiting);
+      final view = viewFor(state, 0);
+      expect(view.sightings, isEmpty);
+      for (final id in run.tags[Tag.target]!) {
+        state.units.remove(id);
+      }
+      run.judge(state);
+      expect(run.won, isTrue);
+    });
+
+    testWidgets('campaigns tell their rules and can be filtered', (
+      tester,
+    ) async {
+      tester.view
+        ..physicalSize = const Size(400, 3000)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('de'),
+          home: CampaignsScreen(SaveStore(MemoryStorage())),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(RulesOf), findsNWidgets(CampaignPart.values.length));
+      expect(find.text('Regeln: Basis, Original'), findsOneWidget);
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Original'));
+      await tester.pumpAndSettle();
+      expect(find.byType(RulesOf), findsNWidgets(2));
+      expect(find.text('Lehrpartien'), findsNothing);
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Experte'));
+      await tester.pumpAndSettle();
+      expect(find.text('Meisterlehrgang'), findsOneWidget);
+      expect(find.byType(RulesOf), findsOneWidget);
+      expect(find.text('Lehrpartien'), findsOneWidget);
     });
   });
 

@@ -8,8 +8,9 @@ Rundenbasiertes Strategiespiel in der Tradition von *Empire*, dem Klassiker, in 
 
 - **Allein** gegen den Computer, in mehreren Stärken
 - **Hotseat** für zwei bis vier Spieler an einem Gerät
-- **Online**, live oder Zug um Zug mit wählbarer Frist. Ein Konto ist nicht nötig, ein Code, Link oder QR-Code genügt.
-- **Vier Regelsätze**, von *Basis* für die erste Partie bis *Experte* mit Artillerie, Straßen, Nachschub und Satelliten. Zu jedem gibt es ein geführtes Spiel, die Anleitung steckt in der App.
+- **Kampagnen** für einen Spieler: drei Lehrgänge, die das Spiel in kurzen Übungen zeigen, einer für jede Stufe der Regeln, und *Der Nebelkrieg* mit sechs Missionen.
+- **Online**, live oder Zug um Zug mit wählbarer Frist. Ein Konto ist nicht nötig, ein Code, Link oder QR-Code genügt. Offenen Partien kann jeder beitreten.
+- **Vier Regelsätze**, von *Basis* für die erste Partie bis *Experte* mit Artillerie, Straßen, Nachschub und Satelliten. Die Anleitung steckt in der App.
 - Auf Deutsch und Englisch, ohne Werbung und ohne Auswertung deines Verhaltens
 
 Hauptplattform ist Android. Das Spiel läuft auch im Browser und ist für Linux und Windows vorgesehen.

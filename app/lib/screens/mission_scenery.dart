@@ -64,6 +64,20 @@ class _Scene {
     MissionId.crow => _crow(),
     MissionId.shipyards => _shipyards(),
     MissionId.varnstadt => _varnstadt(),
+    MissionId.passes => _passes(),
+    MissionId.workshops => _workshops(),
+    MissionId.bombing => _bombing(),
+    MissionId.outpost => _outpost(),
+    MissionId.pincer => _pincer(),
+    MissionId.barrage => _barrage(),
+    MissionId.trenches => _trenches(),
+    MissionId.haulage => _haulage(),
+    MissionId.paradrop => _paradrop(),
+    MissionId.stalking => _stalking(),
+    MissionId.roadworks => _roadworks(),
+    MissionId.orbiting => _orbiting(),
+    MissionId.fallout => _fallout(),
+    MissionId.blackGold => _blackGold(),
   };
 
   // ----------------------------------------------------------- The training
@@ -272,6 +286,443 @@ class _Scene {
     _plane(0.36, 0.42, 0.15, 1.15, const Color(0xFF0F2635));
     _plane(0.58, 0.28, 0.13, 1.1, const Color(0xFF0F2635));
     _plane(0.78, 0.16, 0.11, 1.05, const Color(0xFF0F2635));
+  }
+
+  // ------------------------------------------------------------ The courses
+
+  void _peaks(Color color, double base, List<(double, double)> tops) {
+    for (final (x, tall) in tops) {
+      final top = at(x, base - tall);
+      canvas
+        ..drawPath(
+          Path()..addPolygon([
+            at(x - tall * 0.8, base),
+            top,
+            at(x + tall * 0.8, base),
+          ], true),
+          Paint()..color = color,
+        )
+        ..drawPath(
+          Path()..addPolygon([
+            top,
+            at(x + tall * 0.24, base - tall * 0.7),
+            at(x + tall * 0.05, base - tall * 0.76),
+            at(x - tall * 0.08, base - tall * 0.66),
+            at(x - tall * 0.24, base - tall * 0.7),
+          ], true),
+          Paint()..color = const Color(0xFFF1F5F2),
+        );
+    }
+  }
+
+  void _flash(double x, double y, double size) {
+    final c = at(x, y);
+    canvas.drawCircle(
+      c,
+      h * size,
+      Paint()
+        ..shader = ui.Gradient.radial(c, h * size, const [
+          Color(0xFFFFF0B8),
+          Color(0x00FF9A3C),
+        ]),
+    );
+  }
+
+  /// A curved trail of light.
+  void _trail(Offset from, Offset over, Offset to, Color color) =>
+      canvas.drawPath(
+        Path()
+          ..moveTo(from.dx, from.dy)
+          ..quadraticBezierTo(over.dx, over.dy, to.dx, to.dy),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeCap = StrokeCap.round
+          ..strokeWidth = math.max(1.5, h * 0.016)
+          ..shader = ui.Gradient.linear(from, to, [
+            color.withValues(alpha: 0),
+            color,
+          ]),
+      );
+
+  /// Tanks on the way around the peaks.
+  void _passes() {
+    _sky(const [Color(0xFF5A93B8), Color(0xFFBBD8DD), Color(0xFFF3EBD0)], 0.9);
+    _clouds();
+    _peaks(const Color(0xFF7D93A0), 0.83, const [
+      (-0.9, 0.42),
+      (-0.3, 0.56),
+      (0.35, 0.46),
+      (0.95, 0.5),
+    ]);
+    _peaks(const Color(0xFF5B7280), 0.86, const [(-0.6, 0.36), (0.68, 0.38)]);
+    _hills(const Color(0xFF5E8560), 0.88, 0.16, seed: 6);
+    _ground(const Color(0xFF3F6A45), 0.84);
+    _ship(UnitType.tank, -0.5, 0.94, 0.38, const Color(0xFF16301F));
+    _ship(UnitType.tank, 0.0, 0.9, 0.28, const Color(0xFF1F3E2A));
+    _ship(UnitType.tank, 0.36, 0.87, 0.2, const Color(0xFF2A4D36));
+  }
+
+  /// Halls at dawn with tanks before them.
+  void _workshops() {
+    _sky(const [Color(0xFF3B4A66), Color(0xFFC98B6B), Color(0xFFF9DDA4)], 0.8);
+    _light(at(0.1, 0.52), 0.09, const Color(0xFFFFF1CC), 0.6);
+    _smoke(at(-0.86, 0.36), 0.32, const Color(0xFF4A4550));
+    _smoke(at(0.5, 0.4), 0.3, const Color(0xFF4A4550));
+    _houses(0.1, 0.72, 20, const Color(0xFF7A6A72), null, tall: 1.2);
+    const near = Color(0xFF2A2C3C);
+    _hall(at(-0.8, 0.8), 0.56, 0.24, near, lit: true);
+    _hall(at(-0.08, 0.8), 0.6, 0.28, near, lit: true);
+    _hall(at(0.72, 0.8), 0.6, 0.22, near, lit: true);
+    _ground(const Color(0xFF3B3A42), 0.8);
+    for (final x in const [-0.6, -0.1, 0.4]) {
+      _ship(UnitType.tank, x, 0.96, 0.3, const Color(0xFF11131C));
+    }
+  }
+
+  /// Bombers above two transports.
+  void _bombing() {
+    _sky(const [Color(0xFF27506E), Color(0xFF8DB4BE), Color(0xFFF2DFB4)], 0.7);
+    _clouds();
+    _sea(const [Color(0xFF8FB3AE), Color(0xFF2C6478), Color(0xFF103142)], 0.7);
+    _splash(at(0.24, 0.82), 0.26);
+    _splash(at(0.62, 0.78), 0.18);
+    _ship(UnitType.transport, 0.42, 0.82, 0.36, const Color(0xFF7A2E1C));
+    _ship(UnitType.transport, 0.92, 0.77, 0.24, const Color(0xFF8D4A36));
+    for (final (x, y, s) in const [
+      (-0.62, 0.36, 0.4),
+      (-0.1, 0.22, 0.28),
+      (0.34, 0.14, 0.2),
+    ]) {
+      _ship(UnitType.bomber, x, y + s * 0.25, s, const Color(0xFF10293A));
+    }
+  }
+
+  /// A strip on a lonely island.
+  void _outpost() {
+    _sky(const [Color(0xFF3E7FA6), Color(0xFFAED6D8), Color(0xFFFBEFCB)], 0.6);
+    _clouds();
+    _sea(const [Color(0xFF7DBBC2), Color(0xFF2F7F96), Color(0xFF16506A)], 0.6);
+    _hills(const Color(0xFF6B9B78), 0.72, 0.16, from: -0.9, to: 1.3, seed: 11);
+    _ground(const Color(0xFF477A55), 0.72);
+    canvas.drawPath(
+      Path()..addPolygon([
+        at(-0.5, 1),
+        at(0.12, 0.76),
+        at(0.24, 0.76),
+        at(0.2, 1),
+      ], true),
+      Paint()..color = const Color(0xFFB9B39A),
+    );
+    _tower(at(0.58, 0.8), 0.3, const Color(0xFF20402E));
+    _hall(at(0.92, 0.82), 0.36, 0.12, const Color(0xFF20402E));
+    _ship(UnitType.fighter, -0.72, 0.92, 0.26, const Color(0xFF17303F));
+    _plane(-0.3, 0.34, 0.26, 1.2, const Color(0xFF17303F));
+    _flag(at(0.4, 0.86), 0.3);
+  }
+
+  /// Tanks on the beach, aircraft above.
+  void _pincer() {
+    _sky(const [Color(0xFF3A3550), Color(0xFFBF6A4A), Color(0xFFF8C67A)], 0.62);
+    _light(at(0.3, 0.5), 0.1, const Color(0xFFFFE9BC), 0.5);
+    _sea(const [Color(0xFFD08A5C), Color(0xFF5B4356), Color(0xFF2A2338)], 0.62);
+    _ship(UnitType.transport, -0.86, 0.72, 0.3, const Color(0xFF2A2338));
+    _ship(UnitType.destroyer, -0.4, 0.68, 0.2, const Color(0xFF3B2F46));
+    _hills(const Color(0xFF3B2F3E), 0.78, 0.2, from: 0.2, seed: 18);
+    _houses(0.8, 0.64, 7, const Color(0xFF2A212E), const Color(0xFFFFC46B));
+    _smoke(at(0.94, 0.52), 0.34, const Color(0xFF2A212E));
+    _ground(const Color(0xFF241B26), 0.84);
+    _ship(UnitType.tank, -0.2, 0.96, 0.32, const Color(0xFF0E0A12));
+    _ship(UnitType.tank, 0.26, 0.92, 0.24, const Color(0xFF0E0A12));
+    _ship(UnitType.bomber, -0.34, 0.3, 0.26, const Color(0xFF1F1A2C));
+    _ship(UnitType.bomber, 0.06, 0.2, 0.18, const Color(0xFF1F1A2C));
+  }
+
+  /// Guns firing over a forest.
+  void _barrage() {
+    _sky(const [Color(0xFF2B3440), Color(0xFF8A7F72), Color(0xFFE8B978)], 0.85);
+    _smoke(at(0.7, 0.62), 0.5, const Color(0xFF2B2A2C));
+    _flash(0.62, 0.64, 0.16);
+    _hills(const Color(0xFF4B574C), 0.86, 0.2, seed: 13);
+    _ground(const Color(0xFF26332A), 0.84);
+    for (var i = 0; i < 15; i++) {
+      _fir(at(0.14 + i * 0.08, 0.82 + (i % 3) * 0.02), 0.17 + (i % 4) * 0.02);
+    }
+    for (final (x, y, s) in const [
+      (-0.86, 0.9, 0.34),
+      (-0.46, 0.88, 0.27),
+      (-0.14, 0.87, 0.2),
+    ]) {
+      _ship(UnitType.lightArtillery, x, y, s, const Color(0xFF0D1510));
+    }
+    _trail(at(-0.7, 0.72), at(0, 0.02), at(0.58, 0.6), const Color(0xFFFFD98A));
+  }
+
+  void _fir(Offset foot, double tall) {
+    final t = h * tall;
+    canvas.drawPath(
+      Path()..addPolygon([
+        foot + Offset(-t * 0.3, 0),
+        foot + Offset(0, -t),
+        foot + Offset(t * 0.3, 0),
+      ], true),
+      Paint()..color = const Color(0xFF1C2A21),
+    );
+  }
+
+  /// A trench in the rain-grey evening, obstacles before it.
+  void _trenches() {
+    _sky(const [Color(0xFF39434C), Color(0xFF7F8A86), Color(0xFFD8CFA8)], 0.7);
+    _smoke(at(-0.3, 0.6), 0.36, const Color(0xFF2E3336));
+    _smoke(at(0.9, 0.6), 0.42, const Color(0xFF2E3336));
+    _hills(const Color(0xFF6B705C), 0.72, 0.14, seed: 17);
+    _houses(0.02, 0.66, 8, const Color(0xFF454B42), const Color(0xFFFFE2A6));
+    _ground(const Color(0xFF5B5138), 0.72);
+    for (var i = 0; i < 9; i++) {
+      _cross(at(-1.0 + i * 0.25, 0.77), 0.035, const Color(0xFF2A2518));
+    }
+    final edge = Path()..moveTo(0, h);
+    for (var x = 0; x <= 12; x++) {
+      edge.lineTo(w * x / 12, h * (x.isEven ? 0.86 : 0.9));
+    }
+    canvas.drawPath(
+      edge
+        ..lineTo(w, h)
+        ..close(),
+      Paint()..color = const Color(0xFF241E12),
+    );
+    for (final x in const [-0.7, -0.24, 0.22, 0.68]) {
+      _ship(UnitType.army, x, 0.97, 0.2, const Color(0xFFC9BE97));
+    }
+  }
+
+  /// A column of trucks with a heavy gun.
+  void _haulage() {
+    _sky(const [Color(0xFF6C8FA0), Color(0xFFD5CFAE), Color(0xFFF6DDA0)], 0.9);
+    _light(at(-0.6, 0.4), 0.09, const Color(0xFFFFF4D2), 0.5);
+    _hills(const Color(0xFF9A9670), 0.86, 0.26, seed: 15);
+    _hills(const Color(0xFF77784F), 0.88, 0.14, seed: 22);
+    _ground(const Color(0xFF5E5F3C), 0.82);
+    canvas.drawRect(
+      Rect.fromLTRB(0, h * 0.9, w, h * 0.97),
+      Paint()..color = const Color(0xFFC6B27C),
+    );
+    const near = Color(0xFF23260F);
+    _ship(UnitType.truck, 0.3, 0.95, 0.4, near);
+    _ship(UnitType.heavyArtillery, -0.14, 0.91, 0.36, near);
+    _ship(UnitType.truck, -0.72, 0.95, 0.4, near);
+    _ship(UnitType.antiAir, 0.86, 0.9, 0.24, const Color(0xFF3A3D1F));
+  }
+
+  /// Helicopters above the cliffs.
+  void _paradrop() {
+    _sky(const [Color(0xFF223A57), Color(0xFF7F9FB3), Color(0xFFF1D5A6)], 0.72);
+    _light(at(0.7, 0.3), 0.07, const Color(0xFFFFF3D6), 0.5);
+    _sea(const [Color(0xFF7D9FA6), Color(0xFF29546A), Color(0xFF0F2A3B)], 0.72);
+    _peaks(const Color(0xFF4A5F6E), 0.8, const [
+      (0.2, 0.36),
+      (0.56, 0.46),
+      (0.96, 0.4),
+    ]);
+    _hills(const Color(0xFF24382F), 0.94, 0.16, from: 0.0, seed: 6);
+    for (final (x, y, s) in const [
+      (-0.72, 0.5, 0.4),
+      (-0.24, 0.32, 0.29),
+      (0.12, 0.18, 0.2),
+    ]) {
+      _ship(UnitType.helicopter, x, y + s * 0.25, s, const Color(0xFF0E2030));
+    }
+  }
+
+  /// Three depths, and somebody in each.
+  void _stalking() {
+    _sky(const [Color(0xFF1E3347), Color(0xFF6E8E98)], 0.3);
+    _light(at(0.55, 0.13), 0.05, const Color(0xFFEFF3E2), 0.4);
+    _ship(UnitType.surfacedSub, -0.72, 0.34, 0.42, const Color(0xFF0B1A26));
+    _ship(UnitType.transport, 0.62, 0.3, 0.32, const Color(0xFF7A2E1C));
+    _sea(const [Color(0xFF2E7486), Color(0xFF0D3B50), Color(0xFF020E18)], 0.29);
+    _line(0.29, const Color(0x99E4F3EA));
+    _ship(UnitType.submarine, 0.0, 0.62, 0.5, const Color(0xFF04202D));
+    _ship(UnitType.deepSub, 0.68, 0.88, 0.4, const Color(0xFF01080E));
+    _hills(const Color(0xFF020C13), 1.02, 0.14, seed: 7);
+    canvas.drawLine(
+      at(0.2, 0.52),
+      at(0.52, 0.34),
+      Paint()
+        ..strokeWidth = h * 0.012
+        ..strokeCap = StrokeCap.round
+        ..color = const Color(0x99E4F3EA),
+    );
+  }
+
+  /// A road up to the pass.
+  void _roadworks() {
+    _sky(const [Color(0xFF7FB0C6), Color(0xFFD6E4DA), Color(0xFFFBEBC4)], 0.9);
+    _clouds();
+    _peaks(const Color(0xFF74808A), 0.84, const [
+      (-0.8, 0.5),
+      (-0.34, 0.4),
+      (0.42, 0.44),
+      (0.88, 0.54),
+    ]);
+    _hills(const Color(0xFF6D7F5E), 0.88, 0.12, seed: 10);
+    _ground(const Color(0xFF55683F), 0.84);
+    canvas.drawPath(
+      Path()
+        ..moveTo(at(-0.7, 1).dx, h)
+        ..quadraticBezierTo(
+          at(0.3, 0.88).dx,
+          at(0.3, 0.88).dy,
+          at(0.03, 0.68).dx,
+          at(0.03, 0.68).dy,
+        )
+        ..lineTo(at(0.07, 0.68).dx, at(0.07, 0.68).dy)
+        ..quadraticBezierTo(
+          at(0.52, 0.9).dx,
+          at(0.52, 0.9).dy,
+          at(-0.2, 1).dx,
+          h,
+        )
+        ..close(),
+      Paint()..color = const Color(0xFFD8C692),
+    );
+    _ship(UnitType.engineer, 0.56, 0.86, 0.34, const Color(0xFF26301A));
+    _ship(UnitType.tank, -0.84, 0.94, 0.32, const Color(0xFF26301A));
+  }
+
+  /// The edge of the world from above.
+  void _orbiting() {
+    _sky(const [Color(0xFF05070F), Color(0xFF0C1A30), Color(0xFF1C3A5C)], 1);
+    _stars(0.75);
+    final center = at(0.1, 2.35), r = h * 1.75;
+    canvas
+      ..drawCircle(
+        center,
+        r * 1.05,
+        Paint()
+          ..shader = ui.Gradient.radial(
+            center,
+            r * 1.05,
+            const [Color(0x9973C2E8), Color(0x0073C2E8)],
+            const [0.95, 1],
+          ),
+      )
+      ..drawCircle(
+        center,
+        r,
+        Paint()
+          ..shader = ui.Gradient.linear(at(0, 0.6), at(0, 1), const [
+            Color(0xFF3F8FB5),
+            Color(0xFF12405F),
+          ]),
+      );
+    for (final (x, y, rx, ry) in const [
+      (-0.42, 0.84, 0.24, 0.045),
+      (0.34, 0.78, 0.2, 0.035),
+      (0.86, 0.93, 0.22, 0.04),
+    ]) {
+      canvas.drawOval(
+        Rect.fromCenter(
+          center: at(x, y),
+          width: h * rx * 2,
+          height: h * ry * 2,
+        ),
+        Paint()..color = const Color(0xFF4E8A66),
+      );
+    }
+    _ship(UnitType.scoutSatellite, -0.34, 0.42, 0.42, const Color(0xFFE3EAF0));
+    _trail(at(0.3, 0.76), at(0.4, 0.3), at(0.82, 0.2), const Color(0xFFFFD98A));
+    _flash(0.82, 0.2, 0.06);
+  }
+
+  /// A silent land under a pale sun.
+  void _fallout() {
+    _sky(const [Color(0xFF3A332E), Color(0xFF9A7B55), Color(0xFFDDBB7F)], 0.86);
+    _light(at(-0.6, 0.3), 0.08, const Color(0xFFF3E2B4), 0.35);
+    _fog(0.4, const Color(0xFF5E4C3A), 0.5);
+    _hills(const Color(0xFF6B5943), 0.87, 0.2, seed: 16);
+    const ruin = Color(0xFF2B231C);
+    // Walls without roofs.
+    for (final (x, wide, tall) in const [
+      (0.1, 0.12, 0.3),
+      (0.3, 0.16, 0.18),
+      (0.56, 0.1, 0.36),
+      (0.74, 0.18, 0.14),
+      (0.98, 0.1, 0.26),
+    ]) {
+      canvas.drawPath(
+        Path()..addPolygon([
+          at(x, 0.84),
+          at(x, 0.8 - tall),
+          at(x + wide * 0.3, 0.84 - tall),
+          at(x + wide * 0.5, 0.78 - tall * 0.7),
+          at(x + wide * 0.8, 0.82 - tall * 0.8),
+          at(x + wide, 0.8 - tall * 0.4),
+          at(x + wide, 0.84),
+        ], true),
+        Paint()..color = ruin,
+      );
+    }
+    _ground(const Color(0xFF3B3026), 0.83);
+    // Trees without leaves.
+    final wood = Paint()
+      ..color = const Color(0xFF1C1611)
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = math.max(1.5, h * 0.016);
+    for (final (x, s) in const [(-0.86, 0.36), (-0.4, 0.26)]) {
+      canvas
+        ..drawLine(at(x, 0.94), at(x + 0.01, 0.94 - s), wood)
+        ..drawLine(
+          at(x, 0.94 - s * 0.5),
+          at(x + s * 0.3, 0.94 - s * 0.85),
+          wood,
+        )
+        ..drawLine(at(x, 0.94 - s * 0.65), at(x - s * 0.25, 0.94 - s), wood);
+    }
+    _fog(0.86, const Color(0xFFC9A876), 0.4);
+  }
+
+  /// Derricks in the desert at dusk.
+  void _blackGold() {
+    _sky(const [Color(0xFF3C2F55), Color(0xFFD0704B), Color(0xFFFBCB78)], 0.86);
+    _light(at(-0.2, 0.6), 0.13, const Color(0xFFFFE7AE), 0.6);
+    _hills(const Color(0xFFB56C41), 0.86, 0.18, seed: 19);
+    _ground(const Color(0xFF7A4530), 0.8);
+    _smoke(at(0.66, 0.36), 0.3, const Color(0xFF2B1D26));
+    final iron = Paint()
+      ..color = const Color(0xFF241722)
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = math.max(1.5, h * 0.014);
+    for (final (x, y, s) in const [
+      (0.62, 0.88, 0.52),
+      (0.12, 0.84, 0.34),
+      (-0.36, 0.82, 0.24),
+    ]) {
+      final half = s * 0.2;
+      double wide(double t) => half * (1 - t * 0.8);
+      canvas
+        ..drawLine(at(x - half, y), at(x - half * 0.2, y - s), iron)
+        ..drawLine(at(x + half, y), at(x + half * 0.2, y - s), iron);
+      for (var i = 0; i < 4; i++) {
+        final a = i / 4, b = (i + 1) / 4;
+        canvas
+          ..drawLine(
+            at(x - wide(a), y - s * a),
+            at(x + wide(b), y - s * b),
+            iron,
+          )
+          ..drawLine(
+            at(x + wide(a), y - s * a),
+            at(x - wide(b), y - s * b),
+            iron,
+          )
+          ..drawLine(
+            at(x - wide(b), y - s * b),
+            at(x + wide(b), y - s * b),
+            iron,
+          );
+      }
+    }
+    _ship(UnitType.engineer, -0.84, 0.87, 0.3, const Color(0xFF1C1119));
   }
 
   // ------------------------------------------------------------- The places
@@ -949,10 +1400,43 @@ class _ChartPainter extends CustomPainter {
   final List<bool> open, won;
 
   /// In shares of the width and the height, in the order of the missions.
-  List<Offset> get _places => _isTraining ? _exercises : _war;
+  List<Offset> get _places => switch (part) {
+    CampaignPart.training => _exercises,
+    CampaignPart.fogWar => _war,
+    CampaignPart.advanced => _advanced,
+    CampaignPart.expert => _expert,
+  };
 
   /// Drawn like a plan, not like an old chart.
-  bool get _isTraining => part == CampaignPart.training;
+  bool get _isTraining => part.teaches;
+
+  /// Of the sea and of land.
+  (Color, Color) get _colors => switch (part) {
+    CampaignPart.training => (const Color(0xFF1D4263), const Color(0xFF2F6188)),
+    CampaignPart.fogWar => (const Color(0xFFE9D9B0), const Color(0xFFC9BE84)),
+    CampaignPart.advanced => (const Color(0xFF1F4A45), const Color(0xFF39706A)),
+    CampaignPart.expert => (const Color(0xFF3A3350), const Color(0xFF5D5480)),
+  };
+
+  static const _advanced = [
+    Offset(0.13, 0.62),
+    Offset(0.31, 0.3),
+    Offset(0.48, 0.68),
+    Offset(0.67, 0.36),
+    Offset(0.85, 0.68),
+  ];
+
+  static const _expert = [
+    Offset(0.1, 0.72),
+    Offset(0.15, 0.27),
+    Offset(0.29, 0.55),
+    Offset(0.4, 0.2),
+    Offset(0.47, 0.76),
+    Offset(0.58, 0.42),
+    Offset(0.71, 0.2),
+    Offset(0.75, 0.72),
+    Offset(0.9, 0.52),
+  ];
 
   static const _exercises = [
     Offset(0.13, 0.7),
@@ -979,10 +1463,7 @@ class _ChartPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final w = size.width, h = size.height;
     final all = Offset.zero & size;
-    canvas.drawRect(
-      all,
-      Paint()..color = Color(_isTraining ? 0xFF1D4263 : 0xFFE9D9B0),
-    );
+    canvas.drawRect(all, Paint()..color = _colors.$1);
     final grid = Paint()
       ..color = _brown.withValues(alpha: 0.16)
       ..strokeWidth = 1;
@@ -996,16 +1477,28 @@ class _ChartPainter extends CustomPainter {
     if (!_isTraining) {
       _island(canvas, size, const Offset(0.09, 0.42), 0.13, 1);
     }
-    for (final (i, s)
-        in (_isTraining
-                ? const [0.1, 0.1, 0.09, 0.08, 0.1, 0.05, 0.1]
-                : const [0.1, 0.12, 0.07, 0.06, 0.13, 0.16])
-            .indexed) {
+    final sizes = switch (part) {
+      CampaignPart.training => const [0.1, 0.1, 0.09, 0.08, 0.1, 0.05, 0.1],
+      CampaignPart.fogWar => const [0.1, 0.12, 0.07, 0.06, 0.13, 0.16],
+      CampaignPart.advanced => const [0.12, 0.1, 0.11, 0.1, 0.13],
+      CampaignPart.expert => const [
+        0.08,
+        0.09,
+        0.07,
+        0.07,
+        0.08,
+        0.08,
+        0.06,
+        0.09,
+        0.07,
+      ],
+    };
+    for (final (i, s) in sizes.indexed) {
       _island(canvas, size, _places[i] + const Offset(0.015, 0.02), s, i + 2);
     }
     _compass(
       canvas,
-      _isTraining ? Offset(w * 0.9, h * 0.2) : Offset(w * 0.4, h * 0.2),
+      _isTraining ? Offset(w * 0.91, h * 0.2) : Offset(w * 0.4, h * 0.2),
       h * 0.12,
     );
 
@@ -1118,10 +1611,7 @@ class _ChartPainter extends CustomPainter {
         outline(size.height * 0.03),
         line..color = _brown.withValues(alpha: 0.2),
       )
-      ..drawPath(
-        outline(0),
-        Paint()..color = Color(_isTraining ? 0xFF2F6188 : 0xFFC9BE84),
-      )
+      ..drawPath(outline(0), Paint()..color = _colors.$2)
       ..drawPath(
         outline(0),
         line

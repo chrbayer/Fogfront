@@ -359,7 +359,7 @@ class LocalSession extends GameSession {
         _remember(p, result.events[p]);
       }
       // In training there may be next to nobody to give up.
-      final offer = mission?.id.part == CampaignPart.training
+      final offer = mission?.id.part.teaches ?? false
           ? null
           : surrenderOffer(_state, [for (final c in computers) c != null]);
       if (offer != null) {

@@ -437,6 +437,104 @@ extension GameTexts on AppLocalizations {
       after: varnstadtAfter,
       bonuses: [bonusWithin(_within(id)), varnstadtOwns],
     ),
+    MissionId.passes => (
+      name: passesName,
+      goal: passesGoal,
+      before: passesBefore,
+      after: passesAfter,
+      bonuses: const [],
+    ),
+    MissionId.workshops => (
+      name: workshopsName,
+      goal: workshopsGoal,
+      before: workshopsBefore,
+      after: workshopsAfter,
+      bonuses: const [],
+    ),
+    MissionId.bombing => (
+      name: bombingName,
+      goal: bombingGoal,
+      before: bombingBefore,
+      after: bombingAfter,
+      bonuses: const [],
+    ),
+    MissionId.outpost => (
+      name: outpostName,
+      goal: outpostGoal,
+      before: outpostBefore,
+      after: outpostAfter,
+      bonuses: const [],
+    ),
+    MissionId.pincer => (
+      name: pincerName,
+      goal: pincerGoal,
+      before: pincerBefore,
+      after: pincerAfter,
+      bonuses: const [],
+    ),
+    MissionId.barrage => (
+      name: barrageName,
+      goal: barrageGoal,
+      before: barrageBefore,
+      after: barrageAfter,
+      bonuses: const [],
+    ),
+    MissionId.trenches => (
+      name: trenchesName,
+      goal: trenchesGoal,
+      before: trenchesBefore,
+      after: trenchesAfter,
+      bonuses: const [],
+    ),
+    MissionId.haulage => (
+      name: haulageName,
+      goal: haulageGoal,
+      before: haulageBefore,
+      after: haulageAfter,
+      bonuses: const [],
+    ),
+    MissionId.paradrop => (
+      name: paradropName,
+      goal: paradropGoal,
+      before: paradropBefore,
+      after: paradropAfter,
+      bonuses: const [],
+    ),
+    MissionId.stalking => (
+      name: stalkingName,
+      goal: stalkingGoal,
+      before: stalkingBefore,
+      after: stalkingAfter,
+      bonuses: const [],
+    ),
+    MissionId.roadworks => (
+      name: roadworksName,
+      goal: roadworksGoal,
+      before: roadworksBefore,
+      after: roadworksAfter,
+      bonuses: const [],
+    ),
+    MissionId.orbiting => (
+      name: orbitingName,
+      goal: orbitingGoal,
+      before: orbitingBefore,
+      after: orbitingAfter,
+      bonuses: const [],
+    ),
+    MissionId.fallout => (
+      name: falloutName,
+      goal: falloutGoal,
+      before: falloutBefore,
+      after: falloutAfter,
+      bonuses: const [],
+    ),
+    MissionId.blackGold => (
+      name: blackGoldName,
+      goal: blackGoldGoal,
+      before: blackGoldBefore,
+      after: blackGoldAfter,
+      bonuses: const [],
+    ),
   };
 
   int _within(MissionId id) =>
@@ -457,6 +555,20 @@ extension GameTexts on AppLocalizations {
       hint: campaignHint,
       short: fogWarShort,
       done: campaignDone,
+    ),
+    CampaignPart.advanced => (
+      name: advancedTitle,
+      intro: advancedIntro,
+      hint: courseHint,
+      short: advancedShort,
+      done: advancedDone,
+    ),
+    CampaignPart.expert => (
+      name: expertTitle,
+      intro: expertIntro,
+      hint: courseHint,
+      short: expertShort,
+      done: expertDone,
     ),
   };
 
@@ -507,6 +619,11 @@ extension GameTexts on AppLocalizations {
   String rulesTitle(RuleSet rules) => rules.options.isEmpty
       ? rulesName(rules)
       : rulesWith(rulesName(rules), rules.options.map(optionName).join(', '));
+
+  /// Only the options, if there are any.
+  String rulesShort(RuleSet rules) => rules.options.isEmpty
+      ? rulesName(rules)
+      : optionLabel(rules.options.map(optionName).join(', '));
 
   String optionName(RuleOption option) => switch (option) {
     RuleOption.airborne => optionAirborne,

@@ -14,6 +14,8 @@ typedef GuidedChoice = ({RuleSet rules, bool onlyNew, bool skips});
 class GuidedSheet extends StatefulWidget {
   const GuidedSheet({super.key});
 
+  static final rules = [RuleSet.advanced, RuleSet.expert];
+
   static Future<GuidedChoice?> choose(BuildContext context) =>
       showModalBottomSheet<GuidedChoice>(
         context: context,
@@ -49,7 +51,7 @@ class _GuidedSheetState extends State<GuidedSheet> {
             ),
             subtitle: Text(l.guidedGameHint),
           ),
-          for (final rules in [RuleSet.advanced, RuleSet.expert]) ...[
+          for (final rules in GuidedSheet.rules) ...[
             ListTile(
               leading: const CircleAvatar(child: Icon(Icons.lightbulb_outline)),
               title: Text(l.rulesName(rules)),

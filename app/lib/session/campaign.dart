@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:empire_ai/empire_ai.dart';
 import 'package:empire_core/empire_core.dart';
 
+import 'courses.dart';
 import 'guide.dart';
 import 'missions.dart';
 import 'save_store.dart';
@@ -14,9 +15,23 @@ typedef Field = (int, int);
 
 /// Missions that belong together.
 enum CampaignPart {
-  /// Teaches the game: with hints, without any hurry, and open from the begin.
-  training,
-  fogWar;
+  /// Teaches the game: with hints, and open from the begin.
+  training(teaches: true),
+  fogWar,
+
+  /// The same for the advanced rules.
+  advanced(teaches: true),
+
+  /// And for the expert rules, with a mission for each option.
+  expert(teaches: true);
+
+  const CampaignPart({this.teaches = false});
+  final bool teaches;
+
+  /// Whose rules are played, without options.
+  Set<RuleSet> get rules => {
+    for (final id in missions) Mission.of(id).rules.plain,
+  };
 
   List<MissionId> get missions => [
     for (final id in MissionId.values)
@@ -38,7 +53,21 @@ enum MissionId {
   convoy(CampaignPart.fogWar),
   crow(CampaignPart.fogWar),
   shipyards(CampaignPart.fogWar),
-  varnstadt(CampaignPart.fogWar);
+  varnstadt(CampaignPart.fogWar),
+  passes(CampaignPart.advanced),
+  workshops(CampaignPart.advanced),
+  bombing(CampaignPart.advanced),
+  outpost(CampaignPart.advanced),
+  pincer(CampaignPart.advanced),
+  barrage(CampaignPart.expert),
+  trenches(CampaignPart.expert),
+  haulage(CampaignPart.expert),
+  paradrop(CampaignPart.expert),
+  stalking(CampaignPart.expert),
+  roadworks(CampaignPart.expert),
+  orbiting(CampaignPart.expert),
+  fallout(CampaignPart.expert),
+  blackGold(CampaignPart.expert);
 
   const MissionId(this.part);
   final CampaignPart part;
@@ -101,6 +130,23 @@ class Ashore extends Goal {
 /// Sink all ships with [Tag.target].
 class Sink extends Goal {
   const Sink();
+}
+
+/// Have [count] units of [type], or as many buildings.
+class Have extends Goal {
+  const Have(this.type, this.count, {this.near, this.reach = 4});
+  final UnitType type;
+  final int count;
+
+  /// Only those this close count. Null if it does not matter.
+  final Field? near;
+  final int reach;
+}
+
+/// The opponent loses [city], even if nothing is left of it.
+class Raze extends Goal {
+  const Raze(this.city);
+  final Field city;
 }
 
 /// Something that earns another star if it is true once the goal is reached.
@@ -168,7 +214,12 @@ class Mission {
     required this.rounds,
     required this.level,
     required this.units,
-    this.rules = RuleSet.standard,
+    this._rules = RuleSet.standard,
+    this.options,
+    this.quality = const {},
+    this.specialties = const {},
+    this.resources = const [],
+    this.supply = 0,
     this.sight = Sight.fog,
     this.lessons = const {},
     this.isAlone = false,
@@ -177,6 +228,7 @@ class Mission {
   final MissionId id;
 
   /// `.` is sea, `#` land, `*` a free city, `0` and `1` one of that player.
+  /// Other land has a letter from [_grounds].
   final List<String> map;
   final Map<Field, String> cities;
   final Goal goal;
@@ -186,7 +238,24 @@ class Mission {
   /// Of the opponent, on the middle level.
   final ComputerLevel level;
   final List<Setup> units;
-  final RuleSet rules;
+  final RuleSet _rules;
+
+  /// Of the expert rules; null for the others.
+  final Set<RuleOption>? options;
+  RuleSet get rules => switch (options) {
+    final options? => RuleSet.expertWith(options),
+    null => _rules,
+  };
+
+  /// Cities that work below their best, in percent.
+  final Map<Field, int> quality;
+  final Map<Field, UnitType> specialties;
+
+  /// Where there is oil.
+  final List<Field> resources;
+
+  /// What lies in the cities of the player at the begin.
+  final int supply;
   final Sight sight;
 
   /// What is explained on the way.
@@ -201,9 +270,21 @@ class Mission {
   static Mission of(MissionId id) => switch (id.part) {
     CampaignPart.training => training,
     CampaignPart.fogWar => missions,
+    CampaignPart.advanced => advancedCourse,
+    CampaignPart.expert => expertCourse,
   }[id.number - 1];
 
   int posOf(Field field) => field.$2 * map.first.length + field.$1;
+
+  static const _grounds = {
+    'f': Ground.forest,
+    'h': Ground.hills,
+    'r': Ground.river,
+    's': Ground.swamp,
+    'd': Ground.desert,
+    'm': Ground.mountain,
+    'p': Ground.peak,
+  };
 
   /// What the cities are called here.
   Map<int, String> get names => {
@@ -214,16 +295,29 @@ class Mission {
   (GameState, Map<Tag, Set<int>>) begin(int seed) {
     final grid = Grid(map.first.length, map.length);
     final cells = map.join().split('');
+    final terrain = List<Terrain>.unmodifiable([
+      for (final c in cells) c == '.' ? Terrain.sea : Terrain.land,
+    ]);
+    final ground = [for (final c in cells) _grounds[c] ?? Ground.clear];
+    if (rules.depths) addDepths(grid, terrain, ground);
+    final special = {
+      for (final e in specialties.entries) posOf(e.key): e.value,
+    };
     final state = GameState(
       rules: rules,
       sight: sight,
       grid: grid,
-      terrain: List.unmodifiable([
-        for (final c in cells) c == '.' ? Terrain.sea : Terrain.land,
-      ]),
+      terrain: terrain,
+      ground: rules.usesGround ? List.unmodifiable(ground) : const [],
+      resources: {for (final f in resources) posOf(f)},
       cities: {
         for (final (pos, c) in cells.indexed)
-          if (c != '.' && c != '#') pos: City(pos: pos, owner: int.tryParse(c)),
+          if ('*01'.contains(c))
+            pos: City(
+              pos: pos,
+              owner: int.tryParse(c),
+              specialty: special[pos],
+            ),
       },
       units: {},
       players: [
@@ -232,6 +326,12 @@ class Mission {
       rng: Rng(seed),
       skipIdle: true,
     );
+    for (final MapEntry(:key, :value) in quality.entries) {
+      state.cities[posOf(key)]!.efficiency = value;
+    }
+    for (final city in state.cities.values.where((c) => c.owner == 0)) {
+      city.supply = supply;
+    }
     final tags = <Tag, Set<int>>{};
     int add(Setup u, UnitType type, Tag? tag, {int? hp, int? host}) {
       final stats = state.rules[type];
@@ -270,8 +370,8 @@ class Mission {
     final told = switch (goal) {
       Conquer(secret: true) => const <Field>[],
       Conquer(:final cities) => cities,
-      Ashore(:final city) || Defend(:final city) => [city],
-      Sink() => const <Field>[],
+      Ashore(:final city) || Defend(:final city) || Raze(:final city) => [city],
+      Sink() || Have() => const <Field>[],
     };
     for (final field in told) {
       final pos = posOf(field);
@@ -284,6 +384,8 @@ class Mission {
     // Where the ship was seen last.
     for (final id in tags[Tag.target] ?? const <int>{}) {
       final ship = state.units[id]!;
+      // Whoever does not sail has to be found.
+      if (rules[ship.type].domain != Domain.sea) continue;
       me.explored[ship.pos] = 1;
       me.sightings[ship.pos] = Sighting(ship.owner, ship.type, state.turn);
     }
@@ -358,6 +460,10 @@ class MissionRun {
           _ => null,
         },
         Sink() => _gone(state, Tag.target) ? true : null,
+        final Have goal =>
+          _have(goal, state.grid, state.unitsOf(0)) >= goal.count ? true : null,
+        Raze(:final city) =>
+          state.cities[mission.posOf(city)]?.owner != 1 ? true : null,
       };
       if (late) _won ??= false;
     }
@@ -384,6 +490,21 @@ class MissionRun {
   bool _tooFew(GameState state, int count) =>
       !state.cities.values.any((c) => c.owner == 0) &&
       state.unitsOf(0).where((u) => u.type == UnitType.army).length < count;
+
+  int _have(Have goal, Grid grid, Iterable<Unit> units) => units
+      .where(
+        (u) =>
+            u.type == goal.type &&
+            (goal.near == null ||
+                grid.distance(u.pos, mission.posOf(goal.near!)) <= goal.reach),
+      )
+      .length;
+
+  /// How many of the units that are wanted there are.
+  int haveOf(PlayerView view) => switch (mission.goal) {
+    final Have goal => _have(goal, view.grid, view.units.values),
+    _ => 0,
+  };
 
   /// How many armies are on the island they are to reach.
   int ashore(GameState state) => _count(
@@ -425,8 +546,10 @@ class MissionRun {
             view.knownCities.containsKey(mission.posOf(f)))
           mission.posOf(f),
     },
-    Defend(:final city) || Ashore(:final city) => {mission.posOf(city)},
-    Sink() => const {},
+    Defend(:final city) ||
+    Ashore(:final city) ||
+    Raze(:final city) => {mission.posOf(city)},
+    Have() || Sink() => const {},
   };
 }
 
@@ -504,9 +627,7 @@ class Campaign {
   }
 
   static bool isOpen(MissionId id, Map<MissionId, MissionResult> results) {
-    if (id.part == CampaignPart.training ||
-        id.number == 1 ||
-        (results[id]?.won ?? false)) {
+    if (id.part.teaches || id.number == 1 || (results[id]?.won ?? false)) {
       return true;
     }
     final before = MissionId.values[id.index - 1];

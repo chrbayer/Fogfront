@@ -6080,7 +6080,7 @@ abstract class AppLocalizations {
   /// No description provided for @manualCampaignText.
   ///
   /// In en, this message translates to:
-  /// **'“Campaign” on the start page has two parts. The “Basic Training” teaches you the game in seven short exercises, with hints and without a time limit. “The Fog War” tells a story in six missions.\n\nEvery mission has a goal, which is shown above the map. A golden frame marks the cities it is about. A tap on the goal shows everything again.\n\nIn the Fog War there is also a time limit, and two further tasks that earn a star each. You choose the difficulty before every mission: it changes the computer and the time limit. Missions do not count in your career.'**
+  /// **'“Campaign” on the start page teaches you the game and tells a story. Every campaign says which rules it is played with, and at the top you can filter by them.\n\nThree campaigns are courses with short exercises and hints: the “Basic Training” for “Basic” and “Original”, the “Advanced Course” for “Advanced” and the “Master Course” for “Expert”, with an exercise for each option. “The Fog War” tells a story in six missions.\n\nEvery mission has a goal, which is shown above the map. A golden frame marks the cities it is about. A tap on the goal shows everything again.\n\nIn the Fog War there is also a time limit, and two further tasks that earn a star each. You choose the difficulty before every mission: it changes the computer and the time limit. Missions do not count in your career.'**
   String get manualCampaignText;
 
   /// No description provided for @guidedSkipsHint.
@@ -6088,6 +6088,432 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You take over as soon as there is something new to try.'**
   String get guidedSkipsHint;
+
+  /// No description provided for @passesName.
+  ///
+  /// In en, this message translates to:
+  /// **'Across the Mountains'**
+  String get passesName;
+
+  /// No description provided for @passesGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Capture Bergrot beyond the mountains.'**
+  String get passesGoal;
+
+  /// No description provided for @passesBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Peaks block the direct way. Armies can cross the mountains in the middle, tanks have to go around in the north.'**
+  String get passesBefore;
+
+  /// No description provided for @passesAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'The ground decides who gets through where, and who has cover. A look at the map before you set out saves many turns.'**
+  String get passesAfter;
+
+  /// No description provided for @workshopsName.
+  ///
+  /// In en, this message translates to:
+  /// **'Three Workshops'**
+  String get workshopsName;
+
+  /// No description provided for @workshopsGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Raise three tanks.'**
+  String get workshopsGoal;
+
+  /// No description provided for @workshopsBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Not every city does everything equally well. Panzerau builds tanks especially fast, Lindhaven fighters, and Moorby only works at 70 %. Hand out the orders wisely.'**
+  String get workshopsBefore;
+
+  /// No description provided for @workshopsAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Three tanks are ready. Whoever has each city build what it does best soon has the larger force.'**
+  String get workshopsAfter;
+
+  /// No description provided for @bombingName.
+  ///
+  /// In en, this message translates to:
+  /// **'Bombers Inbound'**
+  String get bombingName;
+
+  /// No description provided for @bombingGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Sink both transports.'**
+  String get bombingGoal;
+
+  /// No description provided for @bombingBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Two transports are heading for Lindhaven, escorted by a destroyer. Six bombers are ready. Mind the fuel, they have to get back as well.'**
+  String get bombingBefore;
+
+  /// No description provided for @bombingAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Both transports are sunk, and no enemy came ashore. Little is as strong against ships as bombers.'**
+  String get bombingAfter;
+
+  /// No description provided for @outpostName.
+  ///
+  /// In en, this message translates to:
+  /// **'The Air Base'**
+  String get outpostName;
+
+  /// No description provided for @outpostGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Build an air base on the island in the east.'**
+  String get outpostGoal;
+
+  /// No description provided for @outpostBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'From Lindhaven your fighters do not get far. Cross over with three armies and have one of them build a place to land.'**
+  String get outpostBefore;
+
+  /// No description provided for @outpostAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'The air base stands. It cost an army and brings your aircraft a good deal closer to the enemy.'**
+  String get outpostAfter;
+
+  /// No description provided for @pincerName.
+  ///
+  /// In en, this message translates to:
+  /// **'All Together'**
+  String get pincerName;
+
+  /// No description provided for @pincerGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Capture Rotburg and Rotby.'**
+  String get pincerGoal;
+
+  /// No description provided for @pincerBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Tanks, armies, bombers and fighters: this time you have it all. Two cities on the island across are waiting for you, and they are defended.'**
+  String get pincerBefore;
+
+  /// No description provided for @pincerAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Both cities are yours. That is all it takes for a game with the Advanced rules.'**
+  String get pincerAfter;
+
+  /// No description provided for @barrageName.
+  ///
+  /// In en, this message translates to:
+  /// **'Fire from Afar'**
+  String get barrageName;
+
+  /// No description provided for @barrageGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Capture Rotfels.'**
+  String get barrageGoal;
+
+  /// No description provided for @barrageBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Enemies have taken cover in the forest before Rotfels. Three light guns hit them from two fields away. Fire first, then advance.'**
+  String get barrageBefore;
+
+  /// No description provided for @barrageAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotfels has fallen. Whoever fires before the assault loses fewer armies.'**
+  String get barrageAfter;
+
+  /// No description provided for @trenchesName.
+  ///
+  /// In en, this message translates to:
+  /// **'Dug In'**
+  String get trenchesName;
+
+  /// No description provided for @trenchesGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold Lindhaven for twelve turns.'**
+  String get trenchesGoal;
+
+  /// No description provided for @trenchesBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'The enemy is coming from both sides. You are outnumbered, but you have time for trenches.'**
+  String get trenchesBefore;
+
+  /// No description provided for @trenchesAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Lindhaven has held out. Units in trenches are hard to hit, and rested ones fight better than tired ones.'**
+  String get trenchesAfter;
+
+  /// No description provided for @haulageName.
+  ///
+  /// In en, this message translates to:
+  /// **'Heavy Equipment'**
+  String get haulageName;
+
+  /// No description provided for @haulageGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Capture Rotwall.'**
+  String get haulageGoal;
+
+  /// No description provided for @haulageBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Heavy artillery fires three fields far, but cannot move on its own. Two trucks bring it forward. The anti-aircraft gun keeps the bomber in Rotwall away.'**
+  String get haulageBefore;
+
+  /// No description provided for @haulageAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotwall is yours. Trucks turn a gun that only stands there into one that goes along with the advance.'**
+  String get haulageAfter;
+
+  /// No description provided for @paradropName.
+  ///
+  /// In en, this message translates to:
+  /// **'Over the Cliffs'**
+  String get paradropName;
+
+  /// No description provided for @paradropGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Capture Adlerhorst.'**
+  String get paradropGoal;
+
+  /// No description provided for @paradropBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Peaks protect the western side of the island in the east. Three helicopters and an air transport simply carry your armies across.'**
+  String get paradropBefore;
+
+  /// No description provided for @paradropAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Adlerhorst has fallen, without a single ship. From the air, no coast is safe.'**
+  String get paradropAfter;
+
+  /// No description provided for @stalkingName.
+  ///
+  /// In en, this message translates to:
+  /// **'Silent Running'**
+  String get stalkingName;
+
+  /// No description provided for @stalkingGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Sink both transports.'**
+  String get stalkingGoal;
+
+  /// No description provided for @stalkingBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Four submarines are under way on the surface, where everyone can see them. Submerged they are slower, but hit three times as hard.'**
+  String get stalkingBefore;
+
+  /// No description provided for @stalkingAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Both transports are sunk. On the surface you get there fast, submerged you strike.'**
+  String get stalkingAfter;
+
+  /// No description provided for @roadworksName.
+  ///
+  /// In en, this message translates to:
+  /// **'The Mountain Road'**
+  String get roadworksName;
+
+  /// No description provided for @roadworksGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Capture Hinterrot.'**
+  String get roadworksGoal;
+
+  /// No description provided for @roadworksBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'A wall of peaks with a mountain pass in the middle. Tanks only get through there on a road. Have your engineers build three fields: before the pass, on the pass and behind it.'**
+  String get roadworksBefore;
+
+  /// No description provided for @roadworksAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'The road is done and the tanks are through. Engineers open ways the enemy does not expect.'**
+  String get roadworksAfter;
+
+  /// No description provided for @orbitingName.
+  ///
+  /// In en, this message translates to:
+  /// **'In Orbit'**
+  String get orbitingName;
+
+  /// No description provided for @orbitingGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Find and destroy both heavy guns.'**
+  String get orbitingGoal;
+
+  /// No description provided for @orbitingBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Two heavy guns stand on the island next door, but nobody knows exactly where. The satellite finds them, the missiles do the rest.'**
+  String get orbitingBefore;
+
+  /// No description provided for @orbitingAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Both guns are silent. From above nothing stays hidden, and a missile needs no way over land.'**
+  String get orbitingAfter;
+
+  /// No description provided for @falloutName.
+  ///
+  /// In en, this message translates to:
+  /// **'Scorched Earth'**
+  String get falloutName;
+
+  /// No description provided for @falloutGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Wipe out Rotfeste.'**
+  String get falloutGoal;
+
+  /// No description provided for @falloutBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotfeste is strongly defended and protected by peaks. Four nuclear missiles are ready, but on average every other one fails.'**
+  String get falloutBefore;
+
+  /// No description provided for @falloutAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotfeste no longer exists, and nothing will ever stand there again. A captured city would have built for you. Wasteland does not.'**
+  String get falloutAfter;
+
+  /// No description provided for @blackGoldName.
+  ///
+  /// In en, this message translates to:
+  /// **'Black Gold'**
+  String get blackGoldName;
+
+  /// No description provided for @blackGoldGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Build two oil fields.'**
+  String get blackGoldGoal;
+
+  /// No description provided for @blackGoldBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'There is oil below this island, in two places. Your engineers build oil fields on it, and those deliver supplies to your cities.'**
+  String get blackGoldBefore;
+
+  /// No description provided for @blackGoldAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Both oil fields stand. Their supplies make your cities build faster, as long as nobody takes them from you.'**
+  String get blackGoldAfter;
+
+  /// No description provided for @advancedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced Course'**
+  String get advancedTitle;
+
+  /// No description provided for @advancedIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Back at the naval school of Lindhaven. Now the ground matters, there are tanks and bombers, and no two cities are alike. Five exercises show you what counts.'**
+  String get advancedIntro;
+
+  /// No description provided for @advancedShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Ground, tanks, bombers and air bases in five exercises'**
+  String get advancedShort;
+
+  /// No description provided for @advancedDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Course passed. Time for a game with the Advanced rules.'**
+  String get advancedDone;
+
+  /// No description provided for @expertTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Master Course'**
+  String get expertTitle;
+
+  /// No description provided for @expertIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'The last course. Three exercises show artillery, trenches and trucks, which are part of every game with the Expert rules. Then each of the six options has its turn.'**
+  String get expertIntro;
+
+  /// No description provided for @expertShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Artillery, trenches and trucks, and an exercise for each option'**
+  String get expertShort;
+
+  /// No description provided for @expertDone.
+  ///
+  /// In en, this message translates to:
+  /// **'There is nothing more anyone here could teach you.'**
+  String get expertDone;
+
+  /// No description provided for @courseHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Hints appear as soon as they help. You can play every exercise as often as you like and in any order.'**
+  String get courseHint;
+
+  /// No description provided for @rulesOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Rules: {rules}'**
+  String rulesOf(String rules);
+
+  /// No description provided for @allCampaigns.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get allCampaigns;
+
+  /// No description provided for @goalHave.
+  ///
+  /// In en, this message translates to:
+  /// **'{unit}: {n} of {count}'**
+  String goalHave(String unit, int n, int count);
+
+  /// No description provided for @goalRaze.
+  ///
+  /// In en, this message translates to:
+  /// **'Wipe out {city}'**
+  String goalRaze(String city);
+
+  /// No description provided for @goalSinkGuns.
+  ///
+  /// In en, this message translates to:
+  /// **'Find and destroy the guns'**
+  String get goalSinkGuns;
+
+  /// No description provided for @optionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Option: {options}'**
+  String optionLabel(String options);
 }
 
 class _AppLocalizationsDelegate

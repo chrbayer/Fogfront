@@ -228,7 +228,7 @@ Nur in *Experte*. Optionen (`RuleOption`) sind Teil der Kennung, zum Beispiel `e
 
 ## Lehrpartien
 
-Im Code heißen sie `guided`. *Basis* und *Original* lehrt seit 0.52.0 die Grundausbildung (siehe Kampagne), Lehrpartien gibt es noch für *Erweitert* und *Experte*.
+Im Code heißen sie `guided`. Seit 0.53.0 gibt es für alle Regelsätze Lehrgänge (siehe Kampagne). Lehrpartien sind ganze Partien mit Hinweisen und stehen daneben noch für *Erweitert* und *Experte* zur Wahl.
 
 `guidedGame` (`app/lib/session/guide.dart`) sucht eine kleine Karte mit freien Städten auf der eigenen Insel und dem Gegner jenseits des Meeres. `Coach` (`app/lib/coach.dart`) wählt daraus, was gerade geschieht, den dringendsten Hinweis (`Lesson`). Was der Spieler schon von selbst getan hat, wird nie erklärt. Der Fortschritt (`Guide`) liegt im Spielstand; gewöhnliche Partien haben keinen.
 
@@ -260,7 +260,7 @@ Spieler können sich nur feste Sätze schicken (`Phrase`), freien Text gibt es a
 
 ## Kampagne
 
-Zwei Teile (`CampaignPart`), siehe [kampagne.md](kampagne.md): die *Grundausbildung* mit Hinweisen und *Der Nebelkrieg* mit eigenen Zielen, Fristen und Sternen.
+Vier Teile (`CampaignPart`), siehe [kampagne.md](kampagne.md): drei Lehrgänge mit Hinweisen (`teaches`) und *Der Nebelkrieg* mit eigenen Zielen, Fristen und Sternen. Nach welchen Regeln ein Teil gespielt wird, ergibt sich aus seinen Missionen (`CampaignPart.rules`); die Übersicht zeigt es an und filtert danach.
 
 ## Karten teilen
 

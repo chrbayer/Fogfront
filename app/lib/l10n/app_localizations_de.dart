@@ -3855,9 +3855,264 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get manualCampaignText =>
-      '„Kampagne“ auf dem Startbildschirm hat zwei Teile. Die „Grundausbildung“ bringt dir das Spiel in sieben kurzen Übungen bei, mit Hinweisen und ohne Frist. „Der Nebelkrieg“ erzählt eine Geschichte in sechs Missionen.\n\nJede Mission hat einen Auftrag, er steht über der Karte. Ein goldener Rahmen zeigt, um welche Städte es geht. Ein Tipp auf den Auftrag zeigt alles noch einmal.\n\nIm Nebelkrieg gibt es außerdem eine Frist und zwei Zusatzaufgaben, die je einen Stern bringen. Die Schwierigkeit wählst du vor jeder Mission: Sie ändert den Computer und die Frist. In der Bilanz zählen Missionen nicht.';
+      '„Kampagne“ auf dem Startbildschirm bringt dir das Spiel bei und erzählt eine Geschichte. Bei jeder Kampagne steht, nach welchen Regeln sie gespielt wird, und oben kannst du danach filtern.\n\nDrei Kampagnen sind Lehrgänge mit kurzen Übungen und Hinweisen: die „Grundausbildung“ für „Basis“ und „Original“, der „Aufbaulehrgang“ für „Erweitert“ und der „Meisterlehrgang“ für „Experte“, mit einer Übung zu jeder Option. „Der Nebelkrieg“ erzählt eine Geschichte in sechs Missionen.\n\nJede Mission hat einen Auftrag, er steht über der Karte. Ein goldener Rahmen zeigt, um welche Städte es geht. Ein Tipp auf den Auftrag zeigt alles noch einmal.\n\nIm Nebelkrieg gibt es außerdem eine Frist und zwei Zusatzaufgaben, die je einen Stern bringen. Die Schwierigkeit wählst du vor jeder Mission: Sie ändert den Computer und die Frist. In der Bilanz zählen Missionen nicht.';
 
   @override
   String get guidedSkipsHint =>
       'Du übernimmst, sobald es etwas Neues auszuprobieren gibt.';
+
+  @override
+  String get passesName => 'Über die Berge';
+
+  @override
+  String get passesGoal => 'Erobere Bergrot jenseits der Berge.';
+
+  @override
+  String get passesBefore =>
+      'Gipfel versperren den direkten Weg. Armeen kommen in der Mitte über das Gebirge, Panzer müssen im Norden herum.';
+
+  @override
+  String get passesAfter =>
+      'Das Gelände entscheidet, wer wo durchkommt und wer Deckung hat. Ein Blick auf die Karte vor dem Abmarsch spart viele Züge.';
+
+  @override
+  String get workshopsName => 'Drei Werkstätten';
+
+  @override
+  String get workshopsGoal => 'Stelle drei Panzer auf.';
+
+  @override
+  String get workshopsBefore =>
+      'Nicht jede Stadt kann alles gleich gut. Panzerau baut Panzer besonders schnell, Lindhaven Jäger, und Moorby arbeitet nur mit 70 %. Verteile die Aufträge klug.';
+
+  @override
+  String get workshopsAfter =>
+      'Drei Panzer sind bereit. Wer jede Stadt das bauen lässt, was sie am besten kann, hat bald die größere Streitmacht.';
+
+  @override
+  String get bombingName => 'Bomber im Anflug';
+
+  @override
+  String get bombingGoal => 'Versenke beide Transporter.';
+
+  @override
+  String get bombingBefore =>
+      'Zwei Transporter halten auf Lindhaven zu, ein Zerstörer begleitet sie. Sechs Bomber stehen bereit. Achte auf den Treibstoff, sie müssen auch zurück.';
+
+  @override
+  String get bombingAfter =>
+      'Beide Transporter sind gesunken, und kein Gegner kam an Land. Gegen Schiffe ist kaum etwas so stark wie Bomber.';
+
+  @override
+  String get outpostName => 'Der Fliegerhorst';
+
+  @override
+  String get outpostGoal => 'Baue einen Fliegerhorst auf der Insel im Osten.';
+
+  @override
+  String get outpostBefore =>
+      'Von Lindhaven aus kommen deine Jäger nicht weit. Setze mit drei Armeen über und lass eine davon einen Landeplatz bauen.';
+
+  @override
+  String get outpostAfter =>
+      'Der Fliegerhorst steht. Er hat eine Armee gekostet und bringt deine Flugzeuge ein ganzes Stück näher an den Gegner.';
+
+  @override
+  String get pincerName => 'Alles zusammen';
+
+  @override
+  String get pincerGoal => 'Erobere Rotburg und Rotby.';
+
+  @override
+  String get pincerBefore =>
+      'Panzer, Armeen, Bomber und Jäger: Diesmal hast du alles. Zwei Städte auf der Insel gegenüber warten auf dich, und sie sind besetzt.';
+
+  @override
+  String get pincerAfter =>
+      'Beide Städte gehören dir. Mehr braucht es nicht für eine Partie nach den Regeln „Erweitert“.';
+
+  @override
+  String get barrageName => 'Feuer aus der Ferne';
+
+  @override
+  String get barrageGoal => 'Erobere Rotfels.';
+
+  @override
+  String get barrageBefore =>
+      'Im Wald vor Rotfels haben sich Gegner in Deckung begeben. Drei leichte Geschütze treffen sie aus zwei Feldern Entfernung. Erst feuern, dann vorrücken.';
+
+  @override
+  String get barrageAfter =>
+      'Rotfels ist gefallen. Wer schießt, bevor er stürmt, verliert weniger Armeen.';
+
+  @override
+  String get trenchesName => 'Eingegraben';
+
+  @override
+  String get trenchesGoal => 'Halte Lindhaven zwölf Züge lang.';
+
+  @override
+  String get trenchesBefore =>
+      'Der Gegner kommt von beiden Seiten. Du bist in der Unterzahl, aber du hast Zeit für Gräben.';
+
+  @override
+  String get trenchesAfter =>
+      'Lindhaven hat gehalten. Eingegrabene Einheiten sind schwer zu treffen, und ausgeruhte kämpfen besser als müde.';
+
+  @override
+  String get haulageName => 'Schweres Gerät';
+
+  @override
+  String get haulageGoal => 'Erobere Rotwall.';
+
+  @override
+  String get haulageBefore =>
+      'Schwere Artillerie schießt drei Felder weit, kommt allein aber nicht vom Fleck. Zwei Lastwagen bringen sie nach vorn. Die Flugabwehr hält den Bomber in Rotwall fern.';
+
+  @override
+  String get haulageAfter =>
+      'Rotwall gehört dir. Lastwagen machen aus einem Geschütz, das nur steht, eines, das den Vormarsch begleitet.';
+
+  @override
+  String get paradropName => 'Über die Klippen';
+
+  @override
+  String get paradropGoal => 'Erobere Adlerhorst.';
+
+  @override
+  String get paradropBefore =>
+      'Die Insel im Osten ist nach Westen durch Gipfel geschützt. Drei Hubschrauber und ein Lufttransporter bringen deine Armeen einfach darüber hinweg.';
+
+  @override
+  String get paradropAfter =>
+      'Adlerhorst ist gefallen, ohne ein einziges Schiff. Aus der Luft gibt es keine Küste, die sicher ist.';
+
+  @override
+  String get stalkingName => 'Auf Tauchstation';
+
+  @override
+  String get stalkingGoal => 'Versenke beide Transporter.';
+
+  @override
+  String get stalkingBefore =>
+      'Vier U-Boote sind aufgetaucht unterwegs, und so sieht sie jeder. Getaucht sind sie langsamer, treffen aber dreimal so hart.';
+
+  @override
+  String get stalkingAfter =>
+      'Beide Transporter sind gesunken. Aufgetaucht kommt man schnell hin, getaucht schlägt man zu.';
+
+  @override
+  String get roadworksName => 'Die Passstraße';
+
+  @override
+  String get roadworksGoal => 'Erobere Hinterrot.';
+
+  @override
+  String get roadworksBefore =>
+      'Eine Wand aus Gipfeln, in der Mitte ein Gebirgspass. Panzer kommen dort nur auf einer Straße durch. Lass deine Pioniere drei Felder bauen: vor dem Pass, auf dem Pass und dahinter.';
+
+  @override
+  String get roadworksAfter =>
+      'Die Straße steht, und die Panzer sind hindurch. Pioniere öffnen Wege, mit denen der Gegner nicht rechnet.';
+
+  @override
+  String get orbitingName => 'In der Umlaufbahn';
+
+  @override
+  String get orbitingGoal => 'Finde und zerstöre beide schweren Geschütze.';
+
+  @override
+  String get orbitingBefore =>
+      'Auf der Nachbarinsel stehen zwei schwere Geschütze, aber niemand weiß genau, wo. Der Satellit findet sie, die Raketen erledigen den Rest.';
+
+  @override
+  String get orbitingAfter =>
+      'Beide Geschütze schweigen. Von oben bleibt nichts verborgen, und eine Rakete braucht keinen Weg über Land.';
+
+  @override
+  String get falloutName => 'Verbrannte Erde';
+
+  @override
+  String get falloutGoal => 'Lösche Rotfeste aus.';
+
+  @override
+  String get falloutBefore =>
+      'Rotfeste ist stark besetzt und durch Gipfel geschützt. Vier Atomraketen stehen bereit, aber im Schnitt versagt jede zweite.';
+
+  @override
+  String get falloutAfter =>
+      'Rotfeste gibt es nicht mehr, und dort wird nie wieder etwas stehen. Eine eroberte Stadt hätte für dich gebaut. Ödland tut das nicht.';
+
+  @override
+  String get blackGoldName => 'Schwarzes Gold';
+
+  @override
+  String get blackGoldGoal => 'Baue zwei Ölfelder.';
+
+  @override
+  String get blackGoldBefore =>
+      'Unter dieser Insel liegt Öl, an zwei Stellen. Deine Pioniere bauen Ölfelder darauf, und die liefern Nachschub für deine Städte.';
+
+  @override
+  String get blackGoldAfter =>
+      'Beide Ölfelder stehen. Ihr Nachschub lässt deine Städte schneller bauen, solange niemand sie dir wegnimmt.';
+
+  @override
+  String get advancedTitle => 'Aufbaulehrgang';
+
+  @override
+  String get advancedIntro =>
+      'Zurück an der Marineschule von Lindhaven. Jetzt zählt das Gelände, es gibt Panzer und Bomber, und keine Stadt gleicht der anderen. Fünf Übungen zeigen dir, worauf es ankommt.';
+
+  @override
+  String get advancedShort =>
+      'Gelände, Panzer, Bomber und Fliegerhorste in fünf Übungen';
+
+  @override
+  String get advancedDone =>
+      'Lehrgang bestanden. Zeit für eine Partie nach den Regeln „Erweitert“.';
+
+  @override
+  String get expertTitle => 'Meisterlehrgang';
+
+  @override
+  String get expertIntro =>
+      'Der letzte Lehrgang. Drei Übungen zeigen Artillerie, Gräben und Lastwagen, die für alle Partien nach den Regeln „Experte“ gelten. Danach kommt jede der sechs Optionen einmal dran.';
+
+  @override
+  String get expertShort =>
+      'Artillerie, Gräben und Lastwagen, dazu eine Übung je Option';
+
+  @override
+  String get expertDone => 'Mehr kann dir hier niemand beibringen.';
+
+  @override
+  String get courseHint =>
+      'Hinweise erscheinen, sobald sie helfen. Du kannst jede Übung beliebig oft und in jeder Reihenfolge spielen.';
+
+  @override
+  String rulesOf(String rules) {
+    return 'Regeln: $rules';
+  }
+
+  @override
+  String get allCampaigns => 'Alle';
+
+  @override
+  String goalHave(String unit, int n, int count) {
+    return '$unit: $n von $count';
+  }
+
+  @override
+  String goalRaze(String city) {
+    return '$city auslöschen';
+  }
+
+  @override
+  String get goalSinkGuns => 'Geschütze finden und zerstören';
+
+  @override
+  String optionLabel(String options) {
+    return 'Option: $options';
+  }
 }

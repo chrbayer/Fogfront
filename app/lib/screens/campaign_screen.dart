@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:empire_ai/empire_ai.dart';
+import 'package:empire_core/empire_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -27,7 +28,7 @@ LocalSession beginMission(MissionId id, MissionLevel level) {
   final (state, tags) = mission.begin(Random().nextInt(0x7FFFFFFF));
   return LocalSession.start(
     id: _saveId(id),
-    names: id.part == CampaignPart.training
+    names: id.part.teaches
         ? const ['Lindhaven', 'Team Rot']
         : const ['Halmar', 'Varn'],
     computers: [null, level.computerOf(mission)],
@@ -57,6 +58,9 @@ class CampaignsScreen extends StatefulWidget {
 class _CampaignsScreenState extends State<CampaignsScreen> {
   Map<MissionId, MissionResult>? _results;
   bool _preparing = false;
+
+  /// Only campaigns with these rules are shown, unless null.
+  RuleSet? _rules;
 
   @override
   void initState() {
@@ -120,16 +124,36 @@ class _CampaignsScreenState extends State<CampaignsScreen> {
                 : ListView(
                     padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
                     children: [
-                      for (final part in CampaignPart.values)
-                        _card(l, part, results),
-                      const SizedBox(height: 12),
-                      ListTile(
-                        leading: const Icon(Icons.lightbulb_outline),
-                        title: Text(l.guidedGames),
-                        subtitle: Text(l.practiceHint),
-                        trailing: const Icon(Icons.chevron_right),
-                        onTap: _practice,
+                      Wrap(
+                        spacing: 8,
+                        children: [
+                          for (final rules in [null, ...RuleSet.all])
+                            ChoiceChip(
+                              label: Text(
+                                rules == null
+                                    ? l.allCampaigns
+                                    : l.rulesName(rules),
+                              ),
+                              showCheckmark: false,
+                              selected: _rules == rules,
+                              onSelected: (_) => setState(() => _rules = rules),
+                            ),
+                        ],
                       ),
+                      for (final part in CampaignPart.values)
+                        if (_rules == null || part.rules.contains(_rules))
+                          _card(l, part, results),
+                      if (_rules == null || GuidedSheet.rules.contains(_rules))
+                        Padding(
+                          padding: const EdgeInsets.only(top: 12),
+                          child: ListTile(
+                            leading: const Icon(Icons.lightbulb_outline),
+                            title: Text(l.guidedGames),
+                            subtitle: Text(l.practiceHint),
+                            trailing: const Icon(Icons.chevron_right),
+                            onTap: _practice,
+                          ),
+                        ),
                     ],
                   ),
           ),
@@ -161,6 +185,8 @@ class _CampaignsScreenState extends State<CampaignsScreen> {
               child: MissionScenery(switch (part) {
                 CampaignPart.training => MissionId.carrier,
                 CampaignPart.fogWar => MissionId.crow,
+                CampaignPart.advanced => MissionId.bombing,
+                CampaignPart.expert => MissionId.orbiting,
               }),
             ),
             Padding(
@@ -169,6 +195,8 @@ class _CampaignsScreenState extends State<CampaignsScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(texts.name, style: text.titleLarge),
+                  const SizedBox(height: 4),
+                  RulesOf(part),
                   const SizedBox(height: 4),
                   Text(texts.short),
                   const SizedBox(height: 8),
@@ -188,6 +216,30 @@ class _CampaignsScreenState extends State<CampaignsScreen> {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Which rules a campaign is played with.
+class RulesOf extends StatelessWidget {
+  const RulesOf(this.part, {super.key});
+  final CampaignPart part;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    return Row(
+      spacing: 6,
+      children: [
+        Icon(Icons.rule, size: 18, color: scheme.primary),
+        Flexible(
+          child: Text(
+            l.rulesOf(part.rules.map(l.rulesName).join(', ')),
+            style: TextStyle(color: scheme.primary),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -300,6 +352,8 @@ class _CampaignScreenState extends State<CampaignScreen> {
                         isWon: won,
                       ),
                       const SizedBox(height: 16),
+                      RulesOf(part),
+                      const SizedBox(height: 8),
                       Text(texts.intro),
                       if (done) ...[
                         const SizedBox(height: 8),
@@ -326,6 +380,9 @@ class _CampaignScreenState extends State<CampaignScreen> {
   ) {
     final open = Campaign.isOpen(id, results);
     final running = _running[id];
+    // Only worth telling if they are not the same for all.
+    final varied =
+        {for (final m in id.part.missions) Mission.of(m).rules}.length > 1;
     final tile = ListTile(
       enabled: open,
       leading: CircleAvatar(
@@ -337,6 +394,7 @@ class _CampaignScreenState extends State<CampaignScreen> {
           : Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                if (varied) Text(l.rulesShort(Mission.of(id).rules)),
                 if (running != null) Text(l.missionRunning(running.turn)),
 
                 Stars(
@@ -504,7 +562,7 @@ class _MissionSheetState extends State<MissionSheet> {
     final texts = l.missionText(widget.id);
 
     final running = widget.running;
-    final isTraining = widget.id.part == CampaignPart.training;
+    final isTraining = widget.id.part.teaches;
     return SafeArea(
       child: ListView(
         shrinkWrap: true,
@@ -521,6 +579,11 @@ class _MissionSheetState extends State<MissionSheet> {
           Text(
             l.missionN(widget.id.number, texts.name),
             style: text.headlineSmall,
+          ),
+          const SizedBox(height: 4),
+          Text(
+            l.rulesOf(l.rulesTitle(Mission.of(widget.id).rules)),
+            style: text.bodySmall,
           ),
           const SizedBox(height: 12),
           Text(texts.before),
@@ -604,7 +667,17 @@ class GoalBar extends StatelessWidget {
       Defend(:final city) => l.goalHold(mission.cities[city]!),
       Ashore(:final count) => l.goalAshore(run.ashoreOf(view), count),
 
-      Sink() => run.id == MissionId.crow ? l.goalSink : l.goalSinkAll,
+      Sink() => switch (run.id) {
+        MissionId.crow => l.goalSink,
+        MissionId.orbiting => l.goalSinkGuns,
+        _ => l.goalSinkAll,
+      },
+      Have(:final type, :final count) => l.goalHave(
+        l.unitName(type),
+        run.haveOf(view),
+        count,
+      ),
+      Raze(:final city) => l.goalRaze(mission.cities[city]!),
     };
 
     final left = switch (run.rounds) {

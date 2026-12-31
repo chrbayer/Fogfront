@@ -6,7 +6,7 @@ export 'src/command.dart';
 export 'src/engine.dart' hide updateKnowledge;
 export 'src/event.dart';
 export 'src/grid.dart';
-export 'src/ground.dart' show Ground;
+export 'src/ground.dart' show Ground, addDepths;
 export 'src/history.dart';
 export 'src/new_game.dart';
 export 'src/odds.dart';
