@@ -33,7 +33,10 @@ Stand: 31. Dezember 2026, Ergebnis der Durchsicht von Oberfläche und Bedienung.
       Wasser, größere Städte bei hoher Leistung; abschaltbar und akkuschonend
 - [ ] Statistik über alle Partien, dazu ein paar Auszeichnungen
 - [ ] Karten teilen per Code oder QR-Code
-- [ ] Offene Partien auf dem öffentlichen Server, für Mitspieler ohne Verabredung
+- [ ] Offene Partien auf dem öffentlichen Server, für Mitspieler ohne Verabredung.
+      Auch für sie gelten Code, Link und QR-Code, damit man sich mit Freunden
+      verabreden kann; verwaiste Einträge werden gelöscht, und alles übersteht
+      einen Neustart des Servers
 
 ## Ideen – noch nicht entschieden
 
