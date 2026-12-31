@@ -7,3 +7,6 @@ key.properties
 *.jks
 *.keystore
 .pub-cache/
+
+# Notes for agents, only on this computer.
+/MEMORY.md
