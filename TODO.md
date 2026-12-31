@@ -2,6 +2,11 @@
 
 Hier steht nur, was noch offen ist. Was in welcher Version dazukam, steht in den [Änderungen je Version](fastlane/metadata/android/de-DE/changelogs).
 
+## Nächste Version
+
+- [ ] Rückgängig im Karteneditor. Pfeile dafür gibt es oben schon seit 0.55.0;
+      zu klären ist, was daran fehlt oder ob sie nur leicht zu übersehen sind
+
 ## Ideen – noch nicht entschieden
 
 - [ ] Kartensammlung auf dem Server: eigene Karten, Szenarien und Kampagnen
