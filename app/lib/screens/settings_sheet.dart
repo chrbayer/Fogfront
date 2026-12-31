@@ -60,6 +60,7 @@ class SettingsSheet extends StatelessWidget {
             option(Setting.cityNames, l.showCityNames),
             option(Setting.reach, l.showReach, l.showReachHint),
             option(Setting.odds, l.showOdds),
+            option(Setting.enemyMoves, l.showEnemyMoves, l.showEnemyMovesHint),
             option(Setting.signs, l.showSigns, l.showSignsHint),
             SwitchListTile(
               title: Text(l.sound),

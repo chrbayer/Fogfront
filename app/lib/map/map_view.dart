@@ -10,8 +10,9 @@ import 'camera.dart';
 import 'map_painter.dart';
 import 'terrain_art.dart';
 
-/// What a finger is doing to the rally area that is being marked.
-enum _Pull { size, place }
+/// What a finger is doing to the rally area that is being marked, or that it
+/// draws a frame around units.
+enum _Pull { size, place, frame }
 
 /// The map: drag to move, pinch or scroll to zoom, tap to act.
 class MapView extends StatefulWidget {
@@ -36,6 +37,7 @@ class _MapViewState extends State<MapView>
     duration: const Duration(milliseconds: 220),
   )..addListener(_travelStep);
   late final _move = AnimationController(vsync: this, value: 1);
+  late final _march = AnimationController(vsync: this, value: 1);
   final Map<int, List<int>> _moves = {};
   final _terrain = TerrainArt();
   Offset _from = Offset.zero, _to = Offset.zero;
@@ -61,7 +63,8 @@ class _MapViewState extends State<MapView>
     WidgetsBinding.instance.addObserver(this);
     widget.controller
       ..onFocus = _focus
-      ..onStrike = _strike;
+      ..onStrike = _strike
+      ..onMarch = _startMarch;
     _events = widget.controller.session.events.listen((events) {
       _showMoves(events);
       _showFights(events);
@@ -72,11 +75,13 @@ class _MapViewState extends State<MapView>
   void dispose() {
     widget.controller
       ..onFocus = null
-      ..onStrike = null;
+      ..onStrike = null
+      ..onMarch = null;
     _events.cancel();
     _flash.dispose();
     _travel.dispose();
     _move.dispose();
+    _march.dispose();
     _terrain.dispose();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
@@ -87,6 +92,10 @@ class _MapViewState extends State<MapView>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) setState(_terrain.dispose);
   }
+
+  void _startMarch(Duration time) => _march
+    ..duration = time
+    ..forward(from: 0);
 
   void _showMoves(List<GameEvent> events) {
     final own = widget.controller.view.player;
@@ -104,10 +113,10 @@ class _MapViewState extends State<MapView>
       }
     }
     if (paths.isEmpty) return;
-    _moves
-      ..clear()
-      ..addAll(paths);
-    final steps = paths.values.map((p) => p.length - 1).reduce(math.max);
+    // Several units that were sent off together also move together.
+    if (_move.value > 0) _moves.clear();
+    _moves.addAll(paths);
+    final steps = _moves.values.map((p) => p.length - 1).reduce(math.max);
     _move
       ..duration = Duration(milliseconds: math.min(110 + 60 * steps, 500))
       ..forward(from: 0);
@@ -178,6 +187,18 @@ class _MapViewState extends State<MapView>
         : _Pull.place;
   }
 
+  /// The field at [screen], or the closest one if the finger left the map.
+  int _fieldAt(Offset screen) {
+    final grid = _camera.grid, at = _camera.toMap(screen);
+    return grid.at(
+      at.dx.floor().clamp(0, grid.width - 1),
+      at.dy.floor().clamp(0, grid.height - 1),
+    );
+  }
+
+  void _frameTo(Offset screen) =>
+      widget.controller.drawFrame(_fieldAt(_down), _fieldAt(screen));
+
   /// Lets the border of the area follow the finger.
   void _resizeTo(Offset screen) {
     final area = widget.controller.areaDraft;
@@ -231,18 +252,28 @@ class _MapViewState extends State<MapView>
           onScaleStart: (d) {
             _travel.stop();
             _lastScale = 1;
-            _pull = d.pointerCount == 1 ? _pullAt(_down) : null;
+            _pull = d.pointerCount != 1
+                ? null
+                : widget.controller.mode == TapMode.pick
+                ? _Pull.frame
+                : _pullAt(_down);
             if (widget.controller.areaDraft case final area?) {
               _grip = _camera.centerOf(area.center) - _camera.toMap(_down);
             }
           },
           onScaleUpdate: (d) {
-            if (d.pointerCount > 1) _pull = null;
+            if (d.pointerCount > 1) {
+              // Two fingers move the map also while units are chosen.
+              widget.controller.closeFrame(take: false);
+              _pull = null;
+            }
             switch (_pull) {
               case _Pull.size:
                 return _resizeTo(d.localFocalPoint);
               case _Pull.place:
                 return _placeAt(d.localFocalPoint);
+              case _Pull.frame:
+                return _frameTo(d.localFocalPoint);
               case null:
             }
             _camera.pan(d.focalPointDelta);
@@ -251,6 +282,9 @@ class _MapViewState extends State<MapView>
               _lastScale = d.scale;
             }
           },
+          onScaleEnd: (_) => widget.controller.closeFrame(),
+          onSecondaryTapUp: (d) =>
+              widget.controller.command(_camera.posAt(d.localPosition)),
           onTapUp: (d) {
             final pos = _camera.posAt(d.localPosition);
             if (pos == null) return;
@@ -270,14 +304,32 @@ class _MapViewState extends State<MapView>
             }
             final pos = _camera.posAt(d.localPosition);
             if (pos == null) return;
+            // From a unit, a frame can be drawn around others.
+            final frames =
+                widget.controller.mode == TapMode.normal &&
+                widget.controller.canPickAt(pos);
             widget.controller.hold(pos);
-            _pull = _Pull.size;
+            _down = d.localPosition;
+            _pull = frames ? _Pull.frame : _Pull.size;
           },
           // Without letting go, the size can be pulled right away.
-          onLongPressMoveUpdate: (d) => _pull == _Pull.place
-              ? _placeAt(d.localPosition)
-              : _resizeTo(d.localPosition),
+          onLongPressMoveUpdate: (d) {
+            switch (_pull) {
+              case _Pull.place:
+                _placeAt(d.localPosition);
+              case _Pull.frame:
+                final from = _fieldAt(_down);
+                if (widget.controller.mode != TapMode.pick) {
+                  if (_fieldAt(d.localPosition) == from) return;
+                  widget.controller.pickUnits();
+                }
+                _frameTo(d.localPosition);
+              case _:
+                _resizeTo(d.localPosition);
+            }
+          },
           onLongPressEnd: (_) {
+            widget.controller.closeFrame();
             // The panel may have come up over it.
             if (widget.controller.areaDraft case final area?) {
               _focus(area.center);
@@ -295,6 +347,7 @@ class _MapViewState extends State<MapView>
                 struck: _struck,
                 moves: _moves,
                 move: _move,
+                march: _march,
                 terrain: _terrain,
                 pixelRatio: MediaQuery.devicePixelRatioOf(context),
               ),

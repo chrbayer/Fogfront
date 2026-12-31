@@ -480,14 +480,14 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get helpMapText =>
-      'Verschiebe die Karte mit einem Finger, zoome mit zweien.\n\nDie Übersichtskarte unten zeigt die ganze Karte. Tippe oder ziehe darauf, um den Ausschnitt zu verschieben. Bist du ganz unten rechts auf der Karte, wechselt sie auf die linke Seite.\n\nJede Stadt hat einen Namen. Er steht auf der Karte, im Bericht und in den Listen: „Armee bei Norhaven“ sagt dir, welche gemeint ist. Alle Spieler sehen dieselben Namen. In den Einstellungen kannst du sie auf der Karte ausblenden.\n\nHalte eine Stadt oder Einheit gedrückt, um sie zu öffnen. Hältst du ein leeres Feld gedrückt, legst du dort eine Sammelfläche an. In einer Sammelfläche öffnest du so ihre Verwaltung.\n\nHelle Felder erreicht die gewählte Einheit noch in diesem Zug.\n\nBlasse Einheiten sind nicht mehr in Sicht. Kam eine nur vorbei, zeigen Punkte ihren Weg bis dorthin, wo du sie zuletzt gesehen hast. Im Bericht steht sie als „Vorbeigekommen“, und ein Tipp darauf führt zu dieser Stelle. Nach deinem Zug verschwindet sie wieder.';
+      'Verschiebe die Karte mit einem Finger, zoome mit zweien.\n\nDie Übersichtskarte unten zeigt die ganze Karte. Tippe oder ziehe darauf, um den Ausschnitt zu verschieben. Bist du ganz unten rechts auf der Karte, wechselt sie auf die linke Seite.\n\nJede Stadt hat einen Namen. Er steht auf der Karte, im Bericht und in den Listen: „Armee bei Norhaven“ sagt dir, welche gemeint ist. Alle Spieler sehen dieselben Namen. In den Einstellungen kannst du sie auf der Karte ausblenden.\n\nHalte eine Stadt oder Einheit gedrückt, um sie zu öffnen. Hältst du ein leeres Feld gedrückt, legst du dort eine Sammelfläche an. In einer Sammelfläche öffnest du so ihre Verwaltung. Hältst du eine Einheit gedrückt und ziehst dann weiter, entsteht ein Rahmen, mit dem du mehrere wählst.\n\nHelle Felder erreicht die gewählte Einheit noch in diesem Zug.\n\nBlasse Einheiten sind nicht mehr in Sicht. Kam eine nur vorbei, zeigen Punkte ihren Weg bis dorthin, wo du sie zuletzt gesehen hast. Im Bericht steht sie als „Vorbeigekommen“, und ein Tipp darauf führt zu dieser Stelle. Nach deinem Zug verschwindet sie wieder.\n\nZu Beginn deines Zuges siehst du kurz, wie sich die Gegner in deiner Sicht bewegt haben, danach die Kämpfe. Ein Tipp überspringt das, und in den Einstellungen kannst du es abschalten.';
 
   @override
   String get helpOrders => 'Ziehen und Befehle';
 
   @override
   String get helpOrdersText =>
-      'Tippe auf ein Feld neben der Einheit, um zu ziehen oder anzugreifen.\n\nTippe auf ein entferntes Feld, um den Weg zu sehen, und noch einmal oder auf „Los“, um loszugehen. „Abbrechen“ verwirft den Plan, danach kannst du eine andere Einheit antippen. Genauso planst du Patrouillen, Straßen und Sammelpunkte.\n\nDas Kreuz neben der Einheit oder ein Tipp auf sie selbst wählt sie ab. Sie wartet weiter, und du kannst in Ruhe Städte und andere Einheiten antippen. Hast du eine Einheit selbst ausgewählt, springt die App nach ihrem Befehl nicht zur nächsten.\n\nStehen in einer Stadt oder auf einem Schiff eigene Einheiten, kannst du sie nach dem ersten Tipp unten direkt auswählen.\n\nIst die Karte stark verkleinert, fragt die App auch vor einem Schritt auf das Nachbarfeld nach.\n\nDas Kästchen-Symbol rechts neben den Befehlen zeigt alle auf einmal.\n\n„Nächste“ führt reihum zu allen Einheiten ohne Befehl und danach zu Städten, die nichts bauen. Wartet nur noch die aktive Einheit, wählt der Knopf sie ab und beim nächsten Mal wieder aus.\n\nDie Medaille oben öffnet die Liste aller Einheiten. Ein Tipp wählt eine aus, auch wenn sie gerade einen Befehl ausführt.\n\n„Vorspulen“ beendet den Zug und führt Dauerbefehle weiter aus, bis etwas passiert oder eine Einheit einen Befehl braucht. Kannst du in dem Zug nichts mehr ausrichten, zum Beispiel weil eine Armee angekommen ist und keine Bewegung mehr hat, bist du erst im nächsten wieder dran, dann mit voller Bewegung.\n\n„Zur Sammelfläche“ schickt eine Einheit zu den anderen, sobald du eine Sammelfläche angelegt hast.\n\n„Heimkehren“ schickt Schiffe zur nächsten eigenen Stadt. „Auf Ladung warten“ lässt ein Schiff Einheiten ohne Befehl aufnehmen, die neben ihm stehen, bis es voll ist.\n\n„Erkunden“ schickt eine Einheit selbst auf die Suche. Erkunden mehrere Einheiten, teilen sie sich auf und suchen in verschiedenen Richtungen.';
+      'Tippe auf ein Feld neben der Einheit, um zu ziehen oder anzugreifen.\n\nTippe auf ein entferntes Feld, um den Weg zu sehen, und noch einmal oder auf „Los“, um loszugehen. „Abbrechen“ verwirft den Plan, danach kannst du eine andere Einheit antippen. Genauso planst du Patrouillen, Straßen und Sammelpunkte.\n\nDas Kreuz neben der Einheit oder ein Tipp auf sie selbst wählt sie ab. Sie wartet weiter, und du kannst in Ruhe Städte und andere Einheiten antippen. Hast du eine Einheit selbst ausgewählt, springt die App nach ihrem Befehl nicht zur nächsten.\n\nStehen in einer Stadt oder auf einem Schiff eigene Einheiten, kannst du sie nach dem ersten Tipp unten direkt auswählen.\n\nIst die Karte stark verkleinert, fragt die App auch vor einem Schritt auf das Nachbarfeld nach.\n\nDas Kästchen-Symbol rechts neben den Befehlen zeigt alle auf einmal.\n\n„Nächste“ führt reihum zu allen Einheiten ohne Befehl und danach zu Städten, die nichts bauen. Wartet nur noch die aktive Einheit, wählt der Knopf sie ab und beim nächsten Mal wieder aus.\n\nMehreren Einheiten gibst du mit „Mehrere wählen“ gemeinsam einen Befehl: Tippe sie an oder ziehe einen Rahmen um sie. Der Rahmen nimmt nur, wer ohne Befehl ist oder auf Wache steht. „Losschicken“ gibt allen zusammen ein Ziel, und jede bekommt dort ihr eigenes Feld. In der Einheitenliste geht das mit „Mehrere“ genauso.\n\nDie Medaille oben öffnet die Liste aller Einheiten. Ein Tipp wählt eine aus, auch wenn sie gerade einen Befehl ausführt.\n\n„Vorspulen“ beendet den Zug und führt Dauerbefehle weiter aus, bis etwas passiert oder eine Einheit einen Befehl braucht. Kannst du in dem Zug nichts mehr ausrichten, zum Beispiel weil eine Armee angekommen ist und keine Bewegung mehr hat, bist du erst im nächsten wieder dran, dann mit voller Bewegung.\n\n„Zur Sammelfläche“ schickt eine Einheit zu den anderen, sobald du eine Sammelfläche angelegt hast.\n\n„Heimkehren“ schickt Schiffe zur nächsten eigenen Stadt. „Auf Ladung warten“ lässt ein Schiff Einheiten ohne Befehl aufnehmen, die neben ihm stehen, bis es voll ist.\n\n„Erkunden“ schickt eine Einheit selbst auf die Suche. Erkunden mehrere Einheiten, teilen sie sich auf und suchen in verschiedenen Richtungen.';
 
   @override
   String get helpShips => 'Schiffe';
@@ -1508,7 +1508,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get manualCitiesText =>
-      'Jede Stadt baut immer nur eine Art von Einheit, eine nach der anderen. Tippe auf die Stadt, um das zu ändern.\n\nWechselst du mitten im Bau, beginnt das Neue von vorn. Kehrst du gleich zum Alten zurück, ist dessen Fortschritt noch da.\n\nSchiffe bauen nur Städte an der Küste. Dort werden beschädigte Schiffe auch repariert: 1 Trefferpunkt pro Zug, solange sie sich nicht bewegen.\n\nEin Sammelpunkt schickt neue Einheiten einer Stadt von selbst auf ein bestimmtes Feld.\n\nMit Sammelflächen geht das für alle Städte zugleich. Halte ein leeres Feld gedrückt, um dort eine anzulegen, oder tippe oben auf das gestrichelte Quadrat. Dort siehst du auch alle Sammelflächen auf einmal. Ziehst du gleich weiter, wird sie größer. Bis zum Speichern kannst du sie am Rand größer und kleiner ziehen und in der Mitte verschieben. Es gehen auch mehrere auf verschiedenen Kontinenten. Jede neue Einheit geht zur nächsten Fläche, die sie erreichen kann und die noch Platz hat, und wartet dort auf Wache. Armeen nutzen die Landfelder, Schiffe das Wasser. Eine Fläche an der Küste kannst du auf „Nur Land“ oder „Nur Wasser“ beschränken. Flugzeuge bleiben in der Stadt. Ist nirgends Platz, fragt die Einheit wie sonst nach einem Befehl.\n\nHalte ein Feld der Sammelfläche gedrückt, um zu sehen, wer da ist, und um sie zu ändern. „Losschicken“ gibt allen zusammen ein Ziel, „Wecken“ lässt sie nacheinander nach Befehlen fragen, „Alle auf Wache“ macht das Gegenteil. Willst du zum Beispiel erst mit sechs Armeen angreifen, stelle „Bescheid geben“ auf 6: Sobald die sechste ankommt, steht es im Bericht, und das Vorspulen hält an. Landeinheiten und Schiffe zählen getrennt.\n\nWillst du bei einer Stadt selbst entscheiden, stelle dort „Neue Einheiten“ auf „Jedes Mal fragen“. Dann warten sie in der Stadt auf deinen Befehl. Ein eigener Sammelpunkt der Stadt geht vor.\n\nIn einer Stadt ist Platz für beliebig viele Einheiten. Sie helfen aber nicht bei der Verteidigung, und fällt die Stadt, sind sie verloren.\n\nDas Städtesymbol oben öffnet die Liste aller Städte. Dort kannst du auch mehrere auf einmal umstellen.';
+      'Jede Stadt baut immer nur eine Art von Einheit, eine nach der anderen. Tippe auf die Stadt, um das zu ändern.\n\nWechselst du mitten im Bau, beginnt das Neue von vorn. Kehrst du gleich zum Alten zurück, ist dessen Fortschritt noch da.\n\nSchiffe bauen nur Städte an der Küste. Dort werden beschädigte Schiffe auch repariert: 1 Trefferpunkt pro Zug, solange sie sich nicht bewegen.\n\nEin Sammelpunkt schickt neue Einheiten einer Stadt von selbst auf ein bestimmtes Feld.\n\nMit Sammelflächen geht das für alle Städte zugleich. Halte ein leeres Feld gedrückt, um dort eine anzulegen, oder tippe oben auf das gestrichelte Quadrat. Dort siehst du auch alle Sammelflächen auf einmal. Ziehst du gleich weiter, wird sie größer. Bis zum Speichern kannst du sie am Rand größer und kleiner ziehen und in der Mitte verschieben. Es gehen auch mehrere auf verschiedenen Kontinenten. Jede neue Einheit geht zur nächsten Fläche, die sie erreichen kann und die noch Platz hat, und wartet dort auf Wache. Armeen nutzen die Landfelder, Schiffe das Wasser. Eine Fläche an der Küste kannst du auf „Nur Land“ oder „Nur Wasser“ beschränken. Flugzeuge bleiben in der Stadt. Ist nirgends Platz, fragt die Einheit wie sonst nach einem Befehl.\n\nHalte ein Feld der Sammelfläche gedrückt, um zu sehen, wer da ist, und um sie zu ändern. „Losschicken“ gibt allen zusammen ein Ziel, „Wecken“ lässt sie nacheinander nach Befehlen fragen, „Alle auf Wache“ macht das Gegenteil. Willst du zum Beispiel erst mit sechs Armeen angreifen, stelle „Bescheid geben“ auf 6: Sobald die sechste ankommt, steht es im Bericht, und das Vorspulen hält an. Landeinheiten und Schiffe zählen getrennt.\n\nWillst du bei einer Stadt selbst entscheiden, stelle dort „Neue Einheiten“ auf „Jedes Mal fragen“. Dann warten sie in der Stadt auf deinen Befehl. Ein eigener Sammelpunkt der Stadt geht vor.\n\nIn einer Stadt ist Platz für beliebig viele Einheiten. Sie helfen aber nicht bei der Verteidigung, und fällt die Stadt, sind sie verloren.\n\nDas Städtesymbol oben öffnet die Liste aller Städte. Dort kannst du auch mehrere auf einmal umstellen. Unter „Eroberte Städte bauen sofort“ legst du fest, was eine Stadt sofort baut, sobald du sie erobert hast. Schiffe baut sie nur, wenn sie am Meer liegt, sonst fragt sie wie gewohnt.';
 
   @override
   String get manualRepeat =>
@@ -1563,7 +1563,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get manualKeysText =>
-      'Pfeile oder Ziffernblock: ziehen und angreifen\nLeertaste: aussetzen\nN: nächste Einheit\nS: Wache\nE: erkunden\nH: heimkehren\nL: auf Ladung warten\nG: Geleitschutz\nEsc: Auswahl abbrechen';
+      'Pfeile oder Ziffernblock: ziehen und angreifen, ohne gewählte Einheit die Karte verschieben\nLeertaste: aussetzen\nN: nächste Einheit\nM: mehrere wählen\nS: Wache\nE: erkunden\nH: heimkehren\nL: auf Ladung warten\nG: Geleitschutz\nP: Patrouille\nEingabe: Plan ausführen\nEsc: Auswahl abbrechen\nT: Zug beenden\nV: vorspulen\nPlus und Minus: Karte vergrößern und verkleinern\n\nMit der Maus: Ein Rechtsklick schickt die gewählte Einheit sofort dorthin und bricht alles andere ab. Reicht der Treibstoff nicht für den Rückweg, siehst du erst den Plan. Bleibt der Zeiger auf einem Feld stehen, erfährst du, was dort ist.';
 
   @override
   String lessonGraduate(String rules) {
@@ -3127,4 +3127,59 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get sameMap => 'Dieselbe Karte';
+
+  @override
+  String get enemyMovesTitle => 'Was die Gegner in deiner Sicht getan haben';
+
+  @override
+  String get marchSkip => 'Tippen überspringt';
+
+  @override
+  String get showEnemyMoves => 'Gegnerische Züge zeigen';
+
+  @override
+  String get showEnemyMovesHint =>
+      'Zu Beginn deines Zuges bewegen sich die Gegner, die du gesehen hast, noch einmal kurz über die Karte.';
+
+  @override
+  String get pickMore => 'Mehrere wählen';
+
+  @override
+  String get pickOnMap => 'Auf der Karte';
+
+  @override
+  String get pickHint =>
+      'Tippe auf Einheiten oder ziehe einen Rahmen um sie. Zwei Finger verschieben die Karte.';
+
+  @override
+  String pickedN(int count) {
+    return '$count gewählt';
+  }
+
+  @override
+  String get capturedBuild => 'Eroberte Städte bauen sofort';
+
+  @override
+  String get capturedAsk => 'Jedes Mal fragen';
+
+  @override
+  String capturedBuilds(String city, String unit) {
+    return '$city baut jetzt: $unit';
+  }
+
+  @override
+  String turningPoint(int n, String name) {
+    return 'Wendepunkt in Zug $n: Ab da hatte $name immer die meisten Städte.';
+  }
+
+  @override
+  String bestUnit(String unit, int won, int lost) {
+    String _temp0 = intl.Intl.pluralLogic(
+      won,
+      locale: localeName,
+      other: '$won Kämpfe',
+      one: '1 Kampf',
+    );
+    return 'Erfolgreichste Einheit: $unit, $_temp0 gewonnen, $lost verloren.';
+  }
 }

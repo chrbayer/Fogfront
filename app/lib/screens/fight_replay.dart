@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
 import '../map/glyphs.dart';
+import '../passages.dart';
 import '../theme.dart';
 
 /// Attacks of others on [player], in order.
@@ -29,16 +30,42 @@ class FightReplay extends ChangeNotifier {
   /// Until the map has moved to the place, and until the next fight.
   static const _before = Duration(milliseconds: 450);
   static const _after = Duration(milliseconds: 1500);
+  static const _pause = Duration(milliseconds: 250);
 
   List<GameEvent> _fights = const [];
   int _index = 0;
   Timer? _timer;
   Completer<void>? _waiting;
 
-  bool get isRunning => _fights.isNotEmpty;
-  GameEvent? get current => isRunning ? _fights[_index] : null;
+  List<List<Passage>> _scenes = const [];
+
+  /// Whether foreign units are shown moving. The fights come afterwards.
+  bool get isMarching => _scenes.isNotEmpty;
+  bool get isRunning => _fights.isNotEmpty || isMarching;
+  GameEvent? get current => _fights.isEmpty ? null : _fights[_index];
   int get number => _index + 1;
-  int get count => _fights.length;
+  int get count => isMarching ? _scenes.length : _fights.length;
+
+  /// Shows how foreign units moved. [aim] shows the place and tells whether
+  /// the map has to go there first, [go] lets them move and tells how long it
+  /// takes.
+  Future<void> march(
+    List<List<Passage>> scenes, {
+    required bool Function(List<Passage>) aim,
+    required Duration Function(List<Passage>) go,
+  }) async {
+    stop();
+    if (scenes.isEmpty) return;
+    _scenes = scenes;
+    for (_index = 0; _index < scenes.length; _index++) {
+      notifyListeners();
+      await _wait(aim(scenes[_index]) ? _before : _pause);
+      if (!identical(_scenes, scenes)) return;
+      await _wait(go(scenes[_index]) + _pause);
+      if (!identical(_scenes, scenes)) return;
+    }
+    stop();
+  }
 
   /// [aim] shows the place, [strike] what happened there.
   Future<void> play(
@@ -70,6 +97,7 @@ class FightReplay extends ChangeNotifier {
   void stop() {
     if (!isRunning) return;
     _fights = const [];
+    _scenes = const [];
     _timer?.cancel();
     if (!(_waiting?.isCompleted ?? true)) _waiting!.complete();
     notifyListeners();
@@ -93,12 +121,12 @@ class ReplayOverlay extends StatelessWidget {
     listenable: replay,
     builder: (context, _) {
       final fight = replay.current;
-      if (fight == null) return const SizedBox();
+      if (fight == null && !replay.isMarching) return const SizedBox();
       final l = AppLocalizations.of(context);
       final text = Theme.of(context).textTheme;
       return Semantics(
         button: true,
-        label: l.replaySkip,
+        label: fight == null ? l.marchSkip : l.replaySkip,
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: replay.stop,
@@ -119,23 +147,30 @@ class ReplayOverlay extends StatelessWidget {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Row(
-                            children: [
-                              _sides(fight),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Text(
-                                  describe(fight),
-                                  style: text.bodyMedium?.copyWith(
-                                    color: paper,
+                          if (fight == null)
+                            Text(
+                              l.enemyMovesTitle,
+                              style: text.bodyMedium?.copyWith(color: paper),
+                            )
+                          else
+                            Row(
+                              children: [
+                                _sides(fight),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Text(
+                                    describe(fight),
+                                    style: text.bodyMedium?.copyWith(
+                                      color: paper,
+                                    ),
                                   ),
                                 ),
-                              ),
-                            ],
-                          ),
+                              ],
+                            ),
                           const SizedBox(height: 8),
                           Text(
-                            '${replay.number}/${replay.count} · ${l.replaySkip}',
+                            '${replay.number}/${replay.count} · '
+                            '${fight == null ? l.marchSkip : l.replaySkip}',
                             style: text.labelMedium?.copyWith(color: brass),
                           ),
                         ],

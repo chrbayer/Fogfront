@@ -103,6 +103,9 @@ enum TapMode {
 
   /// Choosing where several units go together.
   group,
+
+  /// Choosing several units for a common order.
+  pick,
 }
 
 /// Things worth asking about before a turn ends.
@@ -139,6 +142,40 @@ class GameController extends ChangeNotifier {
 
   /// Shows a fight at its place; set by the map.
   void Function(GameEvent fight)? onStrike;
+
+  /// What a city that was just captured is to build. Null leaves the question
+  /// to the player.
+  UnitType? Function(City city)? onCaptured;
+
+  /// Lets foreign units move on the map; set by the map.
+  void Function(Duration time)? onMarch;
+
+  /// Ways of foreign units that the player has not seen yet, and those shown
+  /// right now.
+  List<Passage> ahead = const [];
+  List<Passage> marching = const [];
+
+  /// From now on, the map shows [passages] where they began.
+  void beginMarch(List<Passage> passages) {
+    ahead = passages;
+    notifyListeners();
+  }
+
+  void march(List<Passage> scene, Duration time) {
+    ahead = [
+      for (final p in ahead)
+        if (!marching.contains(p)) p,
+    ];
+    marching = scene;
+    onMarch?.call(time);
+    notifyListeners();
+  }
+
+  void endMarch() {
+    if (ahead.isEmpty && marching.isEmpty) return;
+    ahead = marching = const [];
+    notifyListeners();
+  }
 
   /// Lets the player choose among several ships on one field.
   Future<int?> Function(List<Unit> ships)? onChooseShip;
@@ -237,6 +274,12 @@ class GameController extends ChangeNotifier {
   /// Where each of them would go.
   Map<int, int> groupPlan = const {};
 
+  /// The units that are being chosen one by one.
+  final Set<int> _picked = {};
+
+  /// Two opposite corners of the frame that is being drawn around units.
+  (int, int)? frame;
+
   /// The city whose rally point is drawn on the map.
   int? rallyShown;
 
@@ -312,6 +355,7 @@ class GameController extends ChangeNotifier {
         u.movesLeft < 1 ||
         !canTravel ||
         mode != TapMode.normal && mode != TapMode.patrol ||
+        ahead.isNotEmpty ||
         replayed != null) {
       return null;
     }
@@ -409,6 +453,8 @@ class GameController extends ChangeNotifier {
     areaDraft = null;
     _group = const [];
     groupPlan = const {};
+    _picked.clear();
+    frame = null;
   }
 
   /// Begins the turn and selects the first unit waiting for an order.
@@ -728,7 +774,13 @@ class GameController extends ChangeNotifier {
   Future<void> move(int to) async {
     final u = selected;
     if (u == null) return;
+    final mine = view.ownCities.containsKey(to);
     if (await send(MoveUnit(u.id, to))) {
+      if (view.ownCities[to] case final city? when !mine && city.isIdle) {
+        if (onCaptured?.call(city) case final type?) {
+          await send(SetProduction(to, type));
+        }
+      }
       if (selected case final moved?) onFocus?.call(moved.pos);
       _offerDefence();
       if (preview != null) notifyListeners();
@@ -1291,8 +1343,117 @@ class GameController extends ChangeNotifier {
     );
   }
 
+  // ---------------------------------------------------------- Several units
+
+  /// Whether [u] could be among several units that get the same order.
+  bool canPick(Unit u) {
+    final stats = view.rules[u.type];
+    return u.host == null &&
+        u.flight == null &&
+        !u.isDugIn &&
+        stats.speed > 0 &&
+        !stats.towed &&
+        stats.domain != Domain.orbit;
+  }
+
+  List<Unit> get picked => [
+    for (final id in _picked)
+      if (view.units[id] case final u? when canPick(u)) u,
+  ];
+
+  /// Those inside of the frame that have nothing else to do.
+  List<Unit> get framed {
+    final grid = view.grid;
+    if (frame case (final a, final b)?) {
+      final (x0, x1) = (grid.x(a), grid.x(b));
+      final (y0, y1) = (grid.y(a), grid.y(b));
+      return [
+        for (final u in view.units.values)
+          if (canPick(u) &&
+              (u.order == null || u.order is Sentry) &&
+              (grid.x(u.pos) - x0) * (grid.x(u.pos) - x1) <= 0 &&
+              (grid.y(u.pos) - y0) * (grid.y(u.pos) - y1) <= 0)
+            u,
+      ];
+    }
+    return const [];
+  }
+
+  /// Lets the player choose several units on the map, beginning with [first].
+  void pickUnits([Iterable<Unit> first = const []]) {
+    if (!view.isMyTurn) return;
+    final before = _selected == null ? null : (_selected!, _led);
+    select(null);
+    _before = before;
+    mode = TapMode.pick;
+    _picked.addAll([
+      for (final u in first)
+        if (canPick(u)) u.id,
+    ]);
+    notifyListeners();
+  }
+
+  /// Whether a frame can be drawn that begins with who is at [pos].
+  bool canPickAt(int pos) =>
+      view.isMyTurn &&
+      !view.ownCities.containsKey(pos) &&
+      _unitsAt(pos).any(canPick);
+
+  void _pickAt(int pos) {
+    final here = [
+      for (final u in _unitsAt(pos))
+        if (canPick(u)) u.id,
+    ];
+    if (here.isEmpty) return;
+    _picked.containsAll(here) ? _picked.removeAll(here) : _picked.addAll(here);
+    notifyListeners();
+  }
+
+  void drawFrame(int from, int to) {
+    if (mode != TapMode.pick || frame == (from, to)) return;
+    frame = (from, to);
+    notifyListeners();
+  }
+
+  /// Takes those inside of the frame, unless the player gave it up.
+  void closeFrame({bool take = true}) {
+    if (frame == null) return;
+    if (take) _picked.addAll([for (final u in framed) u.id]);
+    frame = null;
+    notifyListeners();
+  }
+
+  /// Which of [units] could explore.
+  List<Unit> explorers(Iterable<Unit> units) => [
+    if (view.terrain.contains(null))
+      for (final u in units)
+        if (!view.rules[u.type].explodes) u,
+  ];
+
+  /// Gives all of [units] the same order.
+  Future<void> orderAll(List<Unit> units, Order order) async {
+    _before = null;
+    _forgetPlans();
+    preview = null;
+    mode = TapMode.normal;
+    await _giveOrders({for (final u in units) u.id: order});
+    notifyListeners();
+  }
+
+  /// One that is refused does not keep the others from theirs.
+  Future<void> _giveOrders(Map<int, Order> orders) async {
+    Violation? refused;
+    for (final MapEntry(key: id, value: order) in orders.entries) {
+      // One of them may have been lost on the way.
+      if (!view.units.containsKey(id)) continue;
+      refused = await session.send(SetOrder(id, order)) ?? refused;
+    }
+    if (refused != null) onRejected?.call(refused);
+  }
+
   /// Lets the player choose where [units] go together.
   void chooseGroupTarget(List<Unit> units) {
+    _forgetPlans();
     select(null);
     mode = TapMode.group;
     _group = [for (final u in units) u.id];
@@ -1318,11 +1479,13 @@ class GameController extends ChangeNotifier {
   Future<void> _sendGroup() async {
     final plan = groupPlan;
     _forgetPlans();
-    for (final MapEntry(key: id, value: to) in plan.entries) {
-      // One of them may have been lost on the way.
-      final u = view.units[id];
-      if (u != null && u.pos != to) await send(SetOrder(id, GoTo(to)));
-    }
+    preview = null;
+    mode = TapMode.normal;
+    await _giveOrders({
+      for (final MapEntry(key: id, value: to) in plan.entries)
+        if (view.units[id]?.pos != to) id: GoTo(to),
+    });
+    notifyListeners();
   }
 
   // -------------------------------------------------------------------- Taps
@@ -1375,6 +1538,8 @@ class GameController extends ChangeNotifier {
         return adjustArea(center: pos);
       case TapMode.group:
         return _planGroup(pos);
+      case TapMode.pick:
+        return _pickAt(pos);
       case TapMode.airRoute:
         final city = _origin!;
         // Other fields are ignored: the hint says what to tap.
@@ -1449,6 +1614,26 @@ class GameController extends ChangeNotifier {
         risk: path == null ? null : _riskOf(u, path),
       ),
     );
+  }
+
+  /// A click with the other mouse button: sends the active unit there at once,
+  /// unless that needs a second look. Everything else is called off.
+  Future<void> command(int? pos) async {
+    if (session.locked || !view.isMyTurn || isSwitching) return;
+    final u = selected;
+    if (mode != TapMode.normal) return cancelMode();
+    if (pos == null || u == null || pos == u.pos) {
+      return preview != null ? cancelMode() : deselect();
+    }
+    await tap(pos);
+    final plan = preview;
+    if (plan != null &&
+        plan.target == pos &&
+        plan.path != null &&
+        plan.kind == PlanKind.journey &&
+        (plan.risk ?? FuelRisk.none) == FuelRisk.none) {
+      await go();
+    }
   }
 
   void _show(RoutePreview? plan) {
@@ -1581,6 +1766,7 @@ class GameController extends ChangeNotifier {
       return open(pos);
     }
     if (mode == TapMode.area) return adjustArea(center: pos);
+    if (mode == TapMode.pick) return _pickAt(pos);
     final area = view.areas.where((a) => a.covers(view.grid, pos)).firstOrNull;
     if (area != null && onOpenArea != null) return onOpenArea!(area.id);
     if (_unitsAt(pos).isNotEmpty || view.areas.length >= RallyArea.most) {

@@ -6,6 +6,8 @@ import 'package:empire_app/map/map_view.dart';
 import 'package:empire_app/online/lobby.dart';
 import 'package:empire_app/online/online_store.dart';
 import 'package:empire_app/screens/review_screen.dart';
+import 'package:empire_app/screens/scenery.dart';
+import 'package:empire_app/sound/sounds.dart';
 import 'package:empire_app/session/computers.dart';
 import 'package:empire_app/session/save_store.dart';
 import 'package:empire_ai/empire_ai.dart';
@@ -567,11 +569,18 @@ void main() {
   });
 
   online('an eliminated player sees the defeat', (tester) async {
+    final heard = <Sound>[];
+    sounds.output = heard.add;
+    addTearDown(() => sounds.output = null);
     await play(tester);
     connection.apply(0, const Resign());
     await tester.pumpAndSettle();
     // With two players the other one has won.
     expect(find.text('Ben gewinnt'), findsOneWidget);
+    expect(tester.widget<Scenery>(find.byType(Scenery).last).mood, Mood.defeat);
+    await tester.pump(const Duration(seconds: 1));
+    expect(heard, contains(Sound.defeat));
+    expect(heard, isNot(contains(Sound.victory)));
     await tester.pumpWidget(const SizedBox());
   });
 

@@ -23,6 +23,9 @@ enum Setting {
   /// Signs and stronger colours to tell the players apart.
   signs(false),
 
+  /// What others did in sight, shown at the begin of a turn.
+  enemyMoves(true),
+
   /// Vibration for fights, losses and the begin of a turn.
   vibration(true),
 
@@ -53,6 +56,18 @@ class Settings extends ChangeNotifier {
   final Map<Setting, bool> _values = {};
   final Map<Volume, double> _volumes = {};
 
+  static const _captured = 'settings.captured';
+
+  /// The name of what captured cities build at once, null to be asked.
+  String? get captured => _build;
+  String? _build;
+
+  set captured(String? type) {
+    _build = type;
+    notifyListeners();
+    unawaited(_storage?.write(_captured, type ?? '').catchError((_) {}));
+  }
+
   bool operator [](Setting s) => _values[s] ?? s.initially;
 
   /// Where the slider stands, up to 1.
@@ -75,6 +90,8 @@ class Settings extends ChangeNotifier {
         final text = await storage.read(s._key);
         if (text != null) _values[s] = text != 'off';
       }
+      final build = await storage.read(_captured);
+      if (build != null) _build = build.isEmpty ? null : build;
       for (final v in Volume.values) {
         final value = double.tryParse(await storage.read(v._key) ?? '');
         if (value != null) _volumes[v] = value.clamp(Volume.min, 1);

@@ -78,12 +78,20 @@ class Sounds extends ChangeNotifier {
     if (_on && sound != null) output?.call(sound);
   }
 
+  /// Ends [sound] early if it still plays.
+  void stop(Sound sound) => unawaited(
+    _players[sound]?.stop().catchError(
+      (Object e) => debugPrint('Sound ${sound.name} does not stop: $e'),
+    ),
+  );
+
   /// Plays what can be heard of [events], as far as it concerns [player].
-  void playEvents(List<GameEvent> events, int player) {
+  /// With [last], a tune for the end of the game follows instead of the outcome.
+  void playEvents(List<GameEvent> events, int player, {bool last = false}) {
     final (first, second) = soundsOf(events, player);
     play(first);
     // The outcome is heard after the fight.
-    if (second != null && output != null) {
+    if (second != null && !last && output != null) {
       Timer(const Duration(milliseconds: 650), () => play(second));
     }
   }

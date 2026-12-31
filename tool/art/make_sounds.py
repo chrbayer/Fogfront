@@ -213,6 +213,75 @@ def shortage():
     return melody(1.1, [(0, E4, 0.22, 0.9), (0.26, C4, 0.6, 1)])
 
 
+def horns(freq, seconds, bright=1.0, attack=0.03, release=0.12):
+    """Several horns that are never quite in tune with each other."""
+    t = time(seconds)
+    swell = 1 - np.exp(-t / 0.05)
+    x = 0
+    for cents, phase in ((-5, 0.3), (0, 1.9), (6, 4.1)):
+        f = freq * 2 ** (cents / 1200)
+        # The vibrato comes late, as with a player who holds a note.
+        slow = 0.12 * np.minimum(1, t / 0.5) * np.sin(2 * np.pi * 5.2 * t + phase)
+        for k in range(1, 11):
+            if f * k < RATE * 0.42:
+                x = x + np.sin(2 * np.pi * f * k * t + phase * k + slow * k) / k ** (1.9 - 0.7 * bright * swell)
+    return fade(x / np.abs(x).max(), attack, release)
+
+
+def timpani(freq, seconds=1.2):
+    t = time(seconds)
+    own = np.random.default_rng(53)
+    x = sum(v * np.sin(2 * np.pi * freq * r * t) * np.exp(-d * t) for r, v, d in ((1, 1, 3), (1.5, 0.5, 4.5), (1.98, 0.35, 6), (2.44, 0.2, 8)))
+    return fade(x + 0.15 * own.standard_normal(len(t)) * np.exp(-60 * t), 0.002, 0.2)
+
+
+def cymbal(seconds):
+    t = time(seconds)
+    own = np.random.default_rng(59)
+    f = np.fft.rfftfreq(len(t), 1 / RATE)
+    x = np.fft.irfft(np.fft.rfft(own.standard_normal(len(t))) * (1 - 1 / (1 + (f / 4200) ** 6)), len(t))
+    return fade(x / np.abs(x).max() * np.exp(-2.2 * t), 0.002, 0.3)
+
+
+def hall(x, amount):
+    """A room around it: many quiet repeats that get lost."""
+    own = np.random.default_rng(61)
+    t = time(1.3)
+    room = own.standard_normal(len(t)) * np.exp(-4.5 * t)
+    n = len(x) + len(room)
+    wet = np.fft.irfft(np.fft.rfft(x, n) * np.fft.rfft(room, n), n)[: len(x)]
+    return x / np.abs(x).max() + amount * wet / np.abs(wet).max()
+
+
+C3, F3, G3, A3, B3, D4, F4, B4 = 130.8, 174.6, 196.0, 220.0, 246.9, 293.7, 349.2, 493.9
+
+
+def victory():
+    # A call that climbs, an answer, and a long chord with drums and cymbal.
+    call = [(0, G4, 0.13), (0.15, G4, 0.13), (0.3, G4, 0.13), (0.45, C5, 0.42), (0.9, G4, 0.2), (1.12, C5, 0.2), (1.34, E5, 0.2),
+            (1.56, G5, 0.62), (2.24, E5, 0.2), (2.46, G5, 1.0)]
+    chords = [(0.45, (C4, E4), 0.42), (1.56, (C4, E4, C5), 0.62), (2.46, (F3, C4, A4, C5), 0.48), (2.96, (G3, D4, B4, D5), 0.48),
+              (3.5, (C3, G3, C4, E4, G4, C5, E5, G5), 1.9), (3.5, (1046.5,), 1.9)]
+    parts = [(at, 1.0, horns(f, d)) for at, f, d in call if at < 2.4]
+    parts += [(at, 0.5, horns(f, d, 0.8)) for at, notes, d in chords for f in notes]
+    parts += [(2.46, 0.8, horns(A4 * 2, 0.46)), (2.96, 0.8, horns(B4 * 2, 0.46))]
+    parts += [(at, v, timpani(f)) for at, v, f in ((0.45, 0.9, C3 / 2), (1.56, 0.9, C3 / 2), (2.46, 0.9, F3 / 2), (2.96, 1, G3 / 2), (3.5, 1.3, C3 / 2))]
+    parts += [(3.0 + 0.0625 * i, 0.3 + 0.09 * i, timpani(G3 / 2, 0.4)) for i in range(8)]
+    parts += [(1.56, 0.25, cymbal(1.2)), (3.5, 0.55, cymbal(2.4))]
+    return fade(hall(mix(6.4, *parts), 0.35), 0.002, 0.7)
+
+
+def defeat():
+    # A lonely horn goes down step by step over dark chords and a slow drum.
+    line = [(0, E4, 0.85), (0.95, D4, 0.3), (1.3, C4, 0.95), (2.4, D4, 0.55), (3.0, C4, 0.3), (3.35, B3, 1.0), (4.5, A3, 2.0)]
+    chords = [(0, (A3 / 2, E4 / 2, C4), 1.25), (1.3, (F3 / 2, C3, A3), 1.05), (2.4, (D4 / 4, A3 / 2, F3), 0.9),
+              (3.35, (E4 / 4, B3 / 2, 207.7), 1.05), (4.5, (A3 / 4, A3 / 2, E4 / 2, C4), 2.0)]
+    parts = [(at, 1.0, horns(f, d, 0.35, 0.08, 0.3)) for at, f, d in line]
+    parts += [(at, 0.4, horns(f, d + 0.1, 0.1, 0.15, 0.35)) for at, notes, d in chords for f in notes]
+    parts += [(at + late, v, timpani(A3 / 4 * 1.2)) for at in (0, 1.3, 2.4, 3.35, 4.5) for late, v in ((0, 0.55), (0.2, 0.3))]
+    return fade(hall(mix(7.2, *parts), 0.5), 0.02, 1.0)
+
+
 SOUNDS = {
     "tap": (0.35, lambda: fade(tone(880, 0.07, (1, 0.4), 60), 0.001, 0.01)),
     "march": (0.7, march),
@@ -229,11 +298,8 @@ SOUNDS = {
     "sighted": (0.45, sonar),
     "alarm": (0.32, alarm),
     "capture": (0.5, lambda: melody(1.25, [(0, G4, 0.14, 0.8), (0.15, C5, 0.14, 0.9), (0.3, E5, 0.6, 1), (0.3, C5, 0.6, 0.5)])),
-    "victory": (0.55, lambda: melody(2.9, [
-        (0, G4, 0.18, 0.8), (0.2, G4, 0.18, 0.8), (0.4, C5, 0.38, 1), (0.8, E5, 0.38, 1),
-        (1.2, D5, 0.18, 0.9), (1.4, E5, 0.18, 0.9), (1.6, G5, 1.0, 1), (1.6, C5, 1.0, 0.6), (1.6, E5, 1.0, 0.6)])),
-    "defeat": (0.55, lambda: melody(2.7, [
-        (0, A4, 0.45, 0.8), (0.5, G4, 0.45, 0.8), (1.0, E4, 0.45, 0.8), (1.5, 220.0, 1.0, 1), (1.5, C4, 1.0, 0.6)])),
+    "victory": (0.7, victory),
+    "defeat": (0.65, defeat),
     "launch": (0.7, launch),
     "nuke": (0.95, nuke),
 }

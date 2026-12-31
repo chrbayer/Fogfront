@@ -30,10 +30,18 @@ class MapPainter extends CustomPainter {
     required this.struck,
     required this.moves,
     required this.move,
+    required this.march,
     required this.terrain,
     required this.pixelRatio,
   }) : super(
-         repaint: Listenable.merge([controller, camera, flash, move, settings]),
+         repaint: Listenable.merge([
+           controller,
+           camera,
+           flash,
+           move,
+           march,
+           settings,
+         ]),
        );
 
   final GameController controller;
@@ -58,6 +66,9 @@ class MapPainter extends CustomPainter {
   final Animation<double> move;
   final TerrainArt terrain;
   final double pixelRatio;
+
+  /// How far the foreign units on the map have come that are shown moving.
+  final Animation<double> march;
 
   static const _outside = Color(0xFF26313B);
 
@@ -227,8 +238,15 @@ class MapPainter extends CustomPainter {
       if (onScreen(pos)) paintMine(canvas, rectOf(pos));
     }
 
+    // Where somebody will turn out to be must not be known in advance.
+    bool isAhead(int pos, UnitType type, int owner) => controller.ahead.any(
+      (p) =>
+          !p.left && p.path.last == pos && p.type == type && p.owner == owner,
+    );
     for (final e in view.sightings.entries) {
-      if (!onScreen(e.key)) continue;
+      if (!onScreen(e.key) || isAhead(e.key, e.value.type, e.value.owner)) {
+        continue;
+      }
       paintUnitBadge(
         canvas,
         e.value.type,
@@ -241,6 +259,7 @@ class MapPainter extends CustomPainter {
     }
 
     for (final p in controller.passedBy) {
+      if (controller.ahead.contains(p)) continue;
       final color = colorOf(p.owner), end = p.path.last;
       _dots(
         canvas,
@@ -310,6 +329,33 @@ class MapPainter extends CustomPainter {
       }
     }
 
+    for (final p in controller.ahead) {
+      final going = controller.marching.contains(p);
+      final way = going ? march.value * (p.path.length - 1) : 0.0;
+      final step = way.floor();
+      if (going) {
+        _dots(
+          canvas,
+          rectOf,
+          p.path.sublist(0, step),
+          colorOf(p.owner).withValues(alpha: 0.6),
+        );
+      }
+      final area = Rect.lerp(
+        rectOf(p.path[step]),
+        rectOf(p.path[math.min(step + 1, p.path.length - 1)]),
+        way - step,
+      )!;
+      paintUnitBadge(
+        canvas,
+        p.type,
+        colorOf(p.owner),
+        area.deflate(t * 0.12),
+        opacity: going ? 1 : 0.6,
+        player: p.owner,
+      );
+    }
+
     // High above everything else.
     for (final e in view.sky.entries) {
       if (!onScreen(e.key)) continue;
@@ -358,6 +404,23 @@ class MapPainter extends CustomPainter {
       _route(canvas, rectOf, selected);
       final place = placeOf(selected);
       _ring(canvas, selected.flight == null ? place : skyRect(place));
+    }
+    for (final pos in {
+      for (final u in [...controller.picked, ...controller.framed]) u.pos,
+    }) {
+      if (onScreen(pos)) _ring(canvas, rectOf(pos));
+    }
+    if (controller.frame case (final a, final b)?) {
+      final area = rectOf(a).expandToInclude(rectOf(b));
+      canvas
+        ..drawRect(area, Paint()..color = const Color(0x33FFFFFF))
+        ..drawRect(
+          area,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2
+            ..color = Colors.white,
+        );
     }
     if (controller.rallyPreview case (final from, final to)?) {
       _rally(canvas, rectOf(from).center, rectOf(to));

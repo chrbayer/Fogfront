@@ -220,6 +220,10 @@ class _Plan extends StatelessWidget {
     ),
     TapMode.area => l.areaChoose,
     TapMode.group => l.groupChoose(controller.groupSize),
+    TapMode.pick when controller.picked.isNotEmpty =>
+      '${l.pickedN(controller.picked.length)}: '
+          '${l.unitCounts(controller.picked)}',
+    TapMode.pick => l.pickHint,
     _ => l.chooseRally,
   };
 
@@ -385,6 +389,46 @@ class _AreaForm extends StatelessWidget {
   }
 }
 
+/// What several [units] can be told together. Calls [then] afterwards.
+List<Widget> groupOrders(
+  AppLocalizations l,
+  GameController controller,
+  List<Unit> units, {
+  VoidCallback? then,
+  VoidCallback? leave,
+}) {
+  final explorers = controller.explorers(units);
+  return [
+    OutlinedButton(
+      onPressed: units.isEmpty
+          ? null
+          : () {
+              controller.orderAll(units, const Sentry());
+              then?.call();
+            },
+      child: Text(l.sentry),
+    ),
+    OutlinedButton(
+      onPressed: explorers.isEmpty
+          ? null
+          : () {
+              controller.orderAll(explorers, const Explore());
+              then?.call();
+            },
+      child: Text(l.explore),
+    ),
+    FilledButton(
+      onPressed: units.isEmpty
+          ? null
+          : () {
+              leave?.call();
+              controller.chooseGroupTarget(units);
+            },
+      child: Text(l.areaSend),
+    ),
+  ];
+}
+
 /// A way out of what is being chosen, and one to confirm it.
 class _PlanButtons extends StatelessWidget {
   const _PlanButtons(this.controller);
@@ -397,6 +441,7 @@ class _PlanButtons extends StatelessWidget {
     return Wrap(
       alignment: WrapAlignment.end,
       spacing: 8,
+      runSpacing: 4,
       children: [
         if (plan != null &&
             const [PlanKind.journey, PlanKind.step].contains(plan.kind) &&
@@ -406,6 +451,8 @@ class _PlanButtons extends StatelessWidget {
             child: Text(l.open),
           ),
         OutlinedButton(onPressed: controller.cancelMode, child: Text(l.cancel)),
+        if (controller.mode == TapMode.pick)
+          ...groupOrders(l, controller, controller.picked),
         if (plan?.path != null)
           FilledButton(
             onPressed: controller.go,
@@ -724,6 +771,13 @@ class _Actions extends StatelessWidget {
         action(Icons.sync_alt, l.patrol, controller.choosePatrol),
       if (controller.canEscort)
         action(Icons.group_outlined, l.escort, controller.chooseEscorted),
+      if (controller.canPick(unit) &&
+          controller.view.units.values.where(controller.canPick).length > 1)
+        action(
+          Icons.library_add_check_outlined,
+          l.pickMore,
+          () => controller.pickUnits([unit]),
+        ),
       action(Icons.delete_outline, l.disband, () async {
         final sure = await confirm(
           context,

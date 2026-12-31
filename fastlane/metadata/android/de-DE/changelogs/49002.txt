@@ -1,0 +1,6 @@
+• Mehrere Einheiten zusammen befehligen: Einheit halten und Rahmen ziehen, oder in der Liste
+• Zu Beginn deines Zuges siehst du kurz, wie sich die Gegner bewegt haben
+• Eroberte Städte bauen auf Wunsch sofort, was du festlegst
+• Neues Spielende mit Städtekurve, Wendepunkt, bester Einheit und eigenen Klängen
+• Maus: Rechtsklick schickt los, der Zeiger zeigt, was auf dem Feld ist
+• Mehr Tasten: Zoom, mehrere wählen, Zug beenden

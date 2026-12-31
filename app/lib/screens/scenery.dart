@@ -8,24 +8,38 @@ import '../map/glyphs.dart';
 import '../theme.dart';
 import '../version.dart';
 
+/// What the background tells.
+enum Mood {
+  dusk,
+
+  /// Fireworks above the fleet.
+  victory,
+
+  /// Grey light, and the big ship goes down.
+  defeat,
+}
+
 /// A fleet at dusk, as the background of titles.
 class Scenery extends StatelessWidget {
-  const Scenery({super.key, this.child});
+  const Scenery({super.key, this.child, this.mood = Mood.dusk});
+  final Mood mood;
   final Widget? child;
 
   @override
   Widget build(BuildContext context) => ClipRect(
-    child: CustomPaint(painter: const _SceneryPainter(), child: child),
+    child: CustomPaint(painter: _SceneryPainter(mood), child: child),
   );
 }
 
 class _SceneryPainter extends CustomPainter {
-  const _SceneryPainter();
+  const _SceneryPainter(this.mood);
+  final Mood mood;
 
   @override
   void paint(Canvas canvas, Size size) {
     final w = size.width, h = size.height;
     final horizon = h * 0.7;
+    final lost = mood == Mood.defeat;
     // Ships and sun keep their size on very wide windows.
     final unit = math.min(w, h * 1.45);
     final sky = Rect.fromLTRB(0, 0, w, horizon);
@@ -35,12 +49,19 @@ class _SceneryPainter extends CustomPainter {
         ..shader = ui.Gradient.linear(
           sky.topCenter,
           sky.bottomCenter,
-          const [
-            Color(0xFF0E2233),
-            Color(0xFF2A4C63),
-            Color(0xFFB9714A),
-            Color(0xFFF2BE6B),
-          ],
+          lost
+              ? const [
+                  Color(0xFF10181F),
+                  Color(0xFF26333D),
+                  Color(0xFF4A555C),
+                  Color(0xFF7E8486),
+                ]
+              : const [
+                  Color(0xFF0E2233),
+                  Color(0xFF2A4C63),
+                  Color(0xFFB9714A),
+                  Color(0xFFF2BE6B),
+                ],
           const [0, 0.5, 0.86, 1],
         ),
     );
@@ -50,12 +71,16 @@ class _SceneryPainter extends CustomPainter {
         sun,
         unit * 0.42,
         Paint()
-          ..shader = ui.Gradient.radial(sun, unit * 0.42, const [
-            Color(0x88FFD88A),
-            Color(0x00FFD88A),
+          ..shader = ui.Gradient.radial(sun, unit * 0.42, [
+            Color(lost ? 0x33C9D2D6 : 0x88FFD88A),
+            Color(lost ? 0x00C9D2D6 : 0x00FFD88A),
           ]),
       )
-      ..drawCircle(sun, unit * 0.095, Paint()..color = const Color(0xFFFFE9B8));
+      ..drawCircle(
+        sun,
+        unit * 0.095,
+        Paint()..color = Color(lost ? 0x99C9D2D6 : 0xFFFFE9B8),
+      );
     final sea = Rect.fromLTRB(0, horizon, w, h);
     canvas.drawRect(
       sea,
@@ -63,7 +88,9 @@ class _SceneryPainter extends CustomPainter {
         ..shader = ui.Gradient.linear(
           sea.topCenter,
           sea.bottomCenter,
-          const [Color(0xFF8A6A5A), Color(0xFF2A4C63), Color(0xFF0E2233)],
+          lost
+              ? const [Color(0xFF59646A), Color(0xFF26333D), Color(0xFF10181F)]
+              : const [Color(0xFF8A6A5A), Color(0xFF2A4C63), Color(0xFF0E2233)],
           const [0, 0.25, 1],
         ),
     );
@@ -84,7 +111,7 @@ class _SceneryPainter extends CustomPainter {
           const Radius.circular(2),
         ),
         Paint()
-          ..color = const Color(0xFFFFD88A)
+          ..color = Color(lost ? 0xFFC9D2D6 : 0xFFFFD88A)
               .withValues(alpha: 0.65 * (1 - 0.7 * depth)),
       );
     }
@@ -106,6 +133,33 @@ class _SceneryPainter extends CustomPainter {
 
     ship(UnitType.destroyer, -0.42, 0.12, 0, const Color(0xFF7A5F58));
     ship(UnitType.carrier, 0.42, 0.17, 0.004, const Color(0xFF6B5450));
+    if (lost) {
+      _smoke(canvas, Offset(w / 2 - unit * 0.1, horizon - unit * 0.12), unit);
+      canvas
+        ..save()
+        // What is below the water is gone.
+        ..clipRect(Rect.fromLTRB(0, 0, w, horizon + unit * 0.045))
+        ..translate(w / 2 - unit * 0.13, horizon + unit * 0.05)
+        ..rotate(-0.38);
+      final s = unit * 0.42;
+      paintGlyph(
+        canvas,
+        UnitType.battleship,
+        Rect.fromCenter(center: Offset(0, -s * 0.12), width: s, height: s),
+        const Color(0xFF11191F),
+      );
+      canvas.restore();
+      return;
+    }
+    if (mood == Mood.victory) {
+      for (final (x, y, size, color) in const [
+        (-0.3, 0.2, 0.13, Color(0xFFFFE9B8)),
+        (0.05, 0.1, 0.17, Color(0xFFF2BE6B)),
+        (0.36, 0.24, 0.12, Color(0xFFFFB199)),
+      ]) {
+        _burst(canvas, Offset(w / 2 + unit * x, h * y), unit * size, color);
+      }
+    }
     _haze(canvas, Rect.fromLTRB(0, horizon - unit * 0.05, w, horizon + 6));
     ship(UnitType.battleship, -0.13, 0.42, 0.05, const Color(0xFF14222E));
 
@@ -132,6 +186,50 @@ class _SceneryPainter extends CustomPainter {
     }
   }
 
+  /// Fireworks: sparks on two circles, each with its trail.
+  void _burst(Canvas canvas, Offset center, double radius, Color color) {
+    for (final (share, count, turn) in const [
+      (1.0, 18, 0.0),
+      (0.55, 11, 0.2),
+    ]) {
+      for (var i = 0; i < count; i++) {
+        final way = Offset.fromDirection(turn + 2 * math.pi * i / count);
+        final from = center + way * radius * share * 0.45;
+        final to = center + way * radius * share;
+        canvas
+          ..drawLine(
+            from,
+            to,
+            Paint()
+              ..strokeWidth = math.max(1, radius * 0.02)
+              ..strokeCap = StrokeCap.round
+              ..shader = ui.Gradient.linear(from, to, [
+                color.withValues(alpha: 0),
+                color.withValues(alpha: 0.9),
+              ]),
+          )
+          ..drawCircle(to, math.max(1, radius * 0.03), Paint()..color = color);
+      }
+    }
+  }
+
+  void _smoke(Canvas canvas, Offset from, double unit) {
+    final random = math.Random(9);
+    for (var i = 0; i < 26; i++) {
+      final way = i / 25;
+      canvas.drawCircle(
+        from +
+            Offset(
+              unit * (0.32 * way * way + 0.03 * random.nextDouble()),
+              -unit * 0.42 * way,
+            ),
+        unit * (0.03 + 0.09 * way),
+        Paint()
+          ..color = const Color(0xFF1B2126).withValues(alpha: 0.4 * (1 - way)),
+      );
+    }
+  }
+
   void _haze(Canvas canvas, Rect area) => canvas.drawRect(
     area,
     Paint()
@@ -144,7 +242,7 @@ class _SceneryPainter extends CustomPainter {
   );
 
   @override
-  bool shouldRepaint(_SceneryPainter old) => false;
+  bool shouldRepaint(_SceneryPainter old) => old.mood != mood;
 }
 
 /// The name of the game above the fleet.

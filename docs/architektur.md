@@ -299,6 +299,21 @@ Alles außer der Titelmusik ist selbst gemacht, damit eine Veröffentlichung auf
 - **Icon:** `tool/art/make_icons.py` erzeugt alle Größen für Android, Web,
   Linux und Windows (braucht `rsvg-convert` und ImageMagick). Das Schiff ist
   das Schlachtschiff von der Karte.
+- **Mehrere Einheiten (seit 0.49.0):** `TapMode.pick` sammelt Einheiten durch
+  Antippen oder mit einem Rahmen (`GameController.frame`). `orderAll` gibt allen
+  denselben Befehl, für ein gemeinsames Ziel verteilt `RoutePlanner.spread` sie
+  auf eigene Felder. Der Server kennt nur die einzelnen Befehle.
+- **Gegnerische Züge (seit 0.49.0):** `passagesOf` setzt aus dem Bericht
+  zusammen, wer sich in Sicht bewegt hat, `scenesOf` fasst zusammen, was auf
+  einen Bildschirm passt (höchstens vier Szenen). `FightReplay.march` zeigt sie
+  vor den Kämpfen. Es wird nichts gezeigt, was der Spieler nicht gesehen hat.
+- **Eroberte Städte (seit 0.49.0):** Die Bauvorgabe ist eine Einstellung des
+  Geräts. `GameController.onCaptured` fragt sie ab, danach geht ein normales
+  `SetProduction` hinaus.
+- **Spielende (seit 0.49.0):** `ResultScreen` bekommt den Rückblick und rechnet
+  Wendepunkt und beste Einheit daraus (`session/highlights.dart`). Online wird er
+  still nachgeladen. Der Klang für Sieg oder Niederlage kommt 0,9 Sekunden nach
+  dem letzten Kampf, die Landschaft schweigt so lange.
 - **Klänge:** `tool/art/make_sounds.py` berechnet alle Dateien in
   `app/assets/sounds`. `app/lib/sound/sounds.dart` entscheidet, was wann zu
   hören ist, und spielt sie mit `audioplayers` ab (MIT-Lizenz). Unter Linux

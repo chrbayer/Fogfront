@@ -15,16 +15,17 @@ Stand: 31. Dezember 2026, Ergebnis der Durchsicht von Oberfläche und Bedienung.
 - [x] „Weiterspielen“ ganz oben auf der Startseite
 - [x] „Noch einmal“ nach dem Spielende, auf Wunsch auf derselben Karte
 
-## 0.49.0 – in Arbeit
+## 0.49.0 – fertig, noch nicht veröffentlicht
 
-- [ ] Gruppen befehligen: mehrere Einheiten per Rahmen oder in der Liste
+- [x] Gruppen befehligen: mehrere Einheiten per Rahmen oder in der Liste
       auswählen, dann gemeinsam Ziel, Wache oder Erkunden
-- [ ] Bauvorgabe für eroberte Städte, abschaltbar
-- [ ] Maus und Tastatur: Rechtsklick für Ziel oder Abbrechen, Infos beim
+- [x] Bauvorgabe für eroberte Städte, abschaltbar
+- [x] Maus und Tastatur: Rechtsklick für Ziel oder Abbrechen, Infos beim
       Überfahren mit der Maus
-- [ ] Gegnerische Züge im sichtbaren Bereich zeigen, kurz und überspringbar
-- [ ] Spielende: Sieg und Niederlage verschieden, mit Verlaufskurve, bester
+- [x] Gegnerische Züge im sichtbaren Bereich zeigen, kurz und überspringbar
+- [x] Spielende: Sieg und Niederlage verschieden, mit Verlaufskurve, bester
       Einheit und Wendepunkt
+- [x] Eigene Klänge für Sieg und Niederlage
 
 ## Ideen – noch nicht entschieden
 

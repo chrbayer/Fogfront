@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:empire_core/empire_core.dart';
 import 'package:empire_protocol/empire_protocol.dart';
@@ -11,15 +12,20 @@ import '../game_controller.dart';
 import '../l10n/app_localizations.dart';
 import '../map/camera.dart';
 import '../map/glyphs.dart';
+import '../map/field_hint.dart';
 import '../map/map_view.dart';
 import '../map/overview.dart';
 import '../online/messages_sheet.dart';
 import '../online/online_session.dart';
 import '../online/players_sheet.dart';
+import '../online/online_store.dart';
 import '../online/request.dart';
 import '../session/game_session.dart';
+import '../session/highlights.dart';
 import '../session/new_session.dart';
 import '../session/save_store.dart';
+import '../passages.dart';
+import '../settings.dart';
 import '../sound/landscape.dart';
 import '../sound/music.dart';
 import '../sound/sounds.dart';
@@ -33,8 +39,8 @@ import 'fight_replay.dart';
 import 'lesson_card.dart';
 import 'manual_screen.dart';
 import 'opponent.dart';
-import 'scenery.dart';
 import 'report_sheet.dart';
+import 'result_screen.dart';
 import 'review_screen.dart';
 import 'settings_sheet.dart';
 import 'stats_screen.dart';
@@ -66,6 +72,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     ..onAirRouteSet = _airRouteSet
     ..onSupplyRouteSet = _supplyRouteSet
     ..onAreaSet = _areaSet
+    ..onCaptured = _equip
     ..onNoRoom = _noRoom
     ..onOpenArea = _openArea
     ..onChooseShip = _chooseShip;
@@ -88,7 +95,26 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   bool _resultClosed = false;
 
   /// Whether the end of the game was heard, or happened before.
-  late bool _endHeard = _session.isOver;
+  bool _endHeard = false;
+  Timer? _endTimer;
+
+  /// How the game ended for those in front of the device.
+  bool get _won {
+    final view = _session.view, winner = _session.victor;
+    if (_gaveUp != null) return view.winner == view.player;
+    return winner != null && (_online == null || winner == view.player);
+  }
+
+  /// The tune for the end, once the last fight has faded away.
+  void _hearEnd() {
+    if (!_session.isOver || _endHeard) return;
+    _endHeard = true;
+    music.showScene(const {});
+    _endTimer = Timer(
+      const Duration(milliseconds: 900),
+      () => sounds.play(_won ? Sound.victory : Sound.defeat),
+    );
+  }
 
   /// The last turn that was opened on this screen, for games in which the
   /// turn begins without the player doing anything.
@@ -122,6 +148,9 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       _coach = Coach(_controller, s, s.guide!);
     }
     _session.addListener(_changed);
+    // Online it may have ended while nobody was looking.
+    _endHeard = _online == null && _session.isOver;
+    _hearEnd();
     _heard = _online?.info.said.lastOrNull?.nr ?? 0;
     _events = _session.events.listen(_showNews);
     unawaited(_save());
@@ -191,6 +220,11 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     }
     _events.cancel();
     _sceneTimer?.cancel();
+    _endTimer?.cancel();
+    // A new game does not begin with the tune of the last one.
+    sounds
+      ..stop(Sound.victory)
+      ..stop(Sound.defeat);
     _camera.removeListener(_listenSoon);
     _controller.removeListener(_listenSoon);
     music.leaveGame();
@@ -212,13 +246,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   }
 
   void _changed() {
-    if (_session.isOver && !_endHeard) {
-      _endHeard = true;
-      final winner = _session.victor;
-      final won =
-          winner != null && (_online == null || winner == _session.view.player);
-      sounds.play(won ? Sound.victory : Sound.defeat);
-    }
+    _hearEnd();
     if (_online case final online?) {
       setState(() {});
       _listen(online);
@@ -261,7 +289,9 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     if (_sceneTimer?.isActive ?? false) return;
     _sceneTimer = Timer(const Duration(milliseconds: 400), () {
       // While the device is passed on, nothing may be heard of the map.
-      if (_session.locked) return music.showScene(const {});
+      if (_session.locked || _session.isOver && !_resultClosed) {
+        return music.showScene(const {});
+      }
       music.showScene(landscape(_camera, _session.view));
     });
   }
@@ -269,13 +299,15 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   // ---------------------------------------------------------------- Messages
 
   void _showNews(List<GameEvent> events) {
-    sounds.playEvents(events, _session.view.player);
+    sounds.playEvents(events, _session.view.player, last: _session.isOver);
     vibrate(vibrationFor(events, _session.view.player));
     _addNews(_describe(events));
   }
 
-  void _addNews(List<ReportLine> lines) {
+  /// With [more], they come on top of what is still to be read.
+  void _addNews(List<ReportLine> lines, {bool more = false}) {
     if (lines.isEmpty) return;
+    if (more) lines = [..._news.reversed, ...lines];
     _newsTimer?.cancel();
     _newsTimer = Timer(const Duration(seconds: 5), () {
       setState(() => _news = const []);
@@ -323,7 +355,67 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
 
   void _supplyRouteSet() => _hint(AppLocalizations.of(context).supplyRouteSet);
 
+  /// What the player wants captured cities to build. In a guided game they
+  /// are to find out themselves.
+  UnitType? _equip(City city) {
+    if (_coach != null) return null;
+    final view = _session.view, l = AppLocalizations.of(context);
+    final type = capturedBuild(view.rules);
+    if (type == null) return null;
+    final ship = view.rules[type].domain == Domain.sea;
+    if (ship && !view.isCoastal(city.pos)) return null;
+    // After the news about the attack itself.
+    scheduleMicrotask(() {
+      if (mounted) {
+        _addNews([
+          (
+            text: l.capturedBuilds(cityName(city.pos), l.unitName(type)),
+            pos: city.pos,
+            unit: null,
+          ),
+        ], more: true);
+      }
+    });
+    return type;
+  }
+
   void _inspect(int pos) {
+    if (_about(pos) case final text?) _hint(text);
+  }
+
+  /// What the mouse pointer rests on.
+  String? _aboutAny(int pos) {
+    if (_session.locked || _session.busy) return null;
+    final l = AppLocalizations.of(context);
+    final view = _session.view;
+    final units = [
+      for (final u in view.units.values)
+        if (u.pos == pos && u.host == null) u,
+    ];
+    if (view.ownCities[pos] case final city?) {
+      return [
+        cityName(pos),
+        if (city.production case final type?)
+          '${l.unitName(type)}: ${l.buildStatus(city, type, view)}'
+        else
+          city.resting ? l.resting : l.nothing,
+        if (units.isNotEmpty) l.unitCounts(units),
+      ].join('\n');
+    }
+    if (units.isEmpty) return _about(pos);
+    return [
+      for (final u in units)
+        [
+          l.unitName(u.type),
+          l.orderOf(u, view.routes) ??
+              l.movesOf(u.movesLeft, view.rules.speed(u.type, u.hp)),
+          if (view.rules[u.type].hp > 1) l.hpOf(u.hp, view.rules[u.type].hp),
+          if (u.fuel case final fuel?) l.fuelOf(fuel),
+        ].join(' · '),
+    ].join('\n');
+  }
+
+  String? _about(int pos) {
     final l = AppLocalizations.of(context);
     final view = _session.view;
     final names = _session.names;
@@ -335,12 +427,12 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
         ),
       );
     } else if (view.sightings[pos] case final s?) {
-      _hint(l.seenInTurn(l.unitName(s.type), names[s.owner], s.turn));
+      return l.seenInTurn(l.unitName(s.type), names[s.owner], s.turn);
     } else if (_controller.passedBy.where((p) => p.path.last == pos).firstOrNull
         case final p?) {
-      _hint(l.evPassed(l.unitName(p.type), names[p.owner]));
+      return l.evPassed(l.unitName(p.type), names[p.owner]);
     } else if (view.knownCities.containsKey(pos)) {
-      _hint(l.cityInfo(view, pos, names));
+      return l.cityInfo(view, pos, names);
     } else if (view.ground.isNotEmpty && view.terrain[pos] != null) {
       final ground = view.groundAt(pos);
       final text = [
@@ -351,8 +443,9 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
         if (view.roads.contains(pos)) l.hasRoad,
         if (view.mines.contains(pos)) l.hasMine,
       ].join(' ');
-      if (text.isNotEmpty) _hint(text);
+      if (text.isNotEmpty) return text;
     }
+    return null;
   }
 
   // ------------------------------------------------------------------ Sheets
@@ -457,6 +550,37 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     ),
     _ => null,
   };
+
+  /// The finished game, for the screen at its end.
+  Review? _past;
+  bool _lookedBack = false;
+
+  /// Without a connection, the screen does without it.
+  Future<void> _lookBack() async {
+    if (_lookedBack || _review == null) return;
+    _lookedBack = true;
+    try {
+      final Review? past;
+      switch (_session) {
+        case LocalSession(:final review):
+          past = review;
+        case OnlineSession(:final server, :final ticket):
+          final api = openApi(server);
+          try {
+            past = await api.review(ticket);
+          } finally {
+            api.close();
+          }
+        case _:
+          past = null;
+      }
+      // Not in the middle of a build.
+      await Future<void>.value();
+      if (mounted) setState(() => _past = past);
+    } on Object catch (e) {
+      debugPrint('No review: $e');
+    }
+  }
 
   ({int turn, int player})? get _handover => switch (_gaveUp) {
     final turn? => (turn: turn, player: _session.view.player),
@@ -739,6 +863,43 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     if (mounted) _controller.endReplay();
   }
 
+  /// Lets foreign units move once more as far as the player saw them, before
+  /// anything else is told. A tap goes on to the fights.
+  Future<void> _showMarch() async {
+    final view = _session.view;
+    final room = _camera.visible;
+    final scenes = scenesOf(
+      _controller.ahead,
+      view.grid,
+      across: (room.width * 0.7).clamp(4, 40),
+      down: (room.height * 0.6).clamp(4, 40),
+      ours: [...view.ownCities.keys, for (final u in view.units.values) u.pos],
+    );
+    await _replay.march(
+      scenes,
+      aim: (scene) {
+        final fields = {for (final p in scene) ...p.path};
+        if (fields.every(_camera.shows)) return false;
+        final area = boundsOf(fields, view.grid);
+        _controller.onFocus?.call(
+          view.grid.at(
+            (area.left + area.right) ~/ 2,
+            (area.top + area.bottom) ~/ 2,
+          ),
+          center: true,
+        );
+        return true;
+      },
+      go: (scene) {
+        final steps = scene.map((p) => p.path.length).reduce(max);
+        final time = Duration(milliseconds: min(300 + 110 * steps, 1400));
+        _controller.march(scene, time);
+        return time;
+      },
+    );
+    if (mounted) _controller.endMarch();
+  }
+
   /// The last opponent has offered to give up. Returns false if the game is
   /// over or the screen gone.
   Future<bool> _answerSurrender() async {
@@ -783,23 +944,47 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     final pos = await _controller.startTurn(newMap: newMap);
     // The map must not show the outcome before the fights.
     _controller.beginReplay(attacksOn(_session.view.player, _session.report));
+    if (settings[Setting.enemyMoves] &&
+        mounted &&
+        !MediaQuery.disableAnimationsOf(context)) {
+      _controller.beginMarch(_controller.passages);
+    }
     sounds.play(turnSound(_session.report, _session.view.player));
     vibrate(Vibration.turn);
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
-      if (_session.locked) return _controller.endReplay();
+      if (_session.locked) {
+        _controller.endMarch();
+        return _controller.endReplay();
+      }
       if (pos != null) {
         newMap
             ? _camera.moveTo(_camera.focusOf(pos))
             : _controller.onFocus?.call(pos);
       }
-      if (!await _answerSurrender() || _report().isEmpty) {
-        if (mounted) _controller.endReplay();
-        return;
+      if (!await _answerSurrender()) {
+        if (!mounted) return;
+        _controller.endMarch();
+        return _controller.endReplay();
       }
       // The report says the same in full.
       setState(() => _news = const []);
       final turn = _session.view.turn;
+      final moved = _controller.ahead.any((p) => p.path.length > 1);
+      await _showMarch();
+      if (!mounted ||
+          _session.locked ||
+          _session.isOver ||
+          _session.view.turn != turn) {
+        if (mounted) _controller.endReplay();
+        return;
+      }
+      if (_report().isEmpty) {
+        _controller.endReplay();
+        final back = _controller.selected?.pos ?? pos;
+        if (moved && back != null) _controller.onFocus?.call(back);
+        return;
+      }
       final fights = attacksOn(_session.view.player, _session.report);
       if (fights.isNotEmpty) {
         await _showFights(fights);
@@ -809,6 +994,8 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
             _session.view.turn != turn) {
           return;
         }
+      }
+      if (fights.isNotEmpty || moved) {
         final back = _controller.selected?.pos ?? pos;
         if (back != null) _controller.onFocus?.call(back);
       }
@@ -873,6 +1060,14 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     }
     final unit = _controller.selected;
     final direction = _directions[event.logicalKey];
+    if (direction != null && unit == null) {
+      // Without a unit, the arrows move the map.
+      _camera.moveTo(
+        _camera.center +
+            Offset(direction.$1.toDouble(), direction.$2.toDouble()) * 2,
+      );
+      return KeyEventResult.handled;
+    }
     if (direction != null && unit != null) {
       if (_controller.isSwitching) return KeyEventResult.handled;
       final grid = _session.view.grid;
@@ -900,6 +1095,20 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
         if (_controller.canEscort) _controller.chooseEscorted();
       case LogicalKeyboardKey.keyP:
         if (_controller.canPatrol) _controller.choosePatrol();
+      case LogicalKeyboardKey.keyM:
+        _controller.pickUnits([?unit]);
+      case LogicalKeyboardKey.keyT:
+        if (_session.view.isMyTurn) _endTurn();
+      case LogicalKeyboardKey.keyV:
+        if (_session.view.isMyTurn && _controller.openIssues == 0) {
+          _endTurn(untilEvent: true);
+        }
+      case LogicalKeyboardKey.add ||
+          LogicalKeyboardKey.equal ||
+          LogicalKeyboardKey.numpadAdd:
+        _camera.zoom(1.25, _camera.size.center(Offset.zero));
+      case LogicalKeyboardKey.minus || LogicalKeyboardKey.numpadSubtract:
+        _camera.zoom(0.8, _camera.size.center(Offset.zero));
       case LogicalKeyboardKey.enter || LogicalKeyboardKey.numpadEnter
           when _controller.preview != null:
         _controller.go();
@@ -934,7 +1143,9 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       final winner = _session.victor;
       final l = AppLocalizations.of(context);
       final view = _session.view;
-      return _ResultScreen(
+      final hero = winner ?? view.player;
+      if (_past == null) unawaited(_lookBack());
+      return ResultScreen(
         title: switch (_gaveUp) {
           null => null,
           _ when view.winner == null => l.playedOutOpen,
@@ -950,7 +1161,18 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
         turn: _session.view.turn,
         eliminated: _online != null,
         onAgain: _config == null ? null : _playAgain,
-        onShowMap: () => setState(() => _resultClosed = true),
+        past: _past,
+        best: switch (_past?.records.elementAtOrNull(hero) ??
+            (hero == view.player ? view.record : null)) {
+          final record? => bestUnit(record),
+          null => null,
+        },
+        names: _session.names,
+        won: _won,
+        onShowMap: () {
+          setState(() => _resultClosed = true);
+          _listenSoon();
+        },
         onReview: _review,
         onStats: _openStats,
         onMessages: _messages,
@@ -961,7 +1183,11 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     final map = Stack(
       children: [
         Positioned.fill(
-          child: MapView(controller: _controller, camera: _camera),
+          child: FieldHint(
+            camera: _camera,
+            describe: _aboutAny,
+            child: MapView(controller: _controller, camera: _camera),
+          ),
         ),
         ListenableBuilder(
           listenable: _camera,
@@ -1246,7 +1472,7 @@ class _ThinkingScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    body: _Centered([
+    body: Centered([
       const CircularProgressIndicator(),
       const SizedBox(height: 24),
       Text(AppLocalizations.of(context).computerThinking),
@@ -1274,7 +1500,7 @@ class _HandoverScreen extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     return Scaffold(
-      body: _Centered([
+      body: Centered([
         PlayerFlag(player, size: 72),
         const SizedBox(height: 24),
         Text(l.passDevice, style: text.titleMedium),
@@ -1335,128 +1561,6 @@ class _SideSheet extends StatelessWidget {
                 ),
               ),
             ],
-          ),
-        ),
-      ),
-    ),
-  );
-}
-
-class _ResultScreen extends StatelessWidget {
-  const _ResultScreen({
-    this.title,
-    this.detail,
-    required this.name,
-    required this.color,
-    required this.turn,
-    required this.eliminated,
-    required this.onShowMap,
-    required this.onManual,
-    required this.onStats,
-    this.onAgain,
-    this.onReview,
-    this.onMessages,
-  });
-
-  /// Shown instead of the usual texts.
-  final String? title;
-  final String? detail;
-
-  /// Whether a defeat concerns only this player, not all humans.
-  final bool eliminated;
-
-  /// Null if no human won.
-  final String? name;
-  final Color color;
-  final int turn;
-  final VoidCallback onShowMap;
-  final VoidCallback onManual;
-  final VoidCallback onStats;
-
-  /// Null if it is not known how the game began.
-  final VoidCallback? onAgain;
-  final VoidCallback? onReview;
-  final VoidCallback? onMessages;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
-    return Scaffold(
-      body: _Centered([
-        Icon(
-          name == null ? Icons.flag : Icons.emoji_events,
-          size: 72,
-          color: color,
-        ),
-        const SizedBox(height: 24),
-        Text(
-          title ?? (name == null ? l.defeat : l.gameWon(name!)),
-          style: text.displaySmall,
-          textAlign: TextAlign.center,
-        ),
-        const SizedBox(height: 8),
-        Text(
-          detail != null
-              ? detail!
-              : name != null
-              ? l.gameWonDetail(turn)
-              : eliminated
-              ? l.eliminatedDetail
-              : l.defeatDetail(turn),
-          textAlign: TextAlign.center,
-        ),
-        const SizedBox(height: 40),
-        if (onAgain case final again?) ...[
-          FilledButton.icon(
-            onPressed: again,
-            style: FilledButton.styleFrom(minimumSize: const Size(220, 56)),
-            icon: const Icon(Icons.replay),
-            label: Text(l.playAgain),
-          ),
-          const SizedBox(height: 12),
-          OutlinedButton(
-            onPressed: () => Navigator.maybePop(context),
-            style: OutlinedButton.styleFrom(minimumSize: const Size(220, 48)),
-            child: Text(l.backToMenu),
-          ),
-        ] else
-          FilledButton(
-            onPressed: () => Navigator.maybePop(context),
-            style: FilledButton.styleFrom(minimumSize: const Size(220, 56)),
-            child: Text(l.backToMenu),
-          ),
-        const SizedBox(height: 12),
-        if (onReview != null)
-          TextButton(onPressed: onReview, child: Text(l.review)),
-        TextButton(onPressed: onStats, child: Text(l.stats)),
-        TextButton(onPressed: onShowMap, child: Text(l.showMap)),
-        if (onMessages != null)
-          TextButton(onPressed: onMessages, child: Text(l.messages)),
-        TextButton(onPressed: onManual, child: Text(l.manual)),
-      ]),
-    );
-  }
-}
-
-class _Centered extends StatelessWidget {
-  const _Centered(this.children);
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) => Scenery(
-    child: SafeArea(
-      child: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 420),
-            child: Card(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Column(children: children),
-              ),
-            ),
           ),
         ),
       ),

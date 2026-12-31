@@ -399,6 +399,13 @@ void main() {
     await tester.tap(find.textContaining('Anna').last);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Zug beginnen'));
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(milliseconds: 500));
+    // First it is seen flying past, then the report tells of it.
+    expect(find.textContaining('Tippen überspringt'), findsOneWidget);
+    expect(find.text('Bericht'), findsNothing);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
     expect(find.textContaining('Gesichtet'), findsNothing);
     await tester.tap(find.text('Vorbeigekommen: Jäger (Ben)'));

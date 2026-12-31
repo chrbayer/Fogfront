@@ -830,7 +830,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpMapText.
   ///
   /// In en, this message translates to:
-  /// **'Drag to move the map, pinch to zoom.\n\nThe overview at the bottom shows the whole map. Tap or drag on it to move the view. When you are at the lower right end of the map, it changes to the left side.\n\nEvery city has a name. It is shown on the map, in the report and in the lists: “Army near Norhaven” tells you which one is meant. All players see the same names. In the settings you can hide them on the map.\n\nTouch and hold a city or unit to open it. Hold an empty field to add a rally area there. Within a rally area, this lets you manage it.\n\nBright fields are within reach of the selected unit this turn.\n\nFaint units are out of sight. If one only passed by, dots show its way to where you saw it last. The report lists it as “Passed by”, and a tap on that leads to the place. After your turn it disappears again.'**
+  /// **'Drag to move the map, pinch to zoom.\n\nThe overview at the bottom shows the whole map. Tap or drag on it to move the view. When you are at the lower right end of the map, it changes to the left side.\n\nEvery city has a name. It is shown on the map, in the report and in the lists: “Army near Norhaven” tells you which one is meant. All players see the same names. In the settings you can hide them on the map.\n\nTouch and hold a city or unit to open it. Hold an empty field to add a rally area there. Within a rally area, this lets you manage it. If you hold a unit and keep dragging, you draw a frame that chooses several.\n\nBright fields are within reach of the selected unit this turn.\n\nFaint units are out of sight. If one only passed by, dots show its way to where you saw it last. The report lists it as “Passed by”, and a tap on that leads to the place. After your turn it disappears again.\n\nAt the begin of your turn you briefly see how the enemies in your sight have moved, then the fights. A tap skips it, and you can switch it off in the settings.'**
   String get helpMapText;
 
   /// No description provided for @helpOrders.
@@ -842,7 +842,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpOrdersText.
   ///
   /// In en, this message translates to:
-  /// **'Tap a field next to the unit to move or attack.\n\nTap a field further away to see the route, tap it again or tap “Go” to set off. “Cancel” drops the plan, then you can tap another unit. Patrols, roads and rally points are planned the same way.\n\nThe cross next to the unit or a tap on the unit itself deselects it. It goes on waiting, and you can tap cities and other units at your leisure. If you selected a unit yourself, the app does not move on to the next one after its order.\n\nIf there are units of yours in a city or on a ship, you can select them below after the first tap.\n\nIf the map is zoomed out far, the app also asks before a step to the next field.\n\nThe grid symbol to the right of the orders shows all of them at once.\n\n“Next” leads in turn to all units without an order, then to cities that build nothing. If only the active unit is still waiting, the button deselects it and selects it again the next time.\n\nThe medal at the top opens the list of all units. Tap one to select it, even while it carries out an order.\n\n“Fast forward” ends the turn and keeps carrying out standing orders until something happens or a unit needs an order. If there is nothing left to do in that turn, for example because an army has arrived and has no moves left, you are asked in the next one, with all your moves.\n\n“To rally area” sends a unit to the others once you have added a rally area.\n\n“Go home” sends ships to your nearest city. “Wait for cargo” lets a ship take aboard units without orders next to it until it is full.\n\n“Explore” sends a unit searching on its own. If several units explore, they spread out and search in different directions.'**
+  /// **'Tap a field next to the unit to move or attack.\n\nTap a field further away to see the route, tap it again or tap “Go” to set off. “Cancel” drops the plan, then you can tap another unit. Patrols, roads and rally points are planned the same way.\n\nThe cross next to the unit or a tap on the unit itself deselects it. It goes on waiting, and you can tap cities and other units at your leisure. If you selected a unit yourself, the app does not move on to the next one after its order.\n\nIf there are units of yours in a city or on a ship, you can select them below after the first tap.\n\nIf the map is zoomed out far, the app also asks before a step to the next field.\n\nThe grid symbol to the right of the orders shows all of them at once.\n\n“Next” leads in turn to all units without an order, then to cities that build nothing. If only the active unit is still waiting, the button deselects it and selects it again the next time.\n\n“Choose several” gives several units an order together: tap them or draw a frame around them. The frame only takes those without an order or on guard. “Send off” gives all of them a target together, and each gets its own field there. In the list of units, “Several” does the same.\n\nThe medal at the top opens the list of all units. Tap one to select it, even while it carries out an order.\n\n“Fast forward” ends the turn and keeps carrying out standing orders until something happens or a unit needs an order. If there is nothing left to do in that turn, for example because an army has arrived and has no moves left, you are asked in the next one, with all your moves.\n\n“To rally area” sends a unit to the others once you have added a rally area.\n\n“Go home” sends ships to your nearest city. “Wait for cargo” lets a ship take aboard units without orders next to it until it is full.\n\n“Explore” sends a unit searching on its own. If several units explore, they spread out and search in different directions.'**
   String get helpOrdersText;
 
   /// No description provided for @helpShips.
@@ -2462,7 +2462,7 @@ abstract class AppLocalizations {
   /// No description provided for @manualCitiesText.
   ///
   /// In en, this message translates to:
-  /// **'Every city builds only one type of unit, one after another. Tap the city to change that.\n\nIf you switch halfway, the new one begins from the start. If you return to the old one right away, its progress is still there.\n\nOnly cities on the coast build ships. Damaged ships are repaired there as well: 1 hit point per turn as long as they do not move.\n\nA rally point sends the new units of a city to one field by themselves.\n\nRally areas do this for all cities at once. Touch and hold an empty field to add one there, or tap the dotted square at the top. It also shows all rally areas at once. If you keep dragging, it grows. Until you save it, drag its border to change the size and its middle to move it. There can be several on different continents. Every new unit goes to the nearest area that it can reach and that has room, and stands guard there. Armies use the land, ships the water. You can limit an area on the coast to “Land only” or “Water only”. Aircraft stay in the city. If there is no room anywhere, the unit asks for an order as usual.\n\nTouch and hold a field of the rally area to see who is there and to change it. “Send off” gives all of them a target together, “Wake” lets them ask for orders one after another, “All on guard” does the opposite. If you want to attack with six armies, for example, set “Tell me” to 6: once the sixth arrives, the report says so and fast forward stops. Troops and ships are counted separately.\n\nIf you want to decide yourself for a city, set its “New units” to “Ask every time”. They then wait in the city for your order. A rally point of the city itself comes first.\n\nA city has room for any number of units. They do not help to defend it though, and are lost if it falls.\n\nThe city sign at the top opens the list of all cities. There you can also change several at once.'**
+  /// **'Every city builds only one type of unit, one after another. Tap the city to change that.\n\nIf you switch halfway, the new one begins from the start. If you return to the old one right away, its progress is still there.\n\nOnly cities on the coast build ships. Damaged ships are repaired there as well: 1 hit point per turn as long as they do not move.\n\nA rally point sends the new units of a city to one field by themselves.\n\nRally areas do this for all cities at once. Touch and hold an empty field to add one there, or tap the dotted square at the top. It also shows all rally areas at once. If you keep dragging, it grows. Until you save it, drag its border to change the size and its middle to move it. There can be several on different continents. Every new unit goes to the nearest area that it can reach and that has room, and stands guard there. Armies use the land, ships the water. You can limit an area on the coast to “Land only” or “Water only”. Aircraft stay in the city. If there is no room anywhere, the unit asks for an order as usual.\n\nTouch and hold a field of the rally area to see who is there and to change it. “Send off” gives all of them a target together, “Wake” lets them ask for orders one after another, “All on guard” does the opposite. If you want to attack with six armies, for example, set “Tell me” to 6: once the sixth arrives, the report says so and fast forward stops. Troops and ships are counted separately.\n\nIf you want to decide yourself for a city, set its “New units” to “Ask every time”. They then wait in the city for your order. A rally point of the city itself comes first.\n\nA city has room for any number of units. They do not help to defend it though, and are lost if it falls.\n\nThe city sign at the top opens the list of all cities. There you can also change several at once. Under “Captured cities build at once” you choose what a city builds as soon as you have captured it. It builds ships only by the sea, otherwise it asks as usual.'**
   String get manualCitiesText;
 
   /// No description provided for @manualRepeat.
@@ -2552,7 +2552,7 @@ abstract class AppLocalizations {
   /// No description provided for @manualKeysText.
   ///
   /// In en, this message translates to:
-  /// **'Arrows or number pad: move and attack\nSpace: skip\nN: next unit\nS: sentry\nE: explore\nH: go home\nL: wait for cargo\nG: escort\nEsc: cancel the selection'**
+  /// **'Arrows or number pad: move and attack, without a chosen unit move the map\nSpace: skip\nN: next unit\nM: choose several\nS: guard\nE: explore\nH: go home\nL: wait for cargo\nG: escort\nP: patrol\nEnter: carry out the plan\nEsc: cancel the choice\nT: end turn\nV: fast forward\nPlus and minus: zoom the map\n\nWith the mouse: a right click sends the chosen unit there at once and cancels everything else. If the fuel does not last for the way back, you see the plan first. If the pointer rests on a field, you are told what is there.'**
   String get manualKeysText;
 
   /// No description provided for @lessonGraduate.
@@ -4936,6 +4936,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Same map'**
   String get sameMap;
+
+  /// No description provided for @enemyMovesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What the enemies did within your sight'**
+  String get enemyMovesTitle;
+
+  /// No description provided for @marchSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to skip'**
+  String get marchSkip;
+
+  /// No description provided for @showEnemyMoves.
+  ///
+  /// In en, this message translates to:
+  /// **'Show enemy moves'**
+  String get showEnemyMoves;
+
+  /// No description provided for @showEnemyMovesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'At the begin of your turn, the enemies you have seen briefly move across the map once more.'**
+  String get showEnemyMovesHint;
+
+  /// No description provided for @pickMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose several'**
+  String get pickMore;
+
+  /// No description provided for @pickOnMap.
+  ///
+  /// In en, this message translates to:
+  /// **'On the map'**
+  String get pickOnMap;
+
+  /// No description provided for @pickHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap units or draw a frame around them. Two fingers move the map.'**
+  String get pickHint;
+
+  /// No description provided for @pickedN.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} chosen'**
+  String pickedN(int count);
+
+  /// No description provided for @capturedBuild.
+  ///
+  /// In en, this message translates to:
+  /// **'Captured cities build at once'**
+  String get capturedBuild;
+
+  /// No description provided for @capturedAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask every time'**
+  String get capturedAsk;
+
+  /// No description provided for @capturedBuilds.
+  ///
+  /// In en, this message translates to:
+  /// **'{city} now builds: {unit}'**
+  String capturedBuilds(String city, String unit);
+
+  /// No description provided for @turningPoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Turning point in turn {n}: from then on, {name} always had the most cities.'**
+  String turningPoint(int n, String name);
+
+  /// No description provided for @bestUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Most successful unit: {unit}, {won, plural, =1{1 fight} other{{won} fights}} won, {lost} lost.'**
+  String bestUnit(String unit, int won, int lost);
 }
 
 class _AppLocalizationsDelegate

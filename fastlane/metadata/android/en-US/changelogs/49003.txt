@@ -1,0 +1,6 @@
+• Command several units together: hold a unit and draw a frame, or use the list
+• At the begin of your turn you briefly see how the enemies moved
+• Captured cities can build at once what you choose
+• New end of the game with city curve, turning point, best unit and its own tunes
+• Mouse: a right click sends units off, the pointer tells what is on a field
+• More keys: zoom, choose several, end turn

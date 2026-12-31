@@ -6,6 +6,7 @@ import '../l10n/app_localizations.dart';
 import '../map/glyphs.dart';
 import '../texts.dart';
 import '../theme.dart';
+import 'unit_panel.dart';
 
 /// All own units by what they are doing. A tap selects one on the map.
 class UnitList extends StatefulWidget {
@@ -19,6 +20,9 @@ class UnitList extends StatefulWidget {
 class _UnitListState extends State<UnitList> {
   /// Only units of this type are shown, null for all.
   UnitType? _type;
+
+  /// The units chosen for a common order, null while a tap selects one.
+  Set<int>? _chosen;
 
   PlayerView? _view;
   final Map<int, PlannedRoute?> _plans = {};
@@ -95,37 +99,80 @@ class _UnitListState extends State<UnitList> {
           if (units.isNotEmpty) ...['$title (${units.length})', ...units],
       ];
       final text = Theme.of(context).textTheme;
+      // What cannot take a common order is left out, just as who is hidden.
+      final able = [
+        for (final u in view.units.values)
+          if ((type == null || u.type == type) && widget.controller.canPick(u))
+            u,
+      ];
+      final chosen = view.isMyTurn && _chosen != null
+          ? [
+              for (final u in able)
+                if (_chosen!.contains(u.id)) u,
+            ]
+          : null;
+      final head = [
+        ListTile(title: Text(l.units, style: text.headlineSmall)),
+        if (counts.isEmpty) ListTile(title: Text(l.unitsNone)),
+        if (counts.length > 1 || able.length > 1)
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Row(
+              spacing: 8,
+              children: [
+                if (view.isMyTurn)
+                  FilterChip(
+                    avatar: chosen == null ? const Icon(Icons.checklist) : null,
+                    label: Text(l.chooseSeveral),
+                    selected: chosen != null,
+                    onSelected: (on) =>
+                        setState(() => _chosen = on ? {} : null),
+                  ),
+                if (counts.length > 1)
+                  for (final t in widget.controller.view.rules.types)
+                    if (counts[t] case final n?)
+                      FilterChip(
+                        label: Text('${l.unitName(t)} $n'),
+                        selected: t == type,
+                        onSelected: (on) =>
+                            setState(() => _type = on ? t : null),
+                      ),
+              ],
+            ),
+          ),
+        if (chosen != null)
+          CheckboxListTile(
+            title: Text(l.chooseAll),
+            controlAffinity: ListTileControlAffinity.leading,
+            tristate: true,
+            value: chosen.isEmpty
+                ? false
+                : chosen.length == able.length
+                ? true
+                : null,
+            onChanged: (_) => setState(
+              () => _chosen = chosen.length == able.length
+                  ? {}
+                  : {for (final u in able) u.id},
+            ),
+          ),
+      ];
+      // The buttons need room as well: then the rest scrolls with the units.
+      final items = <Object>[if (chosen != null) ...head, ...rows];
       return SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            ListTile(title: Text(l.units, style: text.headlineSmall)),
-            if (counts.isEmpty) ListTile(title: Text(l.unitsNone)),
-            if (counts.length > 1)
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Row(
-                  spacing: 8,
-                  children: [
-                    for (final t in widget.controller.view.rules.types)
-                      if (counts[t] case final n?)
-                        FilterChip(
-                          label: Text('${l.unitName(t)} $n'),
-                          selected: t == type,
-                          onSelected: (on) =>
-                              setState(() => _type = on ? t : null),
-                        ),
-                  ],
-                ),
-              ),
+            if (chosen == null) ...head,
             Flexible(
               child: ListView.builder(
-                shrinkWrap: rows.length < 30,
-                itemCount: rows.length,
-                itemBuilder: (context, i) => switch (rows[i]) {
-                  final Unit u => _row(l, view, u),
+                shrinkWrap: items.length < 30,
+                itemCount: items.length,
+                itemBuilder: (context, i) => switch (items[i]) {
+                  final Widget part => part,
+                  final Unit u => _row(l, view, u, chosen),
                   final title => Padding(
                     padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
                     child: Text('$title', style: text.titleSmall),
@@ -133,13 +180,38 @@ class _UnitListState extends State<UnitList> {
                 },
               ),
             ),
+            if (chosen != null)
+              Padding(
+                padding: const EdgeInsets.all(12),
+                child: Wrap(
+                  alignment: WrapAlignment.end,
+                  spacing: 8,
+                  runSpacing: 4,
+                  children: [
+                    OutlinedButton(
+                      onPressed: () {
+                        Navigator.pop(context);
+                        widget.controller.pickUnits(chosen);
+                      },
+                      child: Text(l.pickOnMap),
+                    ),
+                    ...groupOrders(
+                      l,
+                      widget.controller,
+                      chosen,
+                      then: () => setState(() => _chosen = null),
+                      leave: () => Navigator.pop(context),
+                    ),
+                  ],
+                ),
+              ),
           ],
         ),
       );
     },
   );
 
-  Widget _row(AppLocalizations l, PlayerView view, Unit u) {
+  Widget _row(AppLocalizations l, PlayerView view, Unit u, List<Unit>? chosen) {
     final stats = view.rules[u.type];
     final plan = _plans[u.id];
     final arrival = plan == null ? null : l.arrival(plan);
@@ -158,9 +230,24 @@ class _UnitListState extends State<UnitList> {
             ? l.guestsOf(widget.controller.cargoOf(u).length)
             : l.cargoOf(cargo, view.rules.capacity(u.type, u.hp)),
     ];
+    final title = Text([l.unitName(u.type), ?l.place(view, u.pos)].join(' '));
+    if (chosen != null) {
+      return CheckboxListTile(
+        controlAffinity: ListTileControlAffinity.leading,
+        secondary: UnitBadge(u.type, colorOf(u.owner)),
+        title: title,
+        subtitle: Text(details.join(' · ')),
+        value: chosen.contains(u),
+        onChanged: !widget.controller.canPick(u)
+            ? null
+            : (on) => setState(
+                () => on! ? _chosen!.add(u.id) : _chosen!.remove(u.id),
+              ),
+      );
+    }
     return ListTile(
       leading: UnitBadge(u.type, colorOf(u.owner)),
-      title: Text([l.unitName(u.type), ?l.place(view, u.pos)].join(' ')),
+      title: title,
       subtitle: Text(details.join(' · ')),
       selected: u.id == widget.controller.selected?.id,
       onTap: () {

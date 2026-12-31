@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:empire_core/empire_core.dart';
 
 /// The way of a foreign unit as far as the player saw it.
@@ -79,3 +81,45 @@ List<Passage> goneBy(List<Passage> passages, Grid grid, RuleSet rules) => [
             ))
       p,
 ];
+
+/// Puts together who moved close to each other, so that the map can show them
+/// at the same time: what fits into [across] times [down] fields. If there are
+/// more than [most] such places, only those closest to what is [ours] count.
+List<List<Passage>> scenesOf(
+  List<Passage> passages,
+  Grid grid, {
+  required double across,
+  required double down,
+  required Iterable<int> ours,
+  int most = 4,
+}) {
+  final scenes = <(Rectangle<int>, List<Passage>)>[];
+  for (final p in passages) {
+    if (p.path.length < 2) continue;
+    final area = boundsOf(p.path, grid);
+    final at = scenes.indexWhere((s) {
+      final both = s.$1.boundingBox(area);
+      return both.width < across && both.height < down;
+    });
+    at < 0
+        ? scenes.add((area, [p]))
+        : scenes[at] = (scenes[at].$1.boundingBox(area), [...scenes[at].$2, p]);
+  }
+  if (scenes.length <= most) return [for (final s in scenes) s.$2];
+  int distance(List<Passage> scene) => [
+    for (final p in scene)
+      for (final pos in ours) grid.distance(p.path.last, pos),
+  ].fold(1 << 30, min);
+  final near = [for (final s in scenes) s.$2]
+    ..sort((a, b) => distance(a) - distance(b));
+  final chosen = near.take(most).toSet();
+  return [
+    for (final s in scenes)
+      if (chosen.contains(s.$2)) s.$2,
+  ];
+}
+
+/// The fields around [path]; a single one has no width.
+Rectangle<int> boundsOf(Iterable<int> path, Grid grid) => path
+    .map((pos) => Rectangle(grid.x(pos), grid.y(pos), 0, 0))
+    .reduce((a, b) => a.boundingBox(b));

@@ -5,8 +5,14 @@ import '../city_names.dart';
 import '../game_controller.dart';
 import '../l10n/app_localizations.dart';
 import '../map/glyphs.dart';
+import '../settings.dart';
 import '../texts.dart';
 import '../theme.dart';
+
+/// What captured cities are to build at once. Null if the player wants to be
+/// asked, or if these [rules] do not know it.
+UnitType? capturedBuild(RuleSet rules) =>
+    rules.buildable.where((type) => type.name == settings.captured).firstOrNull;
 
 /// All own cities. Several can be told to build the same at once.
 class CityList extends StatefulWidget {
@@ -103,6 +109,37 @@ class _CityListState extends State<CityList> {
                     onSelected: (_) => setState(() => _byType = byType),
                   ),
               ],
+            ),
+          ),
+        if (view.isMyTurn && chosen == null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+            child: ListenableBuilder(
+              listenable: settings,
+              builder: (_, _) => InputDecorator(
+                decoration: InputDecoration(
+                  labelText: l.capturedBuild,
+                  isDense: true,
+                  border: const OutlineInputBorder(),
+                ),
+                child: DropdownButtonHideUnderline(
+                  child: DropdownButton<UnitType?>(
+                    isExpanded: true,
+                    isDense: true,
+                    value: capturedBuild(view.rules),
+                    onChanged: (type) => settings.captured = type?.name,
+                    items: [
+                      for (final type in [null, ...view.rules.buildable])
+                        DropdownMenuItem(
+                          value: type,
+                          child: Text(
+                            type == null ? l.capturedAsk : l.unitName(type),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
             ),
           ),
         if (chosen != null)
