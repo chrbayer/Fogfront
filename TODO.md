@@ -38,7 +38,7 @@ Stand: 31. Dezember 2026, Ergebnis der Durchsicht von Oberfläche und Bedienung.
       verabreden kann; verwaiste Einträge werden gelöscht, und alles übersteht
       einen Neustart des Servers
 
-## 0.51.0 – fertig
+## 0.51.0 – veröffentlicht
 
 - [x] Kampagne „Der Nebelkrieg“ für einen Spieler mit sechs Missionen im
       Regelsatz *Original*, siehe [docs/kampagne.md](docs/kampagne.md)
