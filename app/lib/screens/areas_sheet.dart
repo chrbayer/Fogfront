@@ -75,6 +75,7 @@ class AreasSheet extends StatelessWidget {
       Text(l.areaName(area.name), style: theme.titleMedium),
       Text(
         [
+          if (area.only case final only?) l.areaFor(only),
           l.areaRoom(view.routes, area),
           if (area.calls case final n?) l.areaCallsAt(n),
           if (coming > 0) l.areaComing(coming),

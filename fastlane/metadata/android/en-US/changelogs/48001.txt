@@ -1,1 +1,3 @@
+• Rally areas can be limited to land or water
+• Cities: “Ask every time” keeps new units from being sent to a rally area
 • Rally areas: it is now clear when an area tells you that enough units are there, and what happens then

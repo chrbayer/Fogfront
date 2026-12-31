@@ -354,12 +354,13 @@ class RoutePlanner {
       rules[type].speed > 0 &&
       !rules[type].towed;
 
-  /// Own units that stand in [area], those in cities and on board aside.
+  /// Own units [area] is for that stand in it, those in cities and on board aside.
   Iterable<Unit> gatheredIn(RallyArea area) => units.where(
     (u) =>
         u.host == null &&
         u.flight == null &&
         !knownCities.containsKey(u.pos) &&
+        area.takes(rules[u.type].domain) &&
         area.covers(grid, u.pos),
   );
 
@@ -376,14 +377,23 @@ class RoutePlanner {
         troops++;
       }
     }
-    return (troops: troops, ships: ships);
+    return (
+      troops: area.takes(Domain.land) ? troops : 0,
+      ships: area.takes(Domain.sea) ? ships : 0,
+    );
   }
 
-  /// The way of [unit] to a free field in the nearest of [areas]. It keeps to
+  /// The way of [unit] to a free field in the nearest of [all]. It keeps to
   /// the field it has chosen before as long as that is free. Null if there is
   /// no room anywhere it could get to. The path is empty if it can stay.
-  Gathering? gather(Unit unit, List<RallyArea> areas) {
-    if (areas.isEmpty || !canGather(unit.type)) return null;
+  Gathering? gather(Unit unit, List<RallyArea> all) {
+    if (!canGather(unit.type)) return null;
+    final domain = rules[unit.type].domain;
+    final areas = [
+      for (final a in all)
+        if (a.takes(domain)) a,
+    ];
+    if (areas.isEmpty) return null;
     bool inArea(int pos) => areas.any((a) => a.covers(grid, pos));
     final before = switch (unit.order) {
       Gather(:final spot) => spot,

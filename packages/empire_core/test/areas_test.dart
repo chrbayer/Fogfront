@@ -118,6 +118,35 @@ void main() {
     g.reject(KeepUnits(g.at(17, 4), true), Violation.unknownCity);
   });
 
+  test('can be for troops or ships only', () {
+    for (final only in [Domain.land, Domain.sea]) {
+      final g = known();
+      final port = g.at(8, 0);
+      g.state.cities[port] = City(pos: port, owner: 0);
+      g.run(SetArea(center: g.at(8, 3), radius: 1, calls: 1, only: only));
+      final planner = viewFor(g.state, 0).routes;
+      final room = planner.roomIn(g.state.players[0].areas.single);
+      expect(
+        (room.troops > 0, room.ships > 0),
+        (only == Domain.land, only == Domain.sea),
+      );
+      final army = build(g, port), ship = build(g, port, UnitType.transport);
+      final (sent, asks) = only == Domain.land ? (army, ship) : (ship, army);
+      expect(sent.order, isA<Gather>());
+      expect(asks.order, isNull);
+      g.reject(SetOrder(asks.id, const Gather()), Violation.invalidTarget);
+      final saved = RallyArea.fromJson(
+        g.state.players[0].areas.single.toJson(),
+      );
+      expect(saved.only, only);
+    }
+    final g = known();
+    g.reject(
+      SetArea(center: g.at(8, 3), radius: 1, only: Domain.air),
+      Violation.invalidTarget,
+    );
+  });
+
   test('at the coast, troops and ships gather on their own side', () {
     final g = known();
     final port = g.at(8, 0);
@@ -230,6 +259,7 @@ void main() {
     expect(PlayerView.fromJson(through(view)).toJson(), view);
     for (final c in [
       area(g, 5, 2, calls: 3),
+      const SetArea(center: 3, radius: 1, only: Domain.sea),
       const RemoveArea(1),
       KeepUnits(3, true),
       const SetOrder(1, Gather(4)),

@@ -1,3 +1,4 @@
+import 'area.dart';
 import 'order.dart';
 import 'ruleset.dart';
 
@@ -37,6 +38,7 @@ sealed class Command {
       center: j['center'] as int,
       radius: j['radius'] as int,
       calls: j['calls'] as int?,
+      only: RallyArea.domainOf(j),
     ),
     'removeArea' => RemoveArea(j['id'] as int),
     'airRoute' => SetAirRoute(j['city'] as int, j['to'] as int?),
@@ -209,6 +211,7 @@ class SetArea extends Command {
     required this.center,
     required this.radius,
     this.calls,
+    this.only,
   });
   final int? id;
   final int center;
@@ -216,6 +219,9 @@ class SetArea extends Command {
 
   /// How many units have to be there for the player to be told.
   final int? calls;
+
+  /// Either land or sea if only troops or only ships are to gather there.
+  final Domain? only;
   @override
   Map<String, dynamic> toJson() => {
     'cmd': 'area',
@@ -223,6 +229,7 @@ class SetArea extends Command {
     'center': center,
     'radius': radius,
     'calls': ?calls,
+    'only': ?only?.name,
   };
 }
 

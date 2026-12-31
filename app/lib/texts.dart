@@ -119,6 +119,13 @@ extension GameTexts on AppLocalizations {
     Patrol() => orderPatrol,
   };
 
+  /// Who gathers in a rally area.
+  String areaFor(Domain? only) => switch (only) {
+    Domain.land => areaForLand,
+    Domain.sea => areaForSea,
+    _ => areaForBoth,
+  };
+
   /// How many units find room in a rally area.
   String areaRoom(RoutePlanner routes, RallyArea area) {
     final (:troops, :ships) = routes.roomIn(area);

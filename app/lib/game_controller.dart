@@ -1167,7 +1167,9 @@ class GameController extends ChangeNotifier {
   int comingTo(RallyArea area) => view.units.values
       .where(
         (u) => switch (u.order) {
-          Gather(:final spot?) => area.covers(view.grid, spot),
+          Gather(:final spot?) =>
+            area.takes(view.rules[u.type].domain) &&
+                area.covers(view.grid, spot),
           _ => false,
         },
       )
@@ -1183,7 +1185,11 @@ class GameController extends ChangeNotifier {
         u.order is! Gather &&
         (u.host != null ||
             view.ownCities.containsKey(u.pos) ||
-            view.areas.every((a) => !a.covers(view.grid, u.pos)));
+            view.areas.every(
+              (a) =>
+                  !a.takes(view.rules[u.type].domain) ||
+                  !a.covers(view.grid, u.pos),
+            ));
   }
 
   Future<void> gather() async {
@@ -1235,6 +1241,7 @@ class GameController extends ChangeNotifier {
         RallyArea.maxRadius,
       ),
       calls: told < 1 ? null : told,
+      only: now?.only,
     );
     // Asked for with every little movement of a finger.
     if (now != null &&
@@ -1244,6 +1251,21 @@ class GameController extends ChangeNotifier {
       return;
     }
     _draft(next);
+  }
+
+  /// Marks the area for troops or ships [only], or for both.
+  void limitArea(Domain? only) {
+    if (areaDraft case final a?) {
+      _draft(
+        RallyArea(
+          id: a.id,
+          center: a.center,
+          radius: a.radius,
+          calls: a.calls,
+          only: only,
+        ),
+      );
+    }
   }
 
   /// Puts all of [units] on guard.
@@ -1483,6 +1505,7 @@ class GameController extends ChangeNotifier {
           center: a.center,
           radius: a.radius,
           calls: a.calls,
+          only: a.only,
         ),
       );
       _forgetPlans();

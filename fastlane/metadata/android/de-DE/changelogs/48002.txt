@@ -1,1 +1,3 @@
+• Sammelflächen lassen sich auf Land oder Wasser beschränken
+• Städte: „Jedes Mal fragen“ nimmt neue Einheiten vom Schicken zur Sammelfläche aus
 • Sammelflächen: Es ist jetzt klar, wann eine Fläche Bescheid gibt und was dann passiert

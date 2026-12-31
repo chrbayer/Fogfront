@@ -376,8 +376,13 @@ void main() {
         findsOneWidget,
       );
       await shot('mark');
+      await press(find.text('Nur Wasser'));
+      expect(find.textContaining('an Land'), findsNothing);
+      await press(find.text('Nur Land'));
+      expect(find.textContaining('auf dem Wasser'), findsNothing);
       await press(find.text('Speichern'));
       expect(c.view.areas.single.calls, 2);
+      expect(c.view.areas.single.only, Domain.land);
 
       c.show(_at(7, 5));
       await tester.pumpAndSettle();
@@ -402,7 +407,7 @@ void main() {
 
       c.onOpenCity!(_city);
       await tester.pumpAndSettle();
-      final stay = find.text('Bleiben hier');
+      final stay = find.text('Jedes Mal fragen');
       await tester.scrollUntilVisible(
         stay,
         80,
@@ -410,6 +415,7 @@ void main() {
       );
       await press(stay);
       expect(c.view.ownCities[_city]!.keeps, isTrue);
+      expect(find.textContaining('auf deinen Befehl'), findsOneWidget);
       await shot('city');
       expect(tester.takeException(), isNull);
       await tester.pumpAndSettle(const Duration(seconds: 6));

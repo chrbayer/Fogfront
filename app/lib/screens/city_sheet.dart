@@ -313,8 +313,11 @@ class CitySheet extends StatelessWidget {
           choice(l.areaStay, c.keeps && !own, true),
         ],
       ),
-      if (own)
-        Text(l.areaOwnPoint, style: Theme.of(context).textTheme.bodySmall),
+      if (own || c.keeps)
+        Text(
+          own ? l.areaOwnPoint : l.areaStayHint,
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
       const SizedBox(height: 16),
     ];
   }

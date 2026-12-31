@@ -1494,7 +1494,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get manualCitiesText =>
-      'Every city builds only one type of unit, one after another. Tap the city to change that.\n\nIf you switch halfway, the new one begins from the start. If you return to the old one right away, its progress is still there.\n\nOnly cities on the coast build ships. Damaged ships are repaired there as well: 1 hit point per turn as long as they do not move.\n\nA rally point sends the new units of a city to one field by themselves.\n\nRally areas do this for all cities at once. Touch and hold an empty field to add one there, or tap the dotted square at the top. It also shows all rally areas at once. If you keep dragging, it grows. Until you save it, drag its border to change the size and its middle to move it. There can be several on different continents. Every new unit goes to the nearest area that it can reach and that has room, and stands guard there. Armies use the land, ships the water. Aircraft stay in the city. If there is no room anywhere, the unit asks for an order as usual.\n\nTouch and hold a field of the rally area to see who is there and to change it. “Send off” gives all of them a target together, “Wake” lets them ask for orders one after another, “All on guard” does the opposite. If you want to attack with six armies, for example, set “Tell me” to 6: once the sixth arrives, the report says so and fast forward stops. Troops and ships are counted separately.\n\nIn every city you can choose that new units stay there. A rally point of the city itself comes first.\n\nA city has room for any number of units. They do not help to defend it though, and are lost if it falls.\n\nThe city sign at the top opens the list of all cities. There you can also change several at once.';
+      'Every city builds only one type of unit, one after another. Tap the city to change that.\n\nIf you switch halfway, the new one begins from the start. If you return to the old one right away, its progress is still there.\n\nOnly cities on the coast build ships. Damaged ships are repaired there as well: 1 hit point per turn as long as they do not move.\n\nA rally point sends the new units of a city to one field by themselves.\n\nRally areas do this for all cities at once. Touch and hold an empty field to add one there, or tap the dotted square at the top. It also shows all rally areas at once. If you keep dragging, it grows. Until you save it, drag its border to change the size and its middle to move it. There can be several on different continents. Every new unit goes to the nearest area that it can reach and that has room, and stands guard there. Armies use the land, ships the water. You can limit an area on the coast to “Land only” or “Water only”. Aircraft stay in the city. If there is no room anywhere, the unit asks for an order as usual.\n\nTouch and hold a field of the rally area to see who is there and to change it. “Send off” gives all of them a target together, “Wake” lets them ask for orders one after another, “All on guard” does the opposite. If you want to attack with six armies, for example, set “Tell me” to 6: once the sixth arrives, the report says so and fast forward stops. Troops and ships are counted separately.\n\nIf you want to decide yourself for a city, set its “New units” to “Ask every time”. They then wait in the city for your order. A rally point of the city itself comes first.\n\nA city has room for any number of units. They do not help to defend it though, and are lost if it falls.\n\nThe city sign at the top opens the list of all cities. There you can also change several at once.';
 
   @override
   String get manualRepeat =>
@@ -2971,7 +2971,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get areaNearest => 'To a rally area';
 
   @override
-  String get areaStay => 'Stay here';
+  String get areaStay => 'Ask every time';
 
   @override
   String get areaOwnPoint => 'The rally point of this city comes first.';
@@ -3063,4 +3063,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get areaCallsHint =>
       'The report then says so, and fast forward stops. Troops and ships are counted separately.';
+
+  @override
+  String get areaForBoth => 'Land and water';
+
+  @override
+  String get areaForLand => 'Land only';
+
+  @override
+  String get areaForSea => 'Water only';
+
+  @override
+  String get areaStayHint => 'New units wait in the city for your order.';
 }

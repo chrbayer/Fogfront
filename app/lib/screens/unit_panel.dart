@@ -337,6 +337,19 @@ class _AreaForm extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(l.areaSize(2 * area.radius + 1)),
+        const SizedBox(height: 4),
+        Wrap(
+          spacing: 8,
+          children: [
+            for (final only in const [null, Domain.land, Domain.sea])
+              ChoiceChip(
+                label: Text(l.areaFor(only)),
+                visualDensity: VisualDensity.compact,
+                selected: area.only == only,
+                onSelected: (_) => controller.limitArea(only),
+              ),
+          ],
+        ),
         row(
           calls == 0 ? l.areaCallsNever : l.areaCallsWhen(calls),
           calls > 0 ? () => controller.adjustArea(calls: calls - 1) : null,

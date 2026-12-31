@@ -325,12 +325,19 @@ class _Engine {
         _ownCity(player, city)
           ..rallyPoint = null
           ..keeps = on;
-      case SetArea(:final id, :final center, :final radius, :final calls):
+      case SetArea(
+        :final id,
+        :final center,
+        :final radius,
+        :final calls,
+        :final only,
+      ):
         _checkPos(center);
         final p = s.players[player];
         if (radius < RallyArea.minRadius ||
             radius > RallyArea.maxRadius ||
             calls != null && calls < 1 ||
+            only != null && only != Domain.land && only != Domain.sea ||
             id != null && p.areas.every((a) => a.id != id) ||
             id == null && p.areas.length >= RallyArea.most) {
           _reject(Violation.invalidTarget);
@@ -348,6 +355,7 @@ class _Engine {
             center: center,
             radius: radius,
             calls: calls,
+            only: only,
           ),
         ]..sort((a, b) => a.id - b.id);
       case RemoveArea(:final id):
@@ -1616,7 +1624,8 @@ class _Engine {
     final domain = rules[u.type].domain;
     for (final area in s.players[u.owner].areas) {
       final calls = area.calls;
-      if (calls == null || !area.covers(s.grid, u.pos)) continue;
+      if (calls == null || !area.takes(domain)) continue;
+      if (!area.covers(s.grid, u.pos)) continue;
       final there = planner
           .gatheredIn(area)
           .where((o) => rules[o.type].domain == domain)

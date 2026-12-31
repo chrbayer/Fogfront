@@ -1498,7 +1498,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get manualCitiesText =>
-      'Jede Stadt baut immer nur eine Art von Einheit, eine nach der anderen. Tippe auf die Stadt, um das zu ändern.\n\nWechselst du mitten im Bau, beginnt das Neue von vorn. Kehrst du gleich zum Alten zurück, ist dessen Fortschritt noch da.\n\nSchiffe bauen nur Städte an der Küste. Dort werden beschädigte Schiffe auch repariert: 1 Trefferpunkt pro Zug, solange sie sich nicht bewegen.\n\nEin Sammelpunkt schickt neue Einheiten einer Stadt von selbst auf ein bestimmtes Feld.\n\nMit Sammelflächen geht das für alle Städte zugleich. Halte ein leeres Feld gedrückt, um dort eine anzulegen, oder tippe oben auf das gestrichelte Quadrat. Dort siehst du auch alle Sammelflächen auf einmal. Ziehst du gleich weiter, wird sie größer. Bis zum Speichern kannst du sie am Rand größer und kleiner ziehen und in der Mitte verschieben. Es gehen auch mehrere auf verschiedenen Kontinenten. Jede neue Einheit geht zur nächsten Fläche, die sie erreichen kann und die noch Platz hat, und wartet dort auf Wache. Armeen nutzen die Landfelder, Schiffe das Wasser. Flugzeuge bleiben in der Stadt. Ist nirgends Platz, fragt die Einheit wie sonst nach einem Befehl.\n\nHalte ein Feld der Sammelfläche gedrückt, um zu sehen, wer da ist, und um sie zu ändern. „Losschicken“ gibt allen zusammen ein Ziel, „Wecken“ lässt sie nacheinander nach Befehlen fragen, „Alle auf Wache“ macht das Gegenteil. Willst du zum Beispiel erst mit sechs Armeen angreifen, stelle „Bescheid geben“ auf 6: Sobald die sechste ankommt, steht es im Bericht, und das Vorspulen hält an. Landeinheiten und Schiffe zählen getrennt.\n\nIn jeder Stadt kannst du einstellen, dass neue Einheiten dort bleiben. Ein eigener Sammelpunkt der Stadt geht vor.\n\nIn einer Stadt ist Platz für beliebig viele Einheiten. Sie helfen aber nicht bei der Verteidigung, und fällt die Stadt, sind sie verloren.\n\nDas Städtesymbol oben öffnet die Liste aller Städte. Dort kannst du auch mehrere auf einmal umstellen.';
+      'Jede Stadt baut immer nur eine Art von Einheit, eine nach der anderen. Tippe auf die Stadt, um das zu ändern.\n\nWechselst du mitten im Bau, beginnt das Neue von vorn. Kehrst du gleich zum Alten zurück, ist dessen Fortschritt noch da.\n\nSchiffe bauen nur Städte an der Küste. Dort werden beschädigte Schiffe auch repariert: 1 Trefferpunkt pro Zug, solange sie sich nicht bewegen.\n\nEin Sammelpunkt schickt neue Einheiten einer Stadt von selbst auf ein bestimmtes Feld.\n\nMit Sammelflächen geht das für alle Städte zugleich. Halte ein leeres Feld gedrückt, um dort eine anzulegen, oder tippe oben auf das gestrichelte Quadrat. Dort siehst du auch alle Sammelflächen auf einmal. Ziehst du gleich weiter, wird sie größer. Bis zum Speichern kannst du sie am Rand größer und kleiner ziehen und in der Mitte verschieben. Es gehen auch mehrere auf verschiedenen Kontinenten. Jede neue Einheit geht zur nächsten Fläche, die sie erreichen kann und die noch Platz hat, und wartet dort auf Wache. Armeen nutzen die Landfelder, Schiffe das Wasser. Eine Fläche an der Küste kannst du auf „Nur Land“ oder „Nur Wasser“ beschränken. Flugzeuge bleiben in der Stadt. Ist nirgends Platz, fragt die Einheit wie sonst nach einem Befehl.\n\nHalte ein Feld der Sammelfläche gedrückt, um zu sehen, wer da ist, und um sie zu ändern. „Losschicken“ gibt allen zusammen ein Ziel, „Wecken“ lässt sie nacheinander nach Befehlen fragen, „Alle auf Wache“ macht das Gegenteil. Willst du zum Beispiel erst mit sechs Armeen angreifen, stelle „Bescheid geben“ auf 6: Sobald die sechste ankommt, steht es im Bericht, und das Vorspulen hält an. Landeinheiten und Schiffe zählen getrennt.\n\nWillst du bei einer Stadt selbst entscheiden, stelle dort „Neue Einheiten“ auf „Jedes Mal fragen“. Dann warten sie in der Stadt auf deinen Befehl. Ein eigener Sammelpunkt der Stadt geht vor.\n\nIn einer Stadt ist Platz für beliebig viele Einheiten. Sie helfen aber nicht bei der Verteidigung, und fällt die Stadt, sind sie verloren.\n\nDas Städtesymbol oben öffnet die Liste aller Städte. Dort kannst du auch mehrere auf einmal umstellen.';
 
   @override
   String get manualRepeat =>
@@ -2974,7 +2974,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get areaNearest => 'Zur Sammelfläche';
 
   @override
-  String get areaStay => 'Bleiben hier';
+  String get areaStay => 'Jedes Mal fragen';
 
   @override
   String get areaOwnPoint => 'Der eigene Sammelpunkt geht vor.';
@@ -3067,4 +3067,17 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get areaCallsHint =>
       'Steht dann im Bericht und hält das Vorspulen an. Landeinheiten und Schiffe zählen getrennt.';
+
+  @override
+  String get areaForBoth => 'Land und Wasser';
+
+  @override
+  String get areaForLand => 'Nur Land';
+
+  @override
+  String get areaForSea => 'Nur Wasser';
+
+  @override
+  String get areaStayHint =>
+      'Neue Einheiten warten in der Stadt auf deinen Befehl.';
 }
