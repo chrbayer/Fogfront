@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:empire_core/empire_core.dart';
 import 'package:http/http.dart' as http;
@@ -44,12 +45,44 @@ class ServerApi {
   ];
 
   /// Returns the ticket of the creator.
-  Future<String> create(GameRequest request) async =>
-      (await _post('create', request.toJson()))['ticket'] as String;
+  Future<String> create(GameRequest request) =>
+      _takeSeat('create', request.toJson());
 
   /// Returns the ticket of the new player.
-  Future<String> join(String code, String name) async =>
-      (await _post('join', {'code': code, 'name': name}))['ticket'] as String;
+  Future<String> join(String code, String name) =>
+      _takeSeat('join', {'code': code, 'name': name});
+
+  /// Waiting games that anybody may join, the newest first.
+  Future<List<OpenGame>> openGames() async => [
+    for (final game in (await _post('open', {}))['games'] as List)
+      OpenGame.fromJson(game as Map<String, dynamic>),
+  ];
+
+  /// Joins one of the [openGames]. Returns the ticket of the new player.
+  Future<String> joinOpen(String id, String name) =>
+      _takeSeat('joinOpen', {'id': id, 'name': name});
+
+  /// How long to wait before asking for a seat again.
+  static const _pause = Duration(seconds: 2);
+
+  /// The ticket is made up here, so the same request can be sent again if the
+  /// answer got lost, for example because the server was just restarted.
+  /// Otherwise a seat would be taken by somebody who does not know of it.
+  Future<String> _takeSeat(String action, Map<String, dynamic> body) async {
+    final random = Random.secure();
+    final ticket = base64Url.encode([
+      for (var i = 0; i < 24; i++) random.nextInt(256),
+    ]);
+    for (var attempt = 1; ; attempt++) {
+      try {
+        final answer = await _post(action, {...body, 'ticket': ticket});
+        return answer['ticket'] as String;
+      } on Unreachable {
+        if (attempt == 3) rethrow;
+        await Future<void>.delayed(_pause);
+      }
+    }
+  }
 
   /// Null for tickets the server does not know (any more).
   Future<List<GameInfo?>> status(List<String> tickets) async => [

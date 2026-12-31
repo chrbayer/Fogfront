@@ -6,9 +6,11 @@ import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../game_controller.dart';
+import '../settings.dart';
 import 'camera.dart';
 import 'map_painter.dart';
 import 'terrain_art.dart';
+import 'water.dart';
 
 /// What a finger is doing to the rally area that is being marked, or that it
 /// draws a frame around units.
@@ -46,6 +48,18 @@ class _MapViewState extends State<MapView>
   late final StreamSubscription<List<GameEvent>> _events;
   double _lastScale = 1;
 
+  /// Drives the water, in seconds.
+  final _time = ValueNotifier(0.0);
+  Timer? _waves;
+  bool _saving = false;
+  final _untouched = Stopwatch()..start();
+
+  /// Slow movement does not need more pictures than this.
+  static const _wave = Duration(milliseconds: 125);
+
+  /// Nobody looks at the map any more, so the battery is spared.
+  static const _calmAfter = Duration(minutes: 1);
+
   /// Where the finger came down, before it is clear what it wants.
   Offset _down = Offset.zero;
   _Pull? _pull;
@@ -61,6 +75,8 @@ class _MapViewState extends State<MapView>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    settings.addListener(_moveWater);
+    unawaited(_askPower());
     widget.controller
       ..onFocus = _focus
       ..onStrike = _strike
@@ -72,7 +88,47 @@ class _MapViewState extends State<MapView>
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _moveWater();
+  }
+
+  Future<void> _askPower() async {
+    final saving = await isSavingPower();
+    if (!mounted) return;
+    _saving = saving;
+    _moveWater();
+  }
+
+  /// Starts or stops the water, whatever is right now.
+  void _moveWater() {
+    final state = WidgetsBinding.instance.lifecycleState;
+    final moves =
+        settings[Setting.liveMap] &&
+        !_saving &&
+        !MediaQuery.disableAnimationsOf(context) &&
+        TickerMode.valuesOf(context).enabled &&
+        (state == null || state == AppLifecycleState.resumed);
+    if (!moves) {
+      _waves?.cancel();
+      _waves = null;
+      return;
+    }
+    _waves ??= Timer.periodic(_wave, (_) {
+      if (_untouched.elapsed > _calmAfter) {
+        _waves?.cancel();
+        _waves = null;
+      } else if (_camera.tile >= WaterPainter.minTile) {
+        _time.value += _wave.inMilliseconds / 1000;
+      }
+    });
+  }
+
+  @override
   void dispose() {
+    settings.removeListener(_moveWater);
+    _waves?.cancel();
+    _time.dispose();
     widget.controller
       ..onFocus = null
       ..onStrike = null
@@ -90,7 +146,11 @@ class _MapViewState extends State<MapView>
   /// The system may drop images on the graphics card in the background.
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) setState(_terrain.dispose);
+    if (state == AppLifecycleState.resumed) {
+      setState(_terrain.dispose);
+      unawaited(_askPower());
+    }
+    _moveWater();
   }
 
   void _startMarch(Duration time) => _march
@@ -238,7 +298,11 @@ class _MapViewState extends State<MapView>
         });
       }
       return Listener(
-        onPointerDown: (e) => _down = e.localPosition,
+        onPointerDown: (e) {
+          _down = e.localPosition;
+          _untouched.reset();
+          _moveWater();
+        },
         onPointerSignal: (signal) {
           if (signal is PointerScrollEvent) {
             _camera.zoom(
@@ -335,23 +399,47 @@ class _MapViewState extends State<MapView>
               _focus(area.center);
             }
           },
-          child: RepaintBoundary(
-            child: CustomPaint(
-              size: Size.infinite,
-              painter: MapPainter(
-                controller: widget.controller,
-                camera: _camera,
-                flashes: _flashes,
-                nukes: _nukes,
-                flash: _flash,
-                struck: _struck,
-                moves: _moves,
-                move: _move,
-                march: _march,
-                terrain: _terrain,
-                pixelRatio: MediaQuery.devicePixelRatioOf(context),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              // Each on its own, so that the water does not have all the rest
+              // drawn again.
+              RepaintBoundary(
+                child: CustomPaint(
+                  painter: GroundPainter(
+                    controller: widget.controller,
+                    camera: _camera,
+                    terrain: _terrain,
+                    pixelRatio: MediaQuery.devicePixelRatioOf(context),
+                  ),
+                ),
               ),
-            ),
+              RepaintBoundary(
+                child: CustomPaint(
+                  painter: WaterPainter(
+                    controller: widget.controller,
+                    camera: _camera,
+                    time: _time,
+                  ),
+                ),
+              ),
+              RepaintBoundary(
+                child: CustomPaint(
+                  size: Size.infinite,
+                  painter: MapPainter(
+                    controller: widget.controller,
+                    camera: _camera,
+                    flashes: _flashes,
+                    nukes: _nukes,
+                    flash: _flash,
+                    struck: _struck,
+                    moves: _moves,
+                    move: _move,
+                    march: _march,
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       );

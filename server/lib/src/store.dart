@@ -13,6 +13,7 @@ class GameRecord {
     required this.id,
     required this.status,
     required this.code,
+    required this.listing,
     required this.request,
     required this.seats,
     this.state,
@@ -25,6 +26,10 @@ class GameRecord {
 
   /// Null once nobody can join any more.
   String? code;
+
+  /// For joining from the list of open games. Says nothing about [code]. Null
+  /// if the game was never meant for everybody, or has started.
+  String? listing;
 
   /// Without the password.
   final GameRequest request;
@@ -45,7 +50,7 @@ class Store {
     _db.execute('PRAGMA journal_mode = WAL');
     _db.execute('PRAGMA foreign_keys = ON');
     final version = _db.userVersion;
-    if (version > 3) {
+    if (version > 4) {
       throw StateError('$path was written by a newer version of the server');
     }
     if (version == 0) {
@@ -90,25 +95,54 @@ class Store {
         PRAGMA user_version = 3;
       ''');
     }
+    if (version < 4) {
+      _db.execute('''
+        ALTER TABLE games ADD COLUMN listing TEXT;
+        CREATE UNIQUE INDEX games_listing ON games (listing);
+        ALTER TABLE tickets ADD COLUMN wake INTEGER NOT NULL DEFAULT 0;
+        PRAGMA user_version = 4;
+      ''');
+    }
   }
 
   final Database _db;
 
   void close() => _db.close();
 
-  int create(GameRequest request, String code, List<Seat> seats) {
+  /// Stores a new game together with the [ticket] of its creator.
+  void create(
+    GameRequest request,
+    String code,
+    String? listing,
+    List<Seat> seats,
+    String ticket,
+  ) => _atOnce(() {
     _db.execute(
-      'INSERT INTO games (status, code, request, seats, updated) '
-      'VALUES (?, ?, ?, ?, ?)',
+      'INSERT INTO games (status, code, listing, request, seats, updated) '
+      'VALUES (?, ?, ?, ?, ?, ?)',
       [
         GameStatus.lobby.name,
         code,
+        listing,
         jsonEncode({...request.toJson(), 'password': ''}),
         _seats(seats),
         _now,
       ],
     );
-    return _db.lastInsertRowId;
+    setTicket(_db.lastInsertRowId, 0, ticket);
+  });
+
+  /// Whatever happens to the server, either all of [action] is stored or
+  /// nothing.
+  void _atOnce(void Function() action) {
+    _db.execute('BEGIN');
+    try {
+      action();
+      _db.execute('COMMIT');
+    } on Object {
+      _db.execute('ROLLBACK');
+      rethrow;
+    }
   }
 
   GameRecord? load(int id) {
@@ -128,6 +162,7 @@ class Store {
       id: id,
       status: GameStatus.values.byName(row['status'] as String),
       code: row['code'] as String?,
+      listing: row['listing'] as String?,
       request: GameRequest.fromJson(map(row['request'])),
       seats: [
         for (final s in jsonDecode(row['seats'] as String) as List)
@@ -147,16 +182,23 @@ class Store {
     ).._frames = frames.length;
   }
 
-  void save(GameRecord game) {
+  /// Stores the game, together with [tickets] that were given out and the
+  /// seats in [wake] whose players have to be told.
+  void save(
+    GameRecord game, {
+    Map<int, String> tickets = const {},
+    Set<int> wake = const {},
+  }) {
     final state = game.state;
-    _db.execute('BEGIN');
-    try {
+    final history = state?.history ?? const [];
+    _atOnce(() {
       _db.execute(
-        'UPDATE games SET status = ?, code = ?, seats = ?, state = ?, '
+        'UPDATE games SET status = ?, code = ?, listing = ?, seats = ?, state = ?, '
         'deadline = ?, said = ?, updated = ? WHERE id = ?',
         [
           game.status.name,
           game.code,
+          game.listing,
           _seats(game.seats),
           state == null ? null : jsonEncode(state.toJson(withHistory: false)),
           game.deadline?.millisecondsSinceEpoch,
@@ -165,7 +207,6 @@ class Store {
           game.id,
         ],
       );
-      final history = state?.history ?? const [];
       for (var i = game._frames; i < history.length; i++) {
         _db.execute('INSERT INTO frames (game, nr, frame) VALUES (?, ?, ?)', [
           game.id,
@@ -173,12 +214,16 @@ class Store {
           jsonEncode(history[i].toJson()),
         ]);
       }
-      _db.execute('COMMIT');
-      game._frames = history.length;
-    } on Object {
-      _db.execute('ROLLBACK');
-      rethrow;
-    }
+      tickets.forEach((seat, ticket) => setTicket(game.id, seat, ticket));
+      for (final seat in wake) {
+        _db.execute(
+          'UPDATE tickets SET wake = 1 '
+          'WHERE game = ? AND seat = ? AND push IS NOT NULL',
+          [game.id, seat],
+        );
+      }
+    });
+    game._frames = history.length;
   }
 
   void delete(int id) => _db.execute('DELETE FROM games WHERE id = ?', [id]);
@@ -186,12 +231,50 @@ class Store {
   int? gameByCode(String code) =>
       _firstInt('SELECT id FROM games WHERE code = ?', [code]);
 
+  int? gameByListing(String listing) =>
+      _firstInt('SELECT id FROM games WHERE listing = ?', [listing]);
+
+  /// Waiting games with a seat for everybody, the newest first.
+  List<OpenGame> get listed {
+    final games = <OpenGame>[];
+    for (final row in _db.select(
+      "SELECT listing, request, seats FROM games WHERE status = 'lobby' "
+      'AND listing IS NOT NULL ORDER BY id DESC',
+    )) {
+      final request = GameRequest.fromJson(
+        jsonDecode(row['request'] as String) as Map<String, dynamic>,
+      );
+      final game = OpenGame(
+        id: row['listing'] as String,
+        seats: [
+          for (final s in jsonDecode(row['seats'] as String) as List)
+            SeatKind.values.byName((s as Map)['kind'] as String),
+        ],
+        width: request.width,
+        height: request.height,
+        landPercent: request.landPercent,
+        limitSeconds: request.limitSeconds,
+        rules: request.rules,
+        sight: request.sight,
+        efficiencies: request.efficiencies,
+      );
+      if (game.freeSeats > 0) games.add(game);
+      if (games.length == maxListed) break;
+    }
+    return games;
+  }
+
+  /// Nobody reads more than this.
+  static const maxListed = 100;
+
   /// Waiting and running games.
   int get openGames =>
       _firstInt("SELECT count(*) FROM games WHERE status != 'finished'")!;
 
   List<int> get running =>
       _ints("SELECT id FROM games WHERE status = 'running'");
+
+  List<int> get waiting => _ints("SELECT id FROM games WHERE status = 'lobby'");
 
   List<int> get overdue =>
       _ints('SELECT id FROM games WHERE deadline <= ?', [_now]);
@@ -238,7 +321,7 @@ class Store {
 
   /// Where to wake the app that has [ticket], or null for nowhere.
   void setPush(String ticket, String? address) => _db.execute(
-    'UPDATE tickets SET push = ? WHERE hash = ?',
+    'UPDATE tickets SET push = ?, wake = 0 WHERE hash = ?',
     [address, _hash(ticket)],
   );
 
@@ -249,9 +332,33 @@ class Store {
           ]).firstOrNull?['push']
           as String?;
 
+  /// Attempts to wake an app before it is left to its own checks.
+  static const maxWakes = 5;
+
+  /// Players who still have to be told something, also from before a restart.
+  List<({int game, int seat})> get toWake => [
+    for (final row in _db.select(
+      'SELECT game, seat FROM tickets WHERE wake > 0',
+    ))
+      (game: row['game'] as int, seat: row['seat'] as int),
+  ];
+
+  void woken(int game, int seat) => _db.execute(
+    'UPDATE tickets SET wake = 0 WHERE game = ? AND seat = ?',
+    [game, seat],
+  );
+
+  void notWoken(int game, int seat) => _db.execute(
+    'UPDATE tickets SET wake = CASE WHEN wake < $maxWakes '
+    'THEN wake + 1 ELSE 0 END WHERE game = ? AND seat = ? AND wake > 0',
+    [game, seat],
+  );
+
   /// Forgets an address that is no longer valid.
-  void removePush(String address) =>
-      _db.execute('UPDATE tickets SET push = NULL WHERE push = ?', [address]);
+  void removePush(String address) => _db.execute(
+    'UPDATE tickets SET push = NULL, wake = 0 WHERE push = ?',
+    [address],
+  );
 
   static String _seats(List<Seat> seats) =>
       jsonEncode([for (final s in seats) s.toJson()]);

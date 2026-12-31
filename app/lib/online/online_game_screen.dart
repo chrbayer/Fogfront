@@ -69,7 +69,7 @@ class _OnlineGameScreenState extends State<OnlineGameScreen> {
     if (_session.hasInfo) {
       final names = [
         for (final s in _session.info.seats)
-          if (s.kind != SeatKind.open) s.name,
+          if (!s.kind.isFree) s.name,
       ];
       if (names.join('\n') != _names) {
         _names = names.join('\n');

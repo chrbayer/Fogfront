@@ -1,7 +1,9 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'career.dart';
 import 'game_session.dart';
 
 /// What the list of saved games shows.
@@ -72,6 +74,12 @@ class SaveStore {
 
   final TextStorage _storage;
 
+  /// How finished games ended.
+  late final career = Career(_storage);
+
+  /// Counts up whenever a game has been saved.
+  static final saved = ValueNotifier(0);
+
   // Saves run one after another, so an older one never overwrites a newer one.
   Future<void> _last = Future.value();
 
@@ -117,6 +125,7 @@ class SaveStore {
     final done = _last.then((_) async {
       await _storage.write('game.${session.id}', game);
       await _storage.write('info.${session.id}', jsonEncode(info.toJson()));
+      saved.value++;
     });
     _last = done.catchError((_) {});
     return done;

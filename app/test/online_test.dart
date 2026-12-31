@@ -327,6 +327,110 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  final waiting = {
+    'games': [
+      const OpenGame(
+        id: 'list-1',
+        seats: [SeatKind.human, SeatKind.forAll, SeatKind.open, SeatKind.easy],
+        width: 60,
+        height: 40,
+        landPercent: 35,
+        limitSeconds: 24 * 3600,
+        rules: RuleSet.advanced,
+        sight: Sight.map,
+        efficiencies: [Efficiency(production: 80)],
+      ).toJson(),
+    ],
+  };
+
+  for (final (size, scale) in [
+    (const Size(400, 1400), 1.0),
+    (const Size(360, 640), 1.6),
+    (const Size(740, 360), 1.0),
+  ]) {
+    online('open games are joined from the list, $size', (tester) async {
+      await open(tester, size: size, textScale: scale);
+      answer = (action) => switch (action) {
+        'open' => waiting,
+        _ => {'ticket': 't' * 32},
+      };
+      Future<void> tap(String text) async {
+        await tester.ensureVisible(find.text(text));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(text));
+        await wait(tester);
+      }
+
+      await tap('Offene Partien');
+      expect(find.textContaining('60 × 40 Felder'), findsOneWidget);
+      expect(
+        find.text('1 dabei, 1 frei · 1 Platz für Eingeladene · 1 Computer'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Platz 1: Produktion 80 %'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      // First the name is asked for.
+      await tap('Beitreten');
+      expect(requests.where((r) => r.$1 == 'joinOpen'), isEmpty);
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Dein Name'),
+        'Eve',
+      );
+      await tester.pumpAndSettle();
+      answer = (action) => switch (action) {
+        'open' => {'games': <Object>[]},
+        _ => {'error': 'tooLate'},
+      };
+      // Somebody was faster, so the list is asked for again.
+      await tap('Beitreten');
+      expect(
+        find.textContaining('keine Partie auf Mitspieler'),
+        findsOneWidget,
+      );
+      answer = (action) => switch (action) {
+        'open' => waiting,
+        _ => {'ticket': 't' * 32},
+      };
+      await tester.pump(const Duration(seconds: 16));
+      await wait(tester);
+      await tap('Beitreten');
+      final body = requests.lastWhere((r) => r.$1 == 'joinOpen').$2;
+      expect((body['id'], body['name']), ('list-1', 'Eve'));
+      connection.push();
+      await tester.pumpAndSettle();
+      expect(find.byType(Lobby), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
+
+  online('each free seat is for everybody or for friends', (tester) async {
+    await open(tester);
+    await tester.tap(find.text('Online-Partie erstellen'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextField, 'Dein Name'), 'Anna');
+    await tester.tap(find.text('3'));
+    await tester.pumpAndSettle();
+    expect(find.text('Nur mit Einladung'), findsNothing);
+    await tester.ensureVisible(find.text('Für alle sichtbar'));
+    await tester.tap(find.text('Für alle sichtbar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Nur mit Einladung'), findsNWidgets(2));
+    await tester.tap(find.text('Nur mit Einladung').first);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Ist kein Platz für alle'), findsNothing);
+    await tester.tap(find.text('Nur mit Einladung').last);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Ist kein Platz für alle'), findsOneWidget);
+    await tester.tap(find.text('Für alle').last);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Partie erstellen'));
+    await tester.tap(find.text('Partie erstellen'));
+    await wait(tester);
+    final body = requests.singleWhere((r) => r.$1 == 'create').$2;
+    expect(body['others'], ['open', 'forAll']);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   online('players greet each other', (tester) async {
     await play(tester);
     connection.hear(1, Phrase.goodMove);

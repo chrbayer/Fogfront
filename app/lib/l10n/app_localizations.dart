@@ -830,7 +830,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpMapText.
   ///
   /// In en, this message translates to:
-  /// **'Drag to move the map, pinch to zoom.\n\nThe overview at the bottom shows the whole map. Tap or drag on it to move the view. When you are at the lower right end of the map, it changes to the left side.\n\nEvery city has a name. It is shown on the map, in the report and in the lists: “Army near Norhaven” tells you which one is meant. All players see the same names. In the settings you can hide them on the map.\n\nTouch and hold a city or unit to open it. Hold an empty field to add a rally area there. Within a rally area, this lets you manage it. If you hold a unit and keep dragging, you draw a frame that chooses several.\n\nBright fields are within reach of the selected unit this turn.\n\nFaint units are out of sight. If one only passed by, dots show its way to where you saw it last. The report lists it as “Passed by”, and a tap on that leads to the place. After your turn it disappears again.\n\nAt the begin of your turn you briefly see how the enemies in your sight have moved, then the fights. A tap skips it, and you can switch it off in the settings.'**
+  /// **'Drag to move the map, pinch to zoom.\n\nThe overview at the bottom shows the whole map. Tap or drag on it to move the view. When you are at the lower right end of the map, it changes to the left side.\n\nEvery city has a name. It is shown on the map, in the report and in the lists: “Army near Norhaven” tells you which one is meant. All players see the same names. In the settings you can hide them on the map.\n\nTouch and hold a city or unit to open it. Hold an empty field to add a rally area there. Within a rally area, this lets you manage it. If you hold a unit and keep dragging, you draw a frame that chooses several.\n\nBright fields are within reach of the selected unit this turn.\n\nFaint units are out of sight. If one only passed by, dots show its way to where you saw it last. The report lists it as “Passed by”, and a tap on that leads to the place. After your turn it disappears again.\n\nAt the begin of your turn you briefly see how the enemies in your sight have moved, then the fights. A tap skips it, and you can switch it off in the settings.\n\nSmoke and wrecks show where you saw a fight in the last three turns. The better one of your cities works, the larger it is drawn. You can switch off the smoke and the moving water in the settings.'**
   String get helpMapText;
 
   /// No description provided for @helpOrders.
@@ -1496,14 +1496,8 @@ abstract class AppLocalizations {
   /// No description provided for @alerts.
   ///
   /// In en, this message translates to:
-  /// **'Notify me when it is my turn'**
+  /// **'Notify me about online games'**
   String get alerts;
-
-  /// No description provided for @alertsOff.
-  ///
-  /// In en, this message translates to:
-  /// **'Off'**
-  String get alertsOff;
 
   /// No description provided for @alertsBlocked.
   ///
@@ -2528,7 +2522,7 @@ abstract class AppLocalizations {
   /// No description provided for @manualOthersText.
   ///
   /// In en, this message translates to:
-  /// **'On one device: set several players to “Human” when you create a new game. The map is hidden before every change until the next player begins their turn.\n\nOnline: whoever creates a game gets a code to pass on. The others type it in or scan the picture. There are no accounts.\n\nEverybody can move as soon as it is their turn. With a time limit, a missed turn ends by itself. After three missed turns the computer takes over until the player returns.\n\nUnder “Messages” you can send each other short phrases.'**
+  /// **'On one device: set several players to “Human” when you create a new game. The map is hidden before every change until the next player begins their turn.\n\nOnline: whoever creates a game gets a code to pass on. The others type it in or scan the picture. There are no accounts.\n\nWith “Visible to everyone”, your game is listed under “Open games”, without names, and anyone can join. For each free seat you decide whether it is for everyone or only for invited friends. That way you can also meet on the public server: whoever has your code, link or picture gets their seat. The game starts once all seats are taken. Games nobody comes to for seven days disappear by themselves.\n\nThe Android app tells you when somebody joins your game, when it starts and when it is your turn.\n\nThe same map, played separately: “Roll a map for friends” under “New game” gives you a code. Whoever enters or scans it under “Map from friends” plays on exactly the same map. The map can also be shared after the end, but not during the game: otherwise one could look at it beforehand.\n\nEverybody can move as soon as it is their turn. With a time limit, a missed turn ends by itself. After three missed turns the computer takes over until the player returns.\n\nUnder “Messages” you can send each other short phrases.'**
   String get manualOthersText;
 
   /// No description provided for @manualAfter.
@@ -2540,7 +2534,7 @@ abstract class AppLocalizations {
   /// No description provided for @manualAfterText.
   ///
   /// In en, this message translates to:
-  /// **'“Resign” is in the menu of the game. If you play alone against computers, the computer can take over your side and play to the end.\n\nAfter the end, the review shows the whole map in time lapse, with curves for cities, units and losses.\n\nGames on this device are saved by themselves. The backup on the start page writes all of them into one file, also for a new device.\n\n“Statistics” in the menu shows how often you won and lost fights, also by unit. During the game you only see your own numbers, after its end those of everybody.'**
+  /// **'“Resign” is in the menu of the game. If you play alone against computers, the computer can take over your side and play to the end.\n\nAfter the end, the review shows the whole map in time lapse, with curves for cities, units and losses.\n\nGames on this device are saved by themselves. The backup on the start page writes all of them into one file, also for a new device.\n\n“Statistics” in the menu shows how often you won and lost fights, also by unit. During the game you only see your own numbers, after its end those of everybody.\n\n“Career” on the start page adds up all finished games, by rules and by the strongest opponent, and shows your awards.'**
   String get manualAfterText;
 
   /// No description provided for @manualKeys.
@@ -5014,6 +5008,444 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Most successful unit: {unit}, {won, plural, =1{1 fight} other{{won} fights}} won, {lost} lost.'**
   String bestUnit(String unit, int won, int lost);
+
+  /// No description provided for @openGames.
+  ///
+  /// In en, this message translates to:
+  /// **'Open games'**
+  String get openGames;
+
+  /// No description provided for @openGamesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Games anyone can join. You see the names once you have joined.'**
+  String get openGamesHint;
+
+  /// No description provided for @openGamesNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No game is waiting for players here right now. Make the first move and leave yours visible to everyone.'**
+  String get openGamesNone;
+
+  /// No description provided for @freeSeats.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 free seat} other{{n} free seats}}'**
+  String freeSeats(int n);
+
+  /// No description provided for @openGameSeats.
+  ///
+  /// In en, this message translates to:
+  /// **'{humans} in, {free} free'**
+  String openGameSeats(int humans, int free);
+
+  /// No description provided for @invitedSeats.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 seat for invited friends} other{{n} seats for invited friends}}'**
+  String invitedSeats(int n);
+
+  /// No description provided for @computerSeats.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 computer} other{{n} computers}}'**
+  String computerSeats(int n);
+
+  /// No description provided for @unevenEfficiency.
+  ///
+  /// In en, this message translates to:
+  /// **'Not all equally strong. {list}'**
+  String unevenEfficiency(String list);
+
+  /// No description provided for @visibleToAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Visible to everyone'**
+  String get visibleToAll;
+
+  /// No description provided for @visibleToAllHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The game is listed under “Open games”, without names. You can still invite friends.'**
+  String get visibleToAllHint;
+
+  /// No description provided for @seatForAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone'**
+  String get seatForAll;
+
+  /// No description provided for @seatInvited.
+  ///
+  /// In en, this message translates to:
+  /// **'Invited only'**
+  String get seatInvited;
+
+  /// No description provided for @seatFreeForAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Free seat for everyone'**
+  String get seatFreeForAll;
+
+  /// No description provided for @seatFreeInvited.
+  ///
+  /// In en, this message translates to:
+  /// **'Free seat for invited friends'**
+  String get seatFreeInvited;
+
+  /// No description provided for @visibleNeedsSeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Without a seat for everyone, the game is not listed.'**
+  String get visibleNeedsSeat;
+
+  /// No description provided for @visibleNeedsLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Without a time limit, anyone who never returns holds up the game.'**
+  String get visibleNeedsLimit;
+
+  /// No description provided for @listedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This game is also listed under “Open games”. It starts once the last seat is taken.'**
+  String get listedHint;
+
+  /// No description provided for @alertsWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'When it is your turn, somebody joins your game or it starts.'**
+  String get alertsWhat;
+
+  /// No description provided for @openMap.
+  ///
+  /// In en, this message translates to:
+  /// **'{width} × {height} fields, {land}% land'**
+  String openMap(int width, int height, int land);
+
+  /// No description provided for @seatN.
+  ///
+  /// In en, this message translates to:
+  /// **'Seat {n}'**
+  String seatN(int n);
+
+  /// No description provided for @shareMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Share map'**
+  String get shareMap;
+
+  /// No description provided for @shareMapHint.
+  ///
+  /// In en, this message translates to:
+  /// **'With this code, another device starts on exactly this map, with the same rules and starting cities. It can be entered or scanned under “New game”.'**
+  String get shareMapHint;
+
+  /// No description provided for @shareNewMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Roll a map for friends'**
+  String get shareNewMap;
+
+  /// No description provided for @shareNewMapHint.
+  ///
+  /// In en, this message translates to:
+  /// **'With the settings above. Everyone gets the same map, and you compare at the end.'**
+  String get shareNewMapHint;
+
+  /// No description provided for @copyCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy code'**
+  String get copyCode;
+
+  /// No description provided for @enterMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Map from friends'**
+  String get enterMap;
+
+  /// No description provided for @enterMapHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the code you were given.'**
+  String get enterMapHint;
+
+  /// No description provided for @mapCodeInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not a map code of this version. Check it for typing errors.'**
+  String get mapCodeInvalid;
+
+  /// No description provided for @sharedMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Map {code}'**
+  String sharedMap(String code);
+
+  /// No description provided for @sharedMapHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Rules, number of players, efficiency and map are fixed. You choose names and opponents.'**
+  String get sharedMapHint;
+
+  /// No description provided for @dropMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Another map'**
+  String get dropMap;
+
+  /// No description provided for @playersN.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} players'**
+  String playersN(int n);
+
+  /// No description provided for @career.
+  ///
+  /// In en, this message translates to:
+  /// **'Career'**
+  String get career;
+
+  /// No description provided for @careerEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No game has ended yet. As soon as one does, it shows up here.'**
+  String get careerEmpty;
+
+  /// No description provided for @careerTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'{won, plural, =1{1 victory} other{{won} victories}}, {lost, plural, =1{1 defeat} other{{lost} defeats}}'**
+  String careerTotal(int won, int lost);
+
+  /// No description provided for @careerScore.
+  ///
+  /// In en, this message translates to:
+  /// **'{won} won, {lost} lost'**
+  String careerScore(int won, int lost);
+
+  /// No description provided for @careerRivals.
+  ///
+  /// In en, this message translates to:
+  /// **'Strongest opponent'**
+  String get careerRivals;
+
+  /// No description provided for @careerDeeds.
+  ///
+  /// In en, this message translates to:
+  /// **'On the battlefield'**
+  String get careerDeeds;
+
+  /// No description provided for @careerFights.
+  ///
+  /// In en, this message translates to:
+  /// **'Fights won'**
+  String get careerFights;
+
+  /// No description provided for @careerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Counts finished games you played alone on this device, including online ones. Guided games and games with several people on one device do not count, giving up counts as a defeat. Everything stays on this device and is part of the backup.'**
+  String get careerHint;
+
+  /// No description provided for @rivalHuman.
+  ///
+  /// In en, this message translates to:
+  /// **'Human'**
+  String get rivalHuman;
+
+  /// No description provided for @awards.
+  ///
+  /// In en, this message translates to:
+  /// **'Awards'**
+  String get awards;
+
+  /// No description provided for @awardReached.
+  ///
+  /// In en, this message translates to:
+  /// **'Reached'**
+  String get awardReached;
+
+  /// No description provided for @awardOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Still open'**
+  String get awardOpen;
+
+  /// No description provided for @newAward.
+  ///
+  /// In en, this message translates to:
+  /// **'New award: {name}'**
+  String newAward(String name);
+
+  /// No description provided for @awardFirstCity.
+  ///
+  /// In en, this message translates to:
+  /// **'First conquest'**
+  String get awardFirstCity;
+
+  /// No description provided for @awardFirstCityHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Captured a city'**
+  String get awardFirstCityHint;
+
+  /// No description provided for @awardFirstWin.
+  ///
+  /// In en, this message translates to:
+  /// **'First victory'**
+  String get awardFirstWin;
+
+  /// No description provided for @awardFirstWinHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Won a game'**
+  String get awardFirstWinHint;
+
+  /// No description provided for @awardHardWin.
+  ///
+  /// In en, this message translates to:
+  /// **'Tough nut'**
+  String get awardHardWin;
+
+  /// No description provided for @awardHardWinHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Won against “Hard” or stronger'**
+  String get awardHardWinHint;
+
+  /// No description provided for @awardVeryHardWin.
+  ///
+  /// In en, this message translates to:
+  /// **'Against all odds'**
+  String get awardVeryHardWin;
+
+  /// No description provided for @awardVeryHardWinHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Won against “Very hard”'**
+  String get awardVeryHardWinHint;
+
+  /// No description provided for @awardHumanWin.
+  ///
+  /// In en, this message translates to:
+  /// **'Person to person'**
+  String get awardHumanWin;
+
+  /// No description provided for @awardHumanWinHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Won online against a human'**
+  String get awardHumanWinHint;
+
+  /// No description provided for @awardThreeRivals.
+  ///
+  /// In en, this message translates to:
+  /// **'One against three'**
+  String get awardThreeRivals;
+
+  /// No description provided for @awardThreeRivalsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Won against three opponents'**
+  String get awardThreeRivalsHint;
+
+  /// No description provided for @awardLargeMap.
+  ///
+  /// In en, this message translates to:
+  /// **'World empire'**
+  String get awardLargeMap;
+
+  /// No description provided for @awardLargeMapHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Won on a large map'**
+  String get awardLargeMapHint;
+
+  /// No description provided for @awardQuickWin.
+  ///
+  /// In en, this message translates to:
+  /// **'In a rush'**
+  String get awardQuickWin;
+
+  /// No description provided for @awardQuickWinHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Won in {turns} turns or fewer'**
+  String awardQuickWinHint(int turns);
+
+  /// No description provided for @awardNoCityLost.
+  ///
+  /// In en, this message translates to:
+  /// **'Unconquered'**
+  String get awardNoCityLost;
+
+  /// No description provided for @awardNoCityLostHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Won without losing a city'**
+  String get awardNoCityLostHint;
+
+  /// No description provided for @awardTenWins.
+  ///
+  /// In en, this message translates to:
+  /// **'Commander'**
+  String get awardTenWins;
+
+  /// No description provided for @awardTenWinsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Won ten games'**
+  String get awardTenWinsHint;
+
+  /// No description provided for @awardAllRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Knows all the rules'**
+  String get awardAllRules;
+
+  /// No description provided for @awardAllRulesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Won with every rule set'**
+  String get awardAllRulesHint;
+
+  /// No description provided for @awardHundredCities.
+  ///
+  /// In en, this message translates to:
+  /// **'A hundred cities'**
+  String get awardHundredCities;
+
+  /// No description provided for @awardHundredCitiesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Captured a hundred cities in total'**
+  String get awardHundredCitiesHint;
+
+  /// No description provided for @liveMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Living map'**
+  String get liveMap;
+
+  /// No description provided for @liveMapHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Smoke and wrecks after fights, moving water. In power saving mode, the water stands still.'**
+  String get liveMapHint;
+
+  /// No description provided for @useMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Use it'**
+  String get useMap;
+
+  /// No description provided for @careerCities.
+  ///
+  /// In en, this message translates to:
+  /// **'Cities captured'**
+  String get careerCities;
 }
 
 class _AppLocalizationsDelegate

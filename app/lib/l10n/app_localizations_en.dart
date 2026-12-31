@@ -479,7 +479,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpMapText =>
-      'Drag to move the map, pinch to zoom.\n\nThe overview at the bottom shows the whole map. Tap or drag on it to move the view. When you are at the lower right end of the map, it changes to the left side.\n\nEvery city has a name. It is shown on the map, in the report and in the lists: “Army near Norhaven” tells you which one is meant. All players see the same names. In the settings you can hide them on the map.\n\nTouch and hold a city or unit to open it. Hold an empty field to add a rally area there. Within a rally area, this lets you manage it. If you hold a unit and keep dragging, you draw a frame that chooses several.\n\nBright fields are within reach of the selected unit this turn.\n\nFaint units are out of sight. If one only passed by, dots show its way to where you saw it last. The report lists it as “Passed by”, and a tap on that leads to the place. After your turn it disappears again.\n\nAt the begin of your turn you briefly see how the enemies in your sight have moved, then the fights. A tap skips it, and you can switch it off in the settings.';
+      'Drag to move the map, pinch to zoom.\n\nThe overview at the bottom shows the whole map. Tap or drag on it to move the view. When you are at the lower right end of the map, it changes to the left side.\n\nEvery city has a name. It is shown on the map, in the report and in the lists: “Army near Norhaven” tells you which one is meant. All players see the same names. In the settings you can hide them on the map.\n\nTouch and hold a city or unit to open it. Hold an empty field to add a rally area there. Within a rally area, this lets you manage it. If you hold a unit and keep dragging, you draw a frame that chooses several.\n\nBright fields are within reach of the selected unit this turn.\n\nFaint units are out of sight. If one only passed by, dots show its way to where you saw it last. The report lists it as “Passed by”, and a tap on that leads to the place. After your turn it disappears again.\n\nAt the begin of your turn you briefly see how the enemies in your sight have moved, then the fights. A tap skips it, and you can switch it off in the settings.\n\nSmoke and wrecks show where you saw a fight in the last three turns. The better one of your cities works, the larger it is drawn. You can switch off the smoke and the moving water in the settings.';
 
   @override
   String get helpOrders => 'Moving and orders';
@@ -912,10 +912,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get remove => 'Remove';
 
   @override
-  String get alerts => 'Notify me when it is my turn';
-
-  @override
-  String get alertsOff => 'Off';
+  String get alerts => 'Notify me about online games';
 
   @override
   String get alertsBlocked => 'Blocked for this app in the Android settings';
@@ -1545,14 +1542,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get manualOthersText =>
-      'On one device: set several players to “Human” when you create a new game. The map is hidden before every change until the next player begins their turn.\n\nOnline: whoever creates a game gets a code to pass on. The others type it in or scan the picture. There are no accounts.\n\nEverybody can move as soon as it is their turn. With a time limit, a missed turn ends by itself. After three missed turns the computer takes over until the player returns.\n\nUnder “Messages” you can send each other short phrases.';
+      'On one device: set several players to “Human” when you create a new game. The map is hidden before every change until the next player begins their turn.\n\nOnline: whoever creates a game gets a code to pass on. The others type it in or scan the picture. There are no accounts.\n\nWith “Visible to everyone”, your game is listed under “Open games”, without names, and anyone can join. For each free seat you decide whether it is for everyone or only for invited friends. That way you can also meet on the public server: whoever has your code, link or picture gets their seat. The game starts once all seats are taken. Games nobody comes to for seven days disappear by themselves.\n\nThe Android app tells you when somebody joins your game, when it starts and when it is your turn.\n\nThe same map, played separately: “Roll a map for friends” under “New game” gives you a code. Whoever enters or scans it under “Map from friends” plays on exactly the same map. The map can also be shared after the end, but not during the game: otherwise one could look at it beforehand.\n\nEverybody can move as soon as it is their turn. With a time limit, a missed turn ends by itself. After three missed turns the computer takes over until the player returns.\n\nUnder “Messages” you can send each other short phrases.';
 
   @override
   String get manualAfter => 'Giving up and looking back';
 
   @override
   String get manualAfterText =>
-      '“Resign” is in the menu of the game. If you play alone against computers, the computer can take over your side and play to the end.\n\nAfter the end, the review shows the whole map in time lapse, with curves for cities, units and losses.\n\nGames on this device are saved by themselves. The backup on the start page writes all of them into one file, also for a new device.\n\n“Statistics” in the menu shows how often you won and lost fights, also by unit. During the game you only see your own numbers, after its end those of everybody.';
+      '“Resign” is in the menu of the game. If you play alone against computers, the computer can take over your side and play to the end.\n\nAfter the end, the review shows the whole map in time lapse, with curves for cities, units and losses.\n\nGames on this device are saved by themselves. The backup on the start page writes all of them into one file, also for a new device.\n\n“Statistics” in the menu shows how often you won and lost fights, also by unit. During the game you only see your own numbers, after its end those of everybody.\n\n“Career” on the start page adds up all finished games, by rules and by the strongest opponent, and shows your awards.';
 
   @override
   String get manualKeys => 'Keyboard';
@@ -3177,4 +3174,293 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return 'Most successful unit: $unit, $_temp0 won, $lost lost.';
   }
+
+  @override
+  String get openGames => 'Open games';
+
+  @override
+  String get openGamesHint =>
+      'Games anyone can join. You see the names once you have joined.';
+
+  @override
+  String get openGamesNone =>
+      'No game is waiting for players here right now. Make the first move and leave yours visible to everyone.';
+
+  @override
+  String freeSeats(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n free seats',
+      one: '1 free seat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String openGameSeats(int humans, int free) {
+    return '$humans in, $free free';
+  }
+
+  @override
+  String invitedSeats(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n seats for invited friends',
+      one: '1 seat for invited friends',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String computerSeats(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n computers',
+      one: '1 computer',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String unevenEfficiency(String list) {
+    return 'Not all equally strong. $list';
+  }
+
+  @override
+  String get visibleToAll => 'Visible to everyone';
+
+  @override
+  String get visibleToAllHint =>
+      'The game is listed under “Open games”, without names. You can still invite friends.';
+
+  @override
+  String get seatForAll => 'Everyone';
+
+  @override
+  String get seatInvited => 'Invited only';
+
+  @override
+  String get seatFreeForAll => 'Free seat for everyone';
+
+  @override
+  String get seatFreeInvited => 'Free seat for invited friends';
+
+  @override
+  String get visibleNeedsSeat =>
+      'Without a seat for everyone, the game is not listed.';
+
+  @override
+  String get visibleNeedsLimit =>
+      'Without a time limit, anyone who never returns holds up the game.';
+
+  @override
+  String get listedHint =>
+      'This game is also listed under “Open games”. It starts once the last seat is taken.';
+
+  @override
+  String get alertsWhat =>
+      'When it is your turn, somebody joins your game or it starts.';
+
+  @override
+  String openMap(int width, int height, int land) {
+    return '$width × $height fields, $land% land';
+  }
+
+  @override
+  String seatN(int n) {
+    return 'Seat $n';
+  }
+
+  @override
+  String get shareMap => 'Share map';
+
+  @override
+  String get shareMapHint =>
+      'With this code, another device starts on exactly this map, with the same rules and starting cities. It can be entered or scanned under “New game”.';
+
+  @override
+  String get shareNewMap => 'Roll a map for friends';
+
+  @override
+  String get shareNewMapHint =>
+      'With the settings above. Everyone gets the same map, and you compare at the end.';
+
+  @override
+  String get copyCode => 'Copy code';
+
+  @override
+  String get enterMap => 'Map from friends';
+
+  @override
+  String get enterMapHint => 'Enter the code you were given.';
+
+  @override
+  String get mapCodeInvalid =>
+      'This is not a map code of this version. Check it for typing errors.';
+
+  @override
+  String sharedMap(String code) {
+    return 'Map $code';
+  }
+
+  @override
+  String get sharedMapHint =>
+      'Rules, number of players, efficiency and map are fixed. You choose names and opponents.';
+
+  @override
+  String get dropMap => 'Another map';
+
+  @override
+  String playersN(int n) {
+    return '$n players';
+  }
+
+  @override
+  String get career => 'Career';
+
+  @override
+  String get careerEmpty =>
+      'No game has ended yet. As soon as one does, it shows up here.';
+
+  @override
+  String careerTotal(int won, int lost) {
+    String _temp0 = intl.Intl.pluralLogic(
+      won,
+      locale: localeName,
+      other: '$won victories',
+      one: '1 victory',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      lost,
+      locale: localeName,
+      other: '$lost defeats',
+      one: '1 defeat',
+    );
+    return '$_temp0, $_temp1';
+  }
+
+  @override
+  String careerScore(int won, int lost) {
+    return '$won won, $lost lost';
+  }
+
+  @override
+  String get careerRivals => 'Strongest opponent';
+
+  @override
+  String get careerDeeds => 'On the battlefield';
+
+  @override
+  String get careerFights => 'Fights won';
+
+  @override
+  String get careerHint =>
+      'Counts finished games you played alone on this device, including online ones. Guided games and games with several people on one device do not count, giving up counts as a defeat. Everything stays on this device and is part of the backup.';
+
+  @override
+  String get rivalHuman => 'Human';
+
+  @override
+  String get awards => 'Awards';
+
+  @override
+  String get awardReached => 'Reached';
+
+  @override
+  String get awardOpen => 'Still open';
+
+  @override
+  String newAward(String name) {
+    return 'New award: $name';
+  }
+
+  @override
+  String get awardFirstCity => 'First conquest';
+
+  @override
+  String get awardFirstCityHint => 'Captured a city';
+
+  @override
+  String get awardFirstWin => 'First victory';
+
+  @override
+  String get awardFirstWinHint => 'Won a game';
+
+  @override
+  String get awardHardWin => 'Tough nut';
+
+  @override
+  String get awardHardWinHint => 'Won against “Hard” or stronger';
+
+  @override
+  String get awardVeryHardWin => 'Against all odds';
+
+  @override
+  String get awardVeryHardWinHint => 'Won against “Very hard”';
+
+  @override
+  String get awardHumanWin => 'Person to person';
+
+  @override
+  String get awardHumanWinHint => 'Won online against a human';
+
+  @override
+  String get awardThreeRivals => 'One against three';
+
+  @override
+  String get awardThreeRivalsHint => 'Won against three opponents';
+
+  @override
+  String get awardLargeMap => 'World empire';
+
+  @override
+  String get awardLargeMapHint => 'Won on a large map';
+
+  @override
+  String get awardQuickWin => 'In a rush';
+
+  @override
+  String awardQuickWinHint(int turns) {
+    return 'Won in $turns turns or fewer';
+  }
+
+  @override
+  String get awardNoCityLost => 'Unconquered';
+
+  @override
+  String get awardNoCityLostHint => 'Won without losing a city';
+
+  @override
+  String get awardTenWins => 'Commander';
+
+  @override
+  String get awardTenWinsHint => 'Won ten games';
+
+  @override
+  String get awardAllRules => 'Knows all the rules';
+
+  @override
+  String get awardAllRulesHint => 'Won with every rule set';
+
+  @override
+  String get awardHundredCities => 'A hundred cities';
+
+  @override
+  String get awardHundredCitiesHint => 'Captured a hundred cities in total';
+
+  @override
+  String get liveMap => 'Living map';
+
+  @override
+  String get liveMapHint =>
+      'Smoke and wrecks after fights, moving water. In power saving mode, the water stands still.';
+
+  @override
+  String get useMap => 'Use it';
+
+  @override
+  String get careerCities => 'Cities captured';
 }

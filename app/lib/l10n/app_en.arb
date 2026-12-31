@@ -291,7 +291,7 @@
   },
   "resignQuestion": "Give up? Your units disappear and your cities become neutral.",
   "helpMap": "Map",
-  "helpMapText": "Drag to move the map, pinch to zoom.\n\nThe overview at the bottom shows the whole map. Tap or drag on it to move the view. When you are at the lower right end of the map, it changes to the left side.\n\nEvery city has a name. It is shown on the map, in the report and in the lists: “Army near Norhaven” tells you which one is meant. All players see the same names. In the settings you can hide them on the map.\n\nTouch and hold a city or unit to open it. Hold an empty field to add a rally area there. Within a rally area, this lets you manage it. If you hold a unit and keep dragging, you draw a frame that chooses several.\n\nBright fields are within reach of the selected unit this turn.\n\nFaint units are out of sight. If one only passed by, dots show its way to where you saw it last. The report lists it as “Passed by”, and a tap on that leads to the place. After your turn it disappears again.\n\nAt the begin of your turn you briefly see how the enemies in your sight have moved, then the fights. A tap skips it, and you can switch it off in the settings.",
+  "helpMapText": "Drag to move the map, pinch to zoom.\n\nThe overview at the bottom shows the whole map. Tap or drag on it to move the view. When you are at the lower right end of the map, it changes to the left side.\n\nEvery city has a name. It is shown on the map, in the report and in the lists: “Army near Norhaven” tells you which one is meant. All players see the same names. In the settings you can hide them on the map.\n\nTouch and hold a city or unit to open it. Hold an empty field to add a rally area there. Within a rally area, this lets you manage it. If you hold a unit and keep dragging, you draw a frame that chooses several.\n\nBright fields are within reach of the selected unit this turn.\n\nFaint units are out of sight. If one only passed by, dots show its way to where you saw it last. The report lists it as “Passed by”, and a tap on that leads to the place. After your turn it disappears again.\n\nAt the begin of your turn you briefly see how the enemies in your sight have moved, then the fights. A tap skips it, and you can switch it off in the settings.\n\nSmoke and wrecks show where you saw a fight in the last three turns. The better one of your cities works, the larger it is drawn. You can switch off the smoke and the moving water in the settings.",
   "helpOrders": "Moving and orders",
   "helpOrdersText": "Tap a field next to the unit to move or attack.\n\nTap a field further away to see the route, tap it again or tap “Go” to set off. “Cancel” drops the plan, then you can tap another unit. Patrols, roads and rally points are planned the same way.\n\nThe cross next to the unit or a tap on the unit itself deselects it. It goes on waiting, and you can tap cities and other units at your leisure. If you selected a unit yourself, the app does not move on to the next one after its order.\n\nIf there are units of yours in a city or on a ship, you can select them below after the first tap.\n\nIf the map is zoomed out far, the app also asks before a step to the next field.\n\nThe grid symbol to the right of the orders shows all of them at once.\n\n“Next” leads in turn to all units without an order, then to cities that build nothing. If only the active unit is still waiting, the button deselects it and selects it again the next time.\n\n“Choose several” gives several units an order together: tap them or draw a frame around them. The frame only takes those without an order or on guard. “Send off” gives all of them a target together, and each gets its own field there. In the list of units, “Several” does the same.\n\nThe medal at the top opens the list of all units. Tap one to select it, even while it carries out an order.\n\n“Fast forward” ends the turn and keeps carrying out standing orders until something happens or a unit needs an order. If there is nothing left to do in that turn, for example because an army has arrived and has no moves left, you are asked in the next one, with all your moves.\n\n“To rally area” sends a unit to the others once you have added a rally area.\n\n“Go home” sends ships to your nearest city. “Wait for cargo” lets a ship take aboard units without orders next to it until it is full.\n\n“Explore” sends a unit searching on its own. If several units explore, they spread out and search in different directions.",
   "helpShips": "Ships",
@@ -672,8 +672,7 @@
   "removeGame": "Remove from list",
   "removeGameQuestion": "Without the saved ticket you cannot return to this game.",
   "remove": "Remove",
-  "alerts": "Notify me when it is my turn",
-  "alertsOff": "Off",
+  "alerts": "Notify me about online games",
   "alertsBlocked": "Blocked for this app in the Android settings",
   "alertsPolling": "Checks about every 15 minutes, less often while the phone is idle. An app like ntfy makes it immediate.",
   "alertsPush": "Immediately through {app}",
@@ -1031,9 +1030,9 @@
   "manualComputers": "Computer opponents",
   "manualComputersText": "Easy: often hesitates and builds no warships.\n\nNormal: plays without a break.\n\nHard: explores better, escorts its transports and uses more of what the game offers.\n\nVery hard: plays like “Hard” and builds a fifth faster than you.\n\nNone of them sees more than you would in its place.\n\nWith “Efficiency” you can let every player build faster or slower and fight better or worse, yourself included.",
   "manualOthers": "Playing with others",
-  "manualOthersText": "On one device: set several players to “Human” when you create a new game. The map is hidden before every change until the next player begins their turn.\n\nOnline: whoever creates a game gets a code to pass on. The others type it in or scan the picture. There are no accounts.\n\nEverybody can move as soon as it is their turn. With a time limit, a missed turn ends by itself. After three missed turns the computer takes over until the player returns.\n\nUnder “Messages” you can send each other short phrases.",
+  "manualOthersText": "On one device: set several players to “Human” when you create a new game. The map is hidden before every change until the next player begins their turn.\n\nOnline: whoever creates a game gets a code to pass on. The others type it in or scan the picture. There are no accounts.\n\nWith “Visible to everyone”, your game is listed under “Open games”, without names, and anyone can join. For each free seat you decide whether it is for everyone or only for invited friends. That way you can also meet on the public server: whoever has your code, link or picture gets their seat. The game starts once all seats are taken. Games nobody comes to for seven days disappear by themselves.\n\nThe Android app tells you when somebody joins your game, when it starts and when it is your turn.\n\nThe same map, played separately: “Roll a map for friends” under “New game” gives you a code. Whoever enters or scans it under “Map from friends” plays on exactly the same map. The map can also be shared after the end, but not during the game: otherwise one could look at it beforehand.\n\nEverybody can move as soon as it is their turn. With a time limit, a missed turn ends by itself. After three missed turns the computer takes over until the player returns.\n\nUnder “Messages” you can send each other short phrases.",
   "manualAfter": "Giving up and looking back",
-  "manualAfterText": "“Resign” is in the menu of the game. If you play alone against computers, the computer can take over your side and play to the end.\n\nAfter the end, the review shows the whole map in time lapse, with curves for cities, units and losses.\n\nGames on this device are saved by themselves. The backup on the start page writes all of them into one file, also for a new device.\n\n“Statistics” in the menu shows how often you won and lost fights, also by unit. During the game you only see your own numbers, after its end those of everybody.",
+  "manualAfterText": "“Resign” is in the menu of the game. If you play alone against computers, the computer can take over your side and play to the end.\n\nAfter the end, the review shows the whole map in time lapse, with curves for cities, units and losses.\n\nGames on this device are saved by themselves. The backup on the start page writes all of them into one file, also for a new device.\n\n“Statistics” in the menu shows how often you won and lost fights, also by unit. During the game you only see your own numbers, after its end those of everybody.\n\n“Career” on the start page adds up all finished games, by rules and by the strongest opponent, and shows your awards.",
   "manualKeys": "Keyboard",
   "manualKeysText": "Arrows or number pad: move and attack, without a chosen unit move the map\nSpace: skip\nN: next unit\nM: choose several\nS: guard\nE: explore\nH: go home\nL: wait for cargo\nG: escort\nP: patrol\nEnter: carry out the plan\nEsc: cancel the choice\nT: end turn\nV: fast forward\nPlus and minus: zoom the map\n\nWith the mouse: a right click sends the chosen unit there at once and cancels everything else. If the fuel does not last for the way back, you see the plan first. If the pointer rests on a field, you are told what is there.",
   "lessonGraduate": "You have taken a city from the enemy! You know the basics and can manage the rest on your own. After that, the next guided game is waiting: “{rules}”.",
@@ -2154,5 +2153,184 @@
         "type": "int"
       }
     }
-  }
+  },
+  "openGames": "Open games",
+  "openGamesHint": "Games anyone can join. You see the names once you have joined.",
+  "openGamesNone": "No game is waiting for players here right now. Make the first move and leave yours visible to everyone.",
+  "freeSeats": "{n, plural, =1{1 free seat} other{{n} free seats}}",
+  "@freeSeats": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "openGameSeats": "{humans} in, {free} free",
+  "@openGameSeats": {
+    "placeholders": {
+      "humans": {
+        "type": "int"
+      },
+      "free": {
+        "type": "int"
+      }
+    }
+  },
+  "invitedSeats": "{n, plural, =1{1 seat for invited friends} other{{n} seats for invited friends}}",
+  "@invitedSeats": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "computerSeats": "{n, plural, =1{1 computer} other{{n} computers}}",
+  "@computerSeats": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "unevenEfficiency": "Not all equally strong. {list}",
+  "@unevenEfficiency": {
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "visibleToAll": "Visible to everyone",
+  "visibleToAllHint": "The game is listed under “Open games”, without names. You can still invite friends.",
+  "seatForAll": "Everyone",
+  "seatInvited": "Invited only",
+  "seatFreeForAll": "Free seat for everyone",
+  "seatFreeInvited": "Free seat for invited friends",
+  "visibleNeedsSeat": "Without a seat for everyone, the game is not listed.",
+  "visibleNeedsLimit": "Without a time limit, anyone who never returns holds up the game.",
+  "listedHint": "This game is also listed under “Open games”. It starts once the last seat is taken.",
+  "alertsWhat": "When it is your turn, somebody joins your game or it starts.",
+  "openMap": "{width} × {height} fields, {land}% land",
+  "@openMap": {
+    "placeholders": {
+      "width": {
+        "type": "int"
+      },
+      "height": {
+        "type": "int"
+      },
+      "land": {
+        "type": "int"
+      }
+    }
+  },
+  "seatN": "Seat {n}",
+  "@seatN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "shareMap": "Share map",
+  "shareMapHint": "With this code, another device starts on exactly this map, with the same rules and starting cities. It can be entered or scanned under “New game”.",
+  "shareNewMap": "Roll a map for friends",
+  "shareNewMapHint": "With the settings above. Everyone gets the same map, and you compare at the end.",
+  "copyCode": "Copy code",
+  "enterMap": "Map from friends",
+  "enterMapHint": "Enter the code you were given.",
+  "mapCodeInvalid": "This is not a map code of this version. Check it for typing errors.",
+  "sharedMap": "Map {code}",
+  "@sharedMap": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedMapHint": "Rules, number of players, efficiency and map are fixed. You choose names and opponents.",
+  "dropMap": "Another map",
+  "playersN": "{n} players",
+  "@playersN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "career": "Career",
+  "careerEmpty": "No game has ended yet. As soon as one does, it shows up here.",
+  "careerTotal": "{won, plural, =1{1 victory} other{{won} victories}}, {lost, plural, =1{1 defeat} other{{lost} defeats}}",
+  "@careerTotal": {
+    "placeholders": {
+      "won": {
+        "type": "int"
+      },
+      "lost": {
+        "type": "int"
+      }
+    }
+  },
+  "careerScore": "{won} won, {lost} lost",
+  "@careerScore": {
+    "placeholders": {
+      "won": {
+        "type": "int"
+      },
+      "lost": {
+        "type": "int"
+      }
+    }
+  },
+  "careerRivals": "Strongest opponent",
+  "careerDeeds": "On the battlefield",
+  "careerFights": "Fights won",
+  "careerHint": "Counts finished games you played alone on this device, including online ones. Guided games and games with several people on one device do not count, giving up counts as a defeat. Everything stays on this device and is part of the backup.",
+  "rivalHuman": "Human",
+  "awards": "Awards",
+  "awardReached": "Reached",
+  "awardOpen": "Still open",
+  "newAward": "New award: {name}",
+  "@newAward": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "awardFirstCity": "First conquest",
+  "awardFirstCityHint": "Captured a city",
+  "awardFirstWin": "First victory",
+  "awardFirstWinHint": "Won a game",
+  "awardHardWin": "Tough nut",
+  "awardHardWinHint": "Won against “Hard” or stronger",
+  "awardVeryHardWin": "Against all odds",
+  "awardVeryHardWinHint": "Won against “Very hard”",
+  "awardHumanWin": "Person to person",
+  "awardHumanWinHint": "Won online against a human",
+  "awardThreeRivals": "One against three",
+  "awardThreeRivalsHint": "Won against three opponents",
+  "awardLargeMap": "World empire",
+  "awardLargeMapHint": "Won on a large map",
+  "awardQuickWin": "In a rush",
+  "awardQuickWinHint": "Won in {turns} turns or fewer",
+  "@awardQuickWinHint": {
+    "placeholders": {
+      "turns": {
+        "type": "int"
+      }
+    }
+  },
+  "awardNoCityLost": "Unconquered",
+  "awardNoCityLostHint": "Won without losing a city",
+  "awardTenWins": "Commander",
+  "awardTenWinsHint": "Won ten games",
+  "awardAllRules": "Knows all the rules",
+  "awardAllRulesHint": "Won with every rule set",
+  "awardHundredCities": "A hundred cities",
+  "awardHundredCitiesHint": "Captured a hundred cities in total",
+  "liveMap": "Living map",
+  "liveMapHint": "Smoke and wrecks after fights, moving water. In power saving mode, the water stands still.",
+  "useMap": "Use it",
+  "careerCities": "Cities captured"
 }

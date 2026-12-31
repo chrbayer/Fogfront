@@ -73,6 +73,10 @@ LegalPage privacy(Operator operator, {required bool german}) {
                 'und deine Züge, soweit die Regeln es erlauben. Ohne diese '
                 'Daten ist das Spiel über den Server nicht möglich (Art. 6 '
                 'Abs. 1 Buchst. b DSGVO).\n\n'
+                'Machst du eine Partie für alle sichtbar, steht sie bis zum '
+                'Start in einer Liste, die jeder abrufen kann. Darin stehen '
+                'nur ihre Einstellungen und freien Plätze, keine Namen. Wer '
+                'beitritt, sieht die Namen.\n\n'
                 'Unberührte Partien werden automatisch gelöscht: wartende '
                 'nach $lobby, beendete nach $over und laufende nach $running '
                 'Tagen. Auf Wunsch löschen wir eine Partie früher. In '
@@ -83,8 +87,9 @@ LegalPage privacy(Operator operator, {required bool german}) {
             text:
                 'Nutzt du in der Android-App einen UnifiedPush-Dienst deiner '
                 'Wahl, speichert der Server zu deinem Platz in der Partie '
-                'dessen Zustelladresse. Bist du am Zug, schickt er dorthin '
-                'ein Signal ohne Namen und Spieldaten. Für den Dienst gelten '
+                'dessen Zustelladresse. Bist du am Zug, tritt jemand deiner '
+                'Partie bei oder beginnt sie, schickt er dorthin ein Signal '
+                'ohne Namen und Spieldaten. Für den Dienst gelten '
                 'dessen eigene Bestimmungen.',
           ),
           (
@@ -151,6 +156,10 @@ LegalPage privacy(Operator operator, {required bool german}) {
                 'name. The other players see it, the short messages, and your '
                 'moves as far as the rules allow. Playing through the server '
                 'is not possible without this data (Art. 6(1)(b) GDPR).\n\n'
+                'If you make a game visible to everyone, it is in a list that '
+                'anybody can fetch until it starts. The list only has its '
+                'settings and free seats, no names. Those who join see the '
+                'names.\n\n'
                 'Games nobody touches are deleted automatically: waiting ones '
                 'after $lobby, finished ones after $over and running ones '
                 'after $running days. We delete a game earlier on request. '
@@ -161,8 +170,9 @@ LegalPage privacy(Operator operator, {required bool german}) {
             text:
                 'If you use a UnifiedPush service of your choice in the '
                 'Android app, the server stores its delivery address with '
-                'your seat in the game. When it is your turn, it sends a '
-                'signal there without names or game data. The service has '
+                'your seat in the game. When it is your turn, somebody '
+                'joins your game or it starts, the server sends a signal '
+                'there without names or game data. The service has '
                 'terms of its own.',
           ),
           (

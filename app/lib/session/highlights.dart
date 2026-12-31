@@ -25,10 +25,14 @@ TurningPoint? turningPoint(List<Frame> frames) {
 
 /// The type that won most fights, the one with fewer losses first. Null if
 /// there was no victory.
-({UnitType type, Score score})? bestUnit(FightRecord record) {
+({UnitType type, Score score})? bestUnit(FightRecord record) => bestOf({
+  for (final MapEntry(key: type, value: fights) in record.units.entries)
+    type: FightRecord.totalOf(fights),
+});
+
+({UnitType type, Score score})? bestOf(Map<UnitType, Score> units) {
   ({UnitType type, Score score})? best;
-  for (final MapEntry(key: type, value: fights) in record.units.entries) {
-    final score = FightRecord.totalOf(fights);
+  for (final MapEntry(key: type, value: score) in units.entries) {
     if (score.won == 0) continue;
     if (best == null ||
         score.won > best.score.won ||

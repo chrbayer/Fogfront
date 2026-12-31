@@ -19,7 +19,7 @@ abstract class Client {
 
 /// One game in memory. Everything that changes it runs one after another.
 class Room {
-  Room(this._store, this._game, {this.onTurn})
+  Room(this._store, this._game, {this.onWake})
     : _clients = List.filled(_game.seats.length, null);
 
   /// Missed turns in a row after which the computer takes over.
@@ -28,9 +28,10 @@ class Room {
   /// How many messages are kept.
   static const maxSaid = 20;
 
-  /// Called when the turn of a human has begun, unless it was their own
-  /// command that led to it.
-  final void Function(int seat)? onTurn;
+  /// Called when a player has to be told something: that their turn has begun,
+  /// unless their own command led to it, that somebody has joined their game
+  /// or that the game has started. The store knows it by then.
+  final void Function(int seat)? onWake;
 
   final Store _store;
   final GameRecord _game;
@@ -132,39 +133,59 @@ class Room {
 
   // ------------------------------------------------------------------- Lobby
 
-  Future<ServerError?> join(String name, String ticket) => _run(() async {
-    final seat = _seats.indexWhere((s) => s.kind == SeatKind.open);
-    if (_game.status != GameStatus.lobby || seat < 0) {
-      return ServerError.tooLate;
-    }
+  /// Whoever comes [fromList] only gets a seat meant for everybody. Those who
+  /// were invited get one of these only if all others are taken.
+  Future<ServerError?> join(
+    String name,
+    String ticket, {
+    bool fromList = false,
+  }) => _run(() async {
+    if (_game.status != GameStatus.lobby) return ServerError.tooLate;
+    var seat = fromList
+        ? -1
+        : _seats.indexWhere((s) => s.kind == SeatKind.open);
+    if (seat < 0) seat = _seats.indexWhere((s) => s.kind == SeatKind.forAll);
+    if (seat < 0) return ServerError.tooLate;
     _seats[seat]
       ..kind = SeatKind.human
       ..name = name;
-    _store.setTicket(_game.id, seat, ticket);
-    _store.save(_game);
+    // Once full, everybody is told about the start instead.
+    final wake = {if (!_isFull) 0};
+    _store.save(_game, tickets: {seat: ticket}, wake: wake);
     _sendInfo();
-    if (!_seats.any((s) => s.kind == SeatKind.open)) await _start();
+    wake.forEach(_wake);
+    if (_isFull) await _start();
     return null;
   });
+
+  bool get _isFull => !_seats.any((s) => s.kind.isFree);
+
+  void _wake(int seat) => onWake?.call(seat);
 
   Future<ServerError?> start(int seat) => _run(() async {
     if (seat != 0) return ServerError.notAllowed;
     if (_game.status != GameStatus.lobby) return ServerError.tooLate;
-    return _start();
+    return _start(by: seat);
   });
 
-  Future<ServerError?> _start() async {
+  Future<ServerError?> _start({int? by}) async {
     final state = await _createMap(_game.request, _seats.length);
     if (state == null) return ServerError.mapFailed;
     for (final (i, s) in _seats.indexed) {
-      if (s.kind == SeatKind.open) s.kind = SeatKind.normal;
+      if (s.kind.isFree) s.kind = SeatKind.normal;
       if (s.kind.isComputer) s.name = 'Computer ${i + 1}';
     }
     _game
       ..state = state
       ..status = GameStatus.running
-      ..code = null;
-    await _advance();
+      ..code = null
+      ..listing = null;
+    await _advance(
+      wake: {
+        for (final (i, s) in _seats.indexed)
+          if (s.kind == SeatKind.human && i != by) i,
+      },
+    );
     return null;
   }
 
@@ -202,7 +223,8 @@ class Room {
       return null;
     }
     _store.removeTicket(_game.id, seat);
-    _seats[seat] = Seat('', SeatKind.open);
+    // Free for the same people as before.
+    _seats[seat] = Seat('', _game.request.others[seat - 1]);
     _store.save(_game);
     _clients[seat]?.refuse(ServerError.unknownTicket);
     _clients[seat] = null;
@@ -337,6 +359,11 @@ class Room {
 
   /// After a restart: gives players some time and lets computers go on.
   Future<void> resume(Duration grace) => _run(() async {
+    if (_game.status == GameStatus.lobby) {
+      // The server went down between the last player and the start.
+      if (_isFull) await _start();
+      return;
+    }
     final limit = _game.request.limitSeconds;
     if (_game.deadline case final deadline? when limit != null) {
       final least = DateTime.now().add(
@@ -369,8 +396,13 @@ class Room {
 
   /// Lets computers move and opens the turn of the next human. Without any
   /// human present the game waits, as nobody would watch it.
-  /// With [changed], players are told in any case.
-  Future<void> _advance({bool changed = true, int? by}) async {
+  /// With [changed], players are told in any case. Those in [wake] have to
+  /// know even if it is not their turn.
+  Future<void> _advance({
+    bool changed = true,
+    int? by,
+    Set<int> wake = const {},
+  }) async {
     int? begun;
     final events = [for (final _ in _seats) <GameEvent>[]];
     while (true) {
@@ -433,11 +465,13 @@ class Room {
       break;
     }
     if (!changed) return;
-    _store.save(_game);
+    final told = {
+      ...wake,
+      if (_game.status == GameStatus.running && begun != by) ?begun,
+    };
+    _store.save(_game, wake: told);
     _sendStates(events);
-    if (_game.status == GameStatus.running && begun != null && begun != by) {
-      onTurn?.call(begun);
-    }
+    told.forEach(_wake);
   }
 
   // Static, so that nothing but the task is sent to the other isolate.

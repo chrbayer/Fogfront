@@ -22,13 +22,19 @@ import java.net.URL
 import java.util.concurrent.Executors
 
 /**
- * Tells the player that it is their turn in an online game while the app is closed.
+ * Tells the player what is new in their online games while the app is closed: that it is their
+ * turn, that somebody has joined or that a game has started.
  *
  * Everything happens here and not in Dart, so no engine has to start for it.
  */
 object Alerts {
     private const val TAG = "FogfrontAlerts"
     private const val CHANNEL = "turns"
+    private const val CHANNEL_LOBBY = "lobby"
+
+    /** The two notifications a game can have at the same time. */
+    private const val TURN = 1
+    private const val LOBBY = 2
     private const val JOB_REGULAR = 1
     private const val JOB_RETRY = 2
     private const val INTERVAL = 15 * 60 * 1000L
@@ -75,11 +81,12 @@ object Alerts {
         val list = JSONArray(games.map { JSONObject(it) }).toString()
         prefs(context).edit().putString("games", list).putInt("version", version).apply()
         val tickets = games.map { it["ticket"] }.toSet()
-        for (key in listOf("told", "sent")) {
+        for (key in listOf("told", "sent", "lobby")) {
             change(context, key) { map ->
                 for (gone in map.keys().asSequence().toList() - tickets) {
                     map.remove(gone!!)
-                    notifications(context).cancel(gone, 1)
+                    notifications(context).cancel(gone, TURN)
+                    notifications(context).cancel(gone, LOBBY)
                 }
             }
         }
@@ -88,7 +95,7 @@ object Alerts {
     /** The player has seen that turn [turn] is theirs. */
     fun seen(context: Context, ticket: String, turn: Int) {
         change(context, "told") { it.put(ticket, turn) }
-        notifications(context).cancel(ticket, 1)
+        notifications(context).cancel(ticket, TURN)
     }
 
     fun setAddress(context: Context, address: String?) {
@@ -177,11 +184,57 @@ object Alerts {
             info.getInt("current") == seat &&
             !seats.getJSONObject(seat).optBoolean("away")
         val turn = info.getInt("turn")
-        if (!mine) return notifications(context).cancel(ticket, 1)
+        lookAtLobby(context, server, ticket, info, mine)
+        if (!mine) return notifications(context).cancel(ticket, TURN)
         if (visible || map(context, "told").optInt(ticket) == turn) return
         val names = (0 until seats.length()).map { seats.getJSONObject(it).getString("name") }
-        show(context, server, ticket, names.joinToString(", "), turn)
+        show(
+            context,
+            server,
+            ticket,
+            TURN,
+            context.getString(R.string.alert_title),
+            context.getString(R.string.alert_text, names.joinToString(", "), turn),
+        )
         change(context, "told") { it.put(ticket, turn) }
+    }
+
+    /**
+     * Remembers how many people were waiting for a game, so that the next one who joins and the
+     * start are noticed.
+     */
+    private fun lookAtLobby(context: Context, server: String, ticket: String, info: JSONObject, mine: Boolean) {
+        val list = info.getJSONArray("seats")
+        val seats = (0 until list.length()).map { list.getJSONObject(it) }
+        val people = seats.filter { it.getString("kind") == "human" }.map { it.getString("name") }
+        val before = map(context, "lobby")
+        val title: String
+        val text: String
+        if (info.getString("status") == "lobby") {
+            // Whoever created the game is there from the beginning.
+            val isCreator = info.getInt("seat") == 0
+            val known = if (before.has(ticket)) before.getInt(ticket) else 1
+            change(context, "lobby") { it.put(ticket, people.size) }
+            if (visible) return notifications(context).cancel(ticket, LOBBY)
+            if (!isCreator || people.size <= known) return
+            val free = seats.count { it.getString("kind") in listOf("open", "forAll") }
+            title = context.getString(R.string.joined_title)
+            text = context.resources.getQuantityString(
+                R.plurals.joined_text,
+                free,
+                people.drop(1).joinToString(", "),
+                free,
+            )
+        } else {
+            if (!before.has(ticket)) return
+            change(context, "lobby") { it.remove(ticket) }
+            notifications(context).cancel(ticket, LOBBY)
+            // Then that says enough.
+            if (visible || mine || info.getString("status") != "running") return
+            title = context.getString(R.string.started_title)
+            text = seats.joinToString(", ") { it.getString("name") }
+        }
+        show(context, server, ticket, LOBBY, title, text)
     }
 
     /** Null if the server refuses. */
@@ -208,16 +261,17 @@ object Alerts {
 
     private fun notifications(context: Context) = context.getSystemService(NotificationManager::class.java)
 
-    private fun show(context: Context, server: String, ticket: String, names: String, turn: Int) {
+    private fun show(context: Context, server: String, ticket: String, id: Int, title: String, text: String) {
+        val channel = if (id == TURN) CHANNEL else CHANNEL_LOBBY
         val builder = if (Build.VERSION.SDK_INT >= 26) {
             notifications(context).createNotificationChannel(
                 NotificationChannel(
-                    CHANNEL,
-                    context.getString(R.string.alert_channel),
+                    channel,
+                    context.getString(if (id == TURN) R.string.alert_channel else R.string.lobby_channel),
                     NotificationManager.IMPORTANCE_DEFAULT,
                 ),
             )
-            android.app.Notification.Builder(context, CHANNEL)
+            android.app.Notification.Builder(context, channel)
         } else {
             @Suppress("DEPRECATION")
             android.app.Notification.Builder(context)
@@ -230,11 +284,11 @@ object Alerts {
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         notifications(context).notify(
             ticket,
-            1,
+            id,
             builder
                 .setSmallIcon(R.drawable.ic_turn)
-                .setContentTitle(context.getString(R.string.alert_title))
-                .setContentText(context.getString(R.string.alert_text, names, turn))
+                .setContentTitle(title)
+                .setContentText(text)
                 .setAutoCancel(true)
                 .setContentIntent(
                     PendingIntent.getActivity(

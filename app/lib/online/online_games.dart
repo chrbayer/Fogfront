@@ -5,12 +5,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
 import '../screens/dialogs.dart';
+import '../screens/play.dart';
 import '../texts.dart';
 import 'create_screen.dart';
 import 'join_screen.dart';
 import 'link_screen.dart';
 import 'online_game_screen.dart';
 import 'online_store.dart';
+import 'open_games_screen.dart';
 import 'scanner.dart';
 import 'turn_alerts.dart';
 
@@ -106,8 +108,16 @@ class _OnlineGamesState extends State<OnlineGames> {
   }
 
   Future<void> _scan() async {
-    final link = await scanLink(context);
-    if (link == null || !mounted) return;
+    final text = await scanText(context);
+    if (text == null || !mounted) return;
+    if (mapRoute(text, widget.store.saves) case final route?) {
+      await Navigator.push(context, route);
+      return widget.onReturn?.call();
+    }
+    final link = GameLink.parse(text);
+    if (link == null) {
+      return showMessage(context, AppLocalizations.of(context).scanInvalid);
+    }
     await _show(
       link.ticket != null && link.server != null
           ? TicketScreen(link: link, store: widget.store)
@@ -172,6 +182,13 @@ class _OnlineGamesState extends State<OnlineGames> {
           style: style,
         ),
         const SizedBox(height: 12),
+        OutlinedButton.icon(
+          onPressed: () => _show(OpenGamesScreen(store: widget.store)),
+          icon: const Icon(Icons.groups_outlined),
+          label: Text(l.openGames),
+          style: style,
+        ),
+        const SizedBox(height: 12),
         Row(
           children: [
             Expanded(
@@ -222,7 +239,7 @@ class _OnlineGamesState extends State<OnlineGames> {
               title: Text(
                 [
                   for (final s in _infos[t.ticket]?.seats ?? const <SeatInfo>[])
-                    s.kind == SeatKind.open ? l.seatOpen : s.name,
+                    s.kind.isFree ? l.seatOpen : s.name,
                   if (_infos[t.ticket] == null) ...t.names,
                 ].join(', '),
               ),
@@ -253,13 +270,15 @@ class _AlertSwitch extends StatelessWidget {
       builder: (_, _) => SwitchListTile(
         title: Text(l.alerts),
         subtitle: Text(
-          alerts.enabled && !alerts.permitted
-              ? l.alertsBlocked
-              : !alerts.enabled
-              ? l.alertsOff
-              : alerts.service == null
-              ? l.alertsPolling
-              : l.alertsPush(alerts.service!),
+          [
+            l.alertsWhat,
+            if (alerts.enabled)
+              !alerts.permitted
+                  ? l.alertsBlocked
+                  : alerts.service == null
+                  ? l.alertsPolling
+                  : l.alertsPush(alerts.service!),
+          ].join(' '),
         ),
         value: alerts.active,
         onChanged: (on) => on ? alerts.enable() : alerts.disable(),

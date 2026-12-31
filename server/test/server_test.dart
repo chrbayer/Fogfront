@@ -225,6 +225,191 @@ void main() {
     await expectLater(api.join(code, 'Ben'), refuses(ServerError.unknownCode));
   });
 
+  group('open games', () {
+    const forAll = SeatKind.forAll, open = SeatKind.open;
+
+    Future<List<SeatKind>> kinds(ServerApi api, String ticket) async => [
+      for (final s in (await info(api, ticket))!.seats) s.kind,
+    ];
+
+    test('are listed without names and codes', () async {
+      final (_, api) = await start();
+      final secret = await api.create(request());
+      expect(await api.openGames(), isEmpty);
+      final anna = await api.create(
+        request(
+          others: [forAll, open, SeatKind.easy],
+          limit: 3600,
+          sight: Sight.map,
+          efficiencies: const [Efficiency(production: 80)],
+        ),
+      );
+      final game = (await api.openGames()).single;
+      expect(game.seats, [SeatKind.human, forAll, open, SeatKind.easy]);
+      expect(game.freeSeats, 1);
+      expect((game.width, game.height, game.landPercent), (30, 24, 50));
+      expect((game.limitSeconds, game.sight), (3600, Sight.map));
+      expect(game.efficiencies.single.production, 80);
+
+      final client = HttpClient();
+      addTearDown(() => client.close(force: true));
+      final asked = await client.postUrl(api.server.resolve('api/open'))
+        ..write(jsonEncode({'version': protocolVersion}));
+      final text = await utf8.decodeStream(await asked.close());
+      expect(text, isNot(contains('Anna')));
+      for (final ticket in [secret, anna]) {
+        expect(text, isNot(contains(ticket)));
+        expect(text, isNot(contains((await info(api, ticket))!.code!)));
+      }
+      // What is in the list is no code either.
+      await expectLater(
+        api.join(game.id, 'Eve'),
+        refuses(ServerError.unknownCode),
+      );
+    });
+
+    test('keep the seats of invited friends', () async {
+      final (_, api) = await start();
+      final anna = await api.create(request(others: [forAll, open, forAll]));
+      final code = (await info(api, anna))!.code!;
+      final id = (await api.openGames()).single.id;
+      final eve = await api.joinOpen(id, 'Eve');
+      expect((await info(api, eve))!.seat, 1);
+      // Whoever leaves makes room for the same people as before.
+      await api.leave(eve);
+      expect(await kinds(api, anna), [SeatKind.human, forAll, open, forAll]);
+      await api.joinOpen(id, 'Eve');
+      await api.joinOpen(id, 'Finn');
+      expect(await api.openGames(), isEmpty);
+      await expectLater(api.joinOpen(id, 'Gus'), refuses(ServerError.tooLate));
+      expect((await info(api, anna))!.status, GameStatus.lobby);
+      final ben = await api.join(code, 'Ben');
+      final running = (await info(api, ben))!;
+      expect(running.seat, 2);
+      expect(running.status, GameStatus.running);
+      expect(running.names, ['Anna', 'Eve', 'Ben', 'Finn']);
+      await expectLater(api.joinOpen(id, 'Gus'), refuses(ServerError.tooLate));
+    });
+
+    test('also let in friends once their seats are taken', () async {
+      final (_, api) = await start();
+      final anna = await api.create(request(others: [forAll, open]));
+      final code = (await info(api, anna))!.code!;
+      expect((await info(api, await api.join(code, 'Ben')))!.seat, 2);
+      expect((await info(api, await api.join(code, 'Cem')))!.seat, 1);
+    });
+
+    test('disappear with their creator', () async {
+      final (_, api) = await start();
+      final anna = await api.create(request(others: [forAll]));
+      final id = (await api.openGames()).single.id;
+      await api.leave(anna);
+      expect(await api.openGames(), isEmpty);
+      await expectLater(api.joinOpen(id, 'Eve'), refuses(ServerError.tooLate));
+    });
+
+    test('and their codes are deleted if nobody touches them', () async {
+      var (server, api) = await start();
+      final anna = await api.create(request(others: [forAll, forAll]));
+      final fresh = await api.create(request(others: [forAll]));
+      final code = (await info(api, anna))!.code!;
+      final port = server.port;
+      await server.stop();
+      final old = DateTime.now().subtract(const Duration(days: 8));
+      sqlite3.open('${folder.path}/fogfront.db')
+        ..execute('UPDATE games SET updated = ? WHERE id = 1', [
+          old.millisecondsSinceEpoch,
+        ])
+        ..close();
+      (server, api) = await start(port: port);
+      while (await info(api, anna) != null) {
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
+      expect(await api.openGames(), hasLength(1));
+      expect(await info(api, fresh), isNotNull);
+      await expectLater(
+        api.join(code, 'Ben'),
+        refuses(ServerError.unknownCode),
+      );
+    });
+
+    test('survive restarts at every step up to the start', () async {
+      var (server, api) = await start();
+      final port = server.port;
+      Future<void> restart() async {
+        await server.stop();
+        (server, api) = await start(port: port);
+      }
+
+      final anna = await api.create(request(others: [forAll, open]));
+      final code = (await info(api, anna))!.code!;
+      final id = (await api.openGames()).single.id;
+      await restart();
+      expect((await api.openGames()).single.id, id);
+      expect(await kinds(api, anna), [SeatKind.human, forAll, open]);
+
+      final eve = await api.joinOpen(id, 'Eve');
+      await restart();
+      expect(await api.openGames(), isEmpty);
+      expect((await info(api, eve))!.names, ['Anna', 'Eve', '']);
+      expect((await info(api, anna))!.code, code);
+
+      await api.leave(eve);
+      await restart();
+      expect((await api.openGames()).single.id, id);
+      final finn = await api.joinOpen(id, 'Finn');
+
+      // Down between the last player and the start of the game.
+      await api.join(code, 'Ben');
+      await server.stop();
+      sqlite3.open('${folder.path}/fogfront.db')
+        ..execute(
+          "UPDATE games SET status = 'lobby', state = NULL, code = 'ABCDEF'",
+        )
+        ..execute('DELETE FROM frames')
+        ..close();
+      (server, api) = await start(port: port);
+      while ((await info(api, finn))!.status != GameStatus.running) {
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
+      expect((await info(api, anna))!.code, isNull);
+    });
+
+    test('are joined while the server restarts, and only once', () async {
+      final (server, api) = await start();
+      final anna = await api.create(request(others: [forAll, forAll]));
+      final id = (await api.openGames()).single.id;
+      final port = server.port;
+      await server.stop();
+      final eve = api.joinOpen(id, 'Eve');
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      await start(port: port);
+      expect((await info(api, await eve))!.seat, 1);
+
+      // The answer was lost, so the app asks once more.
+      Future<String> again() async {
+        final client = HttpClient();
+        try {
+          final asked = await client.postUrl(api.server.resolve('api/joinOpen'))
+            ..write(
+              jsonEncode({
+                'version': protocolVersion,
+                'id': id,
+                'name': 'Eve',
+                'ticket': await eve,
+              }),
+            );
+          return await utf8.decodeStream(await asked.close());
+        } finally {
+          client.close();
+        }
+      }
+
+      expect(await again(), jsonEncode({'ticket': await eve}));
+      expect((await info(api, anna))!.names, ['Anna', 'Eve', '']);
+    });
+  });
+
   test('two players take turns and see only their own side', () async {
     final (_, api) = await start();
     final (anna, ben) = await pair(api);
@@ -420,6 +605,9 @@ void main() {
     final db = sqlite3.open('${folder.path}/fogfront.db')
       ..execute('DROP TABLE frames')
       ..execute('ALTER TABLE games DROP COLUMN said')
+      ..execute('DROP INDEX games_listing')
+      ..execute('ALTER TABLE games DROP COLUMN listing')
+      ..execute('ALTER TABLE tickets DROP COLUMN wake')
       ..execute('PRAGMA user_version = 2');
     db.close();
     (server, api) = await start(port: port);

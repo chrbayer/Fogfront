@@ -20,6 +20,9 @@ enum Setting {
   /// The names of the cities on the map.
   cityNames(true),
 
+  /// Smoke and wrecks after fights, and water that moves.
+  liveMap(true),
+
   /// Signs and stronger colours to tell the players apart.
   signs(false),
 

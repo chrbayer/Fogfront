@@ -20,10 +20,11 @@ import '../sound/sounds.dart';
 import '../texts.dart';
 import '../theme.dart';
 import 'dialogs.dart';
-import 'game_screen.dart';
+import 'career_screen.dart';
 import 'guided_sheet.dart';
 import 'manual_screen.dart';
 import 'new_game_screen.dart';
+import 'play.dart';
 import 'scenery.dart';
 import 'settings_sheet.dart';
 
@@ -43,7 +44,14 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
+    SaveStore.saved.addListener(_refresh);
     _refresh();
+  }
+
+  @override
+  void dispose() {
+    SaveStore.saved.removeListener(_refresh);
+    super.dispose();
   }
 
   Future<void> _refresh() async {
@@ -52,17 +60,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _play(LocalSession session) async {
-    // The end of a game may lead right into the next one.
-    LocalSession? next = session;
-    while (next != null && mounted) {
-      final current = next;
-      next = await Navigator.push(
-        context,
-        MaterialPageRoute<LocalSession>(
-          builder: (_) => GameScreen(session: current, store: widget.store),
-        ),
-      );
-    }
+    await playGame(context, widget.store, session);
     await _refresh();
   }
 
@@ -317,6 +315,12 @@ class _HomeScreenState extends State<HomeScreen> {
                             icon: const Icon(Icons.menu_book),
                             label: Text(l.manual),
                             onPressed: () => ManualScreen.open(context),
+                          ),
+                          TextButton.icon(
+                            icon: const Icon(Icons.military_tech),
+                            label: Text(l.career),
+                            onPressed: () =>
+                                CareerScreen.open(context, widget.store),
                           ),
                           if (saves != null && saves.isNotEmpty)
                             TextButton.icon(

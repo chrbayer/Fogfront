@@ -12,6 +12,7 @@ import '../theme.dart';
 import 'camera.dart';
 import 'glyphs.dart';
 import 'terrain_art.dart';
+import 'traces.dart';
 
 /// What a unit will do by itself, and how far an aircraft gets if it returns.
 const orderColor = Color(0xFFFFC107);
@@ -19,7 +20,55 @@ const orderColor = Color(0xFFFFC107);
 /// How far an aircraft gets if it does not return.
 const oneWayColor = Color(0xFFFF5252);
 
-/// Draws the visible part of the map from a player's view.
+/// Draws land, sea and fog, which change less often than what is on them.
+class GroundPainter extends CustomPainter {
+  GroundPainter({
+    required this.controller,
+    required this.camera,
+    required this.terrain,
+    required this.pixelRatio,
+  }) : super(repaint: Listenable.merge([controller, camera]));
+
+  final GameController controller;
+  final MapCamera camera;
+  final TerrainArt terrain;
+  final double pixelRatio;
+
+  static const _outside = Color(0xFF26313B);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (controller.session.locked) return;
+    canvas.clipRect(Offset.zero & size);
+    final view = controller.view;
+    final grid = view.grid;
+    final t = camera.tile;
+    final origin = camera.toScreen(0, 0);
+    final world = origin & Size(grid.width * t, grid.height * t);
+    // The edge of the world must not look like unexplored territory.
+    canvas
+      ..drawRect(Offset.zero & size, Paint()..color = _outside)
+      ..drawRect(world, Paint()..color = TerrainArt.fog)
+      ..clipRect(world);
+    terrain
+      ..paint(canvas, view, origin, t, pixelRatio, (
+        math.max(0, (-origin.dx / t).floor()),
+        math.max(0, (-origin.dy / t).floor()),
+        math.min(grid.width - 1, ((size.width - origin.dx) / t).floor()),
+        math.min(grid.height - 1, ((size.height - origin.dy) / t).floor()),
+      ))
+      ..paintFog(canvas, world);
+  }
+
+  @override
+  bool shouldRepaint(GroundPainter old) =>
+      old.controller != controller ||
+      old.camera != camera ||
+      old.terrain != terrain ||
+      old.pixelRatio != pixelRatio;
+}
+
+/// Draws everything on the visible part of the map from a player's view.
 class MapPainter extends CustomPainter {
   MapPainter({
     required this.controller,
@@ -31,8 +80,6 @@ class MapPainter extends CustomPainter {
     required this.moves,
     required this.move,
     required this.march,
-    required this.terrain,
-    required this.pixelRatio,
   }) : super(
          repaint: Listenable.merge([
            controller,
@@ -64,13 +111,9 @@ class MapPainter extends CustomPainter {
 
   /// Progress of these journeys from 0 to 1.
   final Animation<double> move;
-  final TerrainArt terrain;
-  final double pixelRatio;
 
   /// How far the foreign units on the map have come that are shown moving.
   final Animation<double> march;
-
-  static const _outside = Color(0xFF26313B);
 
   static final Map<(String, int, Color), TextPainter> _texts = {};
 
@@ -82,13 +125,6 @@ class MapPainter extends CustomPainter {
     final grid = view.grid;
     final t = camera.tile;
     final origin = camera.toScreen(0, 0);
-    // The edge of the world must not look like unexplored territory.
-    canvas
-      ..drawRect(Offset.zero & size, Paint()..color = _outside)
-      ..drawRect(
-        origin & Size(grid.width * t, grid.height * t),
-        Paint()..color = TerrainArt.fog,
-      );
     final x0 = math.max(0, (-origin.dx / t).floor());
     final y0 = math.max(0, (-origin.dy / t).floor());
     final x1 = math.min(grid.width - 1, ((size.width - origin.dx) / t).floor());
@@ -123,19 +159,22 @@ class MapPainter extends CustomPainter {
       return x >= x0 && x <= x1 && y >= y0 && y <= y1;
     }
 
-    final world = origin & Size(grid.width * t, grid.height * t);
-    canvas
-      ..save()
-      ..clipRect(world);
-    terrain
-      ..paint(canvas, view, origin, t, pixelRatio, (x0, y0, x1, y1))
-      ..paintFog(canvas, world);
-    canvas.restore();
     if (t > 24) _grid(canvas, view, origin, (x0, y0, x1, y1));
 
     if (settings[Setting.reach]) {
       if (controller.reach case final reach?) _reach(canvas, rectOf, reach);
     }
+
+    final traces = settings[Setting.liveMap] && t >= 14
+        ? controller.traces
+        : const <int, double>{};
+    traces.forEach((pos, freshness) {
+      // What stands in a city hides it.
+      if (!onScreen(pos) || view.knownCities.containsKey(pos)) return;
+      final sea = view.terrain[pos] == Terrain.sea;
+      paintWreck(canvas, rectOf(pos), freshness, sea: sea);
+      paintSmoke(canvas, rectOf(pos), freshness);
+    });
 
     final selected = controller.selected;
     if (selected != null && controller.mode == TapMode.fire) {
@@ -174,7 +213,16 @@ class MapPainter extends CustomPainter {
       if (!onScreen(e.key)) continue;
       final owner = controller.ownerOf(e.key, struck: after);
       final own = view.ownCities[e.key];
-      paintCity(canvas, colorOf(owner), rectOf(e.key), player: owner);
+      paintCity(
+        canvas,
+        colorOf(owner),
+        rectOf(e.key),
+        player: owner,
+        size: own == null ? CitySize.normal : CitySize.of(own.efficiency),
+      );
+      if (traces[e.key] case final freshness?) {
+        paintSmoke(canvas, rectOf(e.key), freshness);
+      }
       if (t < 20) continue;
       if (own != null && own.production == null) {
         _badge(
@@ -970,6 +1018,5 @@ class MapPainter extends CustomPainter {
       old.camera != camera ||
       old.flashes != flashes ||
       old.struck != struck ||
-      old.moves != moves ||
-      old.pixelRatio != pixelRatio;
+      old.moves != moves;
 }

@@ -277,6 +277,7 @@ void main() {
     for (final page in [
       'Neues Spiel',
       'Online-Partie erstellen',
+      'Offene Partien',
       'Online-Partie beitreten',
     ]) {
       await tester.tap(find.text(page));

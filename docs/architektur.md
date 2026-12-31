@@ -93,6 +93,14 @@ Lokale Modi laufen vollständig offline.
 - Nach drei versäumten Zügen in Folge übernimmt die KI, bis der Spieler zurückkehrt.
 - Fristen stehen in der Datenbank und überstehen einen Neustart.
 
+## Offene Partien
+
+- Jeder freie Platz ist entweder für Eingeladene (`SeatKind.open`) oder für alle (`SeatKind.forAll`). Partien mit einem freien Platz für alle stehen in der Liste (`api/open`), höchstens 100, die neuesten zuerst.
+- Die Liste (`OpenGame`) enthält Einstellungen und Plätze, aber weder Namen noch Code. Beigetreten wird mit einer eigenen Kennung (`api/joinOpen`), die sonst zu nichts taugt.
+- Wer mit Code, Link oder QR-Code kommt, erhält zuerst einen Platz für Eingeladene und erst danach einen für alle. Wer aus der Liste kommt, nie einen für Eingeladene. Verlässt jemand die Partie wieder, ist der Platz so frei wie vorher.
+- Alles steht in der Datenbank. Tickets denkt sich die App aus und schickt sie mit: Geht die Antwort verloren, etwa weil der Server gerade neu startet, fragt sie mit demselben Ticket noch einmal und belegt keinen zweiten Platz. Fällt der Server zwischen dem letzten Beitritt und dem Start aus, holt er den Start nach.
+- Eine gelöschte Partie nimmt Listeneintrag, Code und Tickets mit, denn alles hängt an ihrer Zeile.
+
 ## Server
 
 Reines Dart (`server/`), ein Prozess, eine SQLite-Datei. Betrieb: [server.md](server.md).
@@ -242,14 +250,33 @@ Spieler können sich nur feste Sätze schicken (`Phrase`), freien Text gibt es a
 
 ## Partien sichern
 
-`app/lib/session/backup.dart` schreibt alle gespeicherten Spiele und die Tickets der Online-Partien in eine JSON-Datei. Beim Einlesen geht nichts verloren: Von demselben Spiel bleibt der neuere Stand, vorhandene Tickets bleiben. Auf Android wählt man den Ort über das System (`Files.kt`), sonst über `file_selector`.
+`app/lib/session/backup.dart` schreibt alle gespeicherten Spiele und die Tickets der Online-Partien in eine JSON-Datei. Beim Einlesen geht nichts verloren: Von demselben Spiel bleibt der neuere Stand, vorhandene Tickets bleiben. Die Bilanz ist auch dabei. Auf Android wählt man den Ort über das System (`Files.kt`), sonst über `file_selector`.
+
+## Bilanz und Auszeichnungen
+
+`app/lib/session/career.dart` hält zu jeder beendeten Partie ein `Outcome` fest, unabhängig davon, ob der Spielstand später gelöscht wird. Gezählt wird nur, wer allein am Gerät spielt; geführte Spiele zählen nicht, Aufgeben ist eine Niederlage. Auszeichnungen (`Award`) stehen nirgends, sie werden aus den Partien berechnet. Beendete Spielstände aus der Zeit davor kommen beim Öffnen der Seite dazu.
+
+## Karten teilen
+
+`app/lib/session/map_code.dart` packt die `GameConfig` in etwa 20 Zeichen mit Prüfsumme; dasselbe Alphabet wie bei den Codes der Online-Partien. Er enthält alles, womit eine Partie beginnt, aber nicht, wer sie spielt. Geteilt werden kann beim Anlegen und nach dem Ende, nie während der Partie. Online würfelt der Server die Karte, dort gibt es keinen Code.
+
+Derselbe Code muss immer dieselbe Karte ergeben. Ein Test hält das fest; wer ihn ändern muss, erhöht die Version im Code.
+
+## Lebendige Karte
+
+- Die Karte liegt in drei Ebenen: Boden und Nebel, Wasser, alles andere. So zeichnet das Wasser sonst nichts neu.
+- Das Wasser (`water.dart`) bekommt acht Bilder pro Sekunde, nur auf sichtbaren Feldern und ab einer gewissen Vergrößerung. Es steht still, wenn das Handy Strom spart, Animationen abgeschaltet sind, die Karte verdeckt ist oder eine Minute lang niemand sie berührt hat.
+- Spuren von Kämpfen (`traces.dart`) entstehen nur aus dem Bericht des Spielers, verraten also nichts. Sie werden nicht gespeichert.
+- Wie groß eine Stadt gezeichnet wird, hängt von ihrer Effizienz ab. Bei fremden Städten kennt sie der Spieler nicht, sie sehen deshalb alle gleich aus.
 
 ## Benachrichtigungen
 
 Nur auf Android, und dort ganz in Kotlin (`Alerts.kt`), damit im Hintergrund keine Flutter-Umgebung starten muss. Dart übergibt nur die Liste der Tickets und die Wünsche des Spielers (`turn_alerts.dart`).
 
 - **Regelmäßig:** Android ruft etwa alle 15 Minuten den Status aller Partien ab, bei ruhendem Handy seltener.
-- **Sofort:** Ist eine UnifiedPush-App wie ntfy installiert, bekommt der Server deren Adresse (`/api/notify`) und schickt bei Zugbeginn ein Wecksignal. Es ist immer gleich und enthält nichts; die App fragt danach selbst beim Server nach. Der Push-Dienst erfährt so nichts über die Partie.
+- **Sofort:** Ist eine UnifiedPush-App wie ntfy installiert, bekommt der Server deren Adresse (`/api/notify`) und schickt ein Wecksignal: bei Zugbeginn, an den Ersteller, wenn jemand beitritt, und an alle, wenn die Partie beginnt. Es ist immer gleich und enthält nichts; die App fragt danach selbst beim Server nach. Der Push-Dienst erfährt so nichts über die Partie.
+- Ausstehende Signale merkt sich der Server in der Datenbank (`tickets.wake`), zusammen mit der Änderung, um die es geht. Nach einem Neustart holt er sie nach, bei Fehlern versucht er es bis zu fünfmal.
+- Was neu ist, erkennt die App selbst: Sie merkt sich, wie viele Leute in einer wartenden Partie waren.
 - Der Server verbindet sich nur mit öffentlichen Adressen, weil Spieler die Adresse frei wählen (`push.dart`). Für einen Dienst im eigenen Netz gibt es `FOGFRONT_LOCAL_PUSH`.
 - Je Zug gibt es höchstens einen Hinweis, und keinen, solange die App offen ist oder der Zug schon gesehen wurde.
 

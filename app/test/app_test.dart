@@ -552,6 +552,12 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Mensch').last);
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Spiel starten'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
     await tester.runAsync(() async {
       await tester.tap(find.text('Spiel starten'));
       await Future<void>.delayed(const Duration(seconds: 2));

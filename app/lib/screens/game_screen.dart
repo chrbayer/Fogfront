@@ -20,6 +20,7 @@ import '../online/online_session.dart';
 import '../online/players_sheet.dart';
 import '../online/online_store.dart';
 import '../online/request.dart';
+import '../session/career.dart';
 import '../session/game_session.dart';
 import '../session/highlights.dart';
 import '../session/new_session.dart';
@@ -38,6 +39,7 @@ import 'dialogs.dart';
 import 'fight_replay.dart';
 import 'lesson_card.dart';
 import 'manual_screen.dart';
+import 'map_share.dart';
 import 'opponent.dart';
 import 'report_sheet.dart';
 import 'result_screen.dart';
@@ -554,6 +556,25 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   /// The finished game, for the screen at its end.
   Review? _past;
   bool _lookedBack = false;
+
+  /// What this game has brought.
+  Set<Award> _awards = const {};
+  bool _counted = false;
+
+  /// Puts the game into the career once.
+  Future<void> _count() async {
+    if (_counted) return;
+    _counted = true;
+    final career = (widget.store ?? widget.saves)?.career;
+    final outcome = Outcome.of(_session);
+    if (career == null || outcome == null) return;
+    try {
+      final awards = await career.add(outcome);
+      if (mounted && awards.isNotEmpty) setState(() => _awards = awards);
+    } on Object catch (e) {
+      debugPrint('Game not counted: $e');
+    }
+  }
 
   /// Without a connection, the screen does without it.
   Future<void> _lookBack() async {
@@ -1145,6 +1166,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       final view = _session.view;
       final hero = winner ?? view.player;
       if (_past == null) unawaited(_lookBack());
+      unawaited(_count());
       return ResultScreen(
         title: switch (_gaveUp) {
           null => null,
@@ -1161,6 +1183,11 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
         turn: _session.view.turn,
         eliminated: _online != null,
         onAgain: _config == null ? null : _playAgain,
+        onShare: switch (_config) {
+          final config? => () => shareMap(context, config),
+          null => null,
+        },
+        awards: _awards,
         past: _past,
         best: switch (_past?.records.elementAtOrNull(hero) ??
             (hero == view.player ? view.record : null)) {

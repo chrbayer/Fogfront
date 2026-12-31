@@ -58,6 +58,7 @@ class SettingsSheet extends StatelessWidget {
             ),
             option(Setting.overview, l.showOverview, l.showOverviewHint),
             option(Setting.cityNames, l.showCityNames),
+            option(Setting.liveMap, l.liveMap, l.liveMapHint),
             option(Setting.reach, l.showReach, l.showReachHint),
             option(Setting.odds, l.showOdds),
             option(Setting.enemyMoves, l.showEnemyMoves, l.showEnemyMovesHint),

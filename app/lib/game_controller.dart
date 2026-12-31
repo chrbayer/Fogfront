@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:empire_core/empire_core.dart';
 import 'package:flutter/foundation.dart';
 
+import 'map/traces.dart';
 import 'passages.dart';
 import 'session/game_session.dart';
 import 'texts.dart';
@@ -118,6 +119,7 @@ class GameController extends ChangeNotifier {
     this.advanceDelay = const Duration(milliseconds: 350),
   }) {
     session.addListener(_sessionChanged);
+    _noteTraces();
   }
 
   final GameSession session;
@@ -425,7 +427,17 @@ class GameController extends ChangeNotifier {
   bool get isSwitching =>
       (_advance?.isActive ?? false) || (_settle?.isActive ?? false);
 
+  /// Where fights have left their marks.
+  final _traces = Traces();
+
+  Map<int, double> get traces => _traces.of(view);
+
+  void _noteTraces() {
+    if (!session.locked) _traces.note(view, session.report);
+  }
+
   void _sessionChanged() {
+    _noteTraces();
     final idle = session.locked || !view.isMyTurn;
     if (idle && !_wasIdle) _reset();
     _wasIdle = idle;

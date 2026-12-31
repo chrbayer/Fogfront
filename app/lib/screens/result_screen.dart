@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
 import '../map/glyphs.dart';
+import '../session/career.dart';
 import '../session/highlights.dart';
 import '../texts.dart';
 import 'review_screen.dart';
@@ -23,6 +24,8 @@ class ResultScreen extends StatelessWidget {
     required this.onManual,
     required this.onStats,
     this.onAgain,
+    this.onShare,
+    this.awards = const {},
     this.past,
     this.best,
     this.names = const [],
@@ -55,6 +58,12 @@ class ResultScreen extends StatelessWidget {
 
   /// Null if it is not known how the game began.
   final VoidCallback? onAgain;
+
+  /// Null if the map cannot be played again.
+  final VoidCallback? onShare;
+
+  /// What was reached for the first time.
+  final Set<Award> awards;
   final VoidCallback? onReview;
   final VoidCallback? onMessages;
 
@@ -94,6 +103,23 @@ class ResultScreen extends StatelessWidget {
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 16),
+        for (final award in awards)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              spacing: 8,
+              children: [
+                const Icon(Icons.military_tech, color: Color(0xFFC58A12)),
+                Flexible(
+                  child: Text(
+                    l.newAward(l.awardName(award)),
+                    style: text.titleSmall,
+                  ),
+                ),
+              ],
+            ),
+          ),
         if (past != null || best != null) _Highlights(this),
         const SizedBox(height: 24),
         if (onAgain case final again?) ...[
@@ -119,6 +145,8 @@ class ResultScreen extends StatelessWidget {
         if (onReview != null)
           TextButton(onPressed: onReview, child: Text(l.review)),
         TextButton(onPressed: onStats, child: Text(l.stats)),
+        if (onShare != null)
+          TextButton(onPressed: onShare, child: Text(l.shareMap)),
         TextButton(onPressed: onShowMap, child: Text(l.showMap)),
         if (onMessages != null)
           TextButton(onPressed: onMessages, child: Text(l.messages)),

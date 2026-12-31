@@ -15,6 +15,29 @@ GameState? _create(GameConfig config) {
   }
 }
 
+/// The same settings on another map.
+GameConfig withSeed(GameConfig config, int seed) => GameConfig(
+  seed: seed,
+  players: config.players,
+  width: config.width,
+  height: config.height,
+  landPercent: config.landPercent,
+  cities: config.cities,
+  rules: config.rules,
+  skipIdle: config.skipIdle,
+  sight: config.sight,
+  efficiencies: config.efficiencies,
+);
+
+/// Rolls a map that others can play as well. Null if none fits.
+Future<GameConfig?> rollMap(GameConfig config) async {
+  for (var i = 0; i < 5; i++) {
+    final rolled = withSeed(config, Random().nextInt(0x7FFFFFFF));
+    if (await compute(_create, rolled) != null) return rolled;
+  }
+  return null;
+}
+
 /// Starts a game on this device, on a new map unless [sameMap]. Returns null
 /// if no map fits.
 Future<LocalSession?> startGame(
@@ -25,18 +48,7 @@ Future<LocalSession?> startGame(
 }) async {
   final used = sameMap
       ? config
-      : GameConfig(
-          seed: Random().nextInt(0x7FFFFFFF),
-          players: config.players,
-          width: config.width,
-          height: config.height,
-          landPercent: config.landPercent,
-          cities: config.cities,
-          rules: config.rules,
-          skipIdle: config.skipIdle,
-          sight: config.sight,
-          efficiencies: config.efficiencies,
-        );
+      : withSeed(config, Random().nextInt(0x7FFFFFFF));
   final state = await compute(_create, used);
   if (state == null) return null;
   return LocalSession.start(

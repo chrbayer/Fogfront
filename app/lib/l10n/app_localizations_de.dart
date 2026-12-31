@@ -480,7 +480,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get helpMapText =>
-      'Verschiebe die Karte mit einem Finger, zoome mit zweien.\n\nDie Übersichtskarte unten zeigt die ganze Karte. Tippe oder ziehe darauf, um den Ausschnitt zu verschieben. Bist du ganz unten rechts auf der Karte, wechselt sie auf die linke Seite.\n\nJede Stadt hat einen Namen. Er steht auf der Karte, im Bericht und in den Listen: „Armee bei Norhaven“ sagt dir, welche gemeint ist. Alle Spieler sehen dieselben Namen. In den Einstellungen kannst du sie auf der Karte ausblenden.\n\nHalte eine Stadt oder Einheit gedrückt, um sie zu öffnen. Hältst du ein leeres Feld gedrückt, legst du dort eine Sammelfläche an. In einer Sammelfläche öffnest du so ihre Verwaltung. Hältst du eine Einheit gedrückt und ziehst dann weiter, entsteht ein Rahmen, mit dem du mehrere wählst.\n\nHelle Felder erreicht die gewählte Einheit noch in diesem Zug.\n\nBlasse Einheiten sind nicht mehr in Sicht. Kam eine nur vorbei, zeigen Punkte ihren Weg bis dorthin, wo du sie zuletzt gesehen hast. Im Bericht steht sie als „Vorbeigekommen“, und ein Tipp darauf führt zu dieser Stelle. Nach deinem Zug verschwindet sie wieder.\n\nZu Beginn deines Zuges siehst du kurz, wie sich die Gegner in deiner Sicht bewegt haben, danach die Kämpfe. Ein Tipp überspringt das, und in den Einstellungen kannst du es abschalten.';
+      'Verschiebe die Karte mit einem Finger, zoome mit zweien.\n\nDie Übersichtskarte unten zeigt die ganze Karte. Tippe oder ziehe darauf, um den Ausschnitt zu verschieben. Bist du ganz unten rechts auf der Karte, wechselt sie auf die linke Seite.\n\nJede Stadt hat einen Namen. Er steht auf der Karte, im Bericht und in den Listen: „Armee bei Norhaven“ sagt dir, welche gemeint ist. Alle Spieler sehen dieselben Namen. In den Einstellungen kannst du sie auf der Karte ausblenden.\n\nHalte eine Stadt oder Einheit gedrückt, um sie zu öffnen. Hältst du ein leeres Feld gedrückt, legst du dort eine Sammelfläche an. In einer Sammelfläche öffnest du so ihre Verwaltung. Hältst du eine Einheit gedrückt und ziehst dann weiter, entsteht ein Rahmen, mit dem du mehrere wählst.\n\nHelle Felder erreicht die gewählte Einheit noch in diesem Zug.\n\nBlasse Einheiten sind nicht mehr in Sicht. Kam eine nur vorbei, zeigen Punkte ihren Weg bis dorthin, wo du sie zuletzt gesehen hast. Im Bericht steht sie als „Vorbeigekommen“, und ein Tipp darauf führt zu dieser Stelle. Nach deinem Zug verschwindet sie wieder.\n\nZu Beginn deines Zuges siehst du kurz, wie sich die Gegner in deiner Sicht bewegt haben, danach die Kämpfe. Ein Tipp überspringt das, und in den Einstellungen kannst du es abschalten.\n\nRauch und Wracks zeigen, wo du in den letzten drei Zügen einen Kampf gesehen hast. Eine eigene Stadt ist umso größer gezeichnet, je besser sie arbeitet. Rauch und das bewegte Wasser kannst du unter „Einstellungen“ abschalten.';
 
   @override
   String get helpOrders => 'Ziehen und Befehle';
@@ -913,10 +913,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get remove => 'Entfernen';
 
   @override
-  String get alerts => 'Benachrichtigen, wenn ich dran bin';
-
-  @override
-  String get alertsOff => 'Aus';
+  String get alerts => 'Über Online-Partien benachrichtigen';
 
   @override
   String get alertsBlocked =>
@@ -1549,14 +1546,14 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get manualOthersText =>
-      'An einem Gerät: Stell bei „Neues Spiel“ mehrere Spieler auf „Mensch“. Vor jedem Wechsel ist die Karte verdeckt, bis der Nächste seinen Zug beginnt.\n\nOnline: Wer eine Partie erstellt, bekommt einen Code zum Weitergeben. Die anderen tippen ihn ein oder scannen das Bild dazu. Eine Anmeldung gibt es nicht.\n\nJeder kann sofort ziehen, sobald er dran ist. Mit einer Frist endet ein versäumter Zug von selbst. Nach drei versäumten Zügen übernimmt der Computer, bis der Spieler zurückkommt.\n\nUnter „Nachrichten“ könnt ihr euch kurze Sätze schicken.';
+      'An einem Gerät: Stell bei „Neues Spiel“ mehrere Spieler auf „Mensch“. Vor jedem Wechsel ist die Karte verdeckt, bis der Nächste seinen Zug beginnt.\n\nOnline: Wer eine Partie erstellt, bekommt einen Code zum Weitergeben. Die anderen tippen ihn ein oder scannen das Bild dazu. Eine Anmeldung gibt es nicht.\n\nMit „Für alle sichtbar“ steht deine Partie unter „Offene Partien“, ohne Namen, und jeder kann beitreten. Für jeden freien Platz legst du fest, ob er für alle ist oder nur für Eingeladene. So trefft ihr euch auch auf dem öffentlichen Server: Wer deinen Code, Link oder das Bild hat, bekommt seinen Platz. Sind alle Plätze besetzt, geht es los. Partien, auf die sieben Tage lang niemand mehr kommt, verschwinden von selbst.\n\nDie Android-App meldet sich, wenn jemand deiner Partie beitritt, wenn sie beginnt und wenn du am Zug bist.\n\nGleiche Karte, getrennt gespielt: „Karte für Freunde würfeln“ unter „Neues Spiel“ gibt dir einen Code. Wer ihn unter „Karte von Freunden“ eingibt oder scannt, spielt auf genau derselben Karte. Auch nach dem Ende lässt sich die Karte teilen, während der Partie nicht: Sonst könnte man sie vorher ansehen.\n\nJeder kann sofort ziehen, sobald er dran ist. Mit einer Frist endet ein versäumter Zug von selbst. Nach drei versäumten Zügen übernimmt der Computer, bis der Spieler zurückkommt.\n\nUnter „Nachrichten“ könnt ihr euch kurze Sätze schicken.';
 
   @override
   String get manualAfter => 'Aufgeben und Rückblick';
 
   @override
   String get manualAfterText =>
-      '„Aufgeben“ steht im Menü der Partie. Spielst du allein gegen Computer, kann die KI deine Seite übernehmen und zu Ende spielen.\n\nNach dem Ende zeigt der Rückblick die ganze Karte im Zeitraffer, dazu Kurven für Städte, Einheiten und Verluste.\n\nPartien auf dem Gerät werden von selbst gespeichert. „Partien sichern“ auf dem Startbildschirm schreibt alle in eine Datei, auch für ein neues Gerät.\n\n„Statistik“ im Menü zeigt, wie oft du Kämpfe gewonnen und verloren hast, auch nach Einheiten. Während der Partie siehst du nur deine eigenen Zahlen, nach dem Ende die von allen.';
+      '„Aufgeben“ steht im Menü der Partie. Spielst du allein gegen Computer, kann die KI deine Seite übernehmen und zu Ende spielen.\n\nNach dem Ende zeigt der Rückblick die ganze Karte im Zeitraffer, dazu Kurven für Städte, Einheiten und Verluste.\n\nPartien auf dem Gerät werden von selbst gespeichert. „Partien sichern“ auf dem Startbildschirm schreibt alle in eine Datei, auch für ein neues Gerät.\n\n„Statistik“ im Menü zeigt, wie oft du Kämpfe gewonnen und verloren hast, auch nach Einheiten. Während der Partie siehst du nur deine eigenen Zahlen, nach dem Ende die von allen.\n\n„Bilanz“ auf dem Startbildschirm zählt alle beendeten Partien zusammen, nach Regeln und nach dem stärksten Gegner, und zeigt deine Auszeichnungen.';
 
   @override
   String get manualKeys => 'Tastatur';
@@ -3182,4 +3179,293 @@ class AppLocalizationsDe extends AppLocalizations {
     );
     return 'Erfolgreichste Einheit: $unit, $_temp0 gewonnen, $lost verloren.';
   }
+
+  @override
+  String get openGames => 'Offene Partien';
+
+  @override
+  String get openGamesHint =>
+      'Partien, denen jeder beitreten kann. Die Namen siehst du nach dem Beitreten.';
+
+  @override
+  String get openGamesNone =>
+      'Gerade wartet hier keine Partie auf Mitspieler. Mach den Anfang und lass deine für alle sichtbar.';
+
+  @override
+  String freeSeats(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n Plätze frei',
+      one: '1 Platz frei',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String openGameSeats(int humans, int free) {
+    return '$humans dabei, $free frei';
+  }
+
+  @override
+  String invitedSeats(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n Plätze für Eingeladene',
+      one: '1 Platz für Eingeladene',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String computerSeats(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n Computer',
+      one: '1 Computer',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String unevenEfficiency(String list) {
+    return 'Nicht alle gleich stark. $list';
+  }
+
+  @override
+  String get visibleToAll => 'Für alle sichtbar';
+
+  @override
+  String get visibleToAllHint =>
+      'Die Partie steht unter „Offene Partien“, ohne Namen. Freunde einladen kannst du trotzdem.';
+
+  @override
+  String get seatForAll => 'Für alle';
+
+  @override
+  String get seatInvited => 'Nur mit Einladung';
+
+  @override
+  String get seatFreeForAll => 'Freier Platz für alle';
+
+  @override
+  String get seatFreeInvited => 'Freier Platz für Eingeladene';
+
+  @override
+  String get visibleNeedsSeat =>
+      'Ist kein Platz für alle, erscheint die Partie nicht in der Liste.';
+
+  @override
+  String get visibleNeedsLimit =>
+      'Ohne Zeitlimit hält jeder, der nicht mehr kommt, die Partie auf.';
+
+  @override
+  String get listedHint =>
+      'Diese Partie steht auch unter „Offene Partien“. Ist der letzte freie Platz besetzt, geht es los.';
+
+  @override
+  String get alertsWhat =>
+      'Wenn du dran bist, jemand deiner Partie beitritt oder sie beginnt.';
+
+  @override
+  String openMap(int width, int height, int land) {
+    return '$width × $height Felder, $land % Land';
+  }
+
+  @override
+  String seatN(int n) {
+    return 'Platz $n';
+  }
+
+  @override
+  String get shareMap => 'Karte teilen';
+
+  @override
+  String get shareMapHint =>
+      'Mit diesem Code beginnt ein anderes Gerät auf genau dieser Karte, mit denselben Regeln und Startplätzen. Eingeben oder scannen lässt er sich unter „Neues Spiel“.';
+
+  @override
+  String get shareNewMap => 'Karte für Freunde würfeln';
+
+  @override
+  String get shareNewMapHint =>
+      'Mit den Einstellungen oben. Alle bekommen dieselbe Karte, und ihr vergleicht am Ende.';
+
+  @override
+  String get copyCode => 'Code kopieren';
+
+  @override
+  String get enterMap => 'Karte von Freunden';
+
+  @override
+  String get enterMapHint => 'Gib den Code ein, den du bekommen hast.';
+
+  @override
+  String get mapCodeInvalid =>
+      'Das ist kein Karten-Code dieser Version. Prüfe ihn auf Tippfehler.';
+
+  @override
+  String sharedMap(String code) {
+    return 'Karte $code';
+  }
+
+  @override
+  String get sharedMapHint =>
+      'Regeln, Spielerzahl, Effizienz und Karte stehen fest. Namen und Gegner wählst du selbst.';
+
+  @override
+  String get dropMap => 'Andere Karte';
+
+  @override
+  String playersN(int n) {
+    return '$n Spieler';
+  }
+
+  @override
+  String get career => 'Bilanz';
+
+  @override
+  String get careerEmpty =>
+      'Noch ist keine Partie beendet. Sobald eine zu Ende ist, steht sie hier.';
+
+  @override
+  String careerTotal(int won, int lost) {
+    String _temp0 = intl.Intl.pluralLogic(
+      won,
+      locale: localeName,
+      other: '$won Siege',
+      one: '1 Sieg',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      lost,
+      locale: localeName,
+      other: '$lost Niederlagen',
+      one: '1 Niederlage',
+    );
+    return '$_temp0, $_temp1';
+  }
+
+  @override
+  String careerScore(int won, int lost) {
+    return '$won gewonnen, $lost verloren';
+  }
+
+  @override
+  String get careerRivals => 'Stärkster Gegner';
+
+  @override
+  String get careerDeeds => 'Auf dem Schlachtfeld';
+
+  @override
+  String get careerFights => 'Gewonnene Gefechte';
+
+  @override
+  String get careerHint =>
+      'Zählt beendete Partien, die du allein an diesem Gerät gespielt hast, auch online. Geführte Spiele und Partien zu mehreren an einem Gerät zählen nicht, Aufgeben zählt als Niederlage. Alles bleibt auf diesem Gerät und ist in der Sicherung enthalten.';
+
+  @override
+  String get rivalHuman => 'Mensch';
+
+  @override
+  String get awards => 'Auszeichnungen';
+
+  @override
+  String get awardReached => 'Erreicht';
+
+  @override
+  String get awardOpen => 'Noch offen';
+
+  @override
+  String newAward(String name) {
+    return 'Neue Auszeichnung: $name';
+  }
+
+  @override
+  String get awardFirstCity => 'Erste Eroberung';
+
+  @override
+  String get awardFirstCityHint => 'Eine Stadt erobert';
+
+  @override
+  String get awardFirstWin => 'Erster Sieg';
+
+  @override
+  String get awardFirstWinHint => 'Eine Partie gewonnen';
+
+  @override
+  String get awardHardWin => 'Harte Nuss';
+
+  @override
+  String get awardHardWinHint => 'Gegen „Schwer“ oder stärker gewonnen';
+
+  @override
+  String get awardVeryHardWin => 'Gegen jede Chance';
+
+  @override
+  String get awardVeryHardWinHint => 'Gegen „Sehr schwer“ gewonnen';
+
+  @override
+  String get awardHumanWin => 'Von Mensch zu Mensch';
+
+  @override
+  String get awardHumanWinHint => 'Online gegen einen Menschen gewonnen';
+
+  @override
+  String get awardThreeRivals => 'Einer gegen drei';
+
+  @override
+  String get awardThreeRivalsHint => 'Gegen drei Gegner gewonnen';
+
+  @override
+  String get awardLargeMap => 'Weltreich';
+
+  @override
+  String get awardLargeMapHint => 'Auf einer großen Karte gewonnen';
+
+  @override
+  String get awardQuickWin => 'Im Eiltempo';
+
+  @override
+  String awardQuickWinHint(int turns) {
+    return 'In höchstens $turns Zügen gewonnen';
+  }
+
+  @override
+  String get awardNoCityLost => 'Unbezwungen';
+
+  @override
+  String get awardNoCityLostHint => 'Gewonnen, ohne eine Stadt zu verlieren';
+
+  @override
+  String get awardTenWins => 'Feldherr';
+
+  @override
+  String get awardTenWinsHint => 'Zehn Partien gewonnen';
+
+  @override
+  String get awardAllRules => 'Kennt alle Regeln';
+
+  @override
+  String get awardAllRulesHint => 'Mit jedem Regelsatz gewonnen';
+
+  @override
+  String get awardHundredCities => 'Hundert Städte';
+
+  @override
+  String get awardHundredCitiesHint => 'Insgesamt hundert Städte erobert';
+
+  @override
+  String get liveMap => 'Lebendige Karte';
+
+  @override
+  String get liveMapHint =>
+      'Rauch und Wracks nach Kämpfen, bewegtes Wasser. Im Stromsparmodus steht das Wasser still.';
+
+  @override
+  String get useMap => 'Übernehmen';
+
+  @override
+  String get careerCities => 'Eroberte Städte';
 }

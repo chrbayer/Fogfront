@@ -43,7 +43,7 @@ class EmpireServer {
       );
     }
     final server = EmpireServer._(config, http, Store(config.database));
-    for (final id in server._store.running) {
+    for (final id in [...server._store.waiting, ...server._store.running]) {
       try {
         await server._withRoom(id, (r) => r.resume(config.graceAfterStart));
       } on Object catch (e) {
@@ -69,6 +69,9 @@ class EmpireServer {
   /// Nobody shall be able to take all places on a server open to everyone.
   final _createdToday = Limiter(50, Limiter.longest);
 
+  /// Nor take a seat in every game in the list.
+  final _joinedOpen = Limiter(20, const Duration(hours: 1));
+
   /// Connections at the same time from one address, behind which there may be
   /// a whole household or school.
   static const _maxConnections = 100;
@@ -82,9 +85,13 @@ class EmpireServer {
     _http.listen((request) => unawaited(_handle(request)));
     _timers
       ..add(Timer.periodic(const Duration(seconds: 1), (_) => _checkTime()))
+      ..add(Timer.periodic(const Duration(minutes: 1), (_) => _wakeAll()))
       ..add(Timer.periodic(const Duration(hours: 1), (_) => _cleanUp()));
+    _wakeAll();
     _cleanUp();
   }
+
+  bool _stopped = false;
 
   Future<void> stop() async {
     for (final t in _timers) {
@@ -99,6 +106,7 @@ class EmpireServer {
         patience.elapsed < const Duration(seconds: 5)) {
       await Future<void>.delayed(const Duration(milliseconds: 5));
     }
+    _stopped = true;
     _store.close();
   }
 
@@ -116,7 +124,7 @@ class EmpireServer {
       room = _rooms[id] = Room(
         _store,
         game,
-        onTurn: (seat) => unawaited(_guard('Push', () => _wake(id, seat))),
+        onWake: (seat) => unawaited(_guard('Push', () => _wake(id, seat))),
       );
     }
     try {
@@ -135,7 +143,7 @@ class EmpireServer {
   }
 
   void _cleanUp() {
-    for (final limiter in [_failures, _created, _createdToday]) {
+    for (final limiter in [_failures, _created, _createdToday, _joinedOpen]) {
       limiter.tidy();
     }
     for (final id in _store.abandoned) {
@@ -143,17 +151,45 @@ class EmpireServer {
     }
   }
 
-  /// Tells the app of a player that their turn has begun.
+  /// Tries again what did not work, or was not done before a restart.
+  void _wakeAll() {
+    for (final (:game, :seat) in _store.toWake) {
+      unawaited(_guard('Push', () => _wake(game, seat)));
+    }
+  }
+
+  /// Messages on their way, and whether there was news meanwhile.
+  final Map<(int, int), bool> _waking = {};
+
+  /// Has the app of a player look at what is new in its games.
   Future<void> _wake(int game, int seat) async {
     final address = _store.pushAddress(game, seat);
     if (address == null) return;
+    final place = (game, seat);
+    if (_waking.containsKey(place)) {
+      _waking[place] = true;
+      return;
+    }
+    _waking[place] = false;
     try {
-      if (!await _pusher.wake(address)) _store.removePush(address);
+      final known = await _pusher.wake(address);
+      if (_stopped) return;
+      if (!known) {
+        _store.removePush(address);
+      } else if (!_waking[place]!) {
+        _store.woken(game, seat);
+      }
     } on IOException catch (e) {
       // The app also asks from time to time.
       stderr.writeln('Push: $e');
+      if (!_stopped) _store.notWoken(game, seat);
     } on TimeoutException {
       stderr.writeln('Push: no answer');
+      if (!_stopped) _store.notWoken(game, seat);
+    } finally {
+      if (_waking.remove(place)! && !_stopped) {
+        unawaited(_guard('Push', () => _wake(game, seat)));
+      }
     }
   }
 
@@ -273,6 +309,10 @@ class EmpireServer {
         'legal' => _legal(body),
         'create' => _create(client, body),
         'join' => await _join(client, body),
+        'open' => {
+          'games': [for (final g in _store.listed) g.toJson()],
+        },
+        'joinOpen' => await _joinOpen(client, body),
         'status' => await _status(client, body),
         'notify' => _notify(body),
         'start' => await _change(
@@ -327,8 +367,20 @@ class EmpireServer {
     throw _Refused(error);
   }
 
+  /// The ticket the app has made up, which is long and random like all of
+  /// them. Whoever sends one that is taken already just asks once more.
+  ({String ticket, bool known}) _ticketFrom(Map<String, dynamic> body) {
+    final ticket = body['ticket'] as String;
+    if (!RegExp(r'^[\w-]{32,100}$').hasMatch(ticket)) {
+      throw const _Refused(ServerError.badRequest);
+    }
+    return (ticket: ticket, known: _store.findTicket(ticket) != null);
+  }
+
   Map<String, dynamic> _create(String client, Map<String, dynamic> body) {
     _checkAttempts(client);
+    final (:ticket, :known) = _ticketFrom(body);
+    if (known) return {'ticket': ticket};
     final request = GameRequest.fromJson(body);
     if (_config.password.isNotEmpty && request.password != _config.password) {
       _failed(client, ServerError.wrongPassword);
@@ -346,9 +398,13 @@ class EmpireServer {
       for (final (i, kind) in request.others.indexed)
         Seat(kind.isComputer ? 'Computer ${i + 2}' : '', kind),
     ];
-    final id = _store.create(request, _newCode(), seats);
-    final ticket = _newTicket();
-    _store.setTicket(id, 0, ticket);
+    _store.create(
+      request,
+      _newCode(),
+      request.others.contains(SeatKind.forAll) ? _newTicket() : null,
+      seats,
+      ticket,
+    );
     return {'ticket': ticket};
   }
 
@@ -358,10 +414,35 @@ class EmpireServer {
   ) async {
     _checkAttempts(client);
     final name = cleanName(body['name']);
+    final (:ticket, :known) = _ticketFrom(body);
+    if (known) return {'ticket': ticket};
     final id = _store.gameByCode((body['code'] as String).toUpperCase());
     if (id == null) _failed(client, ServerError.unknownCode);
-    final ticket = _newTicket();
     _check(await _withRoom<ServerError?>(id, (r) => r.join(name, ticket)));
+    return {'ticket': ticket};
+  }
+
+  Future<Map<String, dynamic>> _joinOpen(
+    String client,
+    Map<String, dynamic> body,
+  ) async {
+    _checkAttempts(client);
+    final name = cleanName(body['name']);
+    final (:ticket, :known) = _ticketFrom(body);
+    if (known) return {'ticket': ticket};
+    if (_joinedOpen.isBlocked(client)) {
+      throw const _Refused(ServerError.tooManyAttempts);
+    }
+    // Others may have been faster, which is no reason to be suspicious.
+    final id = _store.gameByListing(body['id'] as String);
+    if (id == null) throw const _Refused(ServerError.tooLate);
+    _check(
+      await _withRoom<ServerError?>(
+        id,
+        (r) => r.join(name, ticket, fromList: true),
+      ),
+    );
+    _joinedOpen.add(client);
     return {'ticket': ticket};
   }
 

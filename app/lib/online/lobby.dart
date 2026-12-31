@@ -64,6 +64,7 @@ class _LobbyState extends State<Lobby> {
     final info = _session.info;
     final code = info.code;
     final link = code == null ? null : GameLink.join(_session.server, code);
+    final listed = info.seats.any((s) => s.kind == SeatKind.forAll);
     return Scaffold(
       appBar: AppBar(
         title: Text(l.waitingForPlayers),
@@ -89,15 +90,23 @@ class _LobbyState extends State<Lobby> {
                   Center(child: CopyButton(link)),
                   const SizedBox(height: 16),
                   Text(l.inviteHint),
+                  if (listed) ...[
+                    const SizedBox(height: 8),
+                    Text(l.listedHint),
+                  ],
                 ],
                 const SizedBox(height: 16),
                 for (final (i, seat) in info.seats.indexed)
                   ListTile(
                     contentPadding: EdgeInsets.zero,
                     leading: PlayerFlag(i),
-                    title: Text(
-                      seat.kind == SeatKind.open ? l.seatOpen : seat.name,
-                    ),
+                    title: Text(switch (seat.kind) {
+                      SeatKind.forAll => l.seatFreeForAll,
+                      // Only where there are others, too.
+                      SeatKind.open when listed => l.seatFreeInvited,
+                      SeatKind.open => l.seatOpen,
+                      _ => seat.name,
+                    }),
                     trailing: i == info.seat ? Text(l.seatYou) : null,
                   ),
                 Text('${l.rules}: ${l.rulesTitle(info.rules)}'),
@@ -112,7 +121,7 @@ class _LobbyState extends State<Lobby> {
                     ),
                     child: Text(l.startNow),
                   ),
-                  if (info.seats.any((s) => s.kind == SeatKind.open))
+                  if (info.seats.any((s) => s.kind.isFree))
                     Padding(
                       padding: const EdgeInsets.only(top: 8),
                       child: Text(l.startNowHint, textAlign: TextAlign.center),

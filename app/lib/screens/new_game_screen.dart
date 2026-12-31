@@ -2,17 +2,28 @@ import 'package:empire_core/empire_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
+import '../session/game_session.dart';
+import '../session/map_code.dart';
 import '../session/new_session.dart';
 import '../map/glyphs.dart';
 import 'dialogs.dart';
 import 'efficiency_form.dart';
 import 'manual_screen.dart';
 import 'map_form.dart';
+import 'map_share.dart';
 import 'opponent.dart';
 import 'rules_form.dart';
+import '../texts.dart';
+import '../online/link_screen.dart';
 
 class NewGameScreen extends StatefulWidget {
-  const NewGameScreen({super.key});
+  const NewGameScreen({super.key, this.map, this.onStart});
+
+  /// A map from somebody else to begin with.
+  final GameConfig? map;
+
+  /// What to do with the new game; without it, the page returns the game.
+  final void Function(LocalSession session)? onStart;
 
   @override
   State<NewGameScreen> createState() => _NewGameScreenState();
@@ -35,6 +46,67 @@ class _NewGameScreenState extends State<NewGameScreen> {
   MapOptions _map = const MapOptions();
   bool _busy = false;
 
+  /// The map that was agreed on with others. Everything it includes can no
+  /// longer be chosen.
+  GameConfig? _shared;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.map case final map?) _use(map);
+  }
+
+  void _use(GameConfig map) {
+    _shared = map;
+    _players = map.players;
+    _map = _map.copyWith(rules: map.rules);
+    for (var i = 0; i < GameState.maxPlayers; i++) {
+      final e = map.efficiencies.elementAtOrNull(i) ?? const Efficiency();
+      _efficiencies[i] = e;
+      _opponents[i] = _opponents[i].withEfficiency(e);
+    }
+  }
+
+  void _drop() => setState(() {
+    _shared = null;
+    _efficiencies.fillRange(0, _efficiencies.length, const Efficiency());
+    for (final (i, o) in _opponents.indexed) {
+      _opponents[i] = o.withEfficiency(const Efficiency());
+    }
+  });
+
+  Future<void> _enterMap() async {
+    final map = await askForMap(context);
+    if (map != null && mounted) setState(() => _use(map));
+  }
+
+  Future<void> _rollMap() async {
+    setState(() => _busy = true);
+    final map = await rollMap(_config);
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      if (map != null) _use(map);
+    });
+    if (map == null) {
+      return showMessage(context, AppLocalizations.of(context).mapFailed);
+    }
+    await shareMap(context, map);
+  }
+
+  /// What the form says, without a map.
+  GameConfig get _config => GameConfig(
+    seed: 0,
+    players: _players,
+    width: _map.size.width,
+    height: _map.size.height,
+    landPercent: _map.land,
+    skipIdle: _map.skipIdle,
+    sight: _map.sight,
+    rules: _map.rules,
+    efficiencies: _efficiencies.take(_players).toList(),
+  );
+
   @override
   void dispose() {
     for (final c in _names) {
@@ -47,18 +119,8 @@ class _NewGameScreenState extends State<NewGameScreen> {
     final l = AppLocalizations.of(context);
     setState(() => _busy = true);
     final session = await startGame(
-      GameConfig(
-        // Replaced by a random one.
-        seed: 0,
-        players: _players,
-        width: _map.size.width,
-        height: _map.size.height,
-        landPercent: _map.land,
-        skipIdle: _map.skipIdle,
-        sight: _map.sight,
-        rules: _map.rules,
-        efficiencies: _efficiencies.take(_players).toList(),
-      ),
+      _shared ?? _config,
+      sameMap: _shared != null,
       names: [for (var i = 0; i < _players; i++) _name(l, i)],
       computers: [for (final o in _opponents.take(_players)) o.level],
     );
@@ -66,6 +128,10 @@ class _NewGameScreenState extends State<NewGameScreen> {
     if (session == null) {
       setState(() => _busy = false);
       return showMessage(context, l.mapFailed);
+    }
+    if (widget.onStart case final start?) {
+      setState(() => _busy = false);
+      return start(session);
     }
     Navigator.pop(context, session);
   }
@@ -113,17 +179,21 @@ class _NewGameScreenState extends State<NewGameScreen> {
           decoration: const InputDecoration(border: OutlineInputBorder()),
           items: [
             for (final o in Opponent.values)
-              DropdownMenuItem(
-                value: o,
-                child: Text(o.label(l), overflow: TextOverflow.ellipsis),
-              ),
+              // On a map from others, the efficiency is fixed.
+              if (_shared == null || o.withEfficiency(_efficiencies[i]) == o)
+                DropdownMenuItem(
+                  value: o,
+                  child: Text(o.label(l), overflow: TextOverflow.ellipsis),
+                ),
           ],
           onChanged: (next) => setState(() {
-            _efficiencies[i] = _opponents[i].efficiencyFor(
-              next!,
-              _efficiencies[i],
-            );
-            _opponents[i] = next;
+            if (_shared == null) {
+              _efficiencies[i] = _opponents[i].efficiencyFor(
+                next!,
+                _efficiencies[i],
+              );
+            }
+            _opponents[i] = next!;
           }),
         ),
       ),
@@ -146,22 +216,42 @@ class _NewGameScreenState extends State<NewGameScreen> {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
               children: [
-                FormHeading(l.rules),
-                RulesChoice(
-                  _map.rules,
-                  onChanged: (r) =>
-                      setState(() => _map = _map.copyWith(rules: r)),
-                ),
+                if (widget.map case final map?)
+                  OpenInApp.map(MapCode.write(map)),
+                if (_shared case final map?)
+                  _SharedMap(
+                    map,
+                    onShare: () => shareMap(context, map),
+                    onDrop: _busy ? null : _drop,
+                  )
+                else ...[
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: TextButton.icon(
+                      onPressed: _busy ? null : _enterMap,
+                      icon: const Icon(Icons.qr_code),
+                      label: Text(l.enterMap),
+                    ),
+                  ),
+                  FormHeading(l.rules),
+                  RulesChoice(
+                    _map.rules,
+                    onChanged: (r) =>
+                        setState(() => _map = _map.copyWith(rules: r)),
+                  ),
+                ],
                 FormHeading(l.players),
-                SegmentedButton<int>(
-                  segments: const [
-                    ButtonSegment(value: 2, label: Text('2')),
-                    ButtonSegment(value: 3, label: Text('3')),
-                    ButtonSegment(value: 4, label: Text('4')),
-                  ],
-                  selected: {_players},
-                  onSelectionChanged: (s) => setState(() => _players = s.first),
-                ),
+                if (_shared == null)
+                  SegmentedButton<int>(
+                    segments: const [
+                      ButtonSegment(value: 2, label: Text('2')),
+                      ButtonSegment(value: 3, label: Text('3')),
+                      ButtonSegment(value: 4, label: Text('4')),
+                    ],
+                    selected: {_players},
+                    onSelectionChanged: (s) =>
+                        setState(() => _players = s.first),
+                  ),
                 for (var i = 0; i < _players; i++)
                   Padding(
                     padding: const EdgeInsets.only(top: 12),
@@ -178,18 +268,31 @@ class _NewGameScreenState extends State<NewGameScreen> {
                     ),
                   ),
                 VeryHardHint(_opponents.take(_players)),
-                EfficiencyForm(
-                  names: [for (var i = 0; i < _players; i++) _name(l, i)],
-                  values: _efficiencies,
-                  onChanged: (i, value) => setState(() {
-                    _efficiencies[i] = value;
-                    _opponents[i] = _opponents[i].withEfficiency(value);
-                  }),
-                ),
-                MapForm(
-                  options: _map,
-                  onChanged: (map) => setState(() => _map = map),
-                ),
+                if (_shared == null) ...[
+                  EfficiencyForm(
+                    names: [for (var i = 0; i < _players; i++) _name(l, i)],
+                    values: _efficiencies,
+                    onChanged: (i, value) => setState(() {
+                      _efficiencies[i] = value;
+                      _opponents[i] = _opponents[i].withEfficiency(value);
+                    }),
+                  ),
+                  MapForm(
+                    options: _map,
+                    onChanged: (map) => setState(() => _map = map),
+                  ),
+                  const SizedBox(height: 8),
+                  OutlinedButton.icon(
+                    onPressed: _busy ? null : _rollMap,
+                    icon: const Icon(Icons.ios_share),
+                    label: Text(l.shareNewMap),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    l.shareNewMapHint,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ],
                 const SizedBox(height: 16),
                 FilledButton(
                   onPressed: _busy || !hasHuman ? null : _start,
@@ -206,6 +309,63 @@ class _NewGameScreenState extends State<NewGameScreen> {
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// What a map from somebody else brings along.
+class _SharedMap extends StatelessWidget {
+  const _SharedMap(this.map, {required this.onShare, required this.onDrop});
+
+  final GameConfig map;
+  final VoidCallback onShare;
+  final VoidCallback? onDrop;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 6,
+          children: [
+            Text(
+              l.sharedMap(MapCode.write(map)),
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            Text(l.rulesTitle(map.rules)),
+            Text(
+              '${l.playersN(map.players)} · '
+              '${l.openMap(map.width, map.height, map.landPercent)}',
+            ),
+            Text('${l.sight}: ${l.sightName(map.sight)}'),
+            for (final (i, e) in map.efficiencies.indexed)
+              if (!e.isNormal)
+                Text(
+                  '${l.playerN(i + 1)}: '
+                  '${l.efficiencyOf(e.production, e.combat)}',
+                ),
+            Text(l.sharedMapHint, style: Theme.of(context).textTheme.bodySmall),
+            Wrap(
+              spacing: 8,
+              children: [
+                TextButton.icon(
+                  onPressed: onShare,
+                  icon: const Icon(Icons.ios_share),
+                  label: Text(l.shareMap),
+                ),
+                TextButton.icon(
+                  onPressed: onDrop,
+                  icon: const Icon(Icons.close),
+                  label: Text(l.dropMap),
+                ),
+              ],
+            ),
+          ],
         ),
       ),
     );

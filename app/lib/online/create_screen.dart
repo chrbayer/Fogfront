@@ -16,8 +16,11 @@ import 'online_store.dart';
 import 'request.dart';
 
 class CreateScreen extends StatefulWidget {
-  const CreateScreen({super.key, required this.store});
+  const CreateScreen({super.key, required this.store, this.visible = false});
   final OnlineStore store;
+
+  /// Whether to begin with a game that everybody can see.
+  final bool visible;
 
   @override
   State<CreateScreen> createState() => _CreateScreenState();
@@ -40,6 +43,12 @@ class _CreateScreenState extends State<CreateScreen> {
   int? _limit = 24 * 3600;
   MapOptions _map = const MapOptions();
   bool _askPassword = false;
+
+  /// Whether the game is in the list of open games.
+  late bool _visible = widget.visible;
+
+  /// Seats in it that are kept for friends all the same.
+  final Set<int> _invited = {};
   bool _busy = false;
 
   @override
@@ -84,7 +93,7 @@ class _CreateScreenState extends State<CreateScreen> {
       return api.create(
         GameRequest(
           name: name,
-          others: [for (final o in _others.take(_players - 1)) o.seat],
+          others: [for (var i = 0; i < _players - 1; i++) _seatOf(i)],
           width: _map.size.width,
           height: _map.size.height,
           landPercent: _map.land,
@@ -111,9 +120,17 @@ class _CreateScreenState extends State<CreateScreen> {
     );
   }
 
+  /// Whether anybody may join on the seat of [_others] number [i].
+  bool _isForAll(int i) =>
+      _visible && _others[i] == Opponent.human && !_invited.contains(i);
+
+  SeatKind _seatOf(int i) => _isForAll(i) ? SeatKind.forAll : _others[i].seat;
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    final small = Theme.of(context).textTheme.bodySmall;
+    final others = [for (var i = 0; i < _players - 1; i++) i];
     return OnlineForm(
       title: l.createOnline,
       action: l.createGame,
@@ -151,7 +168,7 @@ class _CreateScreenState extends State<CreateScreen> {
           selected: {_players},
           onSelectionChanged: (s) => setState(() => _players = s.first),
         ),
-        for (var i = 0; i < _players - 1; i++)
+        for (final i in others) ...[
           Padding(
             padding: const EdgeInsets.only(top: 12),
             child: DropdownButtonFormField<Opponent>(
@@ -188,6 +205,34 @@ class _CreateScreenState extends State<CreateScreen> {
               }),
             ),
           ),
+          if (_visible && _others[i] == Opponent.human)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: SegmentedButton<bool>(
+                key: ValueKey(('forAll', i)),
+                showSelectedIcon: false,
+                segments: [
+                  ButtonSegment(value: true, label: Text(l.seatForAll)),
+                  ButtonSegment(value: false, label: Text(l.seatInvited)),
+                ],
+                selected: {_isForAll(i)},
+                onSelectionChanged: (s) => setState(
+                  () => s.first ? _invited.remove(i) : _invited.add(i),
+                ),
+              ),
+            ),
+        ],
+        if (others.any((i) => _others[i] == Opponent.human)) ...[
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(l.visibleToAll),
+            subtitle: Text(l.visibleToAllHint),
+            value: _visible,
+            onChanged: (on) => setState(() => _visible = on),
+          ),
+          if (_visible && !others.any(_isForAll))
+            Text(l.visibleNeedsSeat, style: small),
+        ],
         VeryHardHint(_others.take(_players - 1)),
         EfficiencyForm(
           names: [
@@ -219,6 +264,11 @@ class _CreateScreenState extends State<CreateScreen> {
           ],
           onChanged: (s) => setState(() => _limit = s),
         ),
+        if (_limit == null && others.any(_isForAll))
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(l.visibleNeedsLimit, style: small),
+          ),
         MapForm(options: _map, onChanged: (map) => setState(() => _map = map)),
       ],
     );

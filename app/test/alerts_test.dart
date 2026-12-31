@@ -90,11 +90,11 @@ void main() {
       (_) {},
     );
     await tester.pump();
-    expect(find.text('Sofort über ntfy'), findsOneWidget);
+    expect(find.textContaining('Sofort über ntfy'), findsOneWidget);
     await tester.tap(find.byType(Switch));
     await tester.pump(const Duration(seconds: 1));
     expect(enabled, isFalse);
-    expect(find.text('Aus'), findsOneWidget);
+    expect(find.textContaining('Sofort über'), findsNothing);
     await tester.pumpWidget(const SizedBox());
   });
 

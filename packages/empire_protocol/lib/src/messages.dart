@@ -2,7 +2,7 @@ import 'package:empire_core/empire_core.dart';
 
 /// Increased whenever app and server of different versions would no longer
 /// understand each other. This includes changes to the rules.
-const protocolVersion = 22;
+const protocolVersion = 23;
 
 /// Characters of game codes, without those that look alike.
 const codeAlphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -40,14 +40,20 @@ ServerError errorByName(Object? name) =>
     ServerError.values.asNameMap()[name] ?? ServerError.internal;
 
 enum SeatKind {
-  /// Waits for somebody to join.
+  /// Waits for somebody who was given the code.
   open,
+
+  /// Waits for anybody. Games with such a seat are in the list of open games.
+  forAll,
   human,
   easy,
   normal,
   hard;
 
   bool get isComputer => this == easy || this == normal || this == hard;
+
+  /// Whether somebody can still join on this seat.
+  bool get isFree => this == open || this == forAll;
 }
 
 /// What everyone in a game may know about one player.
@@ -87,6 +93,65 @@ class SeatInfo {
 }
 
 enum GameStatus { lobby, running, finished }
+
+/// A waiting game that anybody may join. Neither names nor the code are in it:
+/// those are only for people who take part.
+class OpenGame {
+  const OpenGame({
+    required this.id,
+    required this.seats,
+    required this.width,
+    required this.height,
+    required this.landPercent,
+    required this.limitSeconds,
+    required this.rules,
+    required this.sight,
+    this.efficiencies = const [],
+  });
+
+  OpenGame.fromJson(Map<String, dynamic> j)
+    : id = j['id'] as String,
+      seats = [
+        for (final k in j['seats'] as List) SeatKind.values.byName(k as String),
+      ],
+      width = j['width'] as int,
+      height = j['height'] as int,
+      landPercent = j['land'] as int,
+      limitSeconds = j['limit'] as int?,
+      rules = RuleSet.byId(j['rules'] as String),
+      sight = Sight.values.byName(j['sight'] as String),
+      efficiencies = [
+        for (final e in j['efficiencies'] as List)
+          Efficiency.fromJson(e as Map<String, dynamic>),
+      ];
+
+  /// Only good for joining from the list.
+  final String id;
+  final List<SeatKind> seats;
+  final int width;
+  final int height;
+  final int landPercent;
+  final int? limitSeconds;
+  final RuleSet rules;
+  final Sight sight;
+
+  /// By seat, so that nobody is surprised by the advantage of another.
+  final List<Efficiency> efficiencies;
+
+  int get freeSeats => seats.where((k) => k == SeatKind.forAll).length;
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'seats': [for (final k in seats) k.name],
+    'width': width,
+    'height': height,
+    'land': landPercent,
+    'limit': limitSeconds,
+    'rules': rules.id,
+    'sight': sight.name,
+    'efficiencies': [for (final e in efficiencies) e.toJson()],
+  };
+}
 
 /// What a game looks like from one seat, without anything from the map.
 class GameInfo {

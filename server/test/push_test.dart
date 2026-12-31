@@ -14,7 +14,10 @@ void main() {
   setUp(() => folder = Directory.systemTemp.createTempSync('empire'));
   tearDown(() => folder.deleteSync(recursive: true));
 
-  Future<ServerApi> start({bool localPush = true}) async {
+  Future<ServerApi> start({
+    bool localPush = true,
+    void Function(EmpireServer server)? onStart,
+  }) async {
     final server = await EmpireServer.start(
       ServerConfig(
         port: 0,
@@ -22,6 +25,7 @@ void main() {
         localPush: localPush,
       ),
     );
+    onStart?.call(server);
     addTearDown(server.stop);
     final api = ServerApi(Uri.parse('http://127.0.0.1:${server.port}/'));
     addTearDown(api.close);
@@ -103,18 +107,61 @@ void main() {
     expect(await register(api, [anna], '$address/anna'), 200);
     expect(await register(api, [ben, 'unknown'], '$address/ben'), 200);
     await api.start(anna);
-    await until(() => got.isNotEmpty);
-    await endTurn(api, anna);
+    // Both have to know that the game has started.
     await until(() => got.length > 1);
-    await endTurn(api, ben);
-    await until(() => got.length > 2);
     // The message is the same for everyone and says nothing.
-    expect(got, ['/anna 1 86400', '/ben 1 86400', '/anna 1 86400']);
+    expect(got..sort(), ['/anna 1 86400', '/ben 1 86400']);
+    got.clear();
+    await endTurn(api, anna);
+    await until(() => got.isNotEmpty);
+    await endTurn(api, ben);
+    await until(() => got.length > 1);
+    expect(got, ['/ben 1 86400', '/anna 1 86400']);
+    got.clear();
 
     expect(await register(api, [ben], null), 200);
     await endTurn(api, anna);
     await Future<void>.delayed(const Duration(milliseconds: 200));
-    expect(got, hasLength(3));
+    expect(got, isEmpty);
+  });
+
+  test('the creator is told when somebody joins', () async {
+    final api = await start();
+    final (address, got) = await service();
+    final (anna, ben) = await lobby(api);
+    await register(api, [anna], '$address/anna');
+    await register(api, [ben], '$address/ben');
+    await api.leave(ben);
+    final code = (await api.status([anna])).single!.code!;
+    await api.join(code, 'Cem');
+    await until(() => got.isNotEmpty);
+    expect(got, ['/anna 1 86400']);
+  });
+
+  test('nobody is forgotten because of a restart', () async {
+    late EmpireServer server;
+    var api = await start(onStart: (s) => server = s);
+    final (anna, _) = await lobby(api);
+    // Cannot be reached at first.
+    await register(api, [anna], 'http://127.0.0.1:1/');
+    final code = (await api.status([anna])).single!.code!;
+    await api.join(code, 'Cem');
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+    await server.stop();
+    final (address, got) = await service();
+    sqlite3.open('${folder.path}/fogfront.db')
+      ..execute('UPDATE tickets SET push = ? WHERE push IS NOT NULL', [
+        '$address/anna',
+      ])
+      ..close();
+    api = await start(onStart: (s) => server = s);
+    await until(() => got.isNotEmpty);
+    // Told now, so it is not repeated.
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+    await server.stop();
+    await start();
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    expect(got, ['/anna 1 86400']);
   });
 
   test('an address that is gone is forgotten', () async {

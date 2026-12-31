@@ -615,7 +615,47 @@ void paintMine(Canvas canvas, Rect field) {
 }
 
 /// A walled town on ground in the colour of its owner.
-void paintCity(Canvas canvas, Color color, Rect field, {int? player}) {
+/// How much a city gets done, as far as the player knows.
+enum CitySize {
+  small,
+  normal,
+  large;
+
+  /// From the efficiency in percent. All start with 100.
+  static CitySize of(int efficiency) => efficiency < 90
+      ? small
+      : efficiency < 105
+      ? normal
+      : large;
+}
+
+/// Left, top, right and depth of each house, those at the back first.
+const _houses = {
+  CitySize.small: [(5.6, 11.4, 10.2, 1.6), (12.6, 13.6, 16.6, 1.5)],
+  CitySize.normal: [
+    (8.6, 5.0, 13.4, 1.8),
+    (15.2, 8.0, 19.0, 1.6),
+    (3.4, 10.4, 7.6, 1.6),
+    (11.8, 12.2, 16.4, 1.6),
+  ],
+  CitySize.large: [
+    (7.2, 2.8, 11.2, 1.7),
+    (12.8, 5.0, 16.4, 1.6),
+    (17.2, 8.2, 20.2, 1.3),
+    (2.6, 7.6, 6.0, 1.5),
+    (9.4, 11.0, 13.4, 1.5),
+    (4.4, 14.2, 8.4, 1.5),
+    (15.0, 13.8, 18.8, 1.5),
+  ],
+};
+
+void paintCity(
+  Canvas canvas,
+  Color color,
+  Rect field, {
+  int? player,
+  CitySize size = CitySize.normal,
+}) {
   final w = field.width;
   final area = field.deflate(w * 0.05);
   final shape = RRect.fromRectAndRadius(area, Radius.circular(w * 0.14));
@@ -651,13 +691,7 @@ void paintCity(Canvas canvas, Color color, Rect field, {int? player}) {
   final side = Paint()..color = const Color(0xFFC3B794);
   final roof = Paint()..color = _darker(color, 0.45);
   final window = Paint()..color = _darker(color, 0.35);
-  // Left, top, right and depth of each house, those at the back first.
-  for (final (l, t, r, d) in const [
-    (8.6, 5.0, 13.4, 1.8),
-    (15.2, 8.0, 19.0, 1.6),
-    (3.4, 10.4, 7.6, 1.6),
-    (11.8, 12.2, 16.4, 1.6),
-  ]) {
+  for (final (l, t, r, d) in _houses[size]!) {
     const ground = 20.4;
     canvas
       ..drawRect(Rect.fromLTRB(l, t, r, ground), front)

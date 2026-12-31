@@ -1,0 +1,5 @@
+• Offene Partien: lass jeden mitspielen oder halte Plätze für Freunde frei, auch auf dem öffentlichen Server
+• Karten teilen: spielt mit einem Code oder QR-Code dieselbe Karte und vergleicht
+• Bilanz über alle Partien mit zwölf Auszeichnungen
+• Rauch und Wracks nach Kämpfen, bewegtes Wasser, Städte wachsen mit ihrer Leistung (abschaltbar)
+• Benachrichtigung, wenn jemand beitritt oder die Partie beginnt

@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
+import '../screens/play.dart';
 import 'join_screen.dart';
 import 'online_game_screen.dart';
 import 'online_store.dart';
@@ -10,7 +11,9 @@ import 'open_app.dart' if (dart.library.js_interop) 'open_app_web.dart';
 
 /// The page for a link the app was opened with; null for all other routes.
 Route<void>? linkRoute(String? name, OnlineStore store) {
-  final link = name == null ? null : GameLink.parse(name, here: webServer);
+  if (name == null) return null;
+  if (mapRoute(name, store.saves) case final route?) return route;
+  final link = GameLink.parse(name, here: webServer);
   if (link == null) return null;
   return MaterialPageRoute<void>(
     builder: (_) => link.ticket != null && link.server != null
@@ -89,8 +92,13 @@ class _TicketScreenState extends State<TicketScreen> {
 
 /// In the browser of a phone, the installed app is the better place to play.
 class OpenInApp extends StatelessWidget {
-  const OpenInApp(this.link, {super.key});
-  final GameLink link;
+  OpenInApp(GameLink link, {super.key}) : uri = link.appUri;
+
+  /// The same map on the form of the app.
+  OpenInApp.map(String code, {super.key})
+    : uri = Uri.parse('fogfront://open/map/$code');
+
+  final Uri uri;
 
   @override
   Widget build(BuildContext context) {
@@ -100,7 +108,7 @@ class OpenInApp extends StatelessWidget {
     return OutlinedButton.icon(
       icon: const Icon(Icons.open_in_new),
       label: Text(AppLocalizations.of(context).openInApp),
-      onPressed: () => openApp(link.appUri),
+      onPressed: () => openApp(uri),
     );
   }
 }

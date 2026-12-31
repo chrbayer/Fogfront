@@ -4,6 +4,7 @@ import 'package:empire_protocol/empire_protocol.dart';
 import 'game_controller.dart';
 import 'city_names.dart';
 import 'l10n/app_localizations.dart';
+import 'session/career.dart';
 import 'session/guide.dart';
 
 extension GameTexts on AppLocalizations {
@@ -322,6 +323,44 @@ extension GameTexts on AppLocalizations {
     Lesson.graduate => lessonGraduate(
       rulesName(RuleSet.all[RuleSet.all.indexOf(rules.plain) + 1]),
     ),
+  };
+
+  String rivalName(Rival rival) => switch (rival) {
+    Rival.easy => computerEasy,
+    Rival.normal => computerNormal,
+    Rival.hard => computerHard,
+    Rival.veryHard => computerVeryHard,
+    Rival.human => rivalHuman,
+  };
+
+  String awardName(Award award) => switch (award) {
+    Award.firstCity => awardFirstCity,
+    Award.firstWin => awardFirstWin,
+    Award.hardWin => awardHardWin,
+    Award.veryHardWin => awardVeryHardWin,
+    Award.humanWin => awardHumanWin,
+    Award.threeRivals => awardThreeRivals,
+    Award.largeMap => awardLargeMap,
+    Award.quickWin => awardQuickWin,
+    Award.noCityLost => awardNoCityLost,
+    Award.tenWins => awardTenWins,
+    Award.allRules => awardAllRules,
+    Award.hundredCities => awardHundredCities,
+  };
+
+  String awardHint(Award award) => switch (award) {
+    Award.firstCity => awardFirstCityHint,
+    Award.firstWin => awardFirstWinHint,
+    Award.hardWin => awardHardWinHint,
+    Award.veryHardWin => awardVeryHardWinHint,
+    Award.humanWin => awardHumanWinHint,
+    Award.threeRivals => awardThreeRivalsHint,
+    Award.largeMap => awardLargeMapHint,
+    Award.quickWin => awardQuickWinHint(Award.quickTurns),
+    Award.noCityLost => awardNoCityLostHint,
+    Award.tenWins => awardTenWinsHint,
+    Award.allRules => awardAllRulesHint,
+    Award.hundredCities => awardHundredCitiesHint,
   };
 
   String rulesName(RuleSet rules) => switch (rules) {

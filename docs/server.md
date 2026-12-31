@@ -69,7 +69,7 @@ Die App schlägt `https://fogfront.criby.de/` vor (`OnlineStore.publicServer`), 
 
 ## Benachrichtigungen
 
-Die Android-App meldet sich, wenn man am Zug ist. Ohne weiteres Zutun fragt sie etwa alle 15 Minuten nach. Sofort geht es, wenn auf dem Handy eine UnifiedPush-App wie [ntfy](https://f-droid.org/packages/io.heckel.ntfy/) installiert ist; danach einmal Fogfront öffnen. Der Server braucht dafür nur ausgehende Verbindungen ins Internet.
+Die Android-App meldet sich, wenn man am Zug ist, wenn jemand der eigenen Partie beitritt und wenn eine Partie beginnt. Ohne weiteres Zutun fragt sie etwa alle 15 Minuten nach. Sofort geht es, wenn auf dem Handy eine UnifiedPush-App wie [ntfy](https://f-droid.org/packages/io.heckel.ntfy/) installiert ist; danach einmal Fogfront öffnen. Der Server braucht dafür nur ausgehende Verbindungen ins Internet.
 
 ## Impressum und Datenschutz
 
@@ -81,4 +81,6 @@ Die Texte stehen in `server/lib/src/legal.dart` und beschreiben, was der Server 
 - Sicherung: Container anhalten und das Verzeichnis kopieren.
 - Automatisch gelöscht werden unberührte Partien: wartende nach 7, beendete nach 30, laufende nach 90 Tagen.
 - Je Adresse sind höchstens 20 neue Partien pro Stunde, 50 pro Tag und 100 gleichzeitige Verbindungen erlaubt. Bei IPv6 zählt das ganze Netz (/64). Die Adressen stehen nur im Arbeitsspeicher.
+- Partien mit einem Platz für alle stehen bis zum Start in einer Liste, die jeder abrufen kann, ohne Namen und Code. Aus ihr kann eine Adresse höchstens 20 Partien pro Stunde beitreten.
+- Seit 0.50.0 hat die Datenbank die Version 4. Beim ersten Start wird sie umgestellt, und ältere Server öffnen sie dann nicht mehr. Deshalb vorher sichern. App und Server müssen zusammen aktualisiert werden.
 - Nach 10 Fehlversuchen in 10 Minuten (Code, Ticket, Passwort) ist eine Adresse vorübergehend gesperrt.

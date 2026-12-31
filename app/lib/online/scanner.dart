@@ -15,19 +15,25 @@ bool get canScan => !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
 /// player already knows why.
 Future<GameLink?> scanLink(BuildContext context) async {
   final l = AppLocalizations.of(context);
-  final String? text;
-  try {
-    text = await _channel.invokeMethod<String>('scan', l.scanPrompt);
-  } on PlatformException catch (e) {
-    debugPrint('Scanner: $e');
-    if (context.mounted) showMessage(context, l.scanDenied);
-    return null;
-  }
+  final text = await scanText(context);
   // The player went back.
   if (text == null) return null;
   final link = GameLink.parse(text);
   if (link == null && context.mounted) showMessage(context, l.scanInvalid);
   return link;
+}
+
+/// Scans any QR code. Null if the player went back, or cannot use the camera
+/// and has been told so.
+Future<String?> scanText(BuildContext context) async {
+  final l = AppLocalizations.of(context);
+  try {
+    return await _channel.invokeMethod<String>('scan', l.scanPrompt);
+  } on PlatformException catch (e) {
+    debugPrint('Scanner: $e');
+    if (context.mounted) showMessage(context, l.scanDenied);
+    return null;
+  }
 }
 
 class ScanButton extends StatelessWidget {

@@ -6,6 +6,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
+import android.os.PowerManager
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodCall
@@ -50,6 +51,14 @@ class MainActivity : FlutterActivity() {
             }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "fogfront/audio")
             .setMethodCallHandler(Music(applicationContext).also { music = it })
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "fogfront/power")
+            .setMethodCallHandler { call, result ->
+                if (call.method == "saving") {
+                    result.success(getSystemService(PowerManager::class.java).isPowerSaveMode)
+                } else {
+                    result.notImplemented()
+                }
+            }
         Alerts.onChange = { channel.invokeMethod("changed", state()) }
     }
 

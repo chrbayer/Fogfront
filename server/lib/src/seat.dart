@@ -36,7 +36,9 @@ class Seat {
     SeatKind.easy => ComputerLevel.easy,
     SeatKind.normal => ComputerLevel.normal,
     SeatKind.hard => ComputerLevel.hard,
-    SeatKind.open || SeatKind.human => away ? ComputerLevel.normal : null,
+    SeatKind.open ||
+    SeatKind.forAll ||
+    SeatKind.human => away ? ComputerLevel.normal : null,
   };
 
   /// Adds what is worth reading later.

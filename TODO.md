@@ -27,13 +27,13 @@ Stand: 31. Dezember 2026, Ergebnis der Durchsicht von Oberfläche und Bedienung.
       Einheit und Wendepunkt
 - [x] Eigene Klänge für Sieg und Niederlage
 
-## 0.50.0 – geplant
+## 0.50.0 – fertig
 
-- [ ] Spuren auf der Karte: Rauch und Wracks nach Kämpfen, leicht bewegtes
+- [x] Spuren auf der Karte: Rauch und Wracks nach Kämpfen, leicht bewegtes
       Wasser, größere Städte bei hoher Leistung; abschaltbar und akkuschonend
-- [ ] Statistik über alle Partien, dazu ein paar Auszeichnungen
-- [ ] Karten teilen per Code oder QR-Code
-- [ ] Offene Partien auf dem öffentlichen Server, für Mitspieler ohne Verabredung.
+- [x] Statistik über alle Partien, dazu ein paar Auszeichnungen
+- [x] Karten teilen per Code oder QR-Code
+- [x] Offene Partien auf dem öffentlichen Server, für Mitspieler ohne Verabredung.
       Auch für sie gelten Code, Link und QR-Code, damit man sich mit Freunden
       verabreden kann; verwaiste Einträge werden gelöscht, und alles übersteht
       einen Neustart des Servers
