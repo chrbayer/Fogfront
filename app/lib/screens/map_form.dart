@@ -2,7 +2,6 @@ import 'package:empire_core/empire_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
-import '../session/guide.dart';
 
 enum MapSize {
   small(30, 24),
@@ -123,3 +122,6 @@ class MapForm extends StatelessWidget {
     );
   }
 }
+
+/// What the map is like unless the player wants something else.
+Sight usualSight(RuleSet rules) => rules.explores ? Sight.fog : Sight.all;

@@ -305,7 +305,6 @@ void main() {
         final coach = Coach(controller, session, session.guide!);
         await controller.startTurn(newMap: true);
         expect(coach.lesson, first, reason: id.name);
-        expect(coach.canSkip, isFalse);
         final told = <Lesson>{};
         while (coach.lesson != null) {
           told.add(coach.lesson!);
@@ -470,12 +469,10 @@ void main() {
       await tester.tap(find.widgetWithText(ChoiceChip, 'Original'));
       await tester.pumpAndSettle();
       expect(find.byType(RulesOf), findsNWidgets(2));
-      expect(find.text('Lehrpartien'), findsNothing);
       await tester.tap(find.widgetWithText(ChoiceChip, 'Experte'));
       await tester.pumpAndSettle();
       expect(find.text('Meisterlehrgang'), findsOneWidget);
       expect(find.byType(RulesOf), findsOneWidget);
-      expect(find.text('Lehrpartien'), findsOneWidget);
     });
   });
 

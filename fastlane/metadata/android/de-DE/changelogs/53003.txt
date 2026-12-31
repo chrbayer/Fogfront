@@ -1,3 +1,4 @@
 • Neu: „Aufbaulehrgang“ mit fünf Übungen für die Regeln Erweitert
 • Neu: „Meisterlehrgang“ mit neun Übungen für die Regeln Experte, darunter eine zu jeder Option
 • Bei jeder Kampagne steht jetzt, nach welchen Regeln sie gespielt wird, und danach lässt sich filtern
+• Die Lehrpartien entfallen, die Lehrgänge ersetzen sie; begonnene lassen sich zu Ende spielen

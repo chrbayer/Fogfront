@@ -277,9 +277,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             subtitle: Text(
                               [
                                 if (_rulesOf(info) case final rules?)
-                                  info.isGuided
-                                      ? l.guidedGame(l.rulesName(rules))
-                                      : l.rulesName(rules),
+                                  l.rulesName(rules),
                                 info.isOver ? l.finished : l.turnN(info.turn),
                                 MaterialLocalizations.of(context)
                                     .formatShortDate(info.savedAt),

@@ -81,7 +81,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     ..onOpenArea = _openArea
     ..onChooseShip = _chooseShip;
 
-  /// Null unless this is a guided game.
+  /// Null unless there are hints.
   Coach? _coach;
   final _replay = FightReplay();
   late final MapCamera _camera = MapCamera(widget.session.view.grid)
@@ -172,7 +172,6 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     if (_online != null) return _openOnline();
     await _session.resume();
     if (mounted && _session.isSolo && _session.locked) await _startTurn();
-    if (mounted && (_coach?.skipsAtOnce ?? false)) await _skipAhead();
   }
 
   void _openOnline() {
@@ -437,7 +436,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
 
   void _supplyRouteSet() => _hint(AppLocalizations.of(context).supplyRouteSet);
 
-  /// What the player wants captured cities to build. In a guided game they
+  /// What the player wants captured cities to build. With hints they
   /// are to find out themselves.
   UnitType? _equip(City city) {
     if (_coach != null) return null;
@@ -848,32 +847,6 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     (l) => (title: l.playingOut, stop: l.cancel),
     session.playOut,
   );
-
-  /// In a guided game, a computer moves until there is something to learn.
-  Future<void> _skipAhead() async {
-    final session = _session;
-    final coach = _coach;
-    if (session is! LocalSession || coach == null || !coach.canSkip) return;
-    final from = session.turn;
-    final found = await _whilePlaying(
-      session,
-      (l) => (title: l.skipping, stop: l.skipStop),
-      coach.skip,
-    );
-    if (!mounted || session.isOver) return;
-    final pos =
-        _controller.selected?.pos ??
-        coach.place ??
-        session.view.ownCities.keys.firstOrNull;
-    if (pos != null) _controller.onFocus?.call(pos, center: true);
-    final l = AppLocalizations.of(context);
-    if (session.turn > from) {
-      final to = session.turn - 1;
-      _hint(from == to ? l.skippedOne(to) : l.skipped(from, to));
-    }
-    if (!found && session.view.surrenderOffers.isEmpty) _hint(l.skipNothing);
-    await _answerSurrender();
-  }
 
   /// Shows which turn it is while [play] runs, and a way to end it.
   Future<bool> _whilePlaying(
@@ -1511,7 +1484,6 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     final card = LessonCard(
       coach,
       onShow: (pos) => _controller.onFocus?.call(pos, center: true),
-      onSkip: _skipAhead,
     );
     return goal == null
         ? card

@@ -272,7 +272,7 @@ extension GameTexts on AppLocalizations {
     };
   }
 
-  String lesson(Lesson lesson, RuleSet rules) => switch (lesson) {
+  String lesson(Lesson lesson) => switch (lesson) {
     Lesson.production => lessonProduction,
     Lesson.endTurn => lessonEndTurn,
     Lesson.endMoves => lessonEndMoves,
@@ -288,7 +288,6 @@ extension GameTexts on AppLocalizations {
     Lesson.captured => lessonCaptured,
     Lesson.capture => lessonCapture,
     Lesson.sail => lessonSail,
-    Lesson.ship => lessonShip,
     Lesson.move => lessonMove,
     Lesson.fog => lessonFog,
     Lesson.journey => lessonJourney,
@@ -302,30 +301,19 @@ extension GameTexts on AppLocalizations {
     Lesson.airbase => lessonAirbase,
     Lesson.quality => lessonQuality,
     Lesson.specialty => lessonSpecialty,
-    Lesson.crowd => lessonCrowd,
     Lesson.ground => lessonGround,
-    Lesson.arsenal => lessonArsenal,
     Lesson.fire => lessonFire,
     Lesson.truck => lessonTruck,
     Lesson.dig => lessonDig,
     Lesson.tired => lessonTired,
-    Lesson.airborne => lessonAirborne,
     Lesson.drop => lessonDrop,
-    Lesson.deepSea => lessonDeepSea,
     Lesson.dive => lessonDive,
-    Lesson.building => lessonBuilding,
     Lesson.construct => lessonConstruct,
-    Lesson.missiles => lessonMissiles,
-    Lesson.nukes => lessonNukes,
-    Lesson.economy => lessonEconomy,
     Lesson.oil => lessonOil,
     Lesson.supply => lessonSupply,
     Lesson.launch => lessonLaunch,
     Lesson.comeDown => lessonComeDown,
     Lesson.strike => lessonStrike,
-    Lesson.graduate => lessonGraduate(
-      rulesName(RuleSet.all[RuleSet.all.indexOf(rules.plain) + 1]),
-    ),
   };
 
   String rivalName(Rival rival) => switch (rival) {
@@ -649,12 +637,6 @@ extension GameTexts on AppLocalizations {
     _ when rules.isExpert => rulesExpertHint,
     _ => rulesOriginalHint,
   };
-
-  String guidedHint(RuleSet rules) => switch (rules) {
-    _ when rules.isExpert => guidedExpertHint,
-    _ => guidedAdvancedHint,
-  };
-
   String groundName(Ground ground) => switch (ground) {
     Ground.clear => groundClear,
     Ground.forest => groundForest,

@@ -9,7 +9,6 @@ Hier steht nur, was noch offen ist. Was in welcher Version dazukam, steht in den
 - [ ] Karte der Woche: alle auf derselben Karte, mit Vergleich der Züge
 - [ ] Karteneditor: eigene Karten zeichnen, mit Städten und Startplätzen; passt
       gut zu den Szenarien und zum Teilen von Karten
-- [ ] Lehrpartien entfernen, seit es für alle Regelsätze Lehrgänge gibt
 
 ## Grundsätze
 

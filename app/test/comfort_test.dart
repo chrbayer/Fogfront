@@ -37,16 +37,16 @@ void main() {
     final store = SaveStore(storage);
     await store.save(
       LocalSession.start(
-        id: 'guided',
+        id: 'advanced',
         names: ['Anna', 'Computer'],
         computers: const [null, ComputerLevel.easy],
-        state: guidedGame((seed: 1, rules: RuleSet.advanced)),
+        state: learningGame((seed: 1, rules: RuleSet.advanced)),
         guide: Guide(),
       ),
     );
     await store.save(newSession());
     await open(t);
-    expect(find.textContaining('Lehrpartie: Erweitert · Zug 1'), findsOne);
+    expect(find.textContaining(RegExp('^Erweitert · Zug 1')), findsOne);
     expect(find.textContaining(RegExp('^Original · Zug 1')), findsOne);
     // From before the rules were noted.
     storage.values.updateAll(

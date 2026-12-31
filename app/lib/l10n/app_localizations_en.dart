@@ -548,10 +548,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Everybody is busy. “Fast forward” lets the turns pass until something happens or a unit needs an order.';
 
   @override
-  String get lessonShip =>
-      'More cities lie across the sea. Let a coastal city build a transport and another one more armies.';
-
-  @override
   String get lessonSail =>
       'A transport leaving a city takes along armies that have no order. Send it to a foreign coast.';
 
@@ -1148,9 +1144,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get unitsNone => 'You have no units yet.';
 
   @override
-  String get inCity => 'In a city';
-
-  @override
   String get settings => 'Settings';
 
   @override
@@ -1469,12 +1462,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'The classic rules with fighters, submarines and carriers. You have to explore the map first.';
 
   @override
-  String get guidedOnlyNew => 'Only explain what is new';
-
-  @override
-  String get guidedOnlyNewHint => 'Leaves out hints you already know';
-
-  @override
   String get manualGoal => 'Goal and course of the game';
 
   @override
@@ -1757,10 +1744,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Whoever has lost half of their hit points or more fights worse and only gets 1 field far.';
 
   @override
-  String get guidedAdvancedHint =>
-      'Adds ground, tanks, bombers, air bases and cities that differ';
-
-  @override
   String get lessonGround =>
       'Here the ground matters. Peaks are closed, tanks only like plains, and forests, hills or mountains protect from aircraft. The manual tells everything under “Ground”.';
 
@@ -1785,24 +1768,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'This city does not work at full strength, so everything takes longer there. With “Rest” it recovers by 1% per turn, but builds nothing meanwhile.';
 
   @override
-  String get lessonCrowd =>
-      'You have more units than your cities can support. New ones take longer now. Capture cities instead of gathering even more units. The list of cities shows where you stand.';
-
-  @override
   String get manualCityWork => 'Efficiency of cities';
 
   @override
   String get manualAirBases => 'Bombers and air bases';
-
-  @override
-  String get guidedReset => 'Start over';
-
-  @override
-  String get guidedResetHint =>
-      'Forgets what you already know. All hints appear again.';
-
-  @override
-  String get guidedResetDone => 'Reset. All hints appear again.';
 
   @override
   String get lightArtillery => 'Light artillery';
@@ -2257,14 +2226,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get guidedExpertHint =>
-      'Adds artillery, anti-air batteries, trenches, experience and trucks, and options if you like';
-
-  @override
-  String get lessonArsenal =>
-      'New in your cities: artillery hits from a distance, anti-air batteries protect from aircraft, and trucks move both along. Let a city build light artillery once you have enough armies.';
-
-  @override
   String get lessonFire =>
       'This unit can fire as long as it has not moved and is in the open. “Fire” shows the fields in range. Nobody fires back.';
 
@@ -2281,24 +2242,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'Fighting makes tired, and the tired hit less well. A whole turn of rest brings back one step. Those who do damage gain experience in return.';
 
   @override
-  String get lessonAirborne =>
-      'With the option “Airborne” your cities build helicopters and air transports. They take armies across the sea without any port.';
-
-  @override
   String get lessonDrop =>
       'Load the aircraft in the city and take off. “Unload” drops the troops onto a free field next to it. They cannot fight before the next turn.';
 
   @override
-  String get lessonDeepSea =>
-      'With the option “Deep sea” submarines leave port on the surface and can dive. Dark water is deep. A patrol boat takes an army along rivers, too.';
-
-  @override
   String get lessonDive =>
       'Everybody can see this submarine. “Dive” hides it but takes the whole turn. In dark water it can go even deeper.';
-
-  @override
-  String get lessonBuilding =>
-      'With the option “Construction” there are engineers. They capture cities like an army and build roads, mines, ports and forts.';
 
   @override
   String get lessonConstruct =>
@@ -2471,14 +2420,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Nuclear missiles fly like the others but take a very long time to build. Every other one fails when it strikes.\n\nIf it goes off, everything on the field is lost: all units, roads and the whole city. What remains is wasteland, closed forever on land as well as at sea. Only those who fly get across. So destroying a city also means that nobody can ever capture it.\n\nEverybody in the world hears about it.';
 
   @override
-  String get lessonMissiles =>
-      'With the option “Missiles”, your cities build satellites and missiles. A scout satellite shows you what is going on over there. Short-range missiles are finished much sooner.';
-
-  @override
-  String get lessonNukes =>
-      'With the option “Nuclear weapons” there are missiles that wipe out a city. They take very long, and every other one fails. Capturing is usually worth more.';
-
-  @override
   String get lessonLaunch =>
       'Something for orbit is waiting here. “Launch” sends it up, where neither sea nor mountains are in its way.';
 
@@ -2510,10 +2451,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get optionEconomyHint =>
       'Resources, oil fields and supplies. Needs “Construction”';
-
-  @override
-  String get lessonEconomy =>
-      'With the option “Economy” there are supplies. Oil fields pump them, and cities can make them. They let cities build faster and help when you have too many units.';
 
   @override
   String get lessonOil =>
@@ -2669,40 +2606,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get domainOrbit => 'In space';
-
-  @override
-  String get guidedSkips => 'The computer plays in between';
-
-  @override
-  String get skipTry => 'Try it as long as you like.';
-
-  @override
-  String get skipNext => 'To the next topic';
-
-  @override
-  String get skipping => 'The computer goes on for you …';
-
-  @override
-  String get skipStop => 'Play on myself';
-
-  @override
-  String skipped(int from, int to) {
-    return 'The computer played turns $from to $to for you. Units without a task stand guard.';
-  }
-
-  @override
-  String get skipNothing =>
-      'Nothing new so far. It is your turn, or you let the computer go on.';
-
-  @override
-  String newUnit(String unit, String guide) {
-    return 'New: $unit. $guide';
-  }
-
-  @override
-  String skippedOne(int turn) {
-    return 'The computer played turn $turn for you. Units without a task stand guard.';
-  }
 
   @override
   String get serverPublic => 'Public server';
@@ -3494,9 +3397,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'The next mission is open to you now nevertheless.';
 
   @override
-  String get missionGoal => 'Mission';
-
-  @override
   String missionLimit(int n) {
     return 'Time limit: $n turns';
   }
@@ -3700,10 +3600,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get campaignNew => 'New here? The basic training shows you the game.';
 
   @override
-  String get practiceHint =>
-      'Whole games with hints, for the Advanced and Expert rules';
-
-  @override
   String get lessonEndMoves =>
       'All armies are done for this turn. Tap “End turn”, then they can move on.';
 
@@ -3821,38 +3717,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get campaignDone => 'The war is over.';
 
   @override
-  String get guidedGames => 'Practice Games';
-
-  @override
-  String guidedGame(String rules) {
-    return 'Practice game: $rules';
-  }
-
-  @override
-  String get guidedGameHint =>
-      'Whole games on a small map against an easy opponent, with hints while you play';
-
-  @override
   String missionStars(int n, int all) {
     return '$n of $all stars';
   }
 
   @override
-  String lessonGraduate(String rules) {
-    return 'You have taken a city from the enemy! You know the basics and can manage the rest on your own. After that, the next practice game is waiting: “$rules”.';
-  }
-
-  @override
   String get careerHint =>
-      'Counts finished games you played alone on this device, including online ones. Missions, practice games and games with several people on one device do not count, giving up counts as a defeat. Everything stays on this device and is part of the backup.';
+      'Counts finished games you played alone on this device, including online ones. Missions and games with several people on one device do not count, giving up counts as a defeat. Everything stays on this device and is part of the backup.';
 
   @override
   String get manualCampaignText =>
       '“Campaign” on the start page teaches you the game and tells a story. Every campaign says which rules it is played with, and at the top you can filter by them.\n\nThree campaigns are courses with short exercises and hints: the “Basic Training” for “Basic” and “Original”, the “Advanced Course” for “Advanced” and the “Master Course” for “Expert”, with an exercise for each option. “The Fog War” tells a story in six missions.\n\nEvery mission has a goal, which is shown above the map. A golden frame marks the cities it is about. A tap on the goal shows everything again.\n\nIn the Fog War there is also a time limit, and two further tasks that earn a star each. You choose the difficulty before every mission: it changes the computer and the time limit. Missions do not count in your career.';
-
-  @override
-  String get guidedSkipsHint =>
-      'You take over as soon as there is something new to try.';
 
   @override
   String get passesName => 'Across the Mountains';

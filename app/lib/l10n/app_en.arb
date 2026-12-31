@@ -310,7 +310,6 @@
   "lessonCaptured": "The city is yours! Tap it and let it build something too. More cities mean more units.",
   "lessonNext": "Several units are waiting. “Next” leads you from one to the other. “Sentry” lets a unit stay without asking every turn.",
   "lessonFastForward": "Everybody is busy. “Fast forward” lets the turns pass until something happens or a unit needs an order.",
-  "lessonShip": "More cities lie across the sea. Let a coastal city build a transport and another one more armies.",
   "lessonSail": "A transport leaving a city takes along armies that have no order. Send it to a foreign coast.",
   "lessonLand": "Land in sight! “Unload” sends the armies ashore one by one. Tap a land field for each.",
   "lessonFighter": "Fighters are fast but must land in a city or on a carrier in time. They cannot return from dark fields.",
@@ -846,7 +845,6 @@
   "unitsIdle": "Without orders",
   "unitsResting": "Holding position",
   "unitsNone": "You have no units yet.",
-  "inCity": "In a city",
   "settings": "Settings",
   "showOverview": "Overview map",
   "showOverviewHint": "Shows the whole map at the bottom. Tap it to go there.",
@@ -1010,8 +1008,6 @@
   "rulesOriginal": "Original",
   "rulesBasicHint": "Five units, and everything is in sight from the beginning. Good for getting to know the game.",
   "rulesOriginalHint": "The classic rules with fighters, submarines and carriers. You have to explore the map first.",
-  "guidedOnlyNew": "Only explain what is new",
-  "guidedOnlyNewHint": "Leaves out hints you already know",
   "manualGoal": "Goal and course of the game",
   "manualGoalText": "The last one who has cities or can still capture some wins.\n\nEverybody begins with one city on the coast. All others are free. Whoever captures one can build there as well.\n\nThe players take turns. In yours, you move your units, attack and decide what your cities build. “End turn” passes on.\n\nWhen the last computer opponent is beaten, it offers to surrender. You can refuse and play to the end.",
   "manualCities": "Cities",
@@ -1176,19 +1172,14 @@
       }
     }
   },
-  "guidedAdvancedHint": "Adds ground, tanks, bombers, air bases and cities that differ",
   "lessonGround": "Here the ground matters. Peaks are closed, tanks only like plains, and forests, hills or mountains protect from aircraft. The manual tells everything under “Ground”.",
   "lessonTank": "A tank moves 2 fields on plains and captures cities with 75%. It cannot cross swamps and mountains.",
   "lessonBomber": "Bombers hit hard, even ships. Every hit on an enemy city makes it build more slowly for good. Keep them away from fighters.",
   "lessonAirbase": "This unit stands on good ground. “Build air base” turns it into a place for your aircraft to land. That pays off far from your cities.",
   "lessonSpecialty": "This city has a specialty. It builds that unit a fifth faster and all others more slowly. Tap it to see which.",
   "lessonQuality": "This city does not work at full strength, so everything takes longer there. With “Rest” it recovers by 1% per turn, but builds nothing meanwhile.",
-  "lessonCrowd": "You have more units than your cities can support. New ones take longer now. Capture cities instead of gathering even more units. The list of cities shows where you stand.",
   "manualCityWork": "Efficiency of cities",
   "manualAirBases": "Bombers and air bases",
-  "guidedReset": "Start over",
-  "guidedResetHint": "Forgets what you already know. All hints appear again.",
-  "guidedResetDone": "Reset. All hints appear again.",
   "lightArtillery": "Light artillery",
   "heavyArtillery": "Heavy artillery",
   "antiAir": "Anti-air battery",
@@ -1474,17 +1465,12 @@
       }
     }
   },
-  "guidedExpertHint": "Adds artillery, anti-air batteries, trenches, experience and trucks, and options if you like",
-  "lessonArsenal": "New in your cities: artillery hits from a distance, anti-air batteries protect from aircraft, and trucks move both along. Let a city build light artillery once you have enough armies.",
   "lessonFire": "This unit can fire as long as it has not moved and is in the open. “Fire” shows the fields in range. Nobody fires back.",
   "lessonTruck": "Drive the truck out of the city and it takes along units without an order: two armies or a heavy one such as artillery. “Unload” lets them get out.",
   "lessonDig": "Will this army stay here? Then let it dig in. Whoever attacks it only hits with 33 instead of 50 %.",
   "lessonTired": "Fighting makes tired, and the tired hit less well. A whole turn of rest brings back one step. Those who do damage gain experience in return.",
-  "lessonAirborne": "With the option “Airborne” your cities build helicopters and air transports. They take armies across the sea without any port.",
   "lessonDrop": "Load the aircraft in the city and take off. “Unload” drops the troops onto a free field next to it. They cannot fight before the next turn.",
-  "lessonDeepSea": "With the option “Deep sea” submarines leave port on the surface and can dive. Dark water is deep. A patrol boat takes an army along rivers, too.",
   "lessonDive": "Everybody can see this submarine. “Dive” hides it but takes the whole turn. In dark water it can go even deeper.",
-  "lessonBuilding": "With the option “Construction” there are engineers. They capture cities like an army and build roads, mines, ports and forts.",
   "lessonConstruct": "Your engineer is in the open. “Build” shows what is possible here and how long it takes. It stays put while it works.",
   "manualAirborneText": "Without this option troops only cross the sea on ships. With it, cities build two kinds of aircraft that carry troops.",
   "manualDeepSeaText": "Without this option all water is alike and submarines are always under water. With it there are three depths and a small boat for coasts and rivers.",
@@ -1587,8 +1573,6 @@
   "manualMissilesText": "A missile strikes in three steps:\n\n1. “Launch” it and fly to the target. The fuel lasts for 3 or 4 turns, including the launch.\n2. “Reentry” costs one move and ends its turn. Now anti-aircraft guns can fire at it as well.\n3. In the next turn, choose “Strike” and tap a target, as far away as it usually moves. Whoever fails to do so loses it.\n\nJourneys stop by themselves while the last move is still left for reentry.",
   "manualStrikeText": "When it strikes, a missile hits with 50%. In a city it destroys a unit, or it throws back production and lowers the efficiency by a fifth. Against ships with several hit points it keeps on striking until it misses once.\n\nIn orbit, a missile can also ram a satellite. It is lost afterwards in any case.\n\nAnti-aircraft guns near the targets and armed satellites above them offer protection.",
   "manualNukesText": "Nuclear missiles fly like the others but take a very long time to build. Every other one fails when it strikes.\n\nIf it goes off, everything on the field is lost: all units, roads and the whole city. What remains is wasteland, closed forever on land as well as at sea. Only those who fly get across. So destroying a city also means that nobody can ever capture it.\n\nEverybody in the world hears about it.",
-  "lessonMissiles": "With the option “Missiles”, your cities build satellites and missiles. A scout satellite shows you what is going on over there. Short-range missiles are finished much sooner.",
-  "lessonNukes": "With the option “Nuclear weapons” there are missiles that wipe out a city. They take very long, and every other one fails. Capturing is usually worth more.",
   "lessonLaunch": "Something for orbit is waiting here. “Launch” sends it up, where neither sea nor mountains are in its way.",
   "lessonComeDown": "Your missile is in orbit. Fly it close to the target and tap “Reentry” before the fuel runs out. It can only strike in the turn after that.",
   "lessonStrike": "The missile is coming down and has to strike in this turn, or it is lost. Tap “Strike” and then a marked field.",
@@ -1598,7 +1582,6 @@
   "guideSupply": "Does not appear on the map, but goes into the store of the city. Saves a turn of building there, or supports 4 units for one turn.",
   "optionEconomy": "Economy",
   "optionEconomyHint": "Resources, oil fields and supplies. Needs “Construction”",
-  "lessonEconomy": "With the option “Economy” there are supplies. Oil fields pump them, and cities can make them. They let cities build faster and help when you have too many units.",
   "lessonOil": "There is oil on this field. Send an engineer there and choose “Build”, then “Oil field”. The oil field takes care of the rest by itself.",
   "lessonSupply": "There are supplies in this city. By itself it uses them to build faster. At the bottom of the city window you can also save them or send them on.",
   "supplyBuild": "Build faster",
@@ -1703,42 +1686,6 @@
   "domainAir": "In the air",
   "domainSea": "At sea",
   "domainOrbit": "In space",
-  "guidedSkips": "The computer plays in between",
-  "skipTry": "Try it as long as you like.",
-  "skipNext": "To the next topic",
-  "skipping": "The computer goes on for you …",
-  "skipStop": "Play on myself",
-  "skipped": "The computer played turns {from} to {to} for you. Units without a task stand guard.",
-  "@skipped": {
-    "placeholders": {
-      "from": {
-        "type": "int"
-      },
-      "to": {
-        "type": "int"
-      }
-    }
-  },
-  "skipNothing": "Nothing new so far. It is your turn, or you let the computer go on.",
-  "newUnit": "New: {unit}. {guide}",
-  "@newUnit": {
-    "placeholders": {
-      "unit": {
-        "type": "String"
-      },
-      "guide": {
-        "type": "String"
-      }
-    }
-  },
-  "skippedOne": "The computer played turn {turn} for you. Units without a task stand guard.",
-  "@skippedOne": {
-    "placeholders": {
-      "turn": {
-        "type": "int"
-      }
-    }
-  },
   "serverPublic": "Public server",
   "serverChange": "Change",
   "serverUsual": "Back to the usual server",
@@ -2346,7 +2293,6 @@
   "missionLostTime": "Time has run out.",
   "missionLostForces": "The goal can no longer be reached with these forces.",
   "missionMaySkip": "The next mission is open to you now nevertheless.",
-  "missionGoal": "Mission",
   "missionLimit": "Time limit: {n} turns",
   "@missionLimit": {
     "placeholders": {
@@ -2463,7 +2409,6 @@
   "trainingStart": "New here? Start here.",
   "fogWarShort": "Six missions with their own goals, for those who know the game",
   "campaignNew": "New here? The basic training shows you the game.",
-  "practiceHint": "Whole games with hints, for the Advanced and Expert rules",
   "lessonEndMoves": "All armies are done for this turn. Tap “End turn”, then they can move on.",
   "lessonDestroyer": "Destroyers are fast and see submarines too. Let it go ahead, so that your other ships are not taken by surprise.",
   "goalFind": "Find the hidden city",
@@ -2497,16 +2442,6 @@
   "carrierBefore": "The final exam. A carrier with five fighters, a full transport, two escorts. Everything you have learned, in a single attack.",
   "carrierAfter": "You have passed, Lindhaven salutes. Enjoy the quiet days: in the east, Varn is arming.",
   "campaignDone": "The war is over.",
-  "guidedGames": "Practice Games",
-  "guidedGame": "Practice game: {rules}",
-  "@guidedGame": {
-    "placeholders": {
-      "rules": {
-        "type": "String"
-      }
-    }
-  },
-  "guidedGameHint": "Whole games on a small map against an easy opponent, with hints while you play",
   "missionStars": "{n} of {all} stars",
   "@missionStars": {
     "placeholders": {
@@ -2518,17 +2453,8 @@
       }
     }
   },
-  "lessonGraduate": "You have taken a city from the enemy! You know the basics and can manage the rest on your own. After that, the next practice game is waiting: “{rules}”.",
-  "@lessonGraduate": {
-    "placeholders": {
-      "rules": {
-        "type": "String"
-      }
-    }
-  },
-  "careerHint": "Counts finished games you played alone on this device, including online ones. Missions, practice games and games with several people on one device do not count, giving up counts as a defeat. Everything stays on this device and is part of the backup.",
+  "careerHint": "Counts finished games you played alone on this device, including online ones. Missions and games with several people on one device do not count, giving up counts as a defeat. Everything stays on this device and is part of the backup.",
   "manualCampaignText": "“Campaign” on the start page teaches you the game and tells a story. Every campaign says which rules it is played with, and at the top you can filter by them.\n\nThree campaigns are courses with short exercises and hints: the “Basic Training” for “Basic” and “Original”, the “Advanced Course” for “Advanced” and the “Master Course” for “Expert”, with an exercise for each option. “The Fog War” tells a story in six missions.\n\nEvery mission has a goal, which is shown above the map. A golden frame marks the cities it is about. A tap on the goal shows everything again.\n\nIn the Fog War there is also a time limit, and two further tasks that earn a star each. You choose the difficulty before every mission: it changes the computer and the time limit. Missions do not count in your career.",
-  "guidedSkipsHint": "You take over as soon as there is something new to try.",
   "passesName": "Across the Mountains",
   "passesGoal": "Capture Bergrot beyond the mountains.",
   "passesBefore": "Peaks block the direct way. Armies can cross the mountains in the middle, tanks have to go around in the north.",

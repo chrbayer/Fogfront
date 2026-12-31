@@ -1,3 +1,4 @@
 • New: “Advanced Course” with five exercises for the Advanced rules
 • New: “Master Course” with nine exercises for the Expert rules, including one for each option
 • Every campaign now says which rules it is played with, and you can filter by them
+• The practice games are gone, the courses replace them; those already begun can be finished

@@ -158,7 +158,7 @@ Sieben kurze Übungen, seit 0.52.0. Sie ersetzen die geführten Spiele für *Bas
 | 6. Unter Wasser | Original | zwei Transporter versenken | U-Boote, Zerstörer | 4 |
 | 7. Der Träger | Original | Rotburg erobern | Träger | 11 bis 18 |
 
-- Die Hinweise sind die der Lehrpartien (`Lesson`, `Coach`). `Mission.lessons` lässt nur die zu, um die es gerade geht.
+- Die Hinweise wählt der `Coach` aus (`Lesson`). `Mission.lessons` lässt nur die zu, um die es gerade geht.
 - In den ersten drei Übungen tut der Gegner nichts (`Mission.isAlone`). Es muss ihn geben, sonst wäre die Partie sofort gewonnen.
 - Ein Ziel mit `secret` wird erst gezeigt, wenn es gefunden ist.
 

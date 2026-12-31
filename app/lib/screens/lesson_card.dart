@@ -6,32 +6,18 @@ import '../texts.dart';
 
 /// The hint of the moment, above the map.
 class LessonCard extends StatelessWidget {
-  const LessonCard(
-    this.coach, {
-    super.key,
-    required this.onShow,
-    required this.onSkip,
-  });
+  const LessonCard(this.coach, {super.key, required this.onShow});
 
   final Coach coach;
   final void Function(int pos) onShow;
-
-  /// Lets a computer move until there is something new.
-  final VoidCallback onSkip;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: coach,
     builder: (context, _) {
       final lesson = coach.lesson;
-      final unit = coach.newUnit;
       final l = AppLocalizations.of(context);
-      if (lesson == null && unit == null) {
-        return coach.canSkip ? _next(l) : const SizedBox();
-      }
-      final text = unit == null
-          ? l.lesson(lesson!, coach.rules)
-          : l.newUnit(l.unitName(unit), l.guideText(unit, coach.rules));
+      if (lesson == null) return const SizedBox();
       return Padding(
         padding: const EdgeInsets.only(bottom: 4),
         child: ConstrainedBox(
@@ -49,7 +35,7 @@ class LessonCard extends StatelessWidget {
                     children: [
                       const Icon(Icons.lightbulb_outline),
                       const SizedBox(width: 8),
-                      Expanded(child: Text(text)),
+                      Expanded(child: Text(l.lesson(lesson))),
                     ],
                   ),
                   Wrap(
@@ -59,7 +45,7 @@ class LessonCard extends StatelessWidget {
                         onPressed: coach.toggle,
                         child: Text(l.hintsOff),
                       ),
-                      if (coach.place case final pos? when unit == null)
+                      if (coach.place case final pos?)
                         TextButton(
                           onPressed: () => onShow(pos),
                           child: Text(l.show),
@@ -77,29 +63,5 @@ class LessonCard extends StatelessWidget {
         ),
       );
     },
-  );
-
-  Widget _next(AppLocalizations l) => Padding(
-    padding: const EdgeInsets.only(bottom: 4),
-    child: ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 480),
-      child: Card(
-        margin: EdgeInsets.zero,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 4, 8, 4),
-          child: Row(
-            children: [
-              Expanded(child: Text(l.skipTry)),
-              const SizedBox(width: 8),
-              TextButton.icon(
-                onPressed: onSkip,
-                icon: const Icon(Icons.fast_forward),
-                label: Text(l.skipNext),
-              ),
-            ],
-          ),
-        ),
-      ),
-    ),
   );
 }

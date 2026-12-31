@@ -1,19 +1,15 @@
 import 'dart:math';
 
-import 'package:empire_ai/empire_ai.dart';
 import 'package:empire_core/empire_core.dart';
-import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
 import '../session/campaign.dart';
 import '../session/game_session.dart';
 import '../session/guide.dart';
-import '../session/known_lessons.dart';
 import '../session/save_store.dart';
 import '../texts.dart';
 import 'dialogs.dart';
-import 'guided_sheet.dart';
 import 'manual_screen.dart';
 import 'mission_scenery.dart';
 import 'play.dart';
@@ -57,7 +53,6 @@ class CampaignsScreen extends StatefulWidget {
 
 class _CampaignsScreenState extends State<CampaignsScreen> {
   Map<MissionId, MissionResult>? _results;
-  bool _preparing = false;
 
   /// Only campaigns with these rules are shown, unless null.
   RuleSet? _rules;
@@ -76,37 +71,6 @@ class _CampaignsScreenState extends State<CampaignsScreen> {
   Future<void> _open(CampaignPart part) async {
     await CampaignScreen.open(context, widget.store, part);
     if (mounted) await _load();
-  }
-
-  Future<void> _practice() async {
-    if (_preparing) return;
-    final choice = await GuidedSheet.choose(context);
-    if (choice == null || !mounted) return;
-    final l = AppLocalizations.of(context);
-    _preparing = true;
-    try {
-      final state = await compute(guidedGame, (
-        seed: Random().nextInt(0x7FFFFFFF),
-        rules: choice.rules,
-      ));
-      if (!mounted) return;
-      await playGame(
-        context,
-        widget.store,
-        LocalSession.start(
-          id: '${DateTime.now().microsecondsSinceEpoch}',
-          names: [l.playerN(1), l.computerN(2)],
-          computers: const [null, ComputerLevel.easy],
-          state: state,
-          guide: Guide(
-            known: choice.onlyNew ? knownLessons.all : const [],
-            skips: choice.skips,
-          ),
-        ),
-      );
-    } finally {
-      _preparing = false;
-    }
   }
 
   @override
@@ -143,17 +107,6 @@ class _CampaignsScreenState extends State<CampaignsScreen> {
                       for (final part in CampaignPart.values)
                         if (_rules == null || part.rules.contains(_rules))
                           _card(l, part, results),
-                      if (_rules == null || GuidedSheet.rules.contains(_rules))
-                        Padding(
-                          padding: const EdgeInsets.only(top: 12),
-                          child: ListTile(
-                            leading: const Icon(Icons.lightbulb_outline),
-                            title: Text(l.guidedGames),
-                            subtitle: Text(l.practiceHint),
-                            trailing: const Icon(Icons.chevron_right),
-                            onTap: _practice,
-                          ),
-                        ),
                     ],
                   ),
           ),

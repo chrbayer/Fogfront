@@ -1,18 +1,14 @@
 import 'package:empire_ai/empire_ai.dart';
 import 'package:empire_app/coach.dart';
 import 'package:empire_app/game_controller.dart';
-import 'package:empire_app/l10n/app_localizations.dart';
 import 'package:empire_app/main.dart';
 import 'package:empire_app/map/camera.dart';
 import 'package:empire_app/map/map_view.dart';
 import 'package:empire_app/online/online_store.dart';
 import 'package:empire_app/screens/lesson_card.dart';
-import 'package:empire_app/screens/guided_sheet.dart';
 import 'package:empire_app/session/game_session.dart';
 import 'package:empire_app/session/guide.dart';
-import 'package:empire_app/session/known_lessons.dart';
 import 'package:empire_app/session/save_store.dart';
-import 'package:empire_app/session/stand_in.dart';
 import 'package:empire_core/empire_core.dart';
 import 'package:empire_core/src/engine.dart' show updateKnowledge;
 import 'package:flutter_test/flutter_test.dart';
@@ -28,7 +24,7 @@ LocalSession guided({
   id: 'test',
   names: ['Anna', 'Computer'],
   computers: const [null, ComputerLevel.easy],
-  state: guidedGame((seed: seed, rules: rules)),
+  state: learningGame((seed: seed, rules: rules)),
   guide: guide ?? Guide(),
 );
 
@@ -48,23 +44,7 @@ Future<void> openCampaign(WidgetTester tester, String what) async {
   await tester.pumpAndSettle();
 }
 
-Future<void> openPractice(WidgetTester tester) =>
-    openCampaign(tester, 'Lehrpartien');
-
 void main() {
-  setUp(knownLessons.clear);
-
-  test('the map leaves room to learn', () {
-    for (var seed = 0; seed < 20; seed++) {
-      final state = guidedGame((
-        seed: seed * 1000003,
-        rules: RuleSet.all[seed % 4],
-      ));
-      expect(state.players, hasLength(2));
-      expect(state.cities.values.where((c) => c.owner == 0), hasLength(1));
-    }
-  });
-
   test('hints follow what the player does', () async {
     final session = guided();
     final controller = GameController(session, advanceDelay: Duration.zero);
@@ -104,7 +84,7 @@ void main() {
     controller.dispose();
   });
 
-  test('fast forward and ships are explained when they help', () async {
+  test('fast forward is explained when it helps', () async {
     final session = guided();
     final controller = GameController(session, advanceDelay: Duration.zero);
     final coach = Coach(controller, session, session.guide!);
@@ -120,221 +100,9 @@ void main() {
     expect(coach.lesson, Lesson.fastForward);
     coach.dispose();
     controller.dispose();
-
-    final json = session.toJson();
-    final state = GameState.fromJson(json['state'] as Map<String, dynamic>);
-    for (final c in state.cities.values.where((c) => c.owner == null).take(2)) {
-      c
-        ..owner = 0
-        ..production = UnitType.army;
-    }
-    final rich = LocalSession.start(
-      id: 'test',
-      names: session.names,
-      computers: session.computers,
-      state: state,
-      guide: session.guide,
-    );
-    final other = GameController(rich, advanceDelay: Duration.zero);
-    final guide = Coach(other, rich, rich.guide!);
-    await other.startTurn();
-    expect(guide.lesson, Lesson.ship);
-    await other.send(SetProduction(guide.place!, UnitType.transport));
-    expect(guide.lesson, isNot(Lesson.ship));
-    guide.dispose();
-    other.dispose();
   });
 
-  test(
-    'the expert game tells of artillery, and of options if chosen',
-    () async {
-      for (final options in [
-        <RuleOption>{},
-        {...RuleOption.values},
-      ]) {
-        final rules = RuleSet.expertWith(options);
-        final session = guided(
-          rules: rules,
-          // Whoever played the games before.
-          guide: Guide(
-            known: Lesson.values.where((l) => l.index < Lesson.fire.index),
-          ),
-        );
-        final state = GameState.fromJson(
-          session.toJson()['state'] as Map<String, dynamic>,
-        );
-        for (final c
-            in state.cities.values.where((c) => c.owner == null).take(1)) {
-          c
-            ..owner = 0
-            ..production = UnitType.army;
-        }
-        final rich = LocalSession.start(
-          id: 'test',
-          names: session.names,
-          computers: session.computers,
-          state: state,
-          guide: session.guide,
-        );
-        final controller = GameController(rich, advanceDelay: Duration.zero);
-        final coach = Coach(controller, rich, rich.guide!);
-        await controller.startTurn();
-        final told = <Lesson>[];
-        while (coach.lesson != null && told.length < 40) {
-          told.add(coach.lesson!);
-          coach.dismiss();
-        }
-        expect(told, contains(Lesson.arsenal));
-        for (final (option, lesson) in [
-          (RuleOption.airborne, Lesson.airborne),
-          (RuleOption.deepSea, Lesson.deepSea),
-          (RuleOption.building, Lesson.building),
-          (RuleOption.missiles, Lesson.missiles),
-          (RuleOption.nukes, Lesson.nukes),
-          (RuleOption.economy, Lesson.economy),
-        ]) {
-          expect(told.contains(lesson), options.contains(option));
-        }
-        expect(told, isNot(contains(Lesson.construct)));
-        coach.dispose();
-        controller.dispose();
-      }
-    },
-  );
-
-  test('a computer moves until there is something new', () async {
-    final play = runStandIn;
-    runStandIn = (task) async => playForPlayer(task);
-    addTearDown(() => runStandIn = play);
-    final session = LocalSession.start(
-      id: 'test',
-      names: ['Anna', 'Computer'],
-      computers: const [null, ComputerLevel.easy],
-      state: guidedGame((seed: 100003, rules: RuleSet.expert)),
-      guide: Guide(
-        known: Lesson.values.where((l) => l != Lesson.fire && l != Lesson.dig),
-        skips: true,
-      ),
-    );
-    final controller = GameController(session, advanceDelay: Duration.zero);
-    final coach = Coach(controller, session, session.guide!);
-    await controller.startTurn();
-    expect(coach.skipsAtOnce, isTrue);
-    Future<bool> skip() => coach.skip(onTurn: (_) {}, cancelled: () => false);
-
-    expect(await skip(), isTrue);
-    expect(coach.lesson, Lesson.dig);
-    expect(coach.canSkip, isFalse);
-    expect(controller.canDigIn, isTrue);
-    coach.dismiss();
-    expect(coach.canSkip, isTrue);
-
-    // Artillery is of no use in a city, so there is a word about it first.
-    expect(await skip(), isTrue);
-    expect(coach.newUnit, UnitType.lightArtillery);
-    expect(controller.selected!.type, UnitType.lightArtillery);
-    expect(controller.waiting.map((u) => u.id), [controller.selected!.id]);
-    coach.dismiss();
-    expect(coach.newUnit, isNull);
-
-    // Survives saving.
-    final again = LocalSession.fromJson(session.toJson()).guide!;
-    expect(again.skips, isTrue);
-    expect(again.shown, contains(UnitType.lightArtillery));
-
-    expect(await skip(), isTrue);
-    expect(coach.lesson, Lesson.fire);
-    expect(session.view.canFire(controller.selected!), isTrue);
-    coach.dismiss();
-    expect(coach.canSkip, isFalse);
-    coach.dispose();
-    controller.dispose();
-  });
-
-  test('the army next to a free city is the one to go on with', () async {
-    final play = runStandIn;
-    runStandIn = (task) async => playForPlayer(task);
-    addTearDown(() => runStandIn = play);
-    for (var seed = 1; seed < 6; seed++) {
-      final session = LocalSession.start(
-        id: 'test',
-        names: ['Anna', 'Computer'],
-        computers: const [null, ComputerLevel.easy],
-        state: guidedGame((seed: seed * 1009, rules: RuleSet.standard)),
-        guide: Guide(
-          known: Lesson.values.where((l) => l != Lesson.capture),
-          skips: true,
-        ),
-      );
-      final controller = GameController(session, advanceDelay: Duration.zero);
-      final coach = Coach(controller, session, session.guide!);
-      await controller.startTurn();
-      await coach.skip(onTurn: (_) {}, cancelled: () => false);
-      expect(coach.lesson, Lesson.capture);
-      final army = controller.selected!;
-      expect(session.view.rules[army.type].capturesCities, isTrue);
-      expect(army.order, isNull);
-      expect(session.view.grid.distance(army.pos, coach.place!), lessThan(12));
-      coach.dispose();
-      controller.dispose();
-    }
-  });
-
-  test('what the computer did is not taken for learned', () async {
-    final play = runStandIn;
-    runStandIn = (task) async => playForPlayer(task);
-    addTearDown(() => runStandIn = play);
-    final session = LocalSession.start(
-      id: 'test',
-      names: ['Anna', 'Computer'],
-      computers: const [null, ComputerLevel.easy],
-      state: guidedGame((seed: 100003, rules: RuleSet.advanced)),
-      guide: Guide(
-        known: Lesson.values.where((l) => l != Lesson.airbase),
-        skips: true,
-      ),
-    );
-    final controller = GameController(session, advanceDelay: Duration.zero);
-    final coach = Coach(controller, session, session.guide!);
-    await controller.startTurn();
-    var rounds = 0;
-    await coach.skip(onTurn: (_) => rounds++, cancelled: () => rounds >= 20);
-    expect(session.guide!.done, isNot(contains(Lesson.airbase)));
-    expect(session.report, isEmpty);
-    coach.dispose();
-    controller.dispose();
-  });
-
-  testWidgets('options can be added to the guided expert game', (tester) async {
-    tester.view
-      ..physicalSize = const Size(360, 1400)
-      ..devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    GuidedChoice? choice;
-    await tester.pumpWidget(
-      MaterialApp(
-        locale: const Locale('de'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: Builder(
-          builder: (context) => TextButton(
-            onPressed: () async => choice = await GuidedSheet.choose(context),
-            child: const Text('open'),
-          ),
-        ),
-      ),
-    );
-    await tester.tap(find.text('open'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Bauen'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Experte'));
-    await tester.pumpAndSettle();
-    expect(choice!.rules, same(RuleSet.expertWith({RuleOption.building})));
-    expect(choice!.skips, isTrue);
-  });
-
-  test('one guided game builds on the other', () async {
+  test('what is known is not told again', () async {
     // Everything is in sight, so there is no word about fog or the enemy.
     final first = guided(rules: RuleSet.basic);
     final controller = GameController(first, advanceDelay: Duration.zero);
@@ -365,7 +133,7 @@ void main() {
     controller.dispose();
 
     // The next one begins with what is new.
-    final second = guided(guide: Guide(known: knownLessons.all));
+    final second = guided(guide: Guide(known: first.guide!.done));
     final other = GameController(second, advanceDelay: Duration.zero);
     final next = Coach(other, second, second.guide!);
     await other.startTurn(newMap: true);
@@ -382,20 +150,14 @@ void main() {
     other.dispose();
   });
 
-  test('the last guided game explains the advanced rules', () async {
+  test('the advanced rules are explained', () async {
     final known = Lesson.values.where(
       (l) => l.index < Lesson.tank.index || l == Lesson.capture,
     );
     final session = guided(
       rules: RuleSet.advanced,
       guide: Guide(
-        known: [
-          ...known,
-          Lesson.captured,
-          Lesson.enemy,
-          Lesson.move,
-          Lesson.ship,
-        ],
+        known: [...known, Lesson.captured, Lesson.enemy, Lesson.move],
       ),
     );
     final json = session.toJson();
@@ -464,80 +226,10 @@ void main() {
         Lesson.specialty,
         Lesson.quality,
         Lesson.ground,
-        Lesson.crowd,
       ]),
     );
-    expect(told, isNot(contains(Lesson.graduate)));
     coach.dispose();
     controller.dispose();
-  });
-
-  testWidgets('what was learned can be forgotten again', (tester) async {
-    tester.view
-      ..physicalSize = const Size(320, 640)
-      ..devicePixelRatio = 1;
-    tester.platformDispatcher.textScaleFactorTestValue = 1.3;
-    addTearDown(tester.view.reset);
-    addTearDown(tester.platformDispatcher.clearAllTestValues);
-    final storage = MemoryStorage();
-    await knownLessons.start(storage);
-    addTearDown(() => knownLessons.start(MemoryStorage()));
-    knownLessons.addAll([Lesson.move, Lesson.capture]);
-    await tester.pumpWidget(
-      EmpireApp(
-        store: SaveStore(MemoryStorage()),
-        online: OnlineStore(MemoryStorage()),
-        locale: const Locale('de'),
-      ),
-    );
-    await tester.pumpAndSettle();
-    await openPractice(tester);
-    await tester.scrollUntilVisible(
-      find.text('Von vorn beginnen'),
-      100,
-      scrollable: find
-          .descendant(
-            of: find.byType(GuidedSheet),
-            matching: find.byType(Scrollable),
-          )
-          .first,
-    );
-    expect(find.text('Nur Neues erklären'), findsOneWidget);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Von vorn beginnen'));
-    await tester.pumpAndSettle();
-    expect(find.text('Nur Neues erklären'), findsNothing);
-    expect(find.textContaining('Zurückgesetzt'), findsOneWidget);
-    expect(knownLessons.all, isEmpty);
-    // Also after the next start.
-    final again = KnownLessons();
-    await again.start(storage);
-    expect(again.all, isEmpty);
-    expect(tester.takeException(), isNull);
-  });
-
-  test('going on with an old game does not undo starting over', () async {
-    final session = guided(guide: Guide(known: [Lesson.ship, Lesson.fog]));
-    final controller = GameController(session, advanceDelay: Duration.zero);
-    final coach = Coach(controller, session, session.guide!);
-    await controller.startTurn(newMap: true);
-    await controller.send(
-      SetProduction(session.view.ownCities.keys.first, UnitType.army),
-    );
-    expect(knownLessons.all, {Lesson.production});
-    coach.dispose();
-    controller.dispose();
-  });
-
-  test('what was learned is remembered on the device', () async {
-    final storage = MemoryStorage();
-    final known = KnownLessons();
-    await known.start(storage);
-    known.addAll([Lesson.move, Lesson.land]);
-    await Future<void>.delayed(Duration.zero);
-    final again = KnownLessons();
-    await again.start(storage);
-    expect(again.all, {Lesson.move, Lesson.land});
   });
 
   test('nothing over the map hides its first row', () {
@@ -550,6 +242,25 @@ void main() {
       final y = camera.toScreen(0, grid.y(pos) + 0.5).dy;
       expect(y, inInclusiveRange(220 + camera.tile / 2, 400));
     }
+  });
+
+  test('practice games of older versions still open', () async {
+    final json = guided(rules: RuleSet.advanced).toJson();
+    json['guide'] = {
+      'on': true,
+      'done': ['production', 'graduate', 'ship'],
+      'skips': true,
+      'byComputer': ['move'],
+      'shown': ['tank'],
+    };
+    final session = LocalSession.fromJson(json);
+    expect(session.guide!.done, {Lesson.production});
+    final controller = GameController(session, advanceDelay: Duration.zero);
+    final coach = Coach(controller, session, session.guide!);
+    await controller.startTurn(newMap: true);
+    expect(session.isOver, isFalse);
+    coach.dispose();
+    controller.dispose();
   });
 
   test('a game without a guide stays without', () {

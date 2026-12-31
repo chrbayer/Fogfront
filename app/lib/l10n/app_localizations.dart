@@ -941,12 +941,6 @@ abstract class AppLocalizations {
   /// **'Everybody is busy. “Fast forward” lets the turns pass until something happens or a unit needs an order.'**
   String get lessonFastForward;
 
-  /// No description provided for @lessonShip.
-  ///
-  /// In en, this message translates to:
-  /// **'More cities lie across the sea. Let a coastal city build a transport and another one more armies.'**
-  String get lessonShip;
-
   /// No description provided for @lessonSail.
   ///
   /// In en, this message translates to:
@@ -1871,12 +1865,6 @@ abstract class AppLocalizations {
   /// **'You have no units yet.'**
   String get unitsNone;
 
-  /// No description provided for @inCity.
-  ///
-  /// In en, this message translates to:
-  /// **'In a city'**
-  String get inCity;
-
   /// No description provided for @settings.
   ///
   /// In en, this message translates to:
@@ -2399,18 +2387,6 @@ abstract class AppLocalizations {
   /// **'The classic rules with fighters, submarines and carriers. You have to explore the map first.'**
   String get rulesOriginalHint;
 
-  /// No description provided for @guidedOnlyNew.
-  ///
-  /// In en, this message translates to:
-  /// **'Only explain what is new'**
-  String get guidedOnlyNew;
-
-  /// No description provided for @guidedOnlyNewHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Leaves out hints you already know'**
-  String get guidedOnlyNewHint;
-
   /// No description provided for @manualGoal.
   ///
   /// In en, this message translates to:
@@ -2843,12 +2819,6 @@ abstract class AppLocalizations {
   /// **'Whoever has lost half of their hit points or more fights worse and only gets 1 field far.'**
   String get manualAdvancedDamage;
 
-  /// No description provided for @guidedAdvancedHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Adds ground, tanks, bombers, air bases and cities that differ'**
-  String get guidedAdvancedHint;
-
   /// No description provided for @lessonGround.
   ///
   /// In en, this message translates to:
@@ -2885,12 +2855,6 @@ abstract class AppLocalizations {
   /// **'This city does not work at full strength, so everything takes longer there. With “Rest” it recovers by 1% per turn, but builds nothing meanwhile.'**
   String get lessonQuality;
 
-  /// No description provided for @lessonCrowd.
-  ///
-  /// In en, this message translates to:
-  /// **'You have more units than your cities can support. New ones take longer now. Capture cities instead of gathering even more units. The list of cities shows where you stand.'**
-  String get lessonCrowd;
-
   /// No description provided for @manualCityWork.
   ///
   /// In en, this message translates to:
@@ -2902,24 +2866,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Bombers and air bases'**
   String get manualAirBases;
-
-  /// No description provided for @guidedReset.
-  ///
-  /// In en, this message translates to:
-  /// **'Start over'**
-  String get guidedReset;
-
-  /// No description provided for @guidedResetHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Forgets what you already know. All hints appear again.'**
-  String get guidedResetHint;
-
-  /// No description provided for @guidedResetDone.
-  ///
-  /// In en, this message translates to:
-  /// **'Reset. All hints appear again.'**
-  String get guidedResetDone;
 
   /// No description provided for @lightArtillery.
   ///
@@ -3677,18 +3623,6 @@ abstract class AppLocalizations {
   /// **'{rules} with {options}'**
   String rulesWith(String rules, String options);
 
-  /// No description provided for @guidedExpertHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Adds artillery, anti-air batteries, trenches, experience and trucks, and options if you like'**
-  String get guidedExpertHint;
-
-  /// No description provided for @lessonArsenal.
-  ///
-  /// In en, this message translates to:
-  /// **'New in your cities: artillery hits from a distance, anti-air batteries protect from aircraft, and trucks move both along. Let a city build light artillery once you have enough armies.'**
-  String get lessonArsenal;
-
   /// No description provided for @lessonFire.
   ///
   /// In en, this message translates to:
@@ -3713,35 +3647,17 @@ abstract class AppLocalizations {
   /// **'Fighting makes tired, and the tired hit less well. A whole turn of rest brings back one step. Those who do damage gain experience in return.'**
   String get lessonTired;
 
-  /// No description provided for @lessonAirborne.
-  ///
-  /// In en, this message translates to:
-  /// **'With the option “Airborne” your cities build helicopters and air transports. They take armies across the sea without any port.'**
-  String get lessonAirborne;
-
   /// No description provided for @lessonDrop.
   ///
   /// In en, this message translates to:
   /// **'Load the aircraft in the city and take off. “Unload” drops the troops onto a free field next to it. They cannot fight before the next turn.'**
   String get lessonDrop;
 
-  /// No description provided for @lessonDeepSea.
-  ///
-  /// In en, this message translates to:
-  /// **'With the option “Deep sea” submarines leave port on the surface and can dive. Dark water is deep. A patrol boat takes an army along rivers, too.'**
-  String get lessonDeepSea;
-
   /// No description provided for @lessonDive.
   ///
   /// In en, this message translates to:
   /// **'Everybody can see this submarine. “Dive” hides it but takes the whole turn. In dark water it can go even deeper.'**
   String get lessonDive;
-
-  /// No description provided for @lessonBuilding.
-  ///
-  /// In en, this message translates to:
-  /// **'With the option “Construction” there are engineers. They capture cities like an army and build roads, mines, ports and forts.'**
-  String get lessonBuilding;
 
   /// No description provided for @lessonConstruct.
   ///
@@ -3989,18 +3905,6 @@ abstract class AppLocalizations {
   /// **'Nuclear missiles fly like the others but take a very long time to build. Every other one fails when it strikes.\n\nIf it goes off, everything on the field is lost: all units, roads and the whole city. What remains is wasteland, closed forever on land as well as at sea. Only those who fly get across. So destroying a city also means that nobody can ever capture it.\n\nEverybody in the world hears about it.'**
   String get manualNukesText;
 
-  /// No description provided for @lessonMissiles.
-  ///
-  /// In en, this message translates to:
-  /// **'With the option “Missiles”, your cities build satellites and missiles. A scout satellite shows you what is going on over there. Short-range missiles are finished much sooner.'**
-  String get lessonMissiles;
-
-  /// No description provided for @lessonNukes.
-  ///
-  /// In en, this message translates to:
-  /// **'With the option “Nuclear weapons” there are missiles that wipe out a city. They take very long, and every other one fails. Capturing is usually worth more.'**
-  String get lessonNukes;
-
   /// No description provided for @lessonLaunch.
   ///
   /// In en, this message translates to:
@@ -4054,12 +3958,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Resources, oil fields and supplies. Needs “Construction”'**
   String get optionEconomyHint;
-
-  /// No description provided for @lessonEconomy.
-  ///
-  /// In en, this message translates to:
-  /// **'With the option “Economy” there are supplies. Oil fields pump them, and cities can make them. They let cities build faster and help when you have too many units.'**
-  String get lessonEconomy;
 
   /// No description provided for @lessonOil.
   ///
@@ -4252,60 +4150,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'In space'**
   String get domainOrbit;
-
-  /// No description provided for @guidedSkips.
-  ///
-  /// In en, this message translates to:
-  /// **'The computer plays in between'**
-  String get guidedSkips;
-
-  /// No description provided for @skipTry.
-  ///
-  /// In en, this message translates to:
-  /// **'Try it as long as you like.'**
-  String get skipTry;
-
-  /// No description provided for @skipNext.
-  ///
-  /// In en, this message translates to:
-  /// **'To the next topic'**
-  String get skipNext;
-
-  /// No description provided for @skipping.
-  ///
-  /// In en, this message translates to:
-  /// **'The computer goes on for you …'**
-  String get skipping;
-
-  /// No description provided for @skipStop.
-  ///
-  /// In en, this message translates to:
-  /// **'Play on myself'**
-  String get skipStop;
-
-  /// No description provided for @skipped.
-  ///
-  /// In en, this message translates to:
-  /// **'The computer played turns {from} to {to} for you. Units without a task stand guard.'**
-  String skipped(int from, int to);
-
-  /// No description provided for @skipNothing.
-  ///
-  /// In en, this message translates to:
-  /// **'Nothing new so far. It is your turn, or you let the computer go on.'**
-  String get skipNothing;
-
-  /// No description provided for @newUnit.
-  ///
-  /// In en, this message translates to:
-  /// **'New: {unit}. {guide}'**
-  String newUnit(String unit, String guide);
-
-  /// No description provided for @skippedOne.
-  ///
-  /// In en, this message translates to:
-  /// **'The computer played turn {turn} for you. Units without a task stand guard.'**
-  String skippedOne(int turn);
 
   /// No description provided for @serverPublic.
   ///
@@ -5507,12 +5351,6 @@ abstract class AppLocalizations {
   /// **'The next mission is open to you now nevertheless.'**
   String get missionMaySkip;
 
-  /// No description provided for @missionGoal.
-  ///
-  /// In en, this message translates to:
-  /// **'Mission'**
-  String get missionGoal;
-
   /// No description provided for @missionLimit.
   ///
   /// In en, this message translates to:
@@ -5837,12 +5675,6 @@ abstract class AppLocalizations {
   /// **'New here? The basic training shows you the game.'**
   String get campaignNew;
 
-  /// No description provided for @practiceHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Whole games with hints, for the Advanced and Expert rules'**
-  String get practiceHint;
-
   /// No description provided for @lessonEndMoves.
   ///
   /// In en, this message translates to:
@@ -6041,40 +5873,16 @@ abstract class AppLocalizations {
   /// **'The war is over.'**
   String get campaignDone;
 
-  /// No description provided for @guidedGames.
-  ///
-  /// In en, this message translates to:
-  /// **'Practice Games'**
-  String get guidedGames;
-
-  /// No description provided for @guidedGame.
-  ///
-  /// In en, this message translates to:
-  /// **'Practice game: {rules}'**
-  String guidedGame(String rules);
-
-  /// No description provided for @guidedGameHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Whole games on a small map against an easy opponent, with hints while you play'**
-  String get guidedGameHint;
-
   /// No description provided for @missionStars.
   ///
   /// In en, this message translates to:
   /// **'{n} of {all} stars'**
   String missionStars(int n, int all);
 
-  /// No description provided for @lessonGraduate.
-  ///
-  /// In en, this message translates to:
-  /// **'You have taken a city from the enemy! You know the basics and can manage the rest on your own. After that, the next practice game is waiting: “{rules}”.'**
-  String lessonGraduate(String rules);
-
   /// No description provided for @careerHint.
   ///
   /// In en, this message translates to:
-  /// **'Counts finished games you played alone on this device, including online ones. Missions, practice games and games with several people on one device do not count, giving up counts as a defeat. Everything stays on this device and is part of the backup.'**
+  /// **'Counts finished games you played alone on this device, including online ones. Missions and games with several people on one device do not count, giving up counts as a defeat. Everything stays on this device and is part of the backup.'**
   String get careerHint;
 
   /// No description provided for @manualCampaignText.
@@ -6082,12 +5890,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'“Campaign” on the start page teaches you the game and tells a story. Every campaign says which rules it is played with, and at the top you can filter by them.\n\nThree campaigns are courses with short exercises and hints: the “Basic Training” for “Basic” and “Original”, the “Advanced Course” for “Advanced” and the “Master Course” for “Expert”, with an exercise for each option. “The Fog War” tells a story in six missions.\n\nEvery mission has a goal, which is shown above the map. A golden frame marks the cities it is about. A tap on the goal shows everything again.\n\nIn the Fog War there is also a time limit, and two further tasks that earn a star each. You choose the difficulty before every mission: it changes the computer and the time limit. Missions do not count in your career.'**
   String get manualCampaignText;
-
-  /// No description provided for @guidedSkipsHint.
-  ///
-  /// In en, this message translates to:
-  /// **'You take over as soon as there is something new to try.'**
-  String get guidedSkipsHint;
 
   /// No description provided for @passesName.
   ///

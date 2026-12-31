@@ -9,7 +9,6 @@ import 'online/link_screen.dart';
 import 'online/online_store.dart';
 import 'online/turn_alerts.dart';
 import 'screens/home_screen.dart';
-import 'session/known_lessons.dart';
 import 'session/save_store.dart';
 import 'settings.dart';
 import 'sound/music.dart';
@@ -24,7 +23,6 @@ void main() {
     Future.wait([sounds.start(storage), settings.start(storage)])
         .then((_) => music.start()),
   );
-  unawaited(knownLessons.start(storage));
   // Shown with the licenses of all other parts.
   LicenseRegistry.addLicense(() async* {
     yield LicenseEntryWithLineBreaks([

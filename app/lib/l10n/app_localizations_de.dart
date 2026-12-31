@@ -549,10 +549,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Alle sind beschäftigt. „Vorspulen“ lässt die Runden laufen, bis etwas passiert oder jemand einen Befehl braucht.';
 
   @override
-  String get lessonShip =>
-      'Weitere Städte liegen jenseits des Meeres. Lass eine Küstenstadt einen Transporter bauen und eine andere weiter Armeen.';
-
-  @override
   String get lessonSail =>
       'Ein Transporter nimmt beim Auslaufen Armeen aus der Stadt mit, die keinen Befehl haben. Schick ihn an eine fremde Küste.';
 
@@ -1150,9 +1146,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get unitsNone => 'Du hast noch keine Einheiten.';
 
   @override
-  String get inCity => 'In einer Stadt';
-
-  @override
   String get settings => 'Einstellungen';
 
   @override
@@ -1473,12 +1466,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die klassischen Regeln mit Jägern, U-Booten und Trägern. Die Karte musst du erst erkunden.';
 
   @override
-  String get guidedOnlyNew => 'Nur Neues erklären';
-
-  @override
-  String get guidedOnlyNewHint => 'Lässt Hinweise weg, die du schon kennst';
-
-  @override
   String get manualGoal => 'Ziel und Ablauf';
 
   @override
@@ -1761,10 +1748,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Wer die Hälfte seiner Trefferpunkte oder mehr verloren hat, kämpft schlechter und kommt nur noch 1 Feld weit.';
 
   @override
-  String get guidedAdvancedHint =>
-      'Dazu kommen Gelände, Panzer, Bomber, Fliegerhorste und Städte, die sich unterscheiden';
-
-  @override
   String get lessonGround =>
       'Hier zählt das Gelände. Gipfel sind gesperrt, Panzer mögen nur Ebenen, und Wald, Hügel oder Gebirge schützen vor Flugzeugen. Alles dazu steht in der Anleitung unter „Gelände“.';
 
@@ -1789,25 +1772,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Diese Stadt arbeitet nicht mit voller Kraft, deshalb dauert dort alles länger. Mit „Ruhen“ erholt sie sich um 1 % pro Zug, baut solange aber nichts.';
 
   @override
-  String get lessonCrowd =>
-      'Du hast mehr Einheiten, als deine Städte versorgen können. Neue dauern jetzt länger. Erobere Städte, statt noch mehr Einheiten zu sammeln. Den Stand zeigt die Städteliste.';
-
-  @override
   String get manualCityWork => 'Effizienz der Städte';
 
   @override
   String get manualAirBases => 'Bomber und Fliegerhorste';
-
-  @override
-  String get guidedReset => 'Von vorn beginnen';
-
-  @override
-  String get guidedResetHint =>
-      'Vergisst, was du schon kennst. Alle Hinweise erscheinen wieder.';
-
-  @override
-  String get guidedResetDone =>
-      'Zurückgesetzt. Alle Hinweise erscheinen wieder.';
 
   @override
   String get lightArtillery => 'Leichte Artillerie';
@@ -2263,14 +2231,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get guidedExpertHint =>
-      'Dazu kommen Artillerie, Flugabwehr, Schützengräben, Erfahrung und Lastwagen, auf Wunsch auch Optionen';
-
-  @override
-  String get lessonArsenal =>
-      'Neu in deinen Städten: Artillerie trifft aus der Ferne, Flugabwehr schützt vor Flugzeugen, und Lastwagen bringen beide voran. Lass eine Stadt leichte Artillerie bauen, sobald du genug Armeen hast.';
-
-  @override
   String get lessonFire =>
       'Diese Einheit kann schießen, solange sie nicht gezogen ist und im Freien steht. „Feuern“ zeigt die Felder in Reichweite. Niemand schießt zurück.';
 
@@ -2287,24 +2247,12 @@ class AppLocalizationsDe extends AppLocalizations {
       'Kämpfen macht müde, und Müde treffen schlechter. Ein ganzer Zug Ruhe hilft eine Stufe auf. Wer Schaden anrichtet, sammelt dafür Erfahrung.';
 
   @override
-  String get lessonAirborne =>
-      'Mit der Option „Luftlandung“ bauen deine Städte Hubschrauber und Lufttransporter. Sie bringen Armeen übers Meer, ganz ohne Hafen.';
-
-  @override
   String get lessonDrop =>
       'Belade das Flugzeug in der Stadt und flieg los. „Ausladen“ setzt die Truppen auf ein freies Feld daneben ab. Kämpfen können sie erst im nächsten Zug.';
 
   @override
-  String get lessonDeepSea =>
-      'Mit der Option „Tiefsee“ laufen U-Boote aufgetaucht aus und können tauchen. Dunkles Wasser ist tief. Ein Patrouillenboot bringt eine Armee auch über Flüsse.';
-
-  @override
   String get lessonDive =>
       'Dieses U-Boot ist für alle zu sehen. „Tauchen“ versteckt es, kostet aber den ganzen Zug. In dunklem Wasser kann es noch tiefer.';
-
-  @override
-  String get lessonBuilding =>
-      'Mit der Option „Bauen“ gibt es Pioniere. Sie erobern Städte wie eine Armee und bauen Straßen, Minen, Häfen und Forts.';
 
   @override
   String get lessonConstruct =>
@@ -2477,14 +2425,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Atomraketen fliegen wie die anderen, werden aber erst nach sehr langer Zeit fertig. Jede zweite versagt beim Einschlag.\n\nZündet sie, ist auf dem Feld alles verloren: alle Einheiten, Straßen und die ganze Stadt. Zurück bleibt Ödland, das an Land wie auf See für immer gesperrt ist. Nur wer fliegt, kommt darüber hinweg. Eine Stadt zu vernichten heißt also auch, sie nie erobern zu können.\n\nJeder auf der Welt erfährt davon.';
 
   @override
-  String get lessonMissiles =>
-      'Mit der Option „Raketen“ bauen deine Städte Satelliten und Raketen. Ein Aufklärungssatellit zeigt dir, was drüben los ist. Kurzstreckenraketen sind viel schneller fertig.';
-
-  @override
-  String get lessonNukes =>
-      'Mit der Option „Atomwaffen“ gibt es Raketen, die eine Stadt auslöschen. Sie brauchen sehr lange, und jede zweite versagt. Erobern bringt meist mehr.';
-
-  @override
   String get lessonLaunch =>
       'Hier steht etwas für die Umlaufbahn. „Starten“ schickt es nach oben, wo ihm weder Meer noch Berge im Weg sind.';
 
@@ -2516,10 +2456,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get optionEconomyHint =>
       'Rohstofffelder, Ölfelder und Nachschub. Braucht „Bauen“';
-
-  @override
-  String get lessonEconomy =>
-      'Mit der Option „Wirtschaft“ gibt es Nachschub. Ölfelder fördern ihn, und Städte können ihn herstellen. Er lässt Städte schneller bauen und hilft, wenn du zu viele Einheiten hast.';
 
   @override
   String get lessonOil =>
@@ -2669,40 +2605,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get domainOrbit => 'Im All';
-
-  @override
-  String get guidedSkips => 'Dazwischen spielt der Computer';
-
-  @override
-  String get skipTry => 'Probiere es aus, so lange du magst.';
-
-  @override
-  String get skipNext => 'Zum nächsten Thema';
-
-  @override
-  String get skipping => 'Der Computer spielt für dich weiter …';
-
-  @override
-  String get skipStop => 'Selbst weiterspielen';
-
-  @override
-  String skipped(int from, int to) {
-    return 'Der Computer hat Zug $from bis $to für dich gespielt. Einheiten ohne Aufgabe halten Wache.';
-  }
-
-  @override
-  String get skipNothing =>
-      'Bisher gab es nichts Neues. Du bist dran, oder du lässt den Computer noch weiterspielen.';
-
-  @override
-  String newUnit(String unit, String guide) {
-    return 'Neu bei dir: $unit. $guide';
-  }
-
-  @override
-  String skippedOne(int turn) {
-    return 'Der Computer hat Zug $turn für dich gespielt. Einheiten ohne Aufgabe halten Wache.';
-  }
 
   @override
   String get serverPublic => 'Öffentlicher Server';
@@ -3500,9 +3402,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die nächste Mission steht dir jetzt trotzdem offen.';
 
   @override
-  String get missionGoal => 'Auftrag';
-
-  @override
   String missionLimit(int n) {
     return 'Frist: $n Züge';
   }
@@ -3706,10 +3605,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Neu hier? Die Grundausbildung zeigt dir das Spiel.';
 
   @override
-  String get practiceHint =>
-      'Ganze Partien mit Hinweisen, für die Regeln Erweitert und Experte';
-
-  @override
   String get lessonEndMoves =>
       'Alle Armeen sind für diesen Zug fertig. Tippe auf „Zug beenden“, dann können sie weiterziehen.';
 
@@ -3828,38 +3723,17 @@ class AppLocalizationsDe extends AppLocalizations {
   String get campaignDone => 'Der Krieg ist vorbei.';
 
   @override
-  String get guidedGames => 'Lehrpartien';
-
-  @override
-  String guidedGame(String rules) {
-    return 'Lehrpartie: $rules';
-  }
-
-  @override
-  String get guidedGameHint =>
-      'Ganze Partien auf kleiner Karte gegen einen leichten Gegner, mit Hinweisen beim Spielen';
-
-  @override
   String missionStars(int n, int all) {
     return '$n von $all Sternen';
   }
 
   @override
-  String lessonGraduate(String rules) {
-    return 'Du hast dem Gegner eine Stadt abgenommen! Die Grundlagen sitzen, den Rest schaffst du allein. Danach wartet die nächste Lehrpartie: „$rules“.';
-  }
-
-  @override
   String get careerHint =>
-      'Zählt beendete Partien, die du allein an diesem Gerät gespielt hast, auch online. Missionen, Lehrpartien und Partien zu mehreren an einem Gerät zählen nicht, Aufgeben zählt als Niederlage. Alles bleibt auf diesem Gerät und ist in der Sicherung enthalten.';
+      'Zählt beendete Partien, die du allein an diesem Gerät gespielt hast, auch online. Missionen und Partien zu mehreren an einem Gerät zählen nicht, Aufgeben zählt als Niederlage. Alles bleibt auf diesem Gerät und ist in der Sicherung enthalten.';
 
   @override
   String get manualCampaignText =>
       '„Kampagne“ auf dem Startbildschirm bringt dir das Spiel bei und erzählt eine Geschichte. Bei jeder Kampagne steht, nach welchen Regeln sie gespielt wird, und oben kannst du danach filtern.\n\nDrei Kampagnen sind Lehrgänge mit kurzen Übungen und Hinweisen: die „Grundausbildung“ für „Basis“ und „Original“, der „Aufbaulehrgang“ für „Erweitert“ und der „Meisterlehrgang“ für „Experte“, mit einer Übung zu jeder Option. „Der Nebelkrieg“ erzählt eine Geschichte in sechs Missionen.\n\nJede Mission hat einen Auftrag, er steht über der Karte. Ein goldener Rahmen zeigt, um welche Städte es geht. Ein Tipp auf den Auftrag zeigt alles noch einmal.\n\nIm Nebelkrieg gibt es außerdem eine Frist und zwei Zusatzaufgaben, die je einen Stern bringen. Die Schwierigkeit wählst du vor jeder Mission: Sie ändert den Computer und die Frist. In der Bilanz zählen Missionen nicht.';
-
-  @override
-  String get guidedSkipsHint =>
-      'Du übernimmst, sobald es etwas Neues auszuprobieren gibt.';
 
   @override
   String get passesName => 'Über die Berge';
