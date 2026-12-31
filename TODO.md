@@ -38,12 +38,18 @@ Stand: 31. Dezember 2026, Ergebnis der Durchsicht von Oberfläche und Bedienung.
       verabreden kann; verwaiste Einträge werden gelöscht, und alles übersteht
       einen Neustart des Servers
 
+## 0.51.0 – im Entwurf
+
+- [ ] Kampagne für einen Spieler mit sechs Missionen im Regelsatz *Original*,
+      siehe [docs/kampagne.md](docs/kampagne.md). Gebaut wird erst, wenn der
+      Entwurf gefällt
+- [ ] Trümmer an Land deutlicher zeichnen? Rückmeldung dazu steht noch aus,
+      so lange wartet die Veröffentlichung
+
 ## Ideen – noch nicht entschieden
 
 - [ ] Fertige Szenarien mit besonderer Ausgangslage
-- [ ] Einzelspieler-Kampagnen, mehrere, statt der Szenarien oder zusätzlich.
-      Vorschlag: zusätzlich, denn eine Kampagne ist eine Kette von Szenarien mit
-      kurzer Geschichte
+- [ ] Weitere Kampagnen für *Erweitert* und *Experte*, wenn die erste gefällt
 - [ ] Karte der Woche: alle auf derselben Karte, mit Vergleich der Züge
 - [ ] Karteneditor: eigene Karten zeichnen, mit Städten und Startplätzen; passt
       gut zu den Szenarien und zum Teilen von Karten
