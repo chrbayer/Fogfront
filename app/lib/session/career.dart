@@ -72,6 +72,8 @@ class Outcome {
     switch (session) {
       case final LocalSession s:
         if (!s.isSolo || s.guide != null || s.mission != null) return null;
+        // Whoever draws the map can make it as easy as they like.
+        if (s.map != null) return null;
         // Given up online and played to its end here: it counts online.
         if (s.config == null && s.gaveUp != null) return null;
         id = s.id;

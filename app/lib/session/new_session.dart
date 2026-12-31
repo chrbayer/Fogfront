@@ -5,6 +5,7 @@ import 'package:empire_core/empire_core.dart';
 import 'package:flutter/foundation.dart';
 
 import 'game_session.dart';
+import 'workshop.dart';
 
 /// Returns null if no map fits the configuration.
 GameState? _create(GameConfig config) {
@@ -59,6 +60,20 @@ Future<LocalSession?> startGame(
     config: used,
   );
 }
+
+/// Starts a game on a map made by a player.
+LocalSession startOwnMap(
+  Draft map, {
+  required List<String> names,
+  required List<ComputerLevel?> computers,
+  List<Efficiency> efficiencies = const [],
+}) => LocalSession.start(
+  id: '${DateTime.now().microsecondsSinceEpoch}',
+  names: names,
+  computers: computers,
+  state: map.begin(Random().nextInt(0x7FFFFFFF), efficiencies: efficiencies),
+  map: map,
+);
 
 Map<String, dynamic> configToJson(GameConfig c) => {
   'seed': c.seed,

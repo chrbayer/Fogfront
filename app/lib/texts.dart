@@ -7,6 +7,8 @@ import 'l10n/app_localizations.dart';
 import 'session/campaign.dart';
 import 'session/career.dart';
 import 'session/guide.dart';
+import 'session/picture.dart';
+import 'session/workshop.dart';
 
 extension GameTexts on AppLocalizations {
   String unitName(UnitType type) => switch (type) {
@@ -333,7 +335,14 @@ extension GameTexts on AppLocalizations {
     String after,
     List<String> bonuses,
   })
-  missionText(MissionId id) => switch (id) {
+  missionText(MissionRef id) => switch (id) {
+    OwnMission(:final draft) => (
+      name: draft.name.isEmpty ? unnamed : draft.name,
+      goal: goalText(draft),
+      before: draft.before,
+      after: draft.after,
+      bonuses: [for (final b in draft.bonuses) bonusText(b, draft)],
+    ),
     MissionId.steps => (
       name: stepsName,
       goal: stepsGoal,
@@ -649,15 +658,17 @@ extension GameTexts on AppLocalizations {
       after: gusherAfter,
       bonuses: [bonusWithin(_within(id)), gusherOwns],
     ),
+    _ => throw ArgumentError.value(id),
   };
 
   /// With its number, or as a scenario of its own.
-  String missionTitle(MissionId id) => id.part.kind == CampaignKind.scenario
-      ? scenarioN(missionText(id).name)
-      : missionN(id.number, missionText(id).name);
+  String missionTitle(MissionRef id) => switch (numberOf(id)) {
+    null => scenarioN(missionText(id).name),
+    final n => missionN(n, missionText(id).name),
+  };
 
-  int _within(MissionId id) =>
-      Mission.of(id).bonuses.whereType<Within>().single.turns;
+  int _within(MissionRef id) =>
+      id.mission.bonuses.whereType<Within>().single.turns;
 
   ({String name, String intro, String hint, String short, String done})
   partText(CampaignPart part) => switch (part) {
@@ -1095,3 +1106,142 @@ int? positionOf(GameEvent event) => switch (event) {
   PlayerEliminated() ||
   GameWon() => null,
 };
+
+/// Its place in a campaign, null for those on their own.
+int? numberOf(MissionRef id) => switch (id) {
+  MissionId(part: CampaignPart(kind: CampaignKind.scenario)) => null,
+  MissionId(:final number) => number,
+  OwnMission(:final number) => number,
+  _ => null,
+};
+
+/// What there is to say about what players make themselves.
+extension WorkTexts on AppLocalizations {
+  /// Such as "Aldau, Berheim and Corvik".
+  String _cities(Draft d, Iterable<Field> fields) {
+    final names = [
+      for (final f in fields)
+        if (d.contains(f)) d.nameOf(f),
+    ];
+    return switch (names) {
+      [] => '?',
+      [final one] => one,
+      [...final first, final last] => listAnd(first.join(', '), last),
+    };
+  }
+
+  String _marked(Draft d, Tag tag) {
+    final all = d.marked(tag);
+    return all.isEmpty
+        ? '?'
+        : [
+            for (final e in all.entries)
+              e.value == 1
+                  ? unitName(e.key)
+                  : '${e.value} × ${unitName(e.key)}',
+          ].join(', ');
+  }
+
+  String goalText(Draft d) => switch (d.goal) {
+    Conquer(secret: true) => ownGoalFind,
+    Conquer(:final cities) => ownGoalConquer(_cities(d, cities)),
+    Defend(:final city) => ownGoalDefend(_cities(d, [city])),
+    Ashore(:final city, :final count) => ownGoalAshore(
+      count,
+      _cities(d, [city]),
+    ),
+    Sink() => ownGoalSink(_marked(d, Tag.target)),
+    Have(:final type, :final count) => ownGoalHave(count, unitName(type)),
+    Raze(:final city) => ownGoalRaze(_cities(d, [city])),
+    Own(:final count) => ownGoalOwn(count),
+  };
+
+  String bonusText(Bonus bonus, Draft d) => switch (bonus) {
+    Within(:final turns) => bonusWithin(turns),
+    Keep() => ownBonusKeep(_marked(d, Tag.keep)),
+    Hunt() => ownBonusHunt(_marked(d, Tag.hunt)),
+    Owns(:final first, :final second, :final third) => ownBonusOwns(
+      _cities(d, [first, ?second, ?third]),
+    ),
+  };
+
+  String problem(Problem p) => switch (p.kind) {
+    ProblemKind.noCity => problemNoCity(playerN(p.player! + 1)),
+    ProblemKind.nobody => p.player == 0 ? problemNobody : problemNoOpponent,
+    ProblemKind.tooMany => problemTooMany,
+    ProblemKind.goalCities => problemGoalCities,
+    ProblemKind.goalCity => problemGoalCity,
+    ProblemKind.goalOwnCity => problemGoalOwnCity,
+    ProblemKind.goalEnemyCity => problemGoalEnemyCity,
+    ProblemKind.goalNeedsTime => problemGoalNeedsTime,
+    ProblemKind.goalTargets => problemGoalTargets,
+    ProblemKind.goalType => problemGoalType,
+    ProblemKind.goalCount => problemGoalCount,
+    ProblemKind.bonusKeep => problemBonusKeep,
+    ProblemKind.bonusHunt => problemBonusHunt,
+    ProblemKind.bonusCities => problemBonusCities,
+    ProblemKind.bonusWithin => problemBonusWithin,
+  };
+
+  String tagName(Tag tag) => switch (tag) {
+    Tag.target => tagTarget,
+    Tag.keep => tagKeep,
+    Tag.hunt => tagHunt,
+  };
+
+  String workKind(WorkKind kind) => switch (kind) {
+    WorkKind.map => workMap,
+    WorkKind.scenario => workScenario,
+    WorkKind.campaign => workCampaign,
+  };
+}
+
+/// The words of the editor.
+extension EditorTexts on AppLocalizations {
+  String goalKindName(Goal goal) => switch (goal) {
+    Conquer() => goalKindConquer,
+    Defend() => goalKindDefend,
+    Ashore() => goalKindAshore,
+    Raze() => goalKindRaze,
+    Sink() => goalKindSink,
+    Have() => goalKindHave,
+    Own() => goalKindOwn,
+  };
+
+  String pictureTimeName(PictureTime time) => switch (time) {
+    PictureTime.dawn => timeDawn,
+    PictureTime.day => timeDay,
+    PictureTime.dusk => timeDusk,
+    PictureTime.night => timeNight,
+  };
+
+  String picturePlaceName(PicturePlace place) => switch (place) {
+    PicturePlace.sea => placeSea,
+    PicturePlace.coast => placeCoast,
+    PicturePlace.plains => placePlains,
+    PicturePlace.forest => groundForest,
+    PicturePlace.mountains => placeMountains,
+    PicturePlace.winter => placeWinter,
+    PicturePlace.desert => groundDesert,
+    PicturePlace.town => placeTown,
+  };
+
+  String pictureSkyName(PictureSky sky) => switch (sky) {
+    PictureSky.clear => skyClear,
+    PictureSky.clouds => skyClouds,
+    PictureSky.fog => skyFog,
+    PictureSky.rain => skyRain,
+    PictureSky.snow => skySnow,
+  };
+
+  String pictureExtraName(PictureExtra extra) => switch (extra) {
+    PictureExtra.smoke => extraSmoke,
+    PictureExtra.blast => extraBlast,
+    PictureExtra.lights => extraLights,
+    PictureExtra.birds => extraBirds,
+    PictureExtra.planes => extraPlanes,
+    PictureExtra.fort => extraFort,
+    PictureExtra.derrick => extraDerrick,
+    PictureExtra.flag => extraFlag,
+  };
+}

@@ -13,6 +13,7 @@ Future<String> writeBackup(SaveStore saves, OnlineStore online) async =>
       'name': await online.lastName(),
       'career': await saves.career.export(),
       'campaign': await saves.campaign.export(),
+      'works': await saves.workshop.export(),
     });
 
 /// Adds the games of a backup to those that are here. Nothing gets lost: of
@@ -33,6 +34,7 @@ Future<int> readBackup(String text, SaveStore saves, OnlineStore online) async {
   final tickets = await online.import(list('tickets'));
   await saves.career.import(list('career'));
   await saves.campaign.import(data['campaign']);
+  await saves.workshop.import(list('works'));
   if (data['name'] case final String name) await online.suggestName(name);
   return games + tickets;
 }

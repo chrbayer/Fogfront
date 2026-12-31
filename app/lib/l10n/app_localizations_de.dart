@@ -3728,7 +3728,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get manualCampaignText =>
-      '„Missionen“ auf dem Startbildschirm hat drei Bereiche. Überall steht, nach welchen Regeln gespielt wird, und oben kannst du danach filtern.\n\n„Kampagnen“ erzählen eine Geschichte, Mission für Mission: „Der Nebelkrieg“ mit den Regeln „Original“, „Das Hochland“ mit „Erweitert“ und „Sturmvogel“ mit „Experte“. Jede Mission öffnet die nächste. Wer zweimal scheitert, darf trotzdem weiterziehen.\n\n„Szenarien“ sind einzelne Partien mit besonderer Ausgangslage. Sie sind alle von Anfang an offen.\n\n„Lehrgänge“ bringen dir das Spiel mit kurzen Übungen und Hinweisen bei: die „Grundausbildung“ für „Basis“ und „Original“, der „Aufbaulehrgang“ für „Erweitert“ und der „Meisterlehrgang“ für „Experte“, mit einer Übung zu jeder Option.\n\nJede Mission hat einen Auftrag, er steht über der Karte. Ein goldener Rahmen zeigt, um welche Städte es geht. Ein Tipp auf den Auftrag zeigt alles noch einmal.\n\nIn Kampagnen und Szenarien gibt es außerdem eine Frist und zwei Zusatzaufgaben, die je einen Stern bringen. Die Schwierigkeit wählst du vor jeder Mission: Sie ändert den Computer und die Frist. In der Bilanz zählen Missionen nicht.';
+      '„Missionen“ auf dem Startbildschirm hat vier Bereiche. Überall steht, nach welchen Regeln gespielt wird, und oben kannst du danach filtern.\n\n„Kampagnen“ erzählen eine Geschichte, Mission für Mission: „Der Nebelkrieg“ mit den Regeln „Original“, „Das Hochland“ mit „Erweitert“ und „Sturmvogel“ mit „Experte“. Jede Mission öffnet die nächste. Wer zweimal scheitert, darf trotzdem weiterziehen.\n\n„Szenarien“ sind einzelne Partien mit besonderer Ausgangslage. Sie sind alle von Anfang an offen.\n\n„Lehrgänge“ bringen dir das Spiel mit kurzen Übungen und Hinweisen bei: die „Grundausbildung“ für „Basis“ und „Original“, der „Aufbaulehrgang“ für „Erweitert“ und der „Meisterlehrgang“ für „Experte“, mit einer Übung zu jeder Option.\n\nUnter „Eigene“ stehen Karten, Szenarien und Kampagnen, die du selbst gemacht hast. Dazu gibt es ein eigenes Kapitel.\n\nJede Mission hat einen Auftrag, er steht über der Karte. Ein goldener Rahmen zeigt, um welche Städte es geht. Ein Tipp auf den Auftrag zeigt alles noch einmal.\n\nIn Kampagnen und Szenarien gibt es außerdem eine Frist und zwei Zusatzaufgaben, die je einen Stern bringen. Die Schwierigkeit wählst du vor jeder Mission: Sie ändert den Computer und die Frist. In der Bilanz zählen Missionen nicht.';
 
   @override
   String get passesName => 'Über die Berge';
@@ -4374,4 +4374,692 @@ class AppLocalizationsDe extends AppLocalizations {
   String goalTake(String city) {
     return '$city einnehmen oder zerstören';
   }
+
+  @override
+  String get unnamed => 'Ohne Namen';
+
+  @override
+  String get none => 'Nichts';
+
+  @override
+  String get apply => 'Übernehmen';
+
+  @override
+  String get undo => 'Rückgängig';
+
+  @override
+  String get redo => 'Wiederholen';
+
+  @override
+  String listAnd(String first, String last) {
+    return '$first und $last';
+  }
+
+  @override
+  String mapFields(int width, int height) {
+    return '$width × $height Felder';
+  }
+
+  @override
+  String get nameLabel => 'Name';
+
+  @override
+  String get howMany => 'Anzahl';
+
+  @override
+  String howManyCities(int all) {
+    return 'Städte (auf der Karte: $all)';
+  }
+
+  @override
+  String get moveUp => 'Nach oben';
+
+  @override
+  String get moveDown => 'Nach unten';
+
+  @override
+  String get ownWorks => 'Eigene';
+
+  @override
+  String get workshopHint =>
+      'Zeichne eigene Karten, mach Szenarien daraus und verbinde sie zu einer Kampagne. Alles bleibt auf diesem Gerät, bis du es weitergibst.';
+
+  @override
+  String get newWork => 'Neu';
+
+  @override
+  String get importWork => 'Einlesen';
+
+  @override
+  String get importWorkHint =>
+      'Öffne eine Datei oder füge den Text ein, den du bekommen hast. Vorhandenes bleibt erhalten.';
+
+  @override
+  String get openFile => 'Datei öffnen';
+
+  @override
+  String get pasteWork => 'Oder Text einfügen';
+
+  @override
+  String get importNow => 'Übernehmen';
+
+  @override
+  String workAdded(String name) {
+    return '„$name“ ist jetzt bei deinen eigenen.';
+  }
+
+  @override
+  String get workUnreadable =>
+      'Darin steckt keine Karte, die diese Version lesen kann.';
+
+  @override
+  String get noWorks =>
+      'Noch nichts da. Am schnellsten geht es mit einer gewürfelten Karte oder der Kopie einer Mission.';
+
+  @override
+  String get workMap => 'Karte';
+
+  @override
+  String get workScenario => 'Szenario';
+
+  @override
+  String get workCampaign => 'Kampagne';
+
+  @override
+  String get workMapHint =>
+      'Für gewöhnliche Partien mit zwei bis vier Spielern an diesem Gerät.';
+
+  @override
+  String get workScenarioHint =>
+      'Ein einzelner Auftrag gegen den Computer, mit Ziel, Zusatzsternen und Bild.';
+
+  @override
+  String get workCampaignHint =>
+      'Mehrere Aufträge nacheinander, jeder öffnet den nächsten.';
+
+  @override
+  String missionCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n Missionen',
+      one: '1 Mission',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notPlayable => 'Noch nicht spielbar';
+
+  @override
+  String get editWork => 'Bearbeiten';
+
+  @override
+  String get copyWork => 'Kopieren';
+
+  @override
+  String copyOf(String name) {
+    return '$name (Kopie)';
+  }
+
+  @override
+  String get shareWork => 'Weitergeben';
+
+  @override
+  String get shareWorkHint =>
+      'Als Datei passt es in jede Mail oder Nachricht. Der Text tut dasselbe, ist aber lang. Einlesen lässt sich beides unter „Eigene“.';
+
+  @override
+  String get asFile => 'Als Datei sichern';
+
+  @override
+  String get asText => 'Als Text kopieren';
+
+  @override
+  String get deleteWork => 'Löschen?';
+
+  @override
+  String deleteWorkQuestion(String name) {
+    return '„$name“ und die Sterne dafür verschwinden für immer.';
+  }
+
+  @override
+  String get createWork => 'Anlegen';
+
+  @override
+  String get originHeading => 'Womit beginnen?';
+
+  @override
+  String get originRolled => 'Gewürfelte Karte';
+
+  @override
+  String get originRolledHint =>
+      'Mit Städten und Startplätzen, sofort spielbar';
+
+  @override
+  String get originEmpty => 'Leeres Meer';
+
+  @override
+  String get originEmptyHint => 'Du zeichnest alles selbst';
+
+  @override
+  String get originMission => 'Mission aus dem Spiel';
+
+  @override
+  String get originMissionHint => 'Als Kopie, mit allem zum Umbauen';
+
+  @override
+  String get originOwn => 'Eine eigene Karte';
+
+  @override
+  String get originOwnHint => 'Als Kopie, das Vorbild bleibt, wie es ist';
+
+  @override
+  String get sizeLater => 'Das lässt sich später noch ändern.';
+
+  @override
+  String get mapEditor => 'Karte im Editor';
+
+  @override
+  String get tryOut => 'Ausprobieren';
+
+  @override
+  String get mapSettings => 'Einstellungen der Karte';
+
+  @override
+  String get missionSettings => 'Auftrag und Einstellungen';
+
+  @override
+  String get changeSize => 'Größe ändern';
+
+  @override
+  String get changeSizeHint =>
+      'Fügt an jeder Seite Meer an oder schneidet etwas ab.';
+
+  @override
+  String get sideLeft => 'Links';
+
+  @override
+  String get sideRight => 'Rechts';
+
+  @override
+  String get sideTop => 'Oben';
+
+  @override
+  String get sideBottom => 'Unten';
+
+  @override
+  String sizeLimits(int minW, int minH, int maxW, int maxH) {
+    return 'Erlaubt sind $minW × $minH bis $maxW × $maxH Felder.';
+  }
+
+  @override
+  String cutOff(int n) {
+    return 'Städte und Einheiten außerhalb entfernt: $n';
+  }
+
+  @override
+  String unitsDropped(int n) {
+    return 'Einheiten, die hier nicht mehr hinpassen, entfernt: $n';
+  }
+
+  @override
+  String get unitsWillGo =>
+      'Einige Einheiten auf der Karte gibt es in diesen Regeln nicht. Sie verschwinden, wenn du zurückgehst.';
+
+  @override
+  String tooManyUnits(int n) {
+    return 'Mehr als $n Einheiten passen nicht auf eine Karte.';
+  }
+
+  @override
+  String unitNotHere(String unit) {
+    return '$unit: kann hier nicht stehen.';
+  }
+
+  @override
+  String get toolLook => 'Ansehen';
+
+  @override
+  String get toolGround => 'Gelände';
+
+  @override
+  String get toolCity => 'Stadt';
+
+  @override
+  String get toolUnit => 'Einheit';
+
+  @override
+  String get toolErase => 'Radierer';
+
+  @override
+  String get lookHint =>
+      'Ziehen verschiebt die Karte. Tippe auf eine Stadt oder Einheit, um sie zu ändern.';
+
+  @override
+  String get eraseHint =>
+      'Nimmt zuerst Einheiten weg, dann Städte, Öl und Straßen. Zwei Finger verschieben die Karte.';
+
+  @override
+  String brushSize(int n) {
+    return 'Pinselgröße $n';
+  }
+
+  @override
+  String get groundSea => 'Meer';
+
+  @override
+  String get groundLand => 'Land';
+
+  @override
+  String get road => 'Straße';
+
+  @override
+  String get oil => 'Öl';
+
+  @override
+  String get sideYou => 'Du';
+
+  @override
+  String get sideOpponent => 'Gegner';
+
+  @override
+  String get sideNobody => 'Frei';
+
+  @override
+  String get nameOfCity => 'Name der Stadt';
+
+  @override
+  String get cityPercent => 'Effizienz in %';
+
+  @override
+  String get cityIsGoal => 'Gehört zum Ziel';
+
+  @override
+  String get removeCity => 'Stadt entfernen';
+
+  @override
+  String get removeUnit => 'Einheit entfernen';
+
+  @override
+  String get hitPoints => 'Trefferpunkte';
+
+  @override
+  String get tagTarget => 'Ziel';
+
+  @override
+  String get tagKeep => 'Schützen';
+
+  @override
+  String get tagHunt => 'Zusatzstern';
+
+  @override
+  String get goalHeading => 'Ziel';
+
+  @override
+  String get goalKindConquer => 'Städte erobern';
+
+  @override
+  String get goalKindDefend => 'Eine Stadt halten';
+
+  @override
+  String get goalKindAshore => 'Armeen anlanden';
+
+  @override
+  String get goalKindRaze => 'Dem Gegner eine Stadt nehmen';
+
+  @override
+  String get goalKindSink => 'Bestimmte Einheiten vernichten';
+
+  @override
+  String get goalKindHave => 'Einheiten aufbauen';
+
+  @override
+  String get goalKindOwn => 'Eine Anzahl Städte besitzen';
+
+  @override
+  String get goalSecret => 'Versteckt';
+
+  @override
+  String get goalSecretHint => 'Der Spieler muss die Städte erst finden.';
+
+  @override
+  String get goalSinkHint =>
+      'Tippe im Editor auf eine Einheit des Gegners und gib ihr das Zeichen „Ziel“.';
+
+  @override
+  String get noCityYet => 'Auf der Karte ist noch keine passende Stadt.';
+
+  @override
+  String ownGoalConquer(String cities) {
+    return 'Erobere $cities.';
+  }
+
+  @override
+  String get ownGoalFind => 'Finde die versteckten Städte und erobere sie.';
+
+  @override
+  String ownGoalDefend(String city) {
+    return 'Halte $city, bis die Zeit um ist.';
+  }
+
+  @override
+  String ownGoalAshore(int n, String city) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Bringe $n Armeen',
+      one: 'Bringe 1 Armee',
+    );
+    return '$_temp0 auf die Insel von $city.';
+  }
+
+  @override
+  String ownGoalSink(String units) {
+    return 'Vernichte: $units.';
+  }
+
+  @override
+  String ownGoalHave(int n, String unit) {
+    return 'Besitze zugleich $n × $unit.';
+  }
+
+  @override
+  String ownGoalRaze(String city) {
+    return 'Nimm dem Gegner $city.';
+  }
+
+  @override
+  String ownGoalOwn(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Besitze $n Städte zugleich',
+      one: 'Besitze 1 Stadt',
+    );
+    return '$_temp0.';
+  }
+
+  @override
+  String goalMarked(int n) {
+    return 'Ziele vernichten ($n)';
+  }
+
+  @override
+  String get bonusHeading => 'Zusatzsterne';
+
+  @override
+  String get bonusHint =>
+      'Freiwillig und bis zu drei. Gezählt wird in dem Augenblick, in dem das Ziel erreicht ist.';
+
+  @override
+  String get addBonus => 'Zusatzstern hinzufügen';
+
+  @override
+  String get bonusKindWithin => 'Schnell sein';
+
+  @override
+  String get bonusKindKeep => 'Einheiten schützen';
+
+  @override
+  String get bonusKindHunt => 'Einheiten vernichten';
+
+  @override
+  String get bonusKindOwns => 'Städte besitzen';
+
+  @override
+  String tagHint(String tag) {
+    return 'Tippe im Editor auf die Einheiten und gib ihnen das Zeichen „$tag“.';
+  }
+
+  @override
+  String ownBonusKeep(String units) {
+    return 'Nichts davon geht verloren: $units';
+  }
+
+  @override
+  String ownBonusHunt(String units) {
+    return 'Auch vernichtet: $units';
+  }
+
+  @override
+  String ownBonusOwns(String cities) {
+    return 'Am Ende in deiner Hand: $cities';
+  }
+
+  @override
+  String get timeHeading => 'Zeit';
+
+  @override
+  String get timeLimit => 'Frist';
+
+  @override
+  String get timeHint =>
+      'Gilt für „Normal“. „Leicht“ und „Schwer“ rechnen sie um.';
+
+  @override
+  String get noTimeLimit =>
+      'Ohne Frist geht es, bis das Ziel erreicht oder nichts mehr übrig ist.';
+
+  @override
+  String get opponentHeading => 'Gegner';
+
+  @override
+  String get opponentHint =>
+      'So stark spielt er auf „Normal“; „Leicht“ und „Schwer“ gehen eine Stufe darunter und darüber.';
+
+  @override
+  String get opponentSleeps => 'Tut nichts';
+
+  @override
+  String get opponentSleepsHint =>
+      'Städte und Einheiten sind da, handeln aber nie.';
+
+  @override
+  String get textsHeading => 'Geschichte';
+
+  @override
+  String get textBefore => 'Vor der Mission';
+
+  @override
+  String get textAfter => 'Nach dem Sieg';
+
+  @override
+  String get supplyAtBegin => 'Nachschub je Stadt am Anfang';
+
+  @override
+  String get pictureHeading => 'Bild';
+
+  @override
+  String get pictureSuggested => 'Vorgeschlagen nach Karte, Einheiten und Ziel';
+
+  @override
+  String get pictureChange => 'Bild gestalten';
+
+  @override
+  String get pictureRoll => 'Würfeln';
+
+  @override
+  String get pictureSuggest => 'Wieder vorschlagen lassen';
+
+  @override
+  String get pictureTime => 'Tageszeit';
+
+  @override
+  String get picturePlace => 'Landschaft';
+
+  @override
+  String get pictureSky => 'Wetter';
+
+  @override
+  String get pictureExtras => 'Dazu';
+
+  @override
+  String get pictureUnits => 'Einheiten';
+
+  @override
+  String get pictureFront => 'Im Vordergrund';
+
+  @override
+  String get pictureBack => 'Dahinter';
+
+  @override
+  String get pictureShape => 'Andere Hügel und Häuser';
+
+  @override
+  String get pictureOfGame => 'Oder ein Bild aus dem Spiel';
+
+  @override
+  String get timeDawn => 'Morgen';
+
+  @override
+  String get timeDay => 'Tag';
+
+  @override
+  String get timeDusk => 'Abend';
+
+  @override
+  String get timeNight => 'Nacht';
+
+  @override
+  String get placeSea => 'Hohe See';
+
+  @override
+  String get placeCoast => 'Küste';
+
+  @override
+  String get placePlains => 'Ebene';
+
+  @override
+  String get placeMountains => 'Berge';
+
+  @override
+  String get placeWinter => 'Winter';
+
+  @override
+  String get placeTown => 'Große Stadt';
+
+  @override
+  String get skyClear => 'Klar';
+
+  @override
+  String get skyClouds => 'Wolken';
+
+  @override
+  String get skyFog => 'Nebel';
+
+  @override
+  String get skyRain => 'Regen';
+
+  @override
+  String get skySnow => 'Schnee';
+
+  @override
+  String get extraSmoke => 'Rauch';
+
+  @override
+  String get extraBlast => 'Einschlag';
+
+  @override
+  String get extraLights => 'Scheinwerfer';
+
+  @override
+  String get extraBirds => 'Vögel';
+
+  @override
+  String get extraPlanes => 'Flugzeuge';
+
+  @override
+  String get extraFort => 'Festung';
+
+  @override
+  String get extraDerrick => 'Bohrtürme';
+
+  @override
+  String get extraFlag => 'Flagge';
+
+  @override
+  String get editCampaign => 'Kampagne bearbeiten';
+
+  @override
+  String get campaignIntroLabel => 'Worum es geht';
+
+  @override
+  String get campaignDoneLabel => 'Nach der letzten Mission';
+
+  @override
+  String get noMissionsYet => 'Noch keine Mission.';
+
+  @override
+  String get addMission => 'Mission hinzufügen';
+
+  @override
+  String get removeMission => 'Mission entfernen';
+
+  @override
+  String problemNoCity(String player) {
+    return '$player hat keine Stadt.';
+  }
+
+  @override
+  String get problemNobody => 'Du hast weder Stadt noch Einheit.';
+
+  @override
+  String get problemNoOpponent => 'Der Gegner hat weder Stadt noch Einheit.';
+
+  @override
+  String get problemTooMany =>
+      'Ein Szenario kennt nur dich und einen Gegner. Städte und Einheiten von Spieler 3 und 4 müssen weg.';
+
+  @override
+  String get problemGoalCities =>
+      'Zum Ziel gehört keine Stadt, die dir noch fehlt.';
+
+  @override
+  String get problemGoalCity => 'Zum Ziel fehlt die Stadt.';
+
+  @override
+  String get problemGoalOwnCity =>
+      'Die Stadt, die du halten sollst, muss dir am Anfang gehören.';
+
+  @override
+  String get problemGoalEnemyCity =>
+      'Die Stadt im Ziel muss am Anfang dem Gegner gehören.';
+
+  @override
+  String get problemGoalNeedsTime =>
+      'Um eine Stadt zu halten, braucht es eine Frist.';
+
+  @override
+  String get problemGoalTargets => 'Keine Einheit trägt das Zeichen „Ziel“.';
+
+  @override
+  String get problemGoalType =>
+      'Die Einheit im Ziel gibt es in diesen Regeln nicht.';
+
+  @override
+  String get problemGoalCount =>
+      'Die Anzahl im Ziel ist schon am Anfang erreicht oder nicht möglich.';
+
+  @override
+  String get problemBonusKeep =>
+      'Für den Zusatzstern trägt keine Einheit das Zeichen „Schützen“.';
+
+  @override
+  String get problemBonusHunt =>
+      'Für den Zusatzstern trägt keine Einheit das Zeichen „Zusatzstern“.';
+
+  @override
+  String get problemBonusCities => 'Ein Zusatzstern nennt keine Stadt.';
+
+  @override
+  String get problemBonusWithin =>
+      'Der Zusatzstern für die Zeit muss unter der Frist liegen.';
+
+  @override
+  String get manualWorkshop => 'Eigene Karten';
+
+  @override
+  String get manualWorkshopText =>
+      'Unter „Missionen“, „Eigene“ entstehen eigene Karten, Szenarien und Kampagnen. Eine Karte ist für gewöhnliche Partien mit zwei bis vier Spielern an diesem Gerät. Ein Szenario ist ein Auftrag für dich allein gegen den Computer. Eine Kampagne reiht solche Aufträge aneinander.\n\nAm leichtesten beginnst du mit einer gewürfelten Karte oder der Kopie einer Mission aus dem Spiel. Mit „Leeres Meer“ zeichnest du alles selbst.\n\nIm Editor wählst du unten das Werkzeug. „Gelände“ malt mit dem Finger, der Kreis links ändert die Pinselgröße. „Stadt“ und „Einheit“ setzen mit einem Tipp. Wer eine Einheit auf ein passendes Schiff setzt, lädt sie ein. Der Radierer nimmt zuerst Einheiten weg, dann Städte. Zwei Finger verschieben und vergrößern die Karte immer, mit „Ansehen“, „Stadt“ und „Einheit“ genügt einer. Alles wird sofort gespeichert und lässt sich rückgängig machen.\n\nTippe mit „Ansehen“ auf eine Stadt oder Einheit, um Namen, Besitzer, Trefferpunkte oder Ladung zu ändern. In Szenarien bekommen Einheiten dort auch ihr Zeichen: „Ziel“ für das, was vernichtet werden muss, „Schützen“ und „Zusatzstern“ für die Sterne.\n\nDie Regler oben öffnen Auftrag, Frist, Gegner, Geschichte, Bild und Regeln. Das Bild entsteht aus gemalten Teilen, die zu deiner Karte vorgeschlagen werden: Tageszeit, Landschaft, Wetter und Einheiten. Du kannst jedes davon ändern, würfeln oder ein Bild aus dem Spiel nehmen.\n\nDer Pfeil oben startet einen Versuch, der nichts speichert und keine Sterne bringt. Fehlt noch etwas, sagt er dir, was. Ob ein Auftrag zu schaffen ist, zeigt aber nur das Spielen.\n\nÄnderst du Ziel oder Zusatzsterne, verfallen die Sterne dafür. Begonnene Spiele laufen mit dem alten Stand weiter.\n\n„Weitergeben“ macht aus deinem Werk eine Datei oder einen Text für Freunde, „Einlesen“ holt es herein. Auch die Sicherung enthält alles. Online lassen sich eigene Karten nicht spielen, und in der Bilanz zählen sie nicht.';
 }

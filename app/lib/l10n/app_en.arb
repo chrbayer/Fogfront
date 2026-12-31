@@ -2453,7 +2453,7 @@
     }
   },
   "careerHint": "Counts finished games you played alone on this device, including online ones. Missions and games with several people on one device do not count, giving up counts as a defeat. Everything stays on this device and is part of the backup.",
-  "manualCampaignText": "“Missions” on the start page has three areas. Everything says which rules it is played with, and at the top you can filter by them.\n\n“Campaigns” tell a story, mission by mission: “The Fog War” with the “Original” rules, “The Highlands” with “Advanced” and “Petrel” with “Expert”. Every mission opens the next one. Whoever fails twice may move on all the same.\n\n“Scenarios” are single games with a special start. All of them are open from the beginning.\n\n“Courses” teach you the game with short exercises and hints: the “Basic Training” for “Basic” and “Original”, the “Advanced Course” for “Advanced” and the “Master Course” for “Expert”, with an exercise for each option.\n\nEvery mission has a goal, which is shown above the map. A golden frame marks the cities it is about. A tap on the goal shows everything again.\n\nIn campaigns and scenarios there is also a time limit, and two further tasks that earn a star each. You choose the difficulty before every mission: it changes the computer and the time limit. Missions do not count in your career.",
+  "manualCampaignText": "“Missions” on the start page has four areas. Everything says which rules it is played with, and at the top you can filter by them.\n\n“Campaigns” tell a story, mission by mission: “The Fog War” with the “Original” rules, “The Highlands” with “Advanced” and “Petrel” with “Expert”. Every mission opens the next one. Whoever fails twice may move on all the same.\n\n“Scenarios” are single games with a special start. All of them are open from the beginning.\n\n“Courses” teach you the game with short exercises and hints: the “Basic Training” for “Basic” and “Original”, the “Advanced Course” for “Advanced” and the “Master Course” for “Expert”, with an exercise for each option.\n\nEvery mission has a goal, which is shown above the map. A golden frame marks the cities it is about. A tap on the goal shows everything again.\n\nIn campaigns and scenarios there is also a time limit, and two further tasks that earn a star each. You choose the difficulty before every mission: it changes the computer and the time limit. Missions do not count in your career.\n\n“My own” holds maps, scenarios and campaigns you made yourself. They have a chapter of their own.",
   "passesName": "Across the Mountains",
   "passesGoal": "Capture Bergrot beyond the mountains.",
   "passesBefore": "Peaks block the direct way. Armies can cross the mountains in the middle, tanks have to go around in the north.",
@@ -2685,5 +2685,404 @@
         "type": "String"
       }
     }
-  }
+  },
+  "unnamed": "Unnamed",
+  "none": "None",
+  "apply": "Apply",
+  "undo": "Undo",
+  "redo": "Redo",
+  "listAnd": "{first} and {last}",
+  "@listAnd": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "mapFields": "{width} × {height} fields",
+  "@mapFields": {
+    "placeholders": {
+      "width": {
+        "type": "int"
+      },
+      "height": {
+        "type": "int"
+      }
+    }
+  },
+  "nameLabel": "Name",
+  "howMany": "Number",
+  "howManyCities": "Cities (on the map: {all})",
+  "@howManyCities": {
+    "placeholders": {
+      "all": {
+        "type": "int"
+      }
+    }
+  },
+  "moveUp": "Move up",
+  "moveDown": "Move down",
+  "ownWorks": "My own",
+  "workshopHint": "Draw your own maps, turn them into scenarios and link those to a campaign. Everything stays on this device until you pass it on.",
+  "newWork": "New",
+  "importWork": "Import",
+  "importWorkHint": "Open a file or paste the text you were sent. What you already have stays as it is.",
+  "openFile": "Open file",
+  "pasteWork": "Or paste the text",
+  "importNow": "Import",
+  "workAdded": "“{name}” is now among your own.",
+  "@workAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workUnreadable": "There is no map in it that this version can read.",
+  "noWorks": "Nothing here yet. The quickest way is a random map or a copy of a mission.",
+  "workMap": "Map",
+  "workScenario": "Scenario",
+  "workCampaign": "Campaign",
+  "workMapHint": "For ordinary games with two to four players on this device.",
+  "workScenarioHint": "A single assignment against the computer, with a goal, bonus stars and a picture.",
+  "workCampaignHint": "Several assignments in a row, each opens the next.",
+  "missionCount": "{n, plural, =1{1 mission} other{{n} missions}}",
+  "@missionCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "notPlayable": "Not playable yet",
+  "editWork": "Edit",
+  "copyWork": "Duplicate",
+  "copyOf": "{name} (copy)",
+  "@copyOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "shareWork": "Pass on",
+  "shareWorkHint": "As a file it fits into any mail or message. The text does the same but is long. Both can be imported under “My own”.",
+  "asFile": "Save as file",
+  "asText": "Copy as text",
+  "deleteWork": "Delete?",
+  "deleteWorkQuestion": "“{name}” and its stars will be gone for good.",
+  "@deleteWorkQuestion": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "createWork": "Create",
+  "originHeading": "Start with",
+  "originRolled": "Random map",
+  "originRolledHint": "With cities and starting places, ready to play",
+  "originEmpty": "Empty sea",
+  "originEmptyHint": "You draw everything yourself",
+  "originMission": "Mission from the game",
+  "originMissionHint": "As a copy, with everything to change",
+  "originOwn": "One of your own maps",
+  "originOwnHint": "As a copy, the original stays as it is",
+  "sizeLater": "You can still change this later.",
+  "mapEditor": "Map in the editor",
+  "tryOut": "Try it out",
+  "mapSettings": "Map settings",
+  "missionSettings": "Assignment and settings",
+  "changeSize": "Change size",
+  "changeSizeHint": "Adds sea on each side or cuts something off.",
+  "sideLeft": "Left",
+  "sideRight": "Right",
+  "sideTop": "Top",
+  "sideBottom": "Bottom",
+  "sizeLimits": "Allowed are {minW} × {minH} to {maxW} × {maxH} fields.",
+  "@sizeLimits": {
+    "placeholders": {
+      "minW": {
+        "type": "int"
+      },
+      "minH": {
+        "type": "int"
+      },
+      "maxW": {
+        "type": "int"
+      },
+      "maxH": {
+        "type": "int"
+      }
+    }
+  },
+  "cutOff": "Cities and units outside removed: {n}",
+  "@cutOff": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "unitsDropped": "Units that no longer fit removed: {n}",
+  "@unitsDropped": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "unitsWillGo": "Some units on the map do not exist in these rules. They will disappear when you go back.",
+  "tooManyUnits": "A map cannot hold more than {n} units.",
+  "@tooManyUnits": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "unitNotHere": "{unit}: cannot stand here.",
+  "@unitNotHere": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "toolLook": "Look",
+  "toolGround": "Ground",
+  "toolCity": "City",
+  "toolUnit": "Unit",
+  "toolErase": "Eraser",
+  "lookHint": "Drag to move the map. Tap a city or unit to change it.",
+  "eraseHint": "Takes units away first, then cities, oil and roads. Two fingers move the map.",
+  "brushSize": "Brush size {n}",
+  "@brushSize": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "groundSea": "Sea",
+  "groundLand": "Land",
+  "road": "Road",
+  "oil": "Oil",
+  "sideYou": "You",
+  "sideOpponent": "Opponent",
+  "sideNobody": "Free",
+  "nameOfCity": "Name of the city",
+  "cityPercent": "Efficiency in %",
+  "cityIsGoal": "Part of the goal",
+  "removeCity": "Remove city",
+  "removeUnit": "Remove unit",
+  "hitPoints": "Hit points",
+  "tagTarget": "Target",
+  "tagKeep": "Protect",
+  "tagHunt": "Bonus star",
+  "goalHeading": "Goal",
+  "goalKindConquer": "Conquer cities",
+  "goalKindDefend": "Hold a city",
+  "goalKindAshore": "Land armies",
+  "goalKindRaze": "Take a city from the opponent",
+  "goalKindSink": "Destroy certain units",
+  "goalKindHave": "Build up units",
+  "goalKindOwn": "Own a number of cities",
+  "goalSecret": "Hidden",
+  "goalSecretHint": "The player has to find the cities first.",
+  "goalSinkHint": "Tap one of the opponent’s units in the editor and mark it as “Target”.",
+  "noCityYet": "There is no suitable city on the map yet.",
+  "ownGoalConquer": "Conquer {cities}.",
+  "@ownGoalConquer": {
+    "placeholders": {
+      "cities": {
+        "type": "String"
+      }
+    }
+  },
+  "ownGoalFind": "Find the hidden cities and conquer them.",
+  "ownGoalDefend": "Hold {city} until the time is up.",
+  "@ownGoalDefend": {
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "ownGoalAshore": "Bring {n, plural, =1{1 army} other{{n} armies}} to the island of {city}.",
+  "@ownGoalAshore": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "ownGoalSink": "Destroy: {units}.",
+  "@ownGoalSink": {
+    "placeholders": {
+      "units": {
+        "type": "String"
+      }
+    }
+  },
+  "ownGoalHave": "Own {n} × {unit} at the same time.",
+  "@ownGoalHave": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "ownGoalRaze": "Take {city} from the opponent.",
+  "@ownGoalRaze": {
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "ownGoalOwn": "Own {n, plural, =1{1 city} other{{n} cities at the same time}}.",
+  "@ownGoalOwn": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "goalMarked": "Destroy the targets ({n})",
+  "@goalMarked": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bonusHeading": "Bonus stars",
+  "bonusHint": "Optional, up to three. They count at the moment the goal is reached.",
+  "addBonus": "Add a bonus star",
+  "bonusKindWithin": "Be quick",
+  "bonusKindKeep": "Protect units",
+  "bonusKindHunt": "Destroy units",
+  "bonusKindOwns": "Own cities",
+  "tagHint": "Tap the units in the editor and mark them as “{tag}”.",
+  "@tagHint": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "ownBonusKeep": "None of these is lost: {units}",
+  "@ownBonusKeep": {
+    "placeholders": {
+      "units": {
+        "type": "String"
+      }
+    }
+  },
+  "ownBonusHunt": "Also destroyed: {units}",
+  "@ownBonusHunt": {
+    "placeholders": {
+      "units": {
+        "type": "String"
+      }
+    }
+  },
+  "ownBonusOwns": "In your hands at the end: {cities}",
+  "@ownBonusOwns": {
+    "placeholders": {
+      "cities": {
+        "type": "String"
+      }
+    }
+  },
+  "timeHeading": "Time",
+  "timeLimit": "Time limit",
+  "timeHint": "Applies to “Normal”. “Easy” and “Hard” adjust it.",
+  "noTimeLimit": "Without a limit it goes on until the goal is reached or nothing is left.",
+  "opponentHeading": "Opponent",
+  "opponentHint": "This is how well it plays on “Normal”; “Easy” and “Hard” are one step below and above.",
+  "opponentSleeps": "Does nothing",
+  "opponentSleepsHint": "Its cities and units are there but never act.",
+  "textsHeading": "Story",
+  "textBefore": "Before the mission",
+  "textAfter": "After the victory",
+  "supplyAtBegin": "Supplies per city at the start",
+  "pictureHeading": "Picture",
+  "pictureSuggested": "Suggested from the map, the units and the goal",
+  "pictureChange": "Design the picture",
+  "pictureRoll": "Roll the dice",
+  "pictureSuggest": "Back to the suggestion",
+  "pictureTime": "Time of day",
+  "picturePlace": "Landscape",
+  "pictureSky": "Weather",
+  "pictureExtras": "Also there",
+  "pictureUnits": "Units",
+  "pictureFront": "In front",
+  "pictureBack": "Behind",
+  "pictureShape": "Other hills and houses",
+  "pictureOfGame": "Or a picture from the game",
+  "timeDawn": "Morning",
+  "timeDay": "Day",
+  "timeDusk": "Evening",
+  "timeNight": "Night",
+  "placeSea": "Open sea",
+  "placeCoast": "Coast",
+  "placePlains": "Plains",
+  "placeMountains": "Mountains",
+  "placeWinter": "Winter",
+  "placeTown": "Large city",
+  "skyClear": "Clear",
+  "skyClouds": "Clouds",
+  "skyFog": "Fog",
+  "skyRain": "Rain",
+  "skySnow": "Snow",
+  "extraSmoke": "Smoke",
+  "extraBlast": "Explosion",
+  "extraLights": "Searchlights",
+  "extraBirds": "Birds",
+  "extraPlanes": "Aircraft",
+  "extraFort": "Fort",
+  "extraDerrick": "Derricks",
+  "extraFlag": "Flag",
+  "editCampaign": "Edit campaign",
+  "campaignIntroLabel": "What it is about",
+  "campaignDoneLabel": "After the last mission",
+  "noMissionsYet": "No missions yet.",
+  "addMission": "Add a mission",
+  "removeMission": "Remove mission",
+  "problemNoCity": "{player} has no city.",
+  "@problemNoCity": {
+    "placeholders": {
+      "player": {
+        "type": "String"
+      }
+    }
+  },
+  "problemNobody": "You have neither a city nor a unit.",
+  "problemNoOpponent": "The opponent has neither a city nor a unit.",
+  "problemTooMany": "A scenario is only for you and one opponent. Cities and units of players 3 and 4 have to go.",
+  "problemGoalCities": "The goal names no city that you do not already own.",
+  "problemGoalCity": "The goal lacks its city.",
+  "problemGoalOwnCity": "The city you are to hold has to be yours at the start.",
+  "problemGoalEnemyCity": "The city in the goal has to belong to the opponent at the start.",
+  "problemGoalNeedsTime": "Holding a city needs a time limit.",
+  "problemGoalTargets": "No unit is marked as “Target”.",
+  "problemGoalType": "The unit in the goal does not exist in these rules.",
+  "problemGoalCount": "The number in the goal is reached from the start or impossible.",
+  "problemBonusKeep": "No unit is marked as “Protect” for the bonus star.",
+  "problemBonusHunt": "No unit is marked as “Bonus star” for the bonus star.",
+  "problemBonusCities": "A bonus star names no city.",
+  "problemBonusWithin": "The bonus star for time has to be below the time limit.",
+  "manualWorkshop": "Your own maps",
+  "manualWorkshopText": "“Missions”, “My own” is where your own maps, scenarios and campaigns are made. A map is for ordinary games with two to four players on this device. A scenario is an assignment for you alone against the computer. A campaign puts such assignments in a row.\n\nThe easiest start is a random map or a copy of a mission from the game. With “Empty sea” you draw everything yourself.\n\nIn the editor you choose the tool at the bottom. “Ground” paints with your finger, the circle on the left changes the brush size. “City” and “Unit” place something with a tap. Put a unit on a suitable ship to load it. The eraser takes units away first, then cities. Two fingers always move and zoom the map; with “Look”, “City” and “Unit” one is enough. Everything is saved at once and can be undone.\n\nWith “Look”, tap a city or unit to change its name, owner, hit points or cargo. In scenarios this is also where units get their mark: “Target” for what has to be destroyed, “Protect” and “Bonus star” for the stars.\n\nThe sliders at the top open the goal, time limit, opponent, story, picture and rules. The picture is made of painted pieces suggested to suit your map: time of day, landscape, weather and units. You can change each of them, roll the dice or take a picture from the game.\n\nThe arrow at the top starts a trial that saves nothing and earns no stars. If something is missing, it tells you what. Whether an assignment can be won only shows when you play it.\n\nIf you change the goal or the bonus stars, the stars for them are lost. Games already begun go on as they were.\n\n“Pass on” turns your work into a file or a text for friends, “Import” brings it in. The backup includes everything as well. Your own maps cannot be played online, and they do not count in the career."
 }

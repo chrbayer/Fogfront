@@ -3723,7 +3723,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get manualCampaignText =>
-      '“Missions” on the start page has three areas. Everything says which rules it is played with, and at the top you can filter by them.\n\n“Campaigns” tell a story, mission by mission: “The Fog War” with the “Original” rules, “The Highlands” with “Advanced” and “Petrel” with “Expert”. Every mission opens the next one. Whoever fails twice may move on all the same.\n\n“Scenarios” are single games with a special start. All of them are open from the beginning.\n\n“Courses” teach you the game with short exercises and hints: the “Basic Training” for “Basic” and “Original”, the “Advanced Course” for “Advanced” and the “Master Course” for “Expert”, with an exercise for each option.\n\nEvery mission has a goal, which is shown above the map. A golden frame marks the cities it is about. A tap on the goal shows everything again.\n\nIn campaigns and scenarios there is also a time limit, and two further tasks that earn a star each. You choose the difficulty before every mission: it changes the computer and the time limit. Missions do not count in your career.';
+      '“Missions” on the start page has four areas. Everything says which rules it is played with, and at the top you can filter by them.\n\n“Campaigns” tell a story, mission by mission: “The Fog War” with the “Original” rules, “The Highlands” with “Advanced” and “Petrel” with “Expert”. Every mission opens the next one. Whoever fails twice may move on all the same.\n\n“Scenarios” are single games with a special start. All of them are open from the beginning.\n\n“Courses” teach you the game with short exercises and hints: the “Basic Training” for “Basic” and “Original”, the “Advanced Course” for “Advanced” and the “Master Course” for “Expert”, with an exercise for each option.\n\nEvery mission has a goal, which is shown above the map. A golden frame marks the cities it is about. A tap on the goal shows everything again.\n\nIn campaigns and scenarios there is also a time limit, and two further tasks that earn a star each. You choose the difficulty before every mission: it changes the computer and the time limit. Missions do not count in your career.\n\n“My own” holds maps, scenarios and campaigns you made yourself. They have a chapter of their own.';
 
   @override
   String get passesName => 'Across the Mountains';
@@ -4363,4 +4363,690 @@ class AppLocalizationsEn extends AppLocalizations {
   String goalTake(String city) {
     return 'Take or destroy $city';
   }
+
+  @override
+  String get unnamed => 'Unnamed';
+
+  @override
+  String get none => 'None';
+
+  @override
+  String get apply => 'Apply';
+
+  @override
+  String get undo => 'Undo';
+
+  @override
+  String get redo => 'Redo';
+
+  @override
+  String listAnd(String first, String last) {
+    return '$first and $last';
+  }
+
+  @override
+  String mapFields(int width, int height) {
+    return '$width × $height fields';
+  }
+
+  @override
+  String get nameLabel => 'Name';
+
+  @override
+  String get howMany => 'Number';
+
+  @override
+  String howManyCities(int all) {
+    return 'Cities (on the map: $all)';
+  }
+
+  @override
+  String get moveUp => 'Move up';
+
+  @override
+  String get moveDown => 'Move down';
+
+  @override
+  String get ownWorks => 'My own';
+
+  @override
+  String get workshopHint =>
+      'Draw your own maps, turn them into scenarios and link those to a campaign. Everything stays on this device until you pass it on.';
+
+  @override
+  String get newWork => 'New';
+
+  @override
+  String get importWork => 'Import';
+
+  @override
+  String get importWorkHint =>
+      'Open a file or paste the text you were sent. What you already have stays as it is.';
+
+  @override
+  String get openFile => 'Open file';
+
+  @override
+  String get pasteWork => 'Or paste the text';
+
+  @override
+  String get importNow => 'Import';
+
+  @override
+  String workAdded(String name) {
+    return '“$name” is now among your own.';
+  }
+
+  @override
+  String get workUnreadable =>
+      'There is no map in it that this version can read.';
+
+  @override
+  String get noWorks =>
+      'Nothing here yet. The quickest way is a random map or a copy of a mission.';
+
+  @override
+  String get workMap => 'Map';
+
+  @override
+  String get workScenario => 'Scenario';
+
+  @override
+  String get workCampaign => 'Campaign';
+
+  @override
+  String get workMapHint =>
+      'For ordinary games with two to four players on this device.';
+
+  @override
+  String get workScenarioHint =>
+      'A single assignment against the computer, with a goal, bonus stars and a picture.';
+
+  @override
+  String get workCampaignHint =>
+      'Several assignments in a row, each opens the next.';
+
+  @override
+  String missionCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n missions',
+      one: '1 mission',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notPlayable => 'Not playable yet';
+
+  @override
+  String get editWork => 'Edit';
+
+  @override
+  String get copyWork => 'Duplicate';
+
+  @override
+  String copyOf(String name) {
+    return '$name (copy)';
+  }
+
+  @override
+  String get shareWork => 'Pass on';
+
+  @override
+  String get shareWorkHint =>
+      'As a file it fits into any mail or message. The text does the same but is long. Both can be imported under “My own”.';
+
+  @override
+  String get asFile => 'Save as file';
+
+  @override
+  String get asText => 'Copy as text';
+
+  @override
+  String get deleteWork => 'Delete?';
+
+  @override
+  String deleteWorkQuestion(String name) {
+    return '“$name” and its stars will be gone for good.';
+  }
+
+  @override
+  String get createWork => 'Create';
+
+  @override
+  String get originHeading => 'Start with';
+
+  @override
+  String get originRolled => 'Random map';
+
+  @override
+  String get originRolledHint =>
+      'With cities and starting places, ready to play';
+
+  @override
+  String get originEmpty => 'Empty sea';
+
+  @override
+  String get originEmptyHint => 'You draw everything yourself';
+
+  @override
+  String get originMission => 'Mission from the game';
+
+  @override
+  String get originMissionHint => 'As a copy, with everything to change';
+
+  @override
+  String get originOwn => 'One of your own maps';
+
+  @override
+  String get originOwnHint => 'As a copy, the original stays as it is';
+
+  @override
+  String get sizeLater => 'You can still change this later.';
+
+  @override
+  String get mapEditor => 'Map in the editor';
+
+  @override
+  String get tryOut => 'Try it out';
+
+  @override
+  String get mapSettings => 'Map settings';
+
+  @override
+  String get missionSettings => 'Assignment and settings';
+
+  @override
+  String get changeSize => 'Change size';
+
+  @override
+  String get changeSizeHint => 'Adds sea on each side or cuts something off.';
+
+  @override
+  String get sideLeft => 'Left';
+
+  @override
+  String get sideRight => 'Right';
+
+  @override
+  String get sideTop => 'Top';
+
+  @override
+  String get sideBottom => 'Bottom';
+
+  @override
+  String sizeLimits(int minW, int minH, int maxW, int maxH) {
+    return 'Allowed are $minW × $minH to $maxW × $maxH fields.';
+  }
+
+  @override
+  String cutOff(int n) {
+    return 'Cities and units outside removed: $n';
+  }
+
+  @override
+  String unitsDropped(int n) {
+    return 'Units that no longer fit removed: $n';
+  }
+
+  @override
+  String get unitsWillGo =>
+      'Some units on the map do not exist in these rules. They will disappear when you go back.';
+
+  @override
+  String tooManyUnits(int n) {
+    return 'A map cannot hold more than $n units.';
+  }
+
+  @override
+  String unitNotHere(String unit) {
+    return '$unit: cannot stand here.';
+  }
+
+  @override
+  String get toolLook => 'Look';
+
+  @override
+  String get toolGround => 'Ground';
+
+  @override
+  String get toolCity => 'City';
+
+  @override
+  String get toolUnit => 'Unit';
+
+  @override
+  String get toolErase => 'Eraser';
+
+  @override
+  String get lookHint =>
+      'Drag to move the map. Tap a city or unit to change it.';
+
+  @override
+  String get eraseHint =>
+      'Takes units away first, then cities, oil and roads. Two fingers move the map.';
+
+  @override
+  String brushSize(int n) {
+    return 'Brush size $n';
+  }
+
+  @override
+  String get groundSea => 'Sea';
+
+  @override
+  String get groundLand => 'Land';
+
+  @override
+  String get road => 'Road';
+
+  @override
+  String get oil => 'Oil';
+
+  @override
+  String get sideYou => 'You';
+
+  @override
+  String get sideOpponent => 'Opponent';
+
+  @override
+  String get sideNobody => 'Free';
+
+  @override
+  String get nameOfCity => 'Name of the city';
+
+  @override
+  String get cityPercent => 'Efficiency in %';
+
+  @override
+  String get cityIsGoal => 'Part of the goal';
+
+  @override
+  String get removeCity => 'Remove city';
+
+  @override
+  String get removeUnit => 'Remove unit';
+
+  @override
+  String get hitPoints => 'Hit points';
+
+  @override
+  String get tagTarget => 'Target';
+
+  @override
+  String get tagKeep => 'Protect';
+
+  @override
+  String get tagHunt => 'Bonus star';
+
+  @override
+  String get goalHeading => 'Goal';
+
+  @override
+  String get goalKindConquer => 'Conquer cities';
+
+  @override
+  String get goalKindDefend => 'Hold a city';
+
+  @override
+  String get goalKindAshore => 'Land armies';
+
+  @override
+  String get goalKindRaze => 'Take a city from the opponent';
+
+  @override
+  String get goalKindSink => 'Destroy certain units';
+
+  @override
+  String get goalKindHave => 'Build up units';
+
+  @override
+  String get goalKindOwn => 'Own a number of cities';
+
+  @override
+  String get goalSecret => 'Hidden';
+
+  @override
+  String get goalSecretHint => 'The player has to find the cities first.';
+
+  @override
+  String get goalSinkHint =>
+      'Tap one of the opponent’s units in the editor and mark it as “Target”.';
+
+  @override
+  String get noCityYet => 'There is no suitable city on the map yet.';
+
+  @override
+  String ownGoalConquer(String cities) {
+    return 'Conquer $cities.';
+  }
+
+  @override
+  String get ownGoalFind => 'Find the hidden cities and conquer them.';
+
+  @override
+  String ownGoalDefend(String city) {
+    return 'Hold $city until the time is up.';
+  }
+
+  @override
+  String ownGoalAshore(int n, String city) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n armies',
+      one: '1 army',
+    );
+    return 'Bring $_temp0 to the island of $city.';
+  }
+
+  @override
+  String ownGoalSink(String units) {
+    return 'Destroy: $units.';
+  }
+
+  @override
+  String ownGoalHave(int n, String unit) {
+    return 'Own $n × $unit at the same time.';
+  }
+
+  @override
+  String ownGoalRaze(String city) {
+    return 'Take $city from the opponent.';
+  }
+
+  @override
+  String ownGoalOwn(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n cities at the same time',
+      one: '1 city',
+    );
+    return 'Own $_temp0.';
+  }
+
+  @override
+  String goalMarked(int n) {
+    return 'Destroy the targets ($n)';
+  }
+
+  @override
+  String get bonusHeading => 'Bonus stars';
+
+  @override
+  String get bonusHint =>
+      'Optional, up to three. They count at the moment the goal is reached.';
+
+  @override
+  String get addBonus => 'Add a bonus star';
+
+  @override
+  String get bonusKindWithin => 'Be quick';
+
+  @override
+  String get bonusKindKeep => 'Protect units';
+
+  @override
+  String get bonusKindHunt => 'Destroy units';
+
+  @override
+  String get bonusKindOwns => 'Own cities';
+
+  @override
+  String tagHint(String tag) {
+    return 'Tap the units in the editor and mark them as “$tag”.';
+  }
+
+  @override
+  String ownBonusKeep(String units) {
+    return 'None of these is lost: $units';
+  }
+
+  @override
+  String ownBonusHunt(String units) {
+    return 'Also destroyed: $units';
+  }
+
+  @override
+  String ownBonusOwns(String cities) {
+    return 'In your hands at the end: $cities';
+  }
+
+  @override
+  String get timeHeading => 'Time';
+
+  @override
+  String get timeLimit => 'Time limit';
+
+  @override
+  String get timeHint => 'Applies to “Normal”. “Easy” and “Hard” adjust it.';
+
+  @override
+  String get noTimeLimit =>
+      'Without a limit it goes on until the goal is reached or nothing is left.';
+
+  @override
+  String get opponentHeading => 'Opponent';
+
+  @override
+  String get opponentHint =>
+      'This is how well it plays on “Normal”; “Easy” and “Hard” are one step below and above.';
+
+  @override
+  String get opponentSleeps => 'Does nothing';
+
+  @override
+  String get opponentSleepsHint =>
+      'Its cities and units are there but never act.';
+
+  @override
+  String get textsHeading => 'Story';
+
+  @override
+  String get textBefore => 'Before the mission';
+
+  @override
+  String get textAfter => 'After the victory';
+
+  @override
+  String get supplyAtBegin => 'Supplies per city at the start';
+
+  @override
+  String get pictureHeading => 'Picture';
+
+  @override
+  String get pictureSuggested =>
+      'Suggested from the map, the units and the goal';
+
+  @override
+  String get pictureChange => 'Design the picture';
+
+  @override
+  String get pictureRoll => 'Roll the dice';
+
+  @override
+  String get pictureSuggest => 'Back to the suggestion';
+
+  @override
+  String get pictureTime => 'Time of day';
+
+  @override
+  String get picturePlace => 'Landscape';
+
+  @override
+  String get pictureSky => 'Weather';
+
+  @override
+  String get pictureExtras => 'Also there';
+
+  @override
+  String get pictureUnits => 'Units';
+
+  @override
+  String get pictureFront => 'In front';
+
+  @override
+  String get pictureBack => 'Behind';
+
+  @override
+  String get pictureShape => 'Other hills and houses';
+
+  @override
+  String get pictureOfGame => 'Or a picture from the game';
+
+  @override
+  String get timeDawn => 'Morning';
+
+  @override
+  String get timeDay => 'Day';
+
+  @override
+  String get timeDusk => 'Evening';
+
+  @override
+  String get timeNight => 'Night';
+
+  @override
+  String get placeSea => 'Open sea';
+
+  @override
+  String get placeCoast => 'Coast';
+
+  @override
+  String get placePlains => 'Plains';
+
+  @override
+  String get placeMountains => 'Mountains';
+
+  @override
+  String get placeWinter => 'Winter';
+
+  @override
+  String get placeTown => 'Large city';
+
+  @override
+  String get skyClear => 'Clear';
+
+  @override
+  String get skyClouds => 'Clouds';
+
+  @override
+  String get skyFog => 'Fog';
+
+  @override
+  String get skyRain => 'Rain';
+
+  @override
+  String get skySnow => 'Snow';
+
+  @override
+  String get extraSmoke => 'Smoke';
+
+  @override
+  String get extraBlast => 'Explosion';
+
+  @override
+  String get extraLights => 'Searchlights';
+
+  @override
+  String get extraBirds => 'Birds';
+
+  @override
+  String get extraPlanes => 'Aircraft';
+
+  @override
+  String get extraFort => 'Fort';
+
+  @override
+  String get extraDerrick => 'Derricks';
+
+  @override
+  String get extraFlag => 'Flag';
+
+  @override
+  String get editCampaign => 'Edit campaign';
+
+  @override
+  String get campaignIntroLabel => 'What it is about';
+
+  @override
+  String get campaignDoneLabel => 'After the last mission';
+
+  @override
+  String get noMissionsYet => 'No missions yet.';
+
+  @override
+  String get addMission => 'Add a mission';
+
+  @override
+  String get removeMission => 'Remove mission';
+
+  @override
+  String problemNoCity(String player) {
+    return '$player has no city.';
+  }
+
+  @override
+  String get problemNobody => 'You have neither a city nor a unit.';
+
+  @override
+  String get problemNoOpponent => 'The opponent has neither a city nor a unit.';
+
+  @override
+  String get problemTooMany =>
+      'A scenario is only for you and one opponent. Cities and units of players 3 and 4 have to go.';
+
+  @override
+  String get problemGoalCities =>
+      'The goal names no city that you do not already own.';
+
+  @override
+  String get problemGoalCity => 'The goal lacks its city.';
+
+  @override
+  String get problemGoalOwnCity =>
+      'The city you are to hold has to be yours at the start.';
+
+  @override
+  String get problemGoalEnemyCity =>
+      'The city in the goal has to belong to the opponent at the start.';
+
+  @override
+  String get problemGoalNeedsTime => 'Holding a city needs a time limit.';
+
+  @override
+  String get problemGoalTargets => 'No unit is marked as “Target”.';
+
+  @override
+  String get problemGoalType =>
+      'The unit in the goal does not exist in these rules.';
+
+  @override
+  String get problemGoalCount =>
+      'The number in the goal is reached from the start or impossible.';
+
+  @override
+  String get problemBonusKeep =>
+      'No unit is marked as “Protect” for the bonus star.';
+
+  @override
+  String get problemBonusHunt =>
+      'No unit is marked as “Bonus star” for the bonus star.';
+
+  @override
+  String get problemBonusCities => 'A bonus star names no city.';
+
+  @override
+  String get problemBonusWithin =>
+      'The bonus star for time has to be below the time limit.';
+
+  @override
+  String get manualWorkshop => 'Your own maps';
+
+  @override
+  String get manualWorkshopText =>
+      '“Missions”, “My own” is where your own maps, scenarios and campaigns are made. A map is for ordinary games with two to four players on this device. A scenario is an assignment for you alone against the computer. A campaign puts such assignments in a row.\n\nThe easiest start is a random map or a copy of a mission from the game. With “Empty sea” you draw everything yourself.\n\nIn the editor you choose the tool at the bottom. “Ground” paints with your finger, the circle on the left changes the brush size. “City” and “Unit” place something with a tap. Put a unit on a suitable ship to load it. The eraser takes units away first, then cities. Two fingers always move and zoom the map; with “Look”, “City” and “Unit” one is enough. Everything is saved at once and can be undone.\n\nWith “Look”, tap a city or unit to change its name, owner, hit points or cargo. In scenarios this is also where units get their mark: “Target” for what has to be destroyed, “Protect” and “Bonus star” for the stars.\n\nThe sliders at the top open the goal, time limit, opponent, story, picture and rules. The picture is made of painted pieces suggested to suit your map: time of day, landscape, weather and units. You can change each of them, roll the dice or take a picture from the game.\n\nThe arrow at the top starts a trial that saves nothing and earns no stars. If something is missing, it tells you what. Whether an assignment can be won only shows when you play it.\n\nIf you change the goal or the bonus stars, the stars for them are lost. Games already begun go on as they were.\n\n“Pass on” turns your work into a file or a text for friends, “Import” brings it in. The backup includes everything as well. Your own maps cannot be played online, and they do not count in the career.';
 }

@@ -5,8 +5,6 @@ Hier steht nur, was noch offen ist. Was in welcher Version dazukam, steht in den
 ## Ideen – noch nicht entschieden
 
 - [ ] Karte der Woche: alle auf derselben Karte, mit Vergleich der Züge
-- [ ] Karteneditor: eigene Karten zeichnen, mit Städten und Startplätzen; passt
-      gut zu den Szenarien und zum Teilen von Karten
 
 ## Grundsätze
 

@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'campaign.dart';
 import 'career.dart';
 import 'game_session.dart';
+import 'workshop.dart';
 
 /// What the list of saved games shows.
 class SaveInfo {
@@ -18,6 +19,7 @@ class SaveInfo {
     this.rules,
     this.isGuided = false,
     this.mission,
+    this.own,
   });
 
   SaveInfo.fromJson(Map<String, dynamic> j)
@@ -28,7 +30,8 @@ class SaveInfo {
       isOver = j['over'] as bool,
       rules = j['rules'] as String?,
       isGuided = j['guided'] as bool? ?? false,
-      mission = MissionId.values.asNameMap()[j['mission']];
+      mission = MissionId.values.asNameMap()[j['mission']],
+      own = j['own'] as String?;
 
   final String id;
   final List<String> names;
@@ -40,8 +43,11 @@ class SaveInfo {
   final String? rules;
   final bool isGuided;
 
-  /// Null outside of the campaign.
+  /// Null outside of the missions of the game.
   final MissionId? mission;
+
+  /// What a mission or map made by a player is called.
+  final String? own;
 
   Map<String, dynamic> toJson() => {
     'id': id,
@@ -52,6 +58,7 @@ class SaveInfo {
     'rules': ?rules,
     if (isGuided) 'guided': true,
     'mission': ?mission?.name,
+    'own': ?own,
   };
 }
 
@@ -86,6 +93,9 @@ class SaveStore {
 
   /// How far the player has come in the campaign.
   late final campaign = Campaign(_storage);
+
+  /// What the player has made.
+  late final workshop = Workshop(_storage);
 
   /// Counts up whenever a game has been saved.
   static final saved = ValueNotifier(0);
@@ -131,7 +141,14 @@ class SaveStore {
       session.isOver,
       rules: session.view.rules.id,
       isGuided: session.guide != null,
-      mission: session.mission?.id,
+      mission: switch (session.mission?.id) {
+        final MissionId id => id,
+        _ => null,
+      },
+      own: switch (session.mission?.id) {
+        OwnMission(:final draft) => draft.name,
+        _ => session.map?.name,
+      },
     );
     final done = _last.then((_) async {
       await _storage.write('game.${session.id}', game);

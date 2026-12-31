@@ -9,6 +9,7 @@ Rundenbasiertes Strategiespiel in der Tradition von *Empire*, dem Klassiker, in 
 - **Allein** gegen den Computer, in mehreren Stärken
 - **Hotseat** für zwei bis vier Spieler an einem Gerät
 - **Missionen** für einen Spieler: drei Kampagnen mit einer Geschichte (*Der Nebelkrieg*, *Das Hochland*, *Sturmvogel*), sieben einzelne Szenarien mit besonderer Ausgangslage und drei Lehrgänge, die das Spiel in kurzen Übungen zeigen. Es gibt sie für jede Stufe der Regeln.
+- **Editor** für eigene Karten, Szenarien und Kampagnen, die sich als Datei oder Text weitergeben lassen
 - **Online**, live oder Zug um Zug mit wählbarer Frist. Ein Konto ist nicht nötig, ein Code, Link oder QR-Code genügt. Offenen Partien kann jeder beitreten.
 - **Vier Regelsätze**, von *Basis* für die erste Partie bis *Experte* mit Artillerie, Straßen, Nachschub und Satelliten. Die Anleitung steckt in der App.
 - Auf Deutsch und Englisch, ohne Werbung und ohne Auswertung deines Verhaltens

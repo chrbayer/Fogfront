@@ -91,9 +91,10 @@ class _HomeScreenState extends State<HomeScreen> {
 
   String _titleOf(SaveInfo info) {
     final l = AppLocalizations.of(context);
-    return switch (info.mission) {
-      final id? => l.missionTitle(id),
-      null => info.names.join(', '),
+    return switch (info) {
+      SaveInfo(:final mission?) => l.missionTitle(mission),
+      SaveInfo(:final own?) => own.isEmpty ? l.unnamed : own,
+      _ => info.names.join(', '),
     };
   }
 

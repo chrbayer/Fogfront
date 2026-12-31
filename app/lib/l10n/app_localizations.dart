@@ -5882,7 +5882,7 @@ abstract class AppLocalizations {
   /// No description provided for @manualCampaignText.
   ///
   /// In en, this message translates to:
-  /// **'“Missions” on the start page has three areas. Everything says which rules it is played with, and at the top you can filter by them.\n\n“Campaigns” tell a story, mission by mission: “The Fog War” with the “Original” rules, “The Highlands” with “Advanced” and “Petrel” with “Expert”. Every mission opens the next one. Whoever fails twice may move on all the same.\n\n“Scenarios” are single games with a special start. All of them are open from the beginning.\n\n“Courses” teach you the game with short exercises and hints: the “Basic Training” for “Basic” and “Original”, the “Advanced Course” for “Advanced” and the “Master Course” for “Expert”, with an exercise for each option.\n\nEvery mission has a goal, which is shown above the map. A golden frame marks the cities it is about. A tap on the goal shows everything again.\n\nIn campaigns and scenarios there is also a time limit, and two further tasks that earn a star each. You choose the difficulty before every mission: it changes the computer and the time limit. Missions do not count in your career.'**
+  /// **'“Missions” on the start page has four areas. Everything says which rules it is played with, and at the top you can filter by them.\n\n“Campaigns” tell a story, mission by mission: “The Fog War” with the “Original” rules, “The Highlands” with “Advanced” and “Petrel” with “Expert”. Every mission opens the next one. Whoever fails twice may move on all the same.\n\n“Scenarios” are single games with a special start. All of them are open from the beginning.\n\n“Courses” teach you the game with short exercises and hints: the “Basic Training” for “Basic” and “Original”, the “Advanced Course” for “Advanced” and the “Master Course” for “Expert”, with an exercise for each option.\n\nEvery mission has a goal, which is shown above the map. A golden frame marks the cities it is about. A tap on the goal shows everything again.\n\nIn campaigns and scenarios there is also a time limit, and two further tasks that earn a star each. You choose the difficulty before every mission: it changes the computer and the time limit. Missions do not count in your career.\n\n“My own” holds maps, scenarios and campaigns you made yourself. They have a chapter of their own.'**
   String get manualCampaignText;
 
   /// No description provided for @passesName.
@@ -6988,6 +6988,1182 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Take or destroy {city}'**
   String goalTake(String city);
+
+  /// No description provided for @unnamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unnamed'**
+  String get unnamed;
+
+  /// No description provided for @none.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get none;
+
+  /// No description provided for @apply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get apply;
+
+  /// No description provided for @undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get undo;
+
+  /// No description provided for @redo.
+  ///
+  /// In en, this message translates to:
+  /// **'Redo'**
+  String get redo;
+
+  /// No description provided for @listAnd.
+  ///
+  /// In en, this message translates to:
+  /// **'{first} and {last}'**
+  String listAnd(String first, String last);
+
+  /// No description provided for @mapFields.
+  ///
+  /// In en, this message translates to:
+  /// **'{width} × {height} fields'**
+  String mapFields(int width, int height);
+
+  /// No description provided for @nameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get nameLabel;
+
+  /// No description provided for @howMany.
+  ///
+  /// In en, this message translates to:
+  /// **'Number'**
+  String get howMany;
+
+  /// No description provided for @howManyCities.
+  ///
+  /// In en, this message translates to:
+  /// **'Cities (on the map: {all})'**
+  String howManyCities(int all);
+
+  /// No description provided for @moveUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Move up'**
+  String get moveUp;
+
+  /// No description provided for @moveDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Move down'**
+  String get moveDown;
+
+  /// No description provided for @ownWorks.
+  ///
+  /// In en, this message translates to:
+  /// **'My own'**
+  String get ownWorks;
+
+  /// No description provided for @workshopHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw your own maps, turn them into scenarios and link those to a campaign. Everything stays on this device until you pass it on.'**
+  String get workshopHint;
+
+  /// No description provided for @newWork.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get newWork;
+
+  /// No description provided for @importWork.
+  ///
+  /// In en, this message translates to:
+  /// **'Import'**
+  String get importWork;
+
+  /// No description provided for @importWorkHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Open a file or paste the text you were sent. What you already have stays as it is.'**
+  String get importWorkHint;
+
+  /// No description provided for @openFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Open file'**
+  String get openFile;
+
+  /// No description provided for @pasteWork.
+  ///
+  /// In en, this message translates to:
+  /// **'Or paste the text'**
+  String get pasteWork;
+
+  /// No description provided for @importNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Import'**
+  String get importNow;
+
+  /// No description provided for @workAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” is now among your own.'**
+  String workAdded(String name);
+
+  /// No description provided for @workUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no map in it that this version can read.'**
+  String get workUnreadable;
+
+  /// No description provided for @noWorks.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here yet. The quickest way is a random map or a copy of a mission.'**
+  String get noWorks;
+
+  /// No description provided for @workMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Map'**
+  String get workMap;
+
+  /// No description provided for @workScenario.
+  ///
+  /// In en, this message translates to:
+  /// **'Scenario'**
+  String get workScenario;
+
+  /// No description provided for @workCampaign.
+  ///
+  /// In en, this message translates to:
+  /// **'Campaign'**
+  String get workCampaign;
+
+  /// No description provided for @workMapHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For ordinary games with two to four players on this device.'**
+  String get workMapHint;
+
+  /// No description provided for @workScenarioHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A single assignment against the computer, with a goal, bonus stars and a picture.'**
+  String get workScenarioHint;
+
+  /// No description provided for @workCampaignHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Several assignments in a row, each opens the next.'**
+  String get workCampaignHint;
+
+  /// No description provided for @missionCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 mission} other{{n} missions}}'**
+  String missionCount(int n);
+
+  /// No description provided for @notPlayable.
+  ///
+  /// In en, this message translates to:
+  /// **'Not playable yet'**
+  String get notPlayable;
+
+  /// No description provided for @editWork.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get editWork;
+
+  /// No description provided for @copyWork.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate'**
+  String get copyWork;
+
+  /// No description provided for @copyOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} (copy)'**
+  String copyOf(String name);
+
+  /// No description provided for @shareWork.
+  ///
+  /// In en, this message translates to:
+  /// **'Pass on'**
+  String get shareWork;
+
+  /// No description provided for @shareWorkHint.
+  ///
+  /// In en, this message translates to:
+  /// **'As a file it fits into any mail or message. The text does the same but is long. Both can be imported under “My own”.'**
+  String get shareWorkHint;
+
+  /// No description provided for @asFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as file'**
+  String get asFile;
+
+  /// No description provided for @asText.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy as text'**
+  String get asText;
+
+  /// No description provided for @deleteWork.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete?'**
+  String get deleteWork;
+
+  /// No description provided for @deleteWorkQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” and its stars will be gone for good.'**
+  String deleteWorkQuestion(String name);
+
+  /// No description provided for @createWork.
+  ///
+  /// In en, this message translates to:
+  /// **'Create'**
+  String get createWork;
+
+  /// No description provided for @originHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Start with'**
+  String get originHeading;
+
+  /// No description provided for @originRolled.
+  ///
+  /// In en, this message translates to:
+  /// **'Random map'**
+  String get originRolled;
+
+  /// No description provided for @originRolledHint.
+  ///
+  /// In en, this message translates to:
+  /// **'With cities and starting places, ready to play'**
+  String get originRolledHint;
+
+  /// No description provided for @originEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty sea'**
+  String get originEmpty;
+
+  /// No description provided for @originEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You draw everything yourself'**
+  String get originEmptyHint;
+
+  /// No description provided for @originMission.
+  ///
+  /// In en, this message translates to:
+  /// **'Mission from the game'**
+  String get originMission;
+
+  /// No description provided for @originMissionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'As a copy, with everything to change'**
+  String get originMissionHint;
+
+  /// No description provided for @originOwn.
+  ///
+  /// In en, this message translates to:
+  /// **'One of your own maps'**
+  String get originOwn;
+
+  /// No description provided for @originOwnHint.
+  ///
+  /// In en, this message translates to:
+  /// **'As a copy, the original stays as it is'**
+  String get originOwnHint;
+
+  /// No description provided for @sizeLater.
+  ///
+  /// In en, this message translates to:
+  /// **'You can still change this later.'**
+  String get sizeLater;
+
+  /// No description provided for @mapEditor.
+  ///
+  /// In en, this message translates to:
+  /// **'Map in the editor'**
+  String get mapEditor;
+
+  /// No description provided for @tryOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Try it out'**
+  String get tryOut;
+
+  /// No description provided for @mapSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Map settings'**
+  String get mapSettings;
+
+  /// No description provided for @missionSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Assignment and settings'**
+  String get missionSettings;
+
+  /// No description provided for @changeSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Change size'**
+  String get changeSize;
+
+  /// No description provided for @changeSizeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Adds sea on each side or cuts something off.'**
+  String get changeSizeHint;
+
+  /// No description provided for @sideLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Left'**
+  String get sideLeft;
+
+  /// No description provided for @sideRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Right'**
+  String get sideRight;
+
+  /// No description provided for @sideTop.
+  ///
+  /// In en, this message translates to:
+  /// **'Top'**
+  String get sideTop;
+
+  /// No description provided for @sideBottom.
+  ///
+  /// In en, this message translates to:
+  /// **'Bottom'**
+  String get sideBottom;
+
+  /// No description provided for @sizeLimits.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed are {minW} × {minH} to {maxW} × {maxH} fields.'**
+  String sizeLimits(int minW, int minH, int maxW, int maxH);
+
+  /// No description provided for @cutOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Cities and units outside removed: {n}'**
+  String cutOff(int n);
+
+  /// No description provided for @unitsDropped.
+  ///
+  /// In en, this message translates to:
+  /// **'Units that no longer fit removed: {n}'**
+  String unitsDropped(int n);
+
+  /// No description provided for @unitsWillGo.
+  ///
+  /// In en, this message translates to:
+  /// **'Some units on the map do not exist in these rules. They will disappear when you go back.'**
+  String get unitsWillGo;
+
+  /// No description provided for @tooManyUnits.
+  ///
+  /// In en, this message translates to:
+  /// **'A map cannot hold more than {n} units.'**
+  String tooManyUnits(int n);
+
+  /// No description provided for @unitNotHere.
+  ///
+  /// In en, this message translates to:
+  /// **'{unit}: cannot stand here.'**
+  String unitNotHere(String unit);
+
+  /// No description provided for @toolLook.
+  ///
+  /// In en, this message translates to:
+  /// **'Look'**
+  String get toolLook;
+
+  /// No description provided for @toolGround.
+  ///
+  /// In en, this message translates to:
+  /// **'Ground'**
+  String get toolGround;
+
+  /// No description provided for @toolCity.
+  ///
+  /// In en, this message translates to:
+  /// **'City'**
+  String get toolCity;
+
+  /// No description provided for @toolUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit'**
+  String get toolUnit;
+
+  /// No description provided for @toolErase.
+  ///
+  /// In en, this message translates to:
+  /// **'Eraser'**
+  String get toolErase;
+
+  /// No description provided for @lookHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to move the map. Tap a city or unit to change it.'**
+  String get lookHint;
+
+  /// No description provided for @eraseHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Takes units away first, then cities, oil and roads. Two fingers move the map.'**
+  String get eraseHint;
+
+  /// No description provided for @brushSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Brush size {n}'**
+  String brushSize(int n);
+
+  /// No description provided for @groundSea.
+  ///
+  /// In en, this message translates to:
+  /// **'Sea'**
+  String get groundSea;
+
+  /// No description provided for @groundLand.
+  ///
+  /// In en, this message translates to:
+  /// **'Land'**
+  String get groundLand;
+
+  /// No description provided for @road.
+  ///
+  /// In en, this message translates to:
+  /// **'Road'**
+  String get road;
+
+  /// No description provided for @oil.
+  ///
+  /// In en, this message translates to:
+  /// **'Oil'**
+  String get oil;
+
+  /// No description provided for @sideYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get sideYou;
+
+  /// No description provided for @sideOpponent.
+  ///
+  /// In en, this message translates to:
+  /// **'Opponent'**
+  String get sideOpponent;
+
+  /// No description provided for @sideNobody.
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get sideNobody;
+
+  /// No description provided for @nameOfCity.
+  ///
+  /// In en, this message translates to:
+  /// **'Name of the city'**
+  String get nameOfCity;
+
+  /// No description provided for @cityPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'Efficiency in %'**
+  String get cityPercent;
+
+  /// No description provided for @cityIsGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Part of the goal'**
+  String get cityIsGoal;
+
+  /// No description provided for @removeCity.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove city'**
+  String get removeCity;
+
+  /// No description provided for @removeUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove unit'**
+  String get removeUnit;
+
+  /// No description provided for @hitPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Hit points'**
+  String get hitPoints;
+
+  /// No description provided for @tagTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Target'**
+  String get tagTarget;
+
+  /// No description provided for @tagKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Protect'**
+  String get tagKeep;
+
+  /// No description provided for @tagHunt.
+  ///
+  /// In en, this message translates to:
+  /// **'Bonus star'**
+  String get tagHunt;
+
+  /// No description provided for @goalHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal'**
+  String get goalHeading;
+
+  /// No description provided for @goalKindConquer.
+  ///
+  /// In en, this message translates to:
+  /// **'Conquer cities'**
+  String get goalKindConquer;
+
+  /// No description provided for @goalKindDefend.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold a city'**
+  String get goalKindDefend;
+
+  /// No description provided for @goalKindAshore.
+  ///
+  /// In en, this message translates to:
+  /// **'Land armies'**
+  String get goalKindAshore;
+
+  /// No description provided for @goalKindRaze.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a city from the opponent'**
+  String get goalKindRaze;
+
+  /// No description provided for @goalKindSink.
+  ///
+  /// In en, this message translates to:
+  /// **'Destroy certain units'**
+  String get goalKindSink;
+
+  /// No description provided for @goalKindHave.
+  ///
+  /// In en, this message translates to:
+  /// **'Build up units'**
+  String get goalKindHave;
+
+  /// No description provided for @goalKindOwn.
+  ///
+  /// In en, this message translates to:
+  /// **'Own a number of cities'**
+  String get goalKindOwn;
+
+  /// No description provided for @goalSecret.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden'**
+  String get goalSecret;
+
+  /// No description provided for @goalSecretHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The player has to find the cities first.'**
+  String get goalSecretHint;
+
+  /// No description provided for @goalSinkHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap one of the opponent’s units in the editor and mark it as “Target”.'**
+  String get goalSinkHint;
+
+  /// No description provided for @noCityYet.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no suitable city on the map yet.'**
+  String get noCityYet;
+
+  /// No description provided for @ownGoalConquer.
+  ///
+  /// In en, this message translates to:
+  /// **'Conquer {cities}.'**
+  String ownGoalConquer(String cities);
+
+  /// No description provided for @ownGoalFind.
+  ///
+  /// In en, this message translates to:
+  /// **'Find the hidden cities and conquer them.'**
+  String get ownGoalFind;
+
+  /// No description provided for @ownGoalDefend.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold {city} until the time is up.'**
+  String ownGoalDefend(String city);
+
+  /// No description provided for @ownGoalAshore.
+  ///
+  /// In en, this message translates to:
+  /// **'Bring {n, plural, =1{1 army} other{{n} armies}} to the island of {city}.'**
+  String ownGoalAshore(int n, String city);
+
+  /// No description provided for @ownGoalSink.
+  ///
+  /// In en, this message translates to:
+  /// **'Destroy: {units}.'**
+  String ownGoalSink(String units);
+
+  /// No description provided for @ownGoalHave.
+  ///
+  /// In en, this message translates to:
+  /// **'Own {n} × {unit} at the same time.'**
+  String ownGoalHave(int n, String unit);
+
+  /// No description provided for @ownGoalRaze.
+  ///
+  /// In en, this message translates to:
+  /// **'Take {city} from the opponent.'**
+  String ownGoalRaze(String city);
+
+  /// No description provided for @ownGoalOwn.
+  ///
+  /// In en, this message translates to:
+  /// **'Own {n, plural, =1{1 city} other{{n} cities at the same time}}.'**
+  String ownGoalOwn(int n);
+
+  /// No description provided for @goalMarked.
+  ///
+  /// In en, this message translates to:
+  /// **'Destroy the targets ({n})'**
+  String goalMarked(int n);
+
+  /// No description provided for @bonusHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Bonus stars'**
+  String get bonusHeading;
+
+  /// No description provided for @bonusHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional, up to three. They count at the moment the goal is reached.'**
+  String get bonusHint;
+
+  /// No description provided for @addBonus.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a bonus star'**
+  String get addBonus;
+
+  /// No description provided for @bonusKindWithin.
+  ///
+  /// In en, this message translates to:
+  /// **'Be quick'**
+  String get bonusKindWithin;
+
+  /// No description provided for @bonusKindKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Protect units'**
+  String get bonusKindKeep;
+
+  /// No description provided for @bonusKindHunt.
+  ///
+  /// In en, this message translates to:
+  /// **'Destroy units'**
+  String get bonusKindHunt;
+
+  /// No description provided for @bonusKindOwns.
+  ///
+  /// In en, this message translates to:
+  /// **'Own cities'**
+  String get bonusKindOwns;
+
+  /// No description provided for @tagHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the units in the editor and mark them as “{tag}”.'**
+  String tagHint(String tag);
+
+  /// No description provided for @ownBonusKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'None of these is lost: {units}'**
+  String ownBonusKeep(String units);
+
+  /// No description provided for @ownBonusHunt.
+  ///
+  /// In en, this message translates to:
+  /// **'Also destroyed: {units}'**
+  String ownBonusHunt(String units);
+
+  /// No description provided for @ownBonusOwns.
+  ///
+  /// In en, this message translates to:
+  /// **'In your hands at the end: {cities}'**
+  String ownBonusOwns(String cities);
+
+  /// No description provided for @timeHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get timeHeading;
+
+  /// No description provided for @timeLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Time limit'**
+  String get timeLimit;
+
+  /// No description provided for @timeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Applies to “Normal”. “Easy” and “Hard” adjust it.'**
+  String get timeHint;
+
+  /// No description provided for @noTimeLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Without a limit it goes on until the goal is reached or nothing is left.'**
+  String get noTimeLimit;
+
+  /// No description provided for @opponentHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Opponent'**
+  String get opponentHeading;
+
+  /// No description provided for @opponentHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This is how well it plays on “Normal”; “Easy” and “Hard” are one step below and above.'**
+  String get opponentHint;
+
+  /// No description provided for @opponentSleeps.
+  ///
+  /// In en, this message translates to:
+  /// **'Does nothing'**
+  String get opponentSleeps;
+
+  /// No description provided for @opponentSleepsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Its cities and units are there but never act.'**
+  String get opponentSleepsHint;
+
+  /// No description provided for @textsHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Story'**
+  String get textsHeading;
+
+  /// No description provided for @textBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Before the mission'**
+  String get textBefore;
+
+  /// No description provided for @textAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'After the victory'**
+  String get textAfter;
+
+  /// No description provided for @supplyAtBegin.
+  ///
+  /// In en, this message translates to:
+  /// **'Supplies per city at the start'**
+  String get supplyAtBegin;
+
+  /// No description provided for @pictureHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Picture'**
+  String get pictureHeading;
+
+  /// No description provided for @pictureSuggested.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested from the map, the units and the goal'**
+  String get pictureSuggested;
+
+  /// No description provided for @pictureChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Design the picture'**
+  String get pictureChange;
+
+  /// No description provided for @pictureRoll.
+  ///
+  /// In en, this message translates to:
+  /// **'Roll the dice'**
+  String get pictureRoll;
+
+  /// No description provided for @pictureSuggest.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the suggestion'**
+  String get pictureSuggest;
+
+  /// No description provided for @pictureTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time of day'**
+  String get pictureTime;
+
+  /// No description provided for @picturePlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Landscape'**
+  String get picturePlace;
+
+  /// No description provided for @pictureSky.
+  ///
+  /// In en, this message translates to:
+  /// **'Weather'**
+  String get pictureSky;
+
+  /// No description provided for @pictureExtras.
+  ///
+  /// In en, this message translates to:
+  /// **'Also there'**
+  String get pictureExtras;
+
+  /// No description provided for @pictureUnits.
+  ///
+  /// In en, this message translates to:
+  /// **'Units'**
+  String get pictureUnits;
+
+  /// No description provided for @pictureFront.
+  ///
+  /// In en, this message translates to:
+  /// **'In front'**
+  String get pictureFront;
+
+  /// No description provided for @pictureBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Behind'**
+  String get pictureBack;
+
+  /// No description provided for @pictureShape.
+  ///
+  /// In en, this message translates to:
+  /// **'Other hills and houses'**
+  String get pictureShape;
+
+  /// No description provided for @pictureOfGame.
+  ///
+  /// In en, this message translates to:
+  /// **'Or a picture from the game'**
+  String get pictureOfGame;
+
+  /// No description provided for @timeDawn.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning'**
+  String get timeDawn;
+
+  /// No description provided for @timeDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Day'**
+  String get timeDay;
+
+  /// No description provided for @timeDusk.
+  ///
+  /// In en, this message translates to:
+  /// **'Evening'**
+  String get timeDusk;
+
+  /// No description provided for @timeNight.
+  ///
+  /// In en, this message translates to:
+  /// **'Night'**
+  String get timeNight;
+
+  /// No description provided for @placeSea.
+  ///
+  /// In en, this message translates to:
+  /// **'Open sea'**
+  String get placeSea;
+
+  /// No description provided for @placeCoast.
+  ///
+  /// In en, this message translates to:
+  /// **'Coast'**
+  String get placeCoast;
+
+  /// No description provided for @placePlains.
+  ///
+  /// In en, this message translates to:
+  /// **'Plains'**
+  String get placePlains;
+
+  /// No description provided for @placeMountains.
+  ///
+  /// In en, this message translates to:
+  /// **'Mountains'**
+  String get placeMountains;
+
+  /// No description provided for @placeWinter.
+  ///
+  /// In en, this message translates to:
+  /// **'Winter'**
+  String get placeWinter;
+
+  /// No description provided for @placeTown.
+  ///
+  /// In en, this message translates to:
+  /// **'Large city'**
+  String get placeTown;
+
+  /// No description provided for @skyClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get skyClear;
+
+  /// No description provided for @skyClouds.
+  ///
+  /// In en, this message translates to:
+  /// **'Clouds'**
+  String get skyClouds;
+
+  /// No description provided for @skyFog.
+  ///
+  /// In en, this message translates to:
+  /// **'Fog'**
+  String get skyFog;
+
+  /// No description provided for @skyRain.
+  ///
+  /// In en, this message translates to:
+  /// **'Rain'**
+  String get skyRain;
+
+  /// No description provided for @skySnow.
+  ///
+  /// In en, this message translates to:
+  /// **'Snow'**
+  String get skySnow;
+
+  /// No description provided for @extraSmoke.
+  ///
+  /// In en, this message translates to:
+  /// **'Smoke'**
+  String get extraSmoke;
+
+  /// No description provided for @extraBlast.
+  ///
+  /// In en, this message translates to:
+  /// **'Explosion'**
+  String get extraBlast;
+
+  /// No description provided for @extraLights.
+  ///
+  /// In en, this message translates to:
+  /// **'Searchlights'**
+  String get extraLights;
+
+  /// No description provided for @extraBirds.
+  ///
+  /// In en, this message translates to:
+  /// **'Birds'**
+  String get extraBirds;
+
+  /// No description provided for @extraPlanes.
+  ///
+  /// In en, this message translates to:
+  /// **'Aircraft'**
+  String get extraPlanes;
+
+  /// No description provided for @extraFort.
+  ///
+  /// In en, this message translates to:
+  /// **'Fort'**
+  String get extraFort;
+
+  /// No description provided for @extraDerrick.
+  ///
+  /// In en, this message translates to:
+  /// **'Derricks'**
+  String get extraDerrick;
+
+  /// No description provided for @extraFlag.
+  ///
+  /// In en, this message translates to:
+  /// **'Flag'**
+  String get extraFlag;
+
+  /// No description provided for @editCampaign.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit campaign'**
+  String get editCampaign;
+
+  /// No description provided for @campaignIntroLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'What it is about'**
+  String get campaignIntroLabel;
+
+  /// No description provided for @campaignDoneLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'After the last mission'**
+  String get campaignDoneLabel;
+
+  /// No description provided for @noMissionsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No missions yet.'**
+  String get noMissionsYet;
+
+  /// No description provided for @addMission.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a mission'**
+  String get addMission;
+
+  /// No description provided for @removeMission.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove mission'**
+  String get removeMission;
+
+  /// No description provided for @problemNoCity.
+  ///
+  /// In en, this message translates to:
+  /// **'{player} has no city.'**
+  String problemNoCity(String player);
+
+  /// No description provided for @problemNobody.
+  ///
+  /// In en, this message translates to:
+  /// **'You have neither a city nor a unit.'**
+  String get problemNobody;
+
+  /// No description provided for @problemNoOpponent.
+  ///
+  /// In en, this message translates to:
+  /// **'The opponent has neither a city nor a unit.'**
+  String get problemNoOpponent;
+
+  /// No description provided for @problemTooMany.
+  ///
+  /// In en, this message translates to:
+  /// **'A scenario is only for you and one opponent. Cities and units of players 3 and 4 have to go.'**
+  String get problemTooMany;
+
+  /// No description provided for @problemGoalCities.
+  ///
+  /// In en, this message translates to:
+  /// **'The goal names no city that you do not already own.'**
+  String get problemGoalCities;
+
+  /// No description provided for @problemGoalCity.
+  ///
+  /// In en, this message translates to:
+  /// **'The goal lacks its city.'**
+  String get problemGoalCity;
+
+  /// No description provided for @problemGoalOwnCity.
+  ///
+  /// In en, this message translates to:
+  /// **'The city you are to hold has to be yours at the start.'**
+  String get problemGoalOwnCity;
+
+  /// No description provided for @problemGoalEnemyCity.
+  ///
+  /// In en, this message translates to:
+  /// **'The city in the goal has to belong to the opponent at the start.'**
+  String get problemGoalEnemyCity;
+
+  /// No description provided for @problemGoalNeedsTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Holding a city needs a time limit.'**
+  String get problemGoalNeedsTime;
+
+  /// No description provided for @problemGoalTargets.
+  ///
+  /// In en, this message translates to:
+  /// **'No unit is marked as “Target”.'**
+  String get problemGoalTargets;
+
+  /// No description provided for @problemGoalType.
+  ///
+  /// In en, this message translates to:
+  /// **'The unit in the goal does not exist in these rules.'**
+  String get problemGoalType;
+
+  /// No description provided for @problemGoalCount.
+  ///
+  /// In en, this message translates to:
+  /// **'The number in the goal is reached from the start or impossible.'**
+  String get problemGoalCount;
+
+  /// No description provided for @problemBonusKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'No unit is marked as “Protect” for the bonus star.'**
+  String get problemBonusKeep;
+
+  /// No description provided for @problemBonusHunt.
+  ///
+  /// In en, this message translates to:
+  /// **'No unit is marked as “Bonus star” for the bonus star.'**
+  String get problemBonusHunt;
+
+  /// No description provided for @problemBonusCities.
+  ///
+  /// In en, this message translates to:
+  /// **'A bonus star names no city.'**
+  String get problemBonusCities;
+
+  /// No description provided for @problemBonusWithin.
+  ///
+  /// In en, this message translates to:
+  /// **'The bonus star for time has to be below the time limit.'**
+  String get problemBonusWithin;
+
+  /// No description provided for @manualWorkshop.
+  ///
+  /// In en, this message translates to:
+  /// **'Your own maps'**
+  String get manualWorkshop;
+
+  /// No description provided for @manualWorkshopText.
+  ///
+  /// In en, this message translates to:
+  /// **'“Missions”, “My own” is where your own maps, scenarios and campaigns are made. A map is for ordinary games with two to four players on this device. A scenario is an assignment for you alone against the computer. A campaign puts such assignments in a row.\n\nThe easiest start is a random map or a copy of a mission from the game. With “Empty sea” you draw everything yourself.\n\nIn the editor you choose the tool at the bottom. “Ground” paints with your finger, the circle on the left changes the brush size. “City” and “Unit” place something with a tap. Put a unit on a suitable ship to load it. The eraser takes units away first, then cities. Two fingers always move and zoom the map; with “Look”, “City” and “Unit” one is enough. Everything is saved at once and can be undone.\n\nWith “Look”, tap a city or unit to change its name, owner, hit points or cargo. In scenarios this is also where units get their mark: “Target” for what has to be destroyed, “Protect” and “Bonus star” for the stars.\n\nThe sliders at the top open the goal, time limit, opponent, story, picture and rules. The picture is made of painted pieces suggested to suit your map: time of day, landscape, weather and units. You can change each of them, roll the dice or take a picture from the game.\n\nThe arrow at the top starts a trial that saves nothing and earns no stars. If something is missing, it tells you what. Whether an assignment can be won only shows when you play it.\n\nIf you change the goal or the bonus stars, the stars for them are lost. Games already begun go on as they were.\n\n“Pass on” turns your work into a file or a text for friends, “Import” brings it in. The backup includes everything as well. Your own maps cannot be played online, and they do not count in the career.'**
+  String get manualWorkshopText;
 }
 
 class _AppLocalizationsDelegate

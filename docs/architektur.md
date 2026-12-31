@@ -264,6 +264,18 @@ Siehe [kampagne.md](kampagne.md). Jeder Teil (`CampaignPart`) hat eine Art (`Cam
 
 Nach welchen Regeln ein Teil gespielt wird, ergibt sich aus seinen Missionen (`CampaignPart.rules`). Der Filter nach Regeln gilt für alle drei Bereiche.
 
+## Eigene Karten, Szenarien und Kampagnen
+
+Der vierte Bereich „Eigene“ gehört den Spielern.
+
+- **Daten:** `app/lib/session/workshop.dart`. Ein Werk (`OwnWork`) ist eine Karte, ein Szenario oder eine Kampagne mit bis zu 20 Missionen. Jede Karte ist ein `Draft`: Gelände, Städte, Einheiten, Regeln, Auftrag, Texte und Bild. Erlaubt sind 12 × 10 bis 100 × 80 Felder und 300 Einheiten. Jedes Werk hat einen eigenen Eintrag im Speicher und ist in der Sicherung dabei.
+- **Spielen:** `Draft.toMission` macht daraus eine gewöhnliche `Mission`. `MissionRef` ist der gemeinsame Name für mitgelieferte (`MissionId`) und eigene (`OwnMission`). Ein Test kopiert jede mitgelieferte Mission in einen `Draft` und prüft, dass sie genau gleich beginnt.
+- **Begonnene Partien** tragen ihre Mission und die Ortsnamen selbst in sich. Sie laufen weiter, auch wenn das Werk geändert oder gelöscht wird.
+- **Editor:** `editor_screen.dart` zeichnet mit denselben Bildern wie die Partie (`draft_view.dart`). Rückgängig merkt sich ganze Stände als Text.
+- **Bilder:** `picture.dart` beschreibt ein Bild mit wenigen Angaben (Tageszeit, Landschaft, Wetter, Beiwerk, zwei Einheiten), `own_scenery.dart` malt es aus den Teilen der mitgelieferten Bilder. `Picture.suggest` schlägt eines nach Karte, Einheiten und Ziel vor. So braucht niemand eine Bilddatei, und ein Werk bleibt klein genug, um es als Text zu verschicken.
+- **Weitergeben:** als Datei oder als Text (`FOGFRONT:` und gepacktes JSON). Beim Einlesen wird alles geprüft, denn es kommt von Fremden; ein schon vorhandenes Werk bleibt neben dem neuen bestehen.
+- **Grenzen:** nur am Gerät, der Server kennt keine eigenen Karten. In der Bilanz zählen sie nicht. Ob ein Auftrag zu schaffen ist, prüft die App nicht.
+
 ## Karten teilen
 
 `app/lib/session/map_code.dart` packt die `GameConfig` in etwa 20 Zeichen mit Prüfsumme; dasselbe Alphabet wie bei den Codes der Online-Partien. Er enthält alles, womit eine Partie beginnt, aber nicht, wer sie spielt. Geteilt werden kann beim Anlegen und nach dem Ende, nie während der Partie. Online würfelt der Server die Karte, dort gibt es keinen Code.

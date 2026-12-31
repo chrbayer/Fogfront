@@ -11,6 +11,7 @@ import 'save_store.dart';
 import 'scenarios.dart';
 import 'stories.dart';
 import 'training.dart';
+import 'workshop.dart';
 
 /// A column and a row.
 typedef Field = (int, int);
@@ -61,7 +62,14 @@ enum CampaignPart {
 }
 
 /// In the order they are played.
-enum MissionId {
+/// Something with a goal to play: a [MissionId], or what a player has made.
+abstract interface class MissionRef {
+  /// Tells it apart from all others, for saving.
+  String get key;
+  Mission get mission;
+}
+
+enum MissionId implements MissionRef {
   steps(CampaignPart.training),
   town(CampaignPart.training),
   overseas(CampaignPart.training),
@@ -110,6 +118,12 @@ enum MissionId {
 
   const MissionId(this.part);
   final CampaignPart part;
+
+  @override
+  String get key => name;
+
+  @override
+  Mission get mission => Mission.of(this);
 
   /// Counted from 1 within its part.
   int get number => part.missions.indexOf(this) + 1;
@@ -247,6 +261,35 @@ class Setup {
   final int? hp;
   final Tag? tag;
   final Tag? cargoTag;
+
+  /// The same with a few changes.
+  Setup copyWith({
+    int? Function()? hp,
+    Tag? Function()? tag,
+    UnitType? Function()? cargo,
+    int? count,
+    Tag? Function()? cargoTag,
+  }) => Setup(
+    owner,
+    type,
+    field,
+    hp: hp == null ? this.hp : hp(),
+    tag: tag == null ? this.tag : tag(),
+    cargo: cargo == null ? this.cargo : cargo(),
+    count: count ?? this.count,
+    cargoTag: cargoTag == null ? this.cargoTag : cargoTag(),
+  );
+
+  Setup movedTo(Field field) => Setup(
+    owner,
+    type,
+    field,
+    cargo: cargo,
+    count: count,
+    hp: hp,
+    tag: tag,
+    cargoTag: cargoTag,
+  );
 }
 
 class Mission {
@@ -271,10 +314,10 @@ class Mission {
     this.isAlone = false,
   });
 
-  final MissionId id;
+  final MissionRef id;
 
   /// `.` is sea, `#` land, `*` a free city, `0` and `1` one of that player.
-  /// Other land has a letter from [_grounds].
+  /// Other land has a letter from [grounds].
   final List<String> map;
   final Map<Field, String> cities;
   final Goal goal;
@@ -328,7 +371,7 @@ class Mission {
 
   int posOf(Field field) => field.$2 * map.first.length + field.$1;
 
-  static const _grounds = {
+  static const grounds = {
     'f': Ground.forest,
     'h': Ground.hills,
     'r': Ground.river,
@@ -344,13 +387,18 @@ class Mission {
   };
 
   /// Puts everything in its place. Only the dice differ with the [seed].
-  (GameState, Map<Tag, Set<int>>) begin(int seed) {
+  (GameState, Map<Tag, Set<int>>) begin(
+    int seed, {
+    int players = 2,
+    bool skipIdle = true,
+    List<Efficiency> efficiencies = const [],
+  }) {
     final grid = Grid(map.first.length, map.length);
     final cells = map.join().split('');
     final terrain = List<Terrain>.unmodifiable([
       for (final c in cells) c == '.' ? Terrain.sea : Terrain.land,
     ]);
-    final ground = [for (final c in cells) _grounds[c] ?? Ground.clear];
+    final ground = [for (final c in cells) grounds[c] ?? Ground.clear];
     if (rules.depths) addDepths(grid, terrain, ground);
     final special = {
       for (final e in specialties.entries) posOf(e.key): e.value,
@@ -365,7 +413,7 @@ class Mission {
       roads: {for (final f in roads) posOf(f)},
       cities: {
         for (final (pos, c) in cells.indexed)
-          if ('*01'.contains(c))
+          if ('*0123'.contains(c))
             pos: City(
               pos: pos,
               owner: int.tryParse(c),
@@ -374,10 +422,14 @@ class Mission {
       },
       units: {},
       players: [
-        for (var p = 0; p < 2; p++) PlayerState(explored: Uint8List(grid.size)),
+        for (var p = 0; p < players; p++)
+          PlayerState(
+            explored: Uint8List(grid.size),
+            efficiency: efficiencies.elementAtOrNull(p) ?? const Efficiency(),
+          ),
       ],
       rng: Rng(seed),
-      skipIdle: true,
+      skipIdle: skipIdle,
     );
     for (final MapEntry(:key, :value) in quality.entries) {
       state.cities[posOf(key)]!.efficiency = value;
@@ -455,7 +507,10 @@ class MissionRun {
   MissionRun(this.id, this.level, this.tags);
 
   MissionRun.fromJson(Map<String, dynamic> j)
-    : id = MissionId.values.byName(j['id'] as String),
+    : id = switch (j['own']) {
+        final Map<String, dynamic> own => OwnMission.fromJson(own),
+        _ => MissionId.values.byName(j['id'] as String),
+      },
       level = MissionLevel.values.byName(j['level'] as String),
       _won = j['won'] as bool?,
       tags = {
@@ -468,13 +523,13 @@ class MissionRun {
     }
   }
 
-  final MissionId id;
+  final MissionRef id;
   final MissionLevel level;
 
   /// The units that matter.
   final Map<Tag, Set<int>> tags;
 
-  Mission get mission => Mission.of(id);
+  Mission get mission => id.mission;
   int? get rounds => level.roundsOf(mission);
 
   /// Null while it goes on.
@@ -488,7 +543,8 @@ class MissionRun {
   final Set<int> stars = {};
 
   Map<String, dynamic> toJson() => {
-    'id': id.name,
+    'id': id.key,
+    if (id case final OwnMission own) 'own': own.toJson(),
     'level': level.name,
     'won': ?_won,
     'tags': {for (final e in tags.entries) e.key.name: e.value.toList()},
@@ -640,7 +696,7 @@ class Campaign {
   /// Whoever fails that often may go on nevertheless.
   static const patience = 2;
 
-  Future<Map<MissionId, MissionResult>> results() async {
+  Future<Map<MissionRef, MissionResult>> results() async {
     try {
       final text = await _storage.read(_key);
       return text == null ? {} : _parse(jsonDecode(text));
@@ -649,21 +705,23 @@ class Campaign {
     }
   }
 
-  Map<MissionId, MissionResult> _parse(Object? json) => {
+  Map<MissionRef, MissionResult> _parse(Object? json) => {
     for (final MapEntry(:key, :value) in (json as Map<String, dynamic>).entries)
-      ?MissionId.values.asNameMap()[key]: MissionResult(
+      ?(key.startsWith(OwnMission.prefix)
+          ? OwnMission.ofKey(key)
+          : MissionId.values.asNameMap()[key]): MissionResult(
         stars: {...(value['stars'] as List).cast<int>()},
         failed: value['failed'] as int,
         level: MissionLevel.values.asNameMap()[value['level']],
       ),
   };
 
-  Future<void> _write(Map<MissionId, MissionResult> all) =>
+  Future<void> _write(Map<MissionRef, MissionResult> all) =>
       _storage.write(_key, jsonEncode(_json(all)));
 
-  Map<String, dynamic> _json(Map<MissionId, MissionResult> all) => {
+  Map<String, dynamic> _json(Map<MissionRef, MissionResult> all) => {
     for (final MapEntry(:key, :value) in all.entries)
-      key.name: {
+      key.key: {
         'stars': value.stars.toList(),
         'failed': value.failed,
         'level': ?value.level?.name,
@@ -687,7 +745,7 @@ class Campaign {
     await _write(all);
   }
 
-  static bool isOpen(MissionId id, Map<MissionId, MissionResult> results) {
+  static bool isOpen(MissionId id, Map<MissionRef, MissionResult> results) {
     if (id.part.kind != CampaignKind.story ||
         id.number == 1 ||
         (results[id]?.won ?? false)) {
@@ -700,12 +758,33 @@ class Campaign {
         (result.won || result.failed >= patience);
   }
 
+  /// The same for the missions of a campaign made by a player.
+  static bool isNext(
+    List<MissionRef> all,
+    int i,
+    Map<MissionRef, MissionResult> results,
+  ) {
+    if (i == 0 || (results[all[i]]?.won ?? false)) return true;
+    final result = results[all[i - 1]];
+    return isNext(all, i - 1, results) &&
+        result != null &&
+        (result.won || result.failed >= patience);
+  }
+
+  /// Forgets what was achieved, as it is no longer the same mission.
+  Future<void> forget(Iterable<MissionRef> missions) async {
+    final all = await results();
+    final before = all.length;
+    missions.forEach(all.remove);
+    if (all.length < before) await _write(all);
+  }
+
   Future<Map<String, dynamic>> export() async => _json(await results());
 
   /// Keeps the best of both.
   Future<void> import(Object? json) async {
     if (json is! Map<String, dynamic>) return;
-    final Map<MissionId, MissionResult> more;
+    final Map<MissionRef, MissionResult> more;
     try {
       more = _parse(json);
     } on Object {

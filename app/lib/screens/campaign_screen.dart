@@ -8,28 +8,25 @@ import '../session/campaign.dart';
 import '../session/game_session.dart';
 import '../session/guide.dart';
 import '../session/save_store.dart';
+import '../session/workshop.dart';
 import '../texts.dart';
 import 'dialogs.dart';
 import 'manual_screen.dart';
 import 'mission_scenery.dart';
 import 'play.dart';
+import 'workshop_screen.dart';
 
 const starColor = Color(0xFFC58A12);
 
 /// Missions are always kept in the same place, so there is one of each.
-String _saveId(MissionId id) => 'mission-${id.name}';
+String _saveId(MissionRef id) => 'mission-${id.key}';
 
-LocalSession beginMission(MissionId id, MissionLevel level) {
-  final mission = Mission.of(id);
+LocalSession beginMission(MissionRef id, MissionLevel level) {
+  final mission = id.mission;
   final (state, tags) = mission.begin(Random().nextInt(0x7FFFFFFF));
   return LocalSession.start(
     id: _saveId(id),
-    names: switch (id.part) {
-      CampaignPart.fogWar || CampaignPart.scenarios => const ['Halmar', 'Varn'],
-      CampaignPart.highlands ||
-      CampaignPart.stormPetrel => const ['Halmar', 'Corvin'],
-      _ => const ['Lindhaven', 'Team Rot'],
-    },
+    names: sidesOf(id),
     computers: [null, level.computerOf(mission)],
     state: state,
     mission: MissionRun(id, level, tags),
@@ -39,11 +36,29 @@ LocalSession beginMission(MissionId id, MissionLevel level) {
   );
 }
 
+/// How the player and the opponent are called.
+List<String> sidesOf(MissionRef id) => switch (id) {
+  OwnMission(:final draft) => [
+    for (final (i, name) in draft.sides.indexed)
+      name.trim().isEmpty ? const ['Halmar', 'Varn'][i] : name,
+  ],
+  MissionId(part: CampaignPart.highlands || CampaignPart.stormPetrel) => const [
+    'Halmar',
+    'Corvin',
+  ],
+  MissionId(part: CampaignPart.fogWar || CampaignPart.scenarios) => const [
+    'Halmar',
+    'Varn',
+  ],
+  _ => const ['Lindhaven', 'Team Rot'],
+};
+
 /// Knows how far the player has come and starts missions.
-mixin _Missions<T extends StatefulWidget> on State<T> {
+mixin Missions<T extends StatefulWidget> on State<T> {
   SaveStore get store;
-  Map<MissionId, MissionResult>? results;
-  Map<MissionId, SaveInfo> running = const {};
+  Map<MissionRef, MissionResult>? results;
+  Map<String, SaveInfo> _running = const {};
+  SaveInfo? runningOf(MissionRef id) => _running[_saveId(id)];
 
   @override
   void initState() {
@@ -57,16 +72,16 @@ mixin _Missions<T extends StatefulWidget> on State<T> {
     if (!mounted) return;
     setState(() {
       results = all;
-      running = {
+      _running = {
         for (final s in saves)
-          if (s.mission case final id? when !s.isOver) id: s,
+          if (!s.isOver) s.id: s,
       };
     });
   }
 
-  Future<void> play(MissionId id) async {
+  Future<void> play(MissionRef id) async {
     final l = AppLocalizations.of(context);
-    final begun = running[id];
+    final begun = runningOf(id);
     final choice = await MissionSheet.open(
       context,
       id,
@@ -95,13 +110,26 @@ mixin _Missions<T extends StatefulWidget> on State<T> {
     await load();
   }
 
-  Widget tileOf(MissionId id) => _MissionTile(
+  Widget tileOf(MissionRef id, {bool? isOpen, String? rules}) => _MissionTile(
     id,
-    isOpen: Campaign.isOpen(id, results!),
+    isOpen: isOpen ?? Campaign.isOpen(id as MissionId, results!),
+    rules: rules ?? _rulesToTell(id as MissionId),
     stars: results![id]?.stars ?? const {},
-    running: running[id],
+    running: runningOf(id),
     onTap: () => play(id),
   );
+
+  String? _rulesToTell(MissionId id) {
+    final l = AppLocalizations.of(context);
+    final rules = id.mission.rules;
+    if (id.part.kind == CampaignKind.scenario) {
+      return l.rulesOf(l.rulesTitle(rules));
+    }
+    // Only worth telling if they are not the same for all.
+    return {for (final m in id.part.missions) m.mission.rules}.length > 1
+        ? l.rulesShort(rules)
+        : null;
+  }
 }
 
 /// All there is to play with a goal: stories, scenarios and courses.
@@ -119,7 +147,7 @@ class CampaignsScreen extends StatefulWidget {
   State<CampaignsScreen> createState() => _CampaignsScreenState();
 }
 
-class _CampaignsScreenState extends State<CampaignsScreen> with _Missions {
+class _CampaignsScreenState extends State<CampaignsScreen> with Missions {
   @override
   SaveStore get store => widget.store;
 
@@ -142,7 +170,7 @@ class _CampaignsScreenState extends State<CampaignsScreen> with _Missions {
       );
     }
     return DefaultTabController(
-      length: CampaignKind.values.length,
+      length: CampaignKind.values.length + 1,
       // Whoever is new begins with the courses.
       initialIndex: results.isEmpty ? CampaignKind.course.index : 0,
       child: Scaffold(
@@ -166,6 +194,7 @@ class _CampaignsScreenState extends State<CampaignsScreen> with _Missions {
                     }),
                   ),
                 ),
+              Tab(child: FittedBox(child: Text(l.ownWorks))),
             ],
           ),
         ),
@@ -173,6 +202,7 @@ class _CampaignsScreenState extends State<CampaignsScreen> with _Missions {
           child: TabBarView(
             children: [
               for (final kind in CampaignKind.values) _page(l, kind, results),
+              WorkshopPage(store),
             ],
           ),
         ),
@@ -183,7 +213,7 @@ class _CampaignsScreenState extends State<CampaignsScreen> with _Missions {
   Widget _page(
     AppLocalizations l,
     CampaignKind kind,
-    Map<MissionId, MissionResult> results,
+    Map<MissionRef, MissionResult> results,
   ) {
     bool fits(Iterable<RuleSet> rules) =>
         _rules == null || rules.contains(_rules);
@@ -242,7 +272,7 @@ class _CampaignsScreenState extends State<CampaignsScreen> with _Missions {
   Widget _card(
     AppLocalizations l,
     CampaignPart part,
-    Map<MissionId, MissionResult> results,
+    Map<MissionRef, MissionResult> results,
   ) {
     final text = Theme.of(context).textTheme;
     final texts = l.partText(part);
@@ -325,7 +355,7 @@ class RulesOf extends StatelessWidget {
 }
 
 /// How many stars of a part were earned, and how many there are.
-(int, int) starsOf(CampaignPart part, Map<MissionId, MissionResult> results) {
+(int, int) starsOf(CampaignPart part, Map<MissionRef, MissionResult> results) {
   var earned = 0, all = 0;
   for (final id in part.missions) {
     earned += results[id]?.stars.length ?? 0;
@@ -353,7 +383,7 @@ class CampaignScreen extends StatefulWidget {
   State<CampaignScreen> createState() => _CampaignScreenState();
 }
 
-class _CampaignScreenState extends State<CampaignScreen> with _Missions {
+class _CampaignScreenState extends State<CampaignScreen> with Missions {
   @override
   SaveStore get store => widget.store;
 
@@ -363,7 +393,7 @@ class _CampaignScreenState extends State<CampaignScreen> with _Missions {
     final text = Theme.of(context).textTheme;
     final results = this.results;
     final part = widget.part, texts = l.partText(part);
-    bool won(MissionId id) => results?[id]?.won ?? false;
+    bool won(MissionRef id) => results?[id]?.won ?? false;
     final done = part.missions.every(won);
     return Scaffold(
       appBar: AppBar(title: Text(texts.name), actions: const [ManualButton()]),
@@ -378,7 +408,8 @@ class _CampaignScreenState extends State<CampaignScreen> with _Missions {
                     children: [
                       CampaignChart(
                         part,
-                        isOpen: (id) => Campaign.isOpen(id, results),
+                        isOpen: (id) =>
+                            Campaign.isOpen(id as MissionId, results),
                         isWon: won,
                       ),
                       const SizedBox(height: 16),
@@ -409,12 +440,16 @@ class _MissionTile extends StatelessWidget {
   const _MissionTile(
     this.id, {
     required this.isOpen,
+    required this.rules,
     required this.stars,
     required this.running,
     required this.onTap,
   });
-  final MissionId id;
+  final MissionRef id;
   final bool isOpen;
+
+  /// Null if nothing is to be said about them.
+  final String? rules;
   final Set<int> stars;
   final SaveInfo? running;
   final VoidCallback onTap;
@@ -422,17 +457,13 @@ class _MissionTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final rules = Mission.of(id).rules;
-    final isScenario = id.part.kind == CampaignKind.scenario;
-    // Only worth telling if they are not the same for all.
-    final varied =
-        {for (final m in id.part.missions) Mission.of(m).rules}.length > 1;
+    final number = numberOf(id);
     final tile = ListTile(
       enabled: isOpen,
-      leading: isScenario
+      leading: number == null
           ? null
           : CircleAvatar(
-              child: isOpen ? Text('${id.number}') : const Icon(Icons.lock),
+              child: isOpen ? Text('$number') : const Icon(Icons.lock),
             ),
       title: Text(l.missionText(id).name),
       subtitle: !isOpen
@@ -440,12 +471,9 @@ class _MissionTile extends StatelessWidget {
           : Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (isScenario)
-                  Text(l.rulesOf(l.rulesTitle(rules)))
-                else if (varied)
-                  Text(l.rulesShort(rules)),
+                if (rules case final rules?) Text(rules),
                 if (running case final info?) Text(l.missionRunning(info.turn)),
-                Stars(stars, all: Mission.of(id).stars),
+                Stars(stars, all: id.mission.stars),
               ],
             ),
       trailing: isOpen ? const Icon(Icons.chevron_right) : null,
@@ -508,7 +536,7 @@ class Stars extends StatelessWidget {
 /// What a mission is about: its goal, the time and what else earns a star.
 class MissionTasks extends StatelessWidget {
   const MissionTasks(this.id, {super.key, this.earned, this.level});
-  final MissionId id;
+  final MissionRef id;
 
   /// Null if nothing is to be said about it yet.
   final Set<int>? earned;
@@ -546,7 +574,7 @@ class MissionTasks extends StatelessWidget {
             ),
           ),
 
-        if (level?.roundsOf(Mission.of(id)) case final rounds?)
+        if (level?.roundsOf(id.mission) case final rounds?)
           Row(
             spacing: 12,
             children: [
@@ -569,7 +597,7 @@ class MissionSheet extends StatefulWidget {
     this.running,
     this.level,
   });
-  final MissionId id;
+  final MissionRef id;
   final MissionResult? result;
   final SaveInfo? running;
 
@@ -578,7 +606,7 @@ class MissionSheet extends StatefulWidget {
 
   static Future<({MissionLevel? level})?> open(
     BuildContext context,
-    MissionId id, {
+    MissionRef id, {
     MissionResult? result,
     SaveInfo? running,
     MissionLevel? level,
@@ -607,7 +635,10 @@ class _MissionSheetState extends State<MissionSheet> {
     final texts = l.missionText(widget.id);
 
     final running = widget.running;
-    final isTraining = widget.id.part.teaches;
+    final isTraining = switch (widget.id) {
+      MissionId(:final part) => part.teaches,
+      _ => false,
+    };
     return SafeArea(
       child: ListView(
         shrinkWrap: true,
@@ -624,11 +655,11 @@ class _MissionSheetState extends State<MissionSheet> {
           Text(l.missionTitle(widget.id), style: text.headlineSmall),
           const SizedBox(height: 4),
           Text(
-            l.rulesOf(l.rulesTitle(Mission.of(widget.id).rules)),
+            l.rulesOf(l.rulesTitle(widget.id.mission.rules)),
             style: text.bodySmall,
           ),
           const SizedBox(height: 12),
-          Text(texts.before),
+          if (texts.before.isNotEmpty) Text(texts.before),
           const SizedBox(height: 20),
           MissionTasks(widget.id, earned: widget.result?.stars, level: _level),
 
@@ -714,6 +745,7 @@ class GoalBar extends StatelessWidget {
         MissionId.orbiting => l.goalSinkGuns,
         MissionId.nightRaid => l.goalSinkBases,
         MissionId.carrierDuel => l.goalSinkCarrier,
+        OwnMission() => l.goalMarked(run.tags[Tag.target]?.length ?? 0),
         _ => l.goalSinkAll,
       },
       Have(:final type, :final count) => l.goalHave(
@@ -773,8 +805,10 @@ class GoalBar extends StatelessWidget {
         content: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(texts.before),
-            const SizedBox(height: 16),
+            if (texts.before.isNotEmpty) ...[
+              Text(texts.before),
+              const SizedBox(height: 16),
+            ],
 
             MissionTasks(run.id, level: run.level),
           ],

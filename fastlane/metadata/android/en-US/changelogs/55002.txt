@@ -1,0 +1,6 @@
+• New: map editor. Draw ground, cities and units and play on it with two to four players or against the computer
+• Turn maps into scenarios with a goal, bonus stars and a story, and join them into campaigns
+• Their pictures are made of painted pieces that suit your map
+• Every mission from the game can be copied and rebuilt
+• Pass them on to friends as a file or text
+• Find it under “Missions”, “My own”

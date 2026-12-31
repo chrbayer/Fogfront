@@ -88,8 +88,11 @@ void main() {
         for (final l in [de, en]) {
           final texts = l.missionText(m.id);
           expect(texts.bonuses, hasLength(m.bonuses.length));
-          expect(m.bonuses, hasLength(m.id.part.teaches ? 0 : 2));
-          expect(m.lessons.isEmpty, !m.id.part.teaches);
+          expect(
+            m.bonuses,
+            hasLength((m.id as MissionId).part.teaches ? 0 : 2),
+          );
+          expect(m.lessons.isEmpty, !(m.id as MissionId).part.teaches);
           if (m.goal case Conquer(:final cities)) {
             for (final c in cities) {
               expect('${texts.goal} ${l.sandvikGoal}', contains(m.cities[c]));

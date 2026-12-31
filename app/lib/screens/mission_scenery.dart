@@ -6,21 +6,28 @@ import 'package:material_ui/material_ui.dart';
 
 import '../map/glyphs.dart';
 import '../session/campaign.dart';
+import '../session/picture.dart';
+import '../session/workshop.dart';
 import '../theme.dart';
 
+part 'own_scenery.dart';
 part 'story_scenery.dart';
 
 /// The place of a mission, painted like the title.
 class MissionScenery extends StatelessWidget {
   const MissionScenery(this.id, {super.key});
-  final MissionId id;
+  final MissionRef id;
 
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
     child: ClipRect(
       child: RepaintBoundary(
         child: CustomPaint(
-          painter: _MissionPainter(id),
+          painter: switch (id) {
+            MissionId() && final id => _MissionPainter(id),
+            OwnMission(draft: Draft(:final shown)) => _PicturePainter(shown),
+            _ => null,
+          },
           child: const SizedBox.expand(),
         ),
       ),
@@ -1391,10 +1398,21 @@ class CampaignChart extends StatelessWidget {
     super.key,
     required this.isOpen,
     required this.isWon,
-  });
-  final CampaignPart part;
-  final bool Function(MissionId) isOpen;
-  final bool Function(MissionId) isWon;
+  }) : missions = null;
+
+  /// Of a campaign made by a player.
+  const CampaignChart.own(
+    List<MissionRef> this.missions, {
+    super.key,
+    required this.isOpen,
+    required this.isWon,
+  }) : part = null;
+  final CampaignPart? part;
+  final List<MissionRef>? missions;
+  final bool Function(MissionRef) isOpen;
+  final bool Function(MissionRef) isWon;
+
+  List<MissionRef> get _all => missions ?? part!.missions;
 
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
@@ -1405,8 +1423,8 @@ class CampaignChart extends StatelessWidget {
         child: CustomPaint(
           painter: _ChartPainter(
             part,
-            [for (final id in part.missions) isOpen(id)],
-            [for (final id in part.missions) isWon(id)],
+            [for (final id in _all) isOpen(id)],
+            [for (final id in _all) isWon(id)],
           ),
         ),
       ),
@@ -1416,7 +1434,7 @@ class CampaignChart extends StatelessWidget {
 
 class _ChartPainter extends CustomPainter {
   const _ChartPainter(this.part, this.open, this.won);
-  final CampaignPart part;
+  final CampaignPart? part;
   final List<bool> open, won;
 
   /// In shares of the width and the height, in the order of the missions.
@@ -1429,15 +1447,24 @@ class _ChartPainter extends CustomPainter {
     CampaignPart.stormPetrel => _petrel,
     // Each on its own map.
     CampaignPart.scenarios => const [],
+    // Up and down from west to east.
+    null => [
+      for (var i = 0; i < open.length; i++)
+        Offset(
+          open.length == 1 ? 0.55 : 0.24 + 0.64 * i / (open.length - 1),
+          0.52 + (i.isEven ? 0.2 : -0.2) * (0.7 + 0.3 * math.sin(i * 2.4 + 1)),
+        ),
+    ],
   };
 
   /// Drawn like a plan, not like an old chart.
-  bool get _isTraining => part.teaches;
+  bool get _isTraining => part?.teaches ?? false;
 
   /// Of the sea and of land.
   (Color, Color) get _colors => switch (part) {
     CampaignPart.training => (const Color(0xFF1D4263), const Color(0xFF2F6188)),
-    CampaignPart.fogWar => (const Color(0xFFE9D9B0), const Color(0xFFC9BE84)),
+    CampaignPart.fogWar ||
+    null => (const Color(0xFFE9D9B0), const Color(0xFFC9BE84)),
     CampaignPart.advanced => (const Color(0xFF1F4A45), const Color(0xFF39706A)),
     CampaignPart.expert => (const Color(0xFF3A3350), const Color(0xFF5D5480)),
     CampaignPart.highlands => (
@@ -1545,6 +1572,10 @@ class _ChartPainter extends CustomPainter {
       CampaignPart.highlands => const [0.15, 0.15, 0.16, 0.16, 0.15],
       CampaignPart.stormPetrel => const [0.08, 0.05, 0.12, 0.09, 0.1, 0.13],
       CampaignPart.scenarios => const <double>[],
+      null => [
+        for (var i = 0; i < open.length; i++)
+          math.min(0.12, 0.5 / open.length) * (0.75 + 0.25 * math.cos(i * 1.7)),
+      ],
     };
     for (final (i, s) in sizes.indexed) {
       _island(canvas, size, _places[i] + const Offset(0.015, 0.02), s, i + 2);

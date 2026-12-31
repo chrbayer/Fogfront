@@ -26,6 +26,7 @@ import '../session/game_session.dart';
 import '../session/highlights.dart';
 import '../session/new_session.dart';
 import '../session/save_store.dart';
+import '../session/workshop.dart';
 import '../passages.dart';
 import '../settings.dart';
 import '../sound/landscape.dart';
@@ -255,14 +256,26 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       await store.campaign.add(run);
       await store.delete(session.id);
       final results = await store.campaign.results();
-      if (mounted) setState(() => _results = results);
+      final work = switch (run.id) {
+        OwnMission(work: final id?) => await store.workshop.load(id),
+        _ => null,
+      };
+      if (mounted) {
+        setState(() {
+          _results = results;
+          _work = work;
+        });
+      }
     }
   }
 
   // ---------------------------------------------------------------- Campaign
 
   bool _missionDone = false;
-  Map<MissionId, MissionResult> _results = const {};
+  Map<MissionRef, MissionResult> _results = const {};
+
+  /// The campaign of a player this mission belongs to.
+  OwnWork? _work;
 
   MissionRun? get _mission => switch (_session) {
     LocalSession(:final mission) => mission,
@@ -270,11 +283,26 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   };
 
   /// The names of the cities, as long as this screen is there.
-  late final Map<int, String>? _names = _mission?.mission.names;
+  late final Map<int, String>? _names = switch (_session) {
+    LocalSession(:final places) => places,
+    _ => null,
+  };
 
   /// Null after the last one, or if it is still locked.
-  MissionId? get _nextMission {
+  MissionRef? get _nextMission {
     final id = _mission!.id;
+    if (id is OwnMission) {
+      final all = _work?.missions ?? const <OwnMission>[];
+      // Where it is by now, as the campaign may have been changed.
+      final next = all.indexOf(id) + 1;
+      return next > 0 &&
+              next < all.length &&
+              all[next].draft.problems(WorkKind.scenario).isEmpty &&
+              Campaign.isNext(all, next, _results)
+          ? all[next]
+          : null;
+    }
+    id as MissionId;
     final next = MissionId.values.elementAtOrNull(id.index + 1);
     return next != null &&
             next.part == id.part &&
@@ -285,7 +313,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   }
 
   /// The screen that opened this one starts it.
-  Future<void> _playMission(MissionId id) async {
+  Future<void> _playMission(MissionRef id) async {
     final choice = await MissionSheet.open(
       context,
       id,
@@ -733,6 +761,15 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   Future<void> _playAgain() async {
     final l = AppLocalizations.of(context);
     final session = _session as LocalSession;
+    if (session.map case final map?) {
+      final again = startOwnMap(
+        map,
+        names: session.names,
+        computers: session.computers,
+        efficiencies: session.view.efficiencies,
+      );
+      return Navigator.pop(context, again);
+    }
     final answer = await ask(
       context,
       title: l.playAgain,
@@ -1243,7 +1280,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
         color: colorOf(winner ?? _session.view.player),
         turn: _session.view.turn,
         eliminated: _online != null,
-        onAgain: _config == null ? null : _playAgain,
+        onAgain: _config == null && _names == null ? null : _playAgain,
         onShare: switch (_config) {
           final config? => () => shareMap(context, config),
           null => null,

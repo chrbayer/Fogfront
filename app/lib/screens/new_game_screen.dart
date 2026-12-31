@@ -5,6 +5,8 @@ import '../l10n/app_localizations.dart';
 import '../session/game_session.dart';
 import '../session/map_code.dart';
 import '../session/new_session.dart';
+import '../session/workshop.dart';
+import 'draft_view.dart';
 import '../map/glyphs.dart';
 import 'dialogs.dart';
 import 'efficiency_form.dart';
@@ -17,10 +19,13 @@ import '../texts.dart';
 import '../online/link_screen.dart';
 
 class NewGameScreen extends StatefulWidget {
-  const NewGameScreen({super.key, this.map, this.onStart});
+  const NewGameScreen({super.key, this.map, this.own, this.onStart});
 
   /// A map from somebody else to begin with.
   final GameConfig? map;
+
+  /// A map made by a player, instead of a rolled one.
+  final Draft? own;
 
   /// What to do with the new game; without it, the page returns the game.
   final void Function(LocalSession session)? onStart;
@@ -54,6 +59,10 @@ class _NewGameScreenState extends State<NewGameScreen> {
   void initState() {
     super.initState();
     if (widget.map case final map?) _use(map);
+    if (widget.own case final own?) {
+      _players = own.players;
+      _map = _map.copyWith(rules: own.rules);
+    }
   }
 
   void _use(GameConfig map) {
@@ -118,12 +127,23 @@ class _NewGameScreenState extends State<NewGameScreen> {
   Future<void> _start() async {
     final l = AppLocalizations.of(context);
     setState(() => _busy = true);
-    final session = await startGame(
-      _shared ?? _config,
-      sameMap: _shared != null,
-      names: [for (var i = 0; i < _players; i++) _name(l, i)],
-      computers: [for (final o in _opponents.take(_players)) o.level],
-    );
+    final names = [for (var i = 0; i < _players; i++) _name(l, i)];
+    final computers = [for (final o in _opponents.take(_players)) o.level];
+    final session = switch (widget.own) {
+      // Later changes shall not reach into the game.
+      final own? => startOwnMap(
+        own.copy(),
+        names: names,
+        computers: computers,
+        efficiencies: _efficiencies.take(_players).toList(),
+      ),
+      null => await startGame(
+        _shared ?? _config,
+        sameMap: _shared != null,
+        names: names,
+        computers: computers,
+      ),
+    };
     if (!mounted) return session?.dispose();
     if (session == null) {
       setState(() => _busy = false);
@@ -218,7 +238,9 @@ class _NewGameScreenState extends State<NewGameScreen> {
               children: [
                 if (widget.map case final map?)
                   OpenInApp.map(MapCode.write(map)),
-                if (_shared case final map?)
+                if (widget.own case final own?)
+                  OwnMapCard(own)
+                else if (_shared case final map?)
                   _SharedMap(
                     map,
                     onShare: () => shareMap(context, map),
@@ -241,7 +263,7 @@ class _NewGameScreenState extends State<NewGameScreen> {
                   ),
                 ],
                 FormHeading(l.players),
-                if (_shared == null)
+                if (_shared == null && widget.own == null)
                   SegmentedButton<int>(
                     segments: const [
                       ButtonSegment(value: 2, label: Text('2')),
@@ -268,7 +290,7 @@ class _NewGameScreenState extends State<NewGameScreen> {
                     ),
                   ),
                 VeryHardHint(_opponents.take(_players)),
-                if (_shared == null) ...[
+                if (_shared == null)
                   EfficiencyForm(
                     names: [for (var i = 0; i < _players; i++) _name(l, i)],
                     values: _efficiencies,
@@ -277,6 +299,7 @@ class _NewGameScreenState extends State<NewGameScreen> {
                       _opponents[i] = _opponents[i].withEfficiency(value);
                     }),
                   ),
+                if (_shared == null && widget.own == null) ...[
                   MapForm(
                     options: _map,
                     onChanged: (map) => setState(() => _map = map),

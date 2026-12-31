@@ -9,6 +9,7 @@ import 'campaign.dart';
 import 'computers.dart';
 import 'guide.dart';
 import 'new_session.dart';
+import 'workshop.dart';
 
 /// A running game as the interface sees it, no matter where it is played.
 ///
@@ -69,6 +70,7 @@ class LocalSession extends GameSession {
     this.guide,
     this.config,
     this.mission,
+    this.map,
   }) : computers = computers ?? List.filled(names.length, null),
        _pending = [for (final _ in names) []] {
     _viewer = _nextHuman();
@@ -89,6 +91,10 @@ class LocalSession extends GameSession {
       config = configFromJson(j['config']),
       mission = switch (j['mission']) {
         final Map<String, dynamic> m => MissionRun.fromJson(m),
+        _ => null,
+      },
+      map = switch (j['map']) {
+        final Map<String, dynamic> m => Draft.fromJson(m),
         _ => null,
       },
       guide = switch (j['guide']) {
@@ -121,6 +127,12 @@ class LocalSession extends GameSession {
 
   /// Only in the campaign.
   final MissionRun? mission;
+
+  /// The map a player has made for it, null for all others.
+  final Draft? map;
+
+  /// What the cities are called, null if nobody has given them names.
+  Map<int, String>? get places => map?.places ?? mission?.mission.names;
 
   @override
   Set<int> get goals => isOver ? const {} : mission?.goalsOf(view) ?? const {};
@@ -173,6 +185,7 @@ class LocalSession extends GameSession {
     'state': _state.toJson(),
     'guide': ?guide?.toJson(),
     'mission': ?mission?.toJson(),
+    'map': ?map?.toJson(),
     if (config case final config?) 'config': configToJson(config),
     'gaveUp': ?_gaveUp,
     'pending': [
@@ -328,7 +341,11 @@ class LocalSession extends GameSession {
         _remember(p, result.events[p]);
       }
       // In training there may be next to nobody to give up.
-      final offer = mission?.id.part.teaches ?? false
+      final isTraining = switch (mission?.id) {
+        MissionId(:final part) => part.teaches,
+        _ => false,
+      };
+      final offer = isTraining
           ? null
           : surrenderOffer(_state, [for (final c in computers) c != null]);
       if (offer != null) {
