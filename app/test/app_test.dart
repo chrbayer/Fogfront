@@ -53,6 +53,8 @@ void main() {
     await tester.scrollUntilVisible(find.text('Anna, Ben'), 100);
     await tester.ensureVisible(find.text('Anna, Ben'));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Anna, Ben'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Anna, Ben'));
     await tester.pumpAndSettle();
     return store;
@@ -115,6 +117,8 @@ void main() {
         locale: const Locale('de'),
       ),
     );
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Anna, Ben'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Anna, Ben'));
     await tester.pumpAndSettle();

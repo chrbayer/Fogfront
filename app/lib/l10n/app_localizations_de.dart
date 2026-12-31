@@ -1525,7 +1525,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get manualAfterText =>
-      '„Aufgeben“ steht im Menü der Partie. Spielst du allein gegen Computer, kann die KI deine Seite übernehmen und zu Ende spielen.\n\nNach dem Ende zeigt der Rückblick die ganze Karte im Zeitraffer, dazu Kurven für Städte, Einheiten und Verluste.\n\nPartien auf dem Gerät werden von selbst gespeichert. „Partien sichern“ auf dem Startbildschirm schreibt alle in eine Datei, auch für ein neues Gerät.\n\n„Statistik“ im Menü zeigt, wie oft du Kämpfe gewonnen und verloren hast, auch nach Einheiten. Während der Partie siehst du nur deine eigenen Zahlen, nach dem Ende die von allen.\n\n„Bilanz“ auf dem Startbildschirm zählt alle beendeten Partien zusammen, nach Regeln und nach dem stärksten Gegner, und zeigt deine Auszeichnungen.';
+      '„Aufgeben“ steht im Menü der Partie. Spielst du allein gegen Computer, kann die KI deine Seite übernehmen und zu Ende spielen.\n\nNach dem Ende zeigt der Rückblick die ganze Karte im Zeitraffer, dazu Kurven für Städte, Einheiten und Verluste.\n\nPartien auf dem Gerät werden von selbst gespeichert. „Partien sichern“ auf dem Startbildschirm schreibt alle in eine Datei, auch für ein neues Gerät.\n\n„Statistik“ im Menü zeigt, wie oft du Kämpfe gewonnen und verloren hast, auch nach Einheiten. Während der Partie siehst du nur deine eigenen Zahlen, nach dem Ende die von allen.\n\n„Bilanz“ auf dem Startbildschirm zählt alle beendeten Partien zusammen, nach Regeln und nach dem stärksten Gegner. Deine Auszeichnungen stehen auf dem Startbildschirm gleich über den gespeicherten Spielen: Goldene Orden hast du schon, ein Tipp darauf zeigt, wofür es die anderen gibt.';
 
   @override
   String get manualKeys => 'Tastatur';
@@ -5062,4 +5062,12 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get manualWorkshopText =>
       'Unter „Missionen“, „Eigene“ entstehen eigene Karten, Szenarien und Kampagnen. Eine Karte ist für gewöhnliche Partien mit zwei bis vier Spielern an diesem Gerät. Ein Szenario ist ein Auftrag für dich allein gegen den Computer. Eine Kampagne reiht solche Aufträge aneinander.\n\nAm leichtesten beginnst du mit einer gewürfelten Karte oder der Kopie einer Mission aus dem Spiel. Mit „Leeres Meer“ zeichnest du alles selbst.\n\nIm Editor wählst du unten das Werkzeug. „Gelände“ malt mit dem Finger, der Kreis links ändert die Pinselgröße. „Stadt“ und „Einheit“ setzen mit einem Tipp. Wer eine Einheit auf ein passendes Schiff setzt, lädt sie ein. Der Radierer nimmt zuerst Einheiten weg, dann Städte. Zwei Finger verschieben und vergrößern die Karte immer, mit „Ansehen“, „Stadt“ und „Einheit“ genügt einer. Alles wird sofort gespeichert und lässt sich rückgängig machen.\n\nTippe mit „Ansehen“ auf eine Stadt oder Einheit, um Namen, Besitzer, Trefferpunkte oder Ladung zu ändern. In Szenarien bekommen Einheiten dort auch ihr Zeichen: „Ziel“ für das, was vernichtet werden muss, „Schützen“ und „Zusatzstern“ für die Sterne.\n\nDie Regler oben öffnen Auftrag, Frist, Gegner, Geschichte, Bild und Regeln. Das Bild entsteht aus gemalten Teilen, die zu deiner Karte vorgeschlagen werden: Tageszeit, Landschaft, Wetter und Einheiten. Du kannst jedes davon ändern, würfeln oder ein Bild aus dem Spiel nehmen.\n\nDer Pfeil oben startet einen Versuch, der nichts speichert und keine Sterne bringt. Fehlt noch etwas, sagt er dir, was. Ob ein Auftrag zu schaffen ist, zeigt aber nur das Spielen.\n\nÄnderst du Ziel oder Zusatzsterne, verfallen die Sterne dafür. Begonnene Spiele laufen mit dem alten Stand weiter.\n\n„Weitergeben“ macht aus deinem Werk eine Datei oder einen Text für Freunde, „Einlesen“ holt es herein. Auch die Sicherung enthält alles. Online lassen sich eigene Karten nicht spielen, und in der Bilanz zählen sie nicht.';
+
+  @override
+  String get careerTitle => 'Deine Erfolge';
+
+  @override
+  String awardsCount(int n, int all) {
+    return '$n von $all erreicht';
+  }
 }

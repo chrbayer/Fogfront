@@ -5,6 +5,7 @@ import '../l10n/app_localizations.dart';
 import '../online/legal_screen.dart';
 import '../online/online_games.dart';
 import '../online/online_store.dart';
+import '../session/career.dart';
 import '../session/backup.dart';
 import '../session/files.dart';
 import '../session/game_session.dart';
@@ -51,15 +52,25 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _refresh() async {
     final saves = await widget.store.list();
     final stars = await widget.store.campaign.results();
+    final games = await widget.store.career.games();
     if (!mounted) return;
     setState(() {
       _saves = saves;
       _hasStars = stars.isNotEmpty;
+      _awards = Award.reachedIn(games);
     });
   }
 
   /// Whether any mission was tried.
   bool _hasStars = false;
+
+  Set<Award> _awards = const {};
+
+  Future<void> _career({bool showNumbers = false}) async {
+    await CareerScreen.open(context, widget.store, showNumbers: showNumbers);
+    // Older games may have been counted there.
+    await _refresh();
+  }
 
   Future<void> _play(LocalSession session) async {
     await playGame(context, widget.store, session);
@@ -267,7 +278,9 @@ class _HomeScreenState extends State<HomeScreen> {
                         // One of them may have been taken home.
                         onReturn: _refresh,
                       ),
-                      const SizedBox(height: 32),
+                      const SizedBox(height: 16),
+                      AwardStrip(_awards, onTap: _career),
+                      const SizedBox(height: 24),
                       Text(l.savedGames, style: text.titleMedium),
                       const SizedBox(height: 8),
                       if (saves != null && saves.isEmpty) Text(l.noSavedGames),
@@ -302,10 +315,9 @@ class _HomeScreenState extends State<HomeScreen> {
                             onPressed: () => ManualScreen.open(context),
                           ),
                           TextButton.icon(
-                            icon: const Icon(Icons.military_tech),
+                            icon: const Icon(Icons.bar_chart),
                             label: Text(l.career),
-                            onPressed: () =>
-                                CareerScreen.open(context, widget.store),
+                            onPressed: () => _career(showNumbers: true),
                           ),
                           TextButton.icon(
                             icon: const Icon(Icons.settings),

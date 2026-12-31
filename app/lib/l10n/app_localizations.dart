@@ -2486,7 +2486,7 @@ abstract class AppLocalizations {
   /// No description provided for @manualAfterText.
   ///
   /// In en, this message translates to:
-  /// **'“Resign” is in the menu of the game. If you play alone against computers, the computer can take over your side and play to the end.\n\nAfter the end, the review shows the whole map in time lapse, with curves for cities, units and losses.\n\nGames on this device are saved by themselves. The backup on the start page writes all of them into one file, also for a new device.\n\n“Statistics” in the menu shows how often you won and lost fights, also by unit. During the game you only see your own numbers, after its end those of everybody.\n\n“Career” on the start page adds up all finished games, by rules and by the strongest opponent, and shows your awards.'**
+  /// **'“Resign” is in the menu of the game. If you play alone against computers, the computer can take over your side and play to the end.\n\nAfter the end, the review shows the whole map in time lapse, with curves for cities, units and losses.\n\nGames on this device are saved by themselves. The backup on the start page writes all of them into one file, also for a new device.\n\n“Statistics” in the menu shows how often you won and lost fights, also by unit. During the game you only see your own numbers, after its end those of everybody.\n\n“Career” on the start page adds up all finished games, by rules and by the strongest opponent. Your awards are on the start page, right above the saved games: the golden medals are yours already, and a tap shows what the others are for.'**
   String get manualAfterText;
 
   /// No description provided for @manualKeys.
@@ -8164,6 +8164,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'“Missions”, “My own” is where your own maps, scenarios and campaigns are made. A map is for ordinary games with two to four players on this device. A scenario is an assignment for you alone against the computer. A campaign puts such assignments in a row.\n\nThe easiest start is a random map or a copy of a mission from the game. With “Empty sea” you draw everything yourself.\n\nIn the editor you choose the tool at the bottom. “Ground” paints with your finger, the circle on the left changes the brush size. “City” and “Unit” place something with a tap. Put a unit on a suitable ship to load it. The eraser takes units away first, then cities. Two fingers always move and zoom the map; with “Look”, “City” and “Unit” one is enough. Everything is saved at once and can be undone.\n\nWith “Look”, tap a city or unit to change its name, owner, hit points or cargo. In scenarios this is also where units get their mark: “Target” for what has to be destroyed, “Protect” and “Bonus star” for the stars.\n\nThe sliders at the top open the goal, time limit, opponent, story, picture and rules. The picture is made of painted pieces suggested to suit your map: time of day, landscape, weather and units. You can change each of them, roll the dice or take a picture from the game.\n\nThe arrow at the top starts a trial that saves nothing and earns no stars. If something is missing, it tells you what. Whether an assignment can be won only shows when you play it.\n\nIf you change the goal or the bonus stars, the stars for them are lost. Games already begun go on as they were.\n\n“Pass on” turns your work into a file or a text for friends, “Import” brings it in. The backup includes everything as well. Your own maps cannot be played online, and they do not count in the career.'**
   String get manualWorkshopText;
+
+  /// No description provided for @careerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your achievements'**
+  String get careerTitle;
+
+  /// No description provided for @awardsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} of {all} reached'**
+  String awardsCount(int n, int all);
 }
 
 class _AppLocalizationsDelegate

@@ -252,7 +252,7 @@ Spieler können sich nur feste Sätze schicken (`Phrase`), freien Text gibt es a
 
 ## Bilanz und Auszeichnungen
 
-`app/lib/session/career.dart` hält zu jeder beendeten Partie ein `Outcome` fest, unabhängig davon, ob der Spielstand später gelöscht wird. Gezählt wird nur, wer allein am Gerät spielt; Missionen zählen nicht, Aufgeben ist eine Niederlage. Auszeichnungen (`Award`) stehen nirgends, sie werden aus den Partien berechnet. Beendete Spielstände aus der Zeit davor kommen beim Öffnen der Seite dazu.
+`app/lib/session/career.dart` hält zu jeder beendeten Partie ein `Outcome` fest, unabhängig davon, ob der Spielstand später gelöscht wird. Gezählt wird nur, wer allein am Gerät spielt; Missionen zählen nicht, Aufgeben ist eine Niederlage. Auszeichnungen (`Award`) stehen nirgends, sie werden aus den Partien berechnet. Beendete Spielstände aus der Zeit davor kommen beim Öffnen der Seite dazu. Auf dem Startbildschirm zeigt `AwardStrip` alle Orden, die erreichten in Gold.
 
 ## Missionen
 

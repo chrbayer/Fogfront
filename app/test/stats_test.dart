@@ -100,6 +100,8 @@ void main() {
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.text('Anna, Ben'));
       await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Anna, Ben'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Anna, Ben'));
       await tester.pumpAndSettle();
       if (!over) {

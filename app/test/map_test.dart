@@ -37,6 +37,8 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.textContaining('Anna').last);
+    await tester.pumpAndSettle();
     await tester.tap(find.textContaining('Anna').last);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Zug beginnen'));

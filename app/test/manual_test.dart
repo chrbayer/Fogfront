@@ -243,6 +243,8 @@ void main() {
     await start(tester, store: store);
     await tester.ensureVisible(find.text('Anna, Ben'));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Anna, Ben'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Anna, Ben'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Zug beginnen'));
@@ -286,6 +288,8 @@ void main() {
       await back(tester);
     }
     // Before a turn, during it and after the game.
+    await tester.ensureVisible(find.text('Anna, Ben'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Anna, Ben'));
     await tester.pumpAndSettle();
     await look(find.text('Anleitung'));

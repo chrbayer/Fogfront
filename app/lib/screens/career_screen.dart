@@ -12,14 +12,22 @@ import 'manual_screen.dart';
 
 /// All finished games of this device in numbers, and the awards.
 class CareerScreen extends StatefulWidget {
-  const CareerScreen(this.store, {super.key});
+  const CareerScreen(this.store, {super.key, this.showNumbers = false});
   final SaveStore store;
 
-  static Future<void> open(BuildContext context, SaveStore store) =>
-      Navigator.push(
-        context,
-        MaterialPageRoute<void>(builder: (_) => CareerScreen(store)),
-      );
+  /// Whether to begin with the numbers instead of the awards.
+  final bool showNumbers;
+
+  static Future<void> open(
+    BuildContext context,
+    SaveStore store, {
+    bool showNumbers = false,
+  }) => Navigator.push(
+    context,
+    MaterialPageRoute<void>(
+      builder: (_) => CareerScreen(store, showNumbers: showNumbers),
+    ),
+  );
 
   @override
   State<CareerScreen> createState() => _CareerScreenState();
@@ -45,35 +53,68 @@ class _CareerScreenState extends State<CareerScreen> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final games = _games;
-    return Scaffold(
-      appBar: AppBar(title: Text(l.career), actions: const [ManualButton()]),
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 560),
-            child: games == null
-                ? const Center(child: CircularProgressIndicator())
-                : ListView(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-                    children: [
-                      if (games.isEmpty)
-                        Text(l.careerEmpty)
-                      else
-                        ..._numbers(l, games),
-                      _heading(l.awards),
-                      for (final a in Award.values) _AwardTile(a, games),
-                      const SizedBox(height: 16),
-                      Text(
-                        l.careerHint,
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
-                    ],
-                  ),
+    return DefaultTabController(
+      length: 2,
+      initialIndex: widget.showNumbers ? 1 : 0,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(l.careerTitle),
+          actions: const [ManualButton()],
+          bottom: TabBar(
+            labelColor: paper,
+            unselectedLabelColor: paper.withValues(alpha: 0.75),
+            indicatorColor: paper,
+            tabs: [
+              for (final name in [l.awards, l.career])
+                // Smaller rather than cut off with large type.
+                Tab(
+                  child: FittedBox(fit: BoxFit.scaleDown, child: Text(name)),
+                ),
+            ],
           ),
         ),
+        body: games == null
+            ? const Center(child: CircularProgressIndicator())
+            : TabBarView(
+                children: [
+                  _page(l, [
+                    Text(
+                      l.awardsCount(
+                        Award.reachedIn(games).length,
+                        Award.values.length,
+                      ),
+                      style: Theme.of(context).textTheme.headlineSmall,
+                    ),
+                    const SizedBox(height: 8),
+                    for (final a in Award.values) _AwardTile(a, games),
+                  ]),
+                  _page(l, [
+                    if (games.isEmpty)
+                      Text(l.careerEmpty)
+                    else
+                      ..._numbers(l, games),
+                  ]),
+                ],
+              ),
       ),
     );
   }
+
+  Widget _page(AppLocalizations l, List<Widget> children) => SafeArea(
+    child: Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 560),
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+          children: [
+            ...children,
+            const SizedBox(height: 16),
+            Text(l.careerHint, style: Theme.of(context).textTheme.bodySmall),
+          ],
+        ),
+      ),
+    ),
+  );
 
   Widget _heading(String text) => Padding(
     padding: const EdgeInsets.only(top: 20, bottom: 4),
@@ -160,6 +201,73 @@ class _CareerScreenState extends State<CareerScreen> {
   );
 }
 
+const awardGold = Color(0xFFC58A12);
+
+/// All medals in a row, those reached in gold. Leads to the awards.
+class AwardStrip extends StatelessWidget {
+  const AwardStrip(this.reached, {super.key, required this.onTap});
+  final Set<Award> reached;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return Card(
+      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 6,
+                  children: [
+                    Wrap(
+                      spacing: 12,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(l.awards, style: theme.textTheme.titleMedium),
+                        Text(
+                          l.awardsCount(reached.length, Award.values.length),
+                          style: theme.textTheme.bodySmall,
+                        ),
+                      ],
+                    ),
+                    ExcludeSemantics(
+                      child: Wrap(
+                        children: [
+                          for (final a in Award.values)
+                            Icon(
+                              reached.contains(a)
+                                  ? Icons.military_tech
+                                  : Icons.military_tech_outlined,
+                              size: 23,
+                              color: reached.contains(a)
+                                  ? awardGold
+                                  : theme.colorScheme.outline.withValues(
+                                      alpha: 0.45,
+                                    ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(Icons.chevron_right),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _AwardTile extends StatelessWidget {
   const _AwardTile(this.award, this.games);
   final Award award;
@@ -176,7 +284,7 @@ class _AwardTile extends StatelessWidget {
       leading: Icon(
         reached ? Icons.military_tech : Icons.lock_outline,
         size: 32,
-        color: reached ? const Color(0xFFC58A12) : colors.outline,
+        color: reached ? awardGold : colors.outline,
         semanticLabel: reached ? l.awardReached : l.awardOpen,
       ),
       title: Text(l.awardName(award)),

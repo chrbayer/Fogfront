@@ -448,15 +448,26 @@ void main() {
           outcome('b', won: false, rules: RuleSet.advanced, captured: 12),
         );
         await start(tester, store: store, size: size, textScale: scale);
+        // The older game is only counted once the page was open.
+        expect(find.text('1 von 12 erreicht'), findsOneWidget);
         await tap(tester, find.text('Bilanz'));
         expect(find.byType(CareerScreen), findsOneWidget);
         expect(find.text('1 Sieg, 1 Niederlage'), findsOneWidget);
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        final strip = find.byType(AwardStrip);
+        expect(find.text('1 von 12 erreicht'), findsNothing);
+        await tap(tester, strip);
+        expect(find.text('Erster Sieg'), findsOneWidget);
         await tester.scrollUntilVisible(
           find.text('12/100'),
           200,
           scrollable: find
               .descendant(
-                of: find.byType(CareerScreen),
+                of: find.descendant(
+                  of: find.byType(CareerScreen),
+                  matching: find.byType(ListView),
+                ),
                 matching: find.byType(Scrollable),
               )
               .first,
