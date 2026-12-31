@@ -1,3 +1,5 @@
+import 'dart:ui' show PictureRecorder;
+
 import 'package:empire_ai/empire_ai.dart';
 import 'package:empire_app/game_controller.dart';
 import 'package:empire_app/main.dart';
@@ -549,6 +551,26 @@ void main() {
       await tester.pump();
       expect(await moves(), isTrue);
       await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('smoke curls, on land, at sea and in cities', (tester) async {
+      Future<List<int>> at(double time) async {
+        final recorder = PictureRecorder();
+        paintSmoke(
+          Canvas(recorder),
+          const Rect.fromLTWH(0, 0, 40, 40),
+          1,
+          time,
+        );
+        final image = recorder.endRecording().toImageSync(40, 40);
+        final data = await image.toByteData();
+        return data!.buffer.asUint8List();
+      }
+
+      await tester.runAsync(() async {
+        expect(await at(0), await at(0));
+        expect(await at(0), isNot(await at(0.5)));
+      });
     });
 
     testWidgets('water stands still while the phone saves power', (

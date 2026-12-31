@@ -264,9 +264,9 @@ Derselbe Code muss immer dieselbe Karte ergeben. Ein Test hält das fest; wer ih
 
 ## Lebendige Karte
 
-- Die Karte liegt in drei Ebenen: Boden und Nebel, Wasser, alles andere. So zeichnet das Wasser sonst nichts neu.
+- Die Karte liegt in Ebenen: Boden und Nebel, Wasser, Spuren von Kämpfen im Freien, alles andere, Rauch über Städten. So zeichnen Wasser und Rauch sonst nichts neu. Beide laufen mit derselben Uhr und stehen zusammen still.
 - Das Wasser (`water.dart`) bekommt acht Bilder pro Sekunde, nur auf sichtbaren Feldern und ab einer gewissen Vergrößerung. Es steht still, wenn das Handy Strom spart, Animationen abgeschaltet sind, die Karte verdeckt ist oder eine Minute lang niemand sie berührt hat.
-- Spuren von Kämpfen (`traces.dart`) entstehen nur aus dem Bericht des Spielers, verraten also nichts. Sie werden nicht gespeichert.
+- Spuren von Kämpfen (`traces.dart`) entstehen nur aus dem Bericht des Spielers, verraten also nichts. Sie werden nicht gespeichert. Der Rauch lässt die Zahl der Einheiten an einer Stadt frei.
 - Wie groß eine Stadt gezeichnet wird, hängt von ihrer Effizienz ab. Bei fremden Städten kennt sie der Spieler nicht, sie sehen deshalb alle gleich aus.
 
 ## Benachrichtigungen

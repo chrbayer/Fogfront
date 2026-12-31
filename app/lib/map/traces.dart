@@ -1,7 +1,13 @@
 import 'dart:math' as math;
+import 'dart:ui' show ClipOp;
 
 import 'package:empire_core/empire_core.dart';
-import 'package:flutter/painting.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
+
+import '../game_controller.dart';
+import '../settings.dart';
+import 'camera.dart';
 
 /// Where the player saw a fight. Every turn it fades a little more.
 ///
@@ -90,22 +96,98 @@ void paintWreck(
   canvas.restore();
 }
 
-/// Smoke that drifts to the right. It becomes thinner before it is gone.
-void paintSmoke(Canvas canvas, Rect field, double freshness) {
+/// Smoke that curls and drifts to the right as [time] goes on, in seconds.
+/// It becomes thinner before it is gone.
+void paintSmoke(Canvas canvas, Rect field, double freshness, double time) {
   final w = field.width;
   final from = Offset(field.left + w * 0.48, field.top + w * 0.6);
-  final puffs = math.max(2, (5 * freshness).round());
+  final puffs = math.max(3, (7 * freshness).round());
+  // Old smoke does not rise as high.
+  final height = math.max(0.45, freshness);
   for (var i = 0; i < puffs; i++) {
-    final up = i / 5;
+    final life = ((i + 0.5) / puffs + time / 7) % 1;
+    final up = life * height;
+    final curl = 0.1 * up * math.sin(2 * math.pi * (time / 5 - 1.3 * up));
+    // Neither appears nor ends suddenly.
+    final shown = math.min(1, math.min(life / 0.15, (1 - life) / 0.3));
     canvas.drawCircle(
-      from + Offset(w * (0.05 + 0.5 * up * up), -w * 0.62 * up),
+      from + Offset(w * (0.03 + 0.42 * up * up + curl), -w * 0.62 * up),
       w * (0.08 + 0.12 * up),
       Paint()
         ..color = Color.lerp(
           const Color(0xFF2B2B2B),
           const Color(0xFF8E8E8E),
           up,
-        )!.withValues(alpha: (0.62 - 0.4 * up) * freshness),
+        )!.withValues(alpha: (0.62 - 0.4 * up) * freshness * shown),
     );
   }
+}
+
+/// What fights have left, on a layer of its own as the smoke moves. In the
+/// open it lies below the units, in [cities] above the houses.
+class TracesPainter extends CustomPainter {
+  TracesPainter({
+    required this.controller,
+    required this.camera,
+    required this.time,
+    required this.cities,
+  }) : super(repaint: Listenable.merge([controller, camera, settings, time]));
+
+  final GameController controller;
+  final MapCamera camera;
+
+  /// In seconds.
+  final ValueListenable<double> time;
+  final bool cities;
+
+  /// On smaller fields there is nothing to see.
+  static const minTile = 14.0;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final t = camera.tile;
+    if (controller.session.locked ||
+        !settings[Setting.liveMap] ||
+        t < minTile) {
+      return;
+    }
+    final traces = controller.traces;
+    if (traces.isEmpty) return;
+    final view = controller.view, grid = view.grid;
+    final screen = (Offset.zero & size).inflate(t);
+    canvas.clipRect(Offset.zero & size);
+    traces.forEach((pos, freshness) {
+      final field =
+          camera.toScreen(grid.x(pos).toDouble(), grid.y(pos).toDouble()) &
+          Size.square(t);
+      if (view.knownCities.containsKey(pos) != cities ||
+          !screen.overlaps(field)) {
+        return;
+      }
+      // Not all in step.
+      final now = time.value + pos * 1.7;
+      if (cities) {
+        canvas
+          ..save()
+          // The number of units stays legible.
+          ..clipRect(
+            Rect.fromCircle(center: field.topRight, radius: t * 0.32),
+            clipOp: ClipOp.difference,
+          );
+        paintSmoke(canvas, field, freshness, now);
+        canvas.restore();
+      } else {
+        final sea = view.terrain[pos] == Terrain.sea;
+        paintWreck(canvas, field, freshness, sea: sea);
+        paintSmoke(canvas, field, freshness, now);
+      }
+    });
+  }
+
+  @override
+  bool shouldRepaint(TracesPainter old) =>
+      old.controller != controller ||
+      old.camera != camera ||
+      old.time != time ||
+      old.cities != cities;
 }

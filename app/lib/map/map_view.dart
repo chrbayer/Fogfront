@@ -10,6 +10,7 @@ import '../settings.dart';
 import 'camera.dart';
 import 'map_painter.dart';
 import 'terrain_art.dart';
+import 'traces.dart';
 import 'water.dart';
 
 /// What a finger is doing to the rally area that is being marked, or that it
@@ -402,7 +403,7 @@ class _MapViewState extends State<MapView>
           child: Stack(
             fit: StackFit.expand,
             children: [
-              // Each on its own, so that the water does not have all the rest
+              // Each on its own, so that water and smoke do not have all the rest
               // drawn again.
               RepaintBoundary(
                 child: CustomPaint(
@@ -425,6 +426,16 @@ class _MapViewState extends State<MapView>
               ),
               RepaintBoundary(
                 child: CustomPaint(
+                  painter: TracesPainter(
+                    controller: widget.controller,
+                    camera: _camera,
+                    time: _time,
+                    cities: false,
+                  ),
+                ),
+              ),
+              RepaintBoundary(
+                child: CustomPaint(
                   size: Size.infinite,
                   painter: MapPainter(
                     controller: widget.controller,
@@ -436,6 +447,16 @@ class _MapViewState extends State<MapView>
                     moves: _moves,
                     move: _move,
                     march: _march,
+                  ),
+                ),
+              ),
+              RepaintBoundary(
+                child: CustomPaint(
+                  painter: TracesPainter(
+                    controller: widget.controller,
+                    camera: _camera,
+                    time: _time,
+                    cities: true,
                   ),
                 ),
               ),

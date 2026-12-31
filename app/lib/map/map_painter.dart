@@ -12,7 +12,6 @@ import '../theme.dart';
 import 'camera.dart';
 import 'glyphs.dart';
 import 'terrain_art.dart';
-import 'traces.dart';
 
 /// What a unit will do by itself, and how far an aircraft gets if it returns.
 const orderColor = Color(0xFFFFC107);
@@ -165,17 +164,6 @@ class MapPainter extends CustomPainter {
       if (controller.reach case final reach?) _reach(canvas, rectOf, reach);
     }
 
-    final traces = settings[Setting.liveMap] && t >= 14
-        ? controller.traces
-        : const <int, double>{};
-    traces.forEach((pos, freshness) {
-      // What stands in a city hides it.
-      if (!onScreen(pos) || view.knownCities.containsKey(pos)) return;
-      final sea = view.terrain[pos] == Terrain.sea;
-      paintWreck(canvas, rectOf(pos), freshness, sea: sea);
-      paintSmoke(canvas, rectOf(pos), freshness);
-    });
-
     final selected = controller.selected;
     if (selected != null && controller.mode == TapMode.fire) {
       final range = Paint()..color = const Color(0x55E5521B);
@@ -220,9 +208,6 @@ class MapPainter extends CustomPainter {
         player: owner,
         size: own == null ? CitySize.normal : CitySize.of(own.efficiency),
       );
-      if (traces[e.key] case final freshness?) {
-        paintSmoke(canvas, rectOf(e.key), freshness);
-      }
       if (t < 20) continue;
       if (own != null && own.production == null) {
         _badge(
@@ -232,7 +217,11 @@ class MapPainter extends CustomPainter {
           own.isIdle ? const Color(0xFFC62828) : const Color(0xFF546E7A),
         );
       }
-      if (view.scouted[e.key]?.production case final type? when own == null) {
+      // What it builds, for others as far as a fighter has found out.
+      final builds = own == null
+          ? view.scouted[e.key]?.production
+          : own.production;
+      if (builds case final type?) {
         final area = rectOf(e.key);
         counts.add(
           () => paintUnitBadge(
@@ -240,10 +229,11 @@ class MapPainter extends CustomPainter {
             type,
             Colors.black87,
             Rect.fromLTWH(
-              area.left + t * 0.55,
-              area.top + t * 0.55,
-              t * 0.45,
-              t * 0.45,
+              // Above the name.
+              area.left + t * 0.58,
+              area.top + t * 0.46,
+              t * 0.4,
+              t * 0.4,
             ),
           ),
         );

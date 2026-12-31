@@ -43,8 +43,8 @@ Stand: 31. Dezember 2026, Ergebnis der Durchsicht von Oberfläche und Bedienung.
 - [ ] Kampagne für einen Spieler mit sechs Missionen im Regelsatz *Original*,
       siehe [docs/kampagne.md](docs/kampagne.md). Gebaut wird erst, wenn der
       Entwurf gefällt
-- [ ] Trümmer an Land deutlicher zeichnen? Rückmeldung dazu steht noch aus,
-      so lange wartet die Veröffentlichung
+- [x] Der Rauch über Trümmern kräuselt sich, abschaltbar zusammen mit den Wellen
+- [x] Auch eigene Städte zeigen auf der Karte, was sie gerade bauen
 
 ## Ideen – noch nicht entschieden
 
