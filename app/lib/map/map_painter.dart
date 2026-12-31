@@ -203,7 +203,17 @@ class MapPainter extends CustomPainter {
       }
     }
     if (controller.areaDraft case final area?) {
-      _area(canvas, rectOf, area, Colors.white);
+      final frame = _area(canvas, rectOf, area, Colors.white);
+      for (final corner in [
+        frame.topLeft,
+        frame.topRight,
+        frame.bottomLeft,
+        frame.bottomRight,
+      ]) {
+        canvas
+          ..drawCircle(corner, 9, Paint()..color = Colors.black54)
+          ..drawCircle(corner, 7, Paint()..color = Colors.white);
+      }
     }
 
     for (final pos in view.resources) {
@@ -733,7 +743,7 @@ class MapPainter extends CustomPainter {
   }
 
   /// The border of a rally area with its letter in the corner.
-  void _area(
+  Rect _area(
     Canvas canvas,
     Rect Function(int) rectOf,
     RallyArea area,
@@ -764,6 +774,7 @@ class MapPainter extends CustomPainter {
     if (t >= 12 && area.id >= 0) {
       _badge(canvas, frame.bottomRight, area.name, const Color(0xFF8D6E00));
     }
+    return frame;
   }
 
   void _rally(Canvas canvas, Offset city, Rect area) {

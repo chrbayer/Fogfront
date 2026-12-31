@@ -1,1 +1,4 @@
-Halte ein leeres Feld gedrückt, um dort eine Sammelfläche anzulegen. Halte ein Feld in einer Sammelfläche gedrückt, um sie zu verwalten. Neu dort: „Alle auf Wache“.
+• Sammelflächen: Leeres Feld gedrückt halten und Größe ziehen, vor dem Speichern in der Mitte verschieben
+• Gedrückt halten in einer Sammelfläche öffnet ihre Verwaltung, neu: „Alle auf Wache“
+• Alle Sammelflächen direkt in der oberen Leiste
+• Vorspulen hält zu Beginn deines nächsten Zuges an, wenn in diesem nichts mehr zu tun ist. So hast du volle Bewegung.

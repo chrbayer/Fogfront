@@ -92,8 +92,95 @@ void main() {
       wait(g);
       // The first step was taken when the order was given.
       expect(g.unit(army).pos, g.at(5, 1));
-      expect(g.state.turn, 5);
-      expect(g.events<TurnsSkipped>(0).single.count, 3);
+      // It arrives in turn 5, but can only go on in the next one.
+      expect(g.state.turn, 6);
+      expect(g.unit(army).movesLeft, 1);
+      expect(g.events<TurnsSkipped>(0).single.count, 4);
+    });
+
+    test('whoever arrives with moves left is asked at once', () {
+      final g = coastal();
+      final fighter = g.add(0, UnitType.fighter, 1, 0);
+      g.run(SetOrder(fighter, GoTo(g.at(8, 0))));
+      expect(g.unit(fighter).pos, g.at(6, 0));
+      g.run(const EndTurn(untilEvent: true));
+      wait(g);
+      expect(g.unit(fighter).pos, g.at(8, 0));
+      expect((g.state.turn, g.unit(fighter).movesLeft), (2, 3));
+    });
+
+    test('a city found on the way can be dealt with at once', () {
+      final g = TestGame('''
+      0.########
+      ######.###
+      #######..1''');
+      g.run(SetProduction(g.at(0, 0), UnitType.battleship));
+      g.state.cities[g.at(7, 0)] = City(pos: g.at(7, 0));
+      final army = g.add(0, UnitType.army, 1, 1);
+      g.run(SetOrder(army, GoTo(g.at(6, 0))));
+      g.run(const EndTurn(untilEvent: true));
+      wait(g);
+      final u = g.unit(army);
+      expect((u.pos, u.order, u.movesLeft), (g.at(6, 0), null, 1));
+    });
+
+    /// An army walks into sight of an enemy, while another one stands guard
+    /// at [x].
+    (TestGame, int) meeting(int x) {
+      final g = TestGame('''
+      0.####################
+      ######################
+      #####################1''');
+      g.run(SetProduction(g.at(0, 0), UnitType.battleship));
+      final army = g.add(0, UnitType.army, 14, 0);
+      g.add(1, UnitType.army, 18, 0);
+      g.run(SetOrder(g.add(0, UnitType.army, x, 2), const Sentry()));
+      g.run(SetOrder(army, GoTo(g.at(17, 0))));
+      g.run(const EndTurn(untilEvent: true));
+      wait(g);
+      return (g, army);
+    }
+
+    test('an enemy nobody can deal with yet waits for the next turn', () {
+      final (g, army) = meeting(3);
+      expect(g.unit(army).order, isNull);
+      expect((g.unit(army).pos, g.unit(army).movesLeft), (g.at(17, 0), 1));
+    });
+
+    test('troops on board can land as soon as their ship arrives', () {
+      final g = TestGame('''
+      0.........
+      ........##
+      ########1#''');
+      g.run(SetProduction(g.at(0, 0), UnitType.battleship));
+      final ship = g.add(0, UnitType.transport, 1, 0);
+      final army = g.add(0, UnitType.army, 1, 0, host: ship);
+      g.run(SetOrder(ship, GoTo(g.at(5, 0))));
+      g.run(const EndTurn(untilEvent: true));
+      wait(g);
+      expect(g.unit(ship).pos, g.at(5, 0));
+      expect((g.unit(ship).movesLeft, g.unit(army).movesLeft), (0, 1));
+    });
+
+    test('an enemy within reach of a fighter ends the wait at once', () {
+      final g = TestGame('''
+      0.####################
+      ######################
+      #####################1''');
+      g.run(SetProduction(g.at(0, 0), UnitType.battleship));
+      final base = g.at(12, 2);
+      g.state.cities[base] = City(
+        pos: base,
+        owner: 0,
+        production: UnitType.battleship,
+      );
+      g.run(SetOrder(g.add(0, UnitType.fighter, 12, 2), const Sentry()));
+      final army = g.add(0, UnitType.army, 14, 0);
+      g.add(1, UnitType.army, 17, 0);
+      g.run(SetOrder(army, GoTo(g.at(20, 0))));
+      g.run(const EndTurn(untilEvent: true));
+      wait(g);
+      expect((g.unit(army).order, g.unit(army).movesLeft), (null, 0));
     });
 
     test('an approaching enemy ends the wait', () {

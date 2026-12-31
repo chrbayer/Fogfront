@@ -308,7 +308,7 @@ class _Plan extends StatelessWidget {
   }
 }
 
-/// How large a rally area is, and when it tells the player.
+/// How to shape a rally area on the map, and when it tells the player.
 class _AreaForm extends StatelessWidget {
   const _AreaForm(this.controller, this.area);
   final GameController controller;
@@ -333,18 +333,10 @@ class _AreaForm extends StatelessWidget {
         ),
       ],
     );
-    final r = area.radius;
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        row(
-          l.areaSize(2 * r + 1),
-          r > RallyArea.minRadius
-              ? () => controller.adjustArea(radius: r - 1)
-              : null,
-          r < RallyArea.maxRadius
-              ? () => controller.adjustArea(radius: r + 1)
-              : null,
-        ),
+        Text(l.areaSize(2 * area.radius + 1)),
         row(
           calls == 0 ? l.areaCallsNever : l.areaCallsAt(calls),
           calls > 0 ? () => controller.adjustArea(calls: calls - 1) : null,

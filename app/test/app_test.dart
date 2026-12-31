@@ -437,7 +437,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Zug beenden'));
     await tester.pumpAndSettle();
-    expect(find.text('Anna · Zug 7'), findsOneWidget);
+    expect(findTitle('Anna · Zug 7'), findsOneWidget);
     expect(find.text('Gebaut: Armee'), findsOneWidget);
     await tester.tapAt(const Offset(160, 20));
     await tester.pumpAndSettle();

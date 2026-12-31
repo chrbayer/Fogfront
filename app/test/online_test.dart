@@ -320,7 +320,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(Lobby), findsNothing);
     expect(find.byType(MapView), findsOneWidget);
-    expect(find.text('Zug 1 · noch 2 Std.'), findsOneWidget);
+    expect(findTitle('Zug 1 · noch 2 Std.'), findsOneWidget);
     expect((await store.tickets()).single.names, ['Anna', 'Ben']);
     await tester.pumpWidget(const SizedBox());
   });
@@ -346,12 +346,12 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Nachrichten'));
     await tester.pumpAndSettle();
-    expect(find.text('Ben · Zug 1'), findsOneWidget);
+    expect(findTitle('Ben · Zug 1'), findsOneWidget);
     await tester.tap(find.text('Danke!'));
     await tester.pumpAndSettle();
     expect(connection.said.last.phrase, Phrase.thanks);
     // The title of the game reads the same.
-    expect(find.text('Anna · Zug 1'), findsNWidgets(2));
+    expect(findTitle('Anna · Zug 1'), findsNWidgets(2));
     await tester.pumpWidget(const SizedBox());
   });
 

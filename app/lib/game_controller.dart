@@ -1191,17 +1191,23 @@ class GameController extends ChangeNotifier {
     final now = areaDraft;
     if (now == null && center == null) return;
     final told = calls ?? now?.calls ?? 0;
-    _draft(
-      RallyArea(
-        id: now?.id ?? _newArea,
-        center: center ?? now!.center,
-        radius: (radius ?? now?.radius ?? 1).clamp(
-          RallyArea.minRadius,
-          RallyArea.maxRadius,
-        ),
-        calls: told < 1 ? null : told,
+    final next = RallyArea(
+      id: now?.id ?? _newArea,
+      center: center ?? now!.center,
+      radius: (radius ?? now?.radius ?? 1).clamp(
+        RallyArea.minRadius,
+        RallyArea.maxRadius,
       ),
+      calls: told < 1 ? null : told,
     );
+    // Asked for with every little movement of a finger.
+    if (now != null &&
+        next.center == now.center &&
+        next.radius == now.radius &&
+        next.calls == now.calls) {
+      return;
+    }
+    _draft(next);
   }
 
   /// Puts all of [units] on guard.

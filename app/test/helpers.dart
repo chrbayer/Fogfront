@@ -1,3 +1,5 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:empire_app/session/game_session.dart';
 import 'package:empire_app/session/save_store.dart';
 import 'package:empire_ai/empire_ai.dart';
@@ -80,3 +82,8 @@ LocalSession harbourSession() {
   add(UnitType.army, order: const Sentry());
   return LocalSession.start(id: 'test', names: ['Anna', 'Ben'], state: game);
 }
+
+/// A text by what it stands for, even if there was only room for a part of it.
+Finder findTitle(String text) => find.byWidgetPredicate(
+  (w) => w is Text && (w.semanticsLabel ?? w.data) == text,
+);

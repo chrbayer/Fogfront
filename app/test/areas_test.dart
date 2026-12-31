@@ -1,5 +1,6 @@
 import 'package:empire_app/game_controller.dart';
 import 'package:empire_app/main.dart';
+import 'package:empire_app/map/camera.dart';
 import 'package:empire_app/map/map_view.dart';
 import 'package:empire_app/online/online_store.dart';
 import 'package:empire_app/session/game_session.dart';
@@ -237,6 +238,38 @@ void main() {
     expect(s.view.units[passing.id]!.order, isA<GoTo>());
   });
 
+  testWidgets('holding and dragging marks an area of any size', (tester) async {
+    late final LocalSession s;
+    late final GameController c;
+    await tester.runAsync(() async => (s, c) = await start());
+    final camera = MapCamera(s.view.grid);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: MapView(controller: c, camera: camera),
+      ),
+    );
+    camera.moveTo(camera.centerOf(_at(5, 10)));
+    await tester.pumpAndSettle();
+    final finger = await tester.startGesture(camera.toScreen(5.5, 10.5));
+    await tester.pump(const Duration(milliseconds: 700));
+    expect((c.areaDraft?.center, c.areaDraft?.radius), (_at(5, 10), 1));
+    await finger.moveBy(Offset(camera.tile * 2.6, 0));
+    await tester.pump();
+    expect((c.areaDraft?.center, c.areaDraft?.radius), (_at(5, 10), 2));
+    await finger.moveBy(Offset(camera.tile * 9, 0));
+    await finger.up();
+    await tester.pumpAndSettle();
+    expect((c.areaDraft?.center, c.areaDraft?.radius), (_at(5, 10), 4));
+    // Everywhere else, a drag still moves the map.
+    c.adjustArea(radius: 1);
+    await tester.pumpAndSettle();
+    final before = camera.center;
+    await tester.dragFrom(camera.toScreen(9.5, 10.5), const Offset(0, 60));
+    await tester.pumpAndSettle();
+    expect(camera.center, isNot(before));
+    expect((c.areaDraft?.center, c.areaDraft?.radius), (_at(5, 10), 1));
+  });
+
   for (final (size, scale) in [
     (const Size(320, 568), 1.6),
     (const Size(400, 860), 1.0),
@@ -288,19 +321,50 @@ void main() {
       await press(find.text('Zug beginnen'));
       final c = tester.widget<MapView>(find.byType(MapView)).controller;
 
-      await tester.tap(find.byType(PopupMenuButton<VoidCallback>));
-      await tester.pumpAndSettle();
-      await press(find.text('Sammelflächen'));
+      await press(find.byTooltip('Sammelflächen'));
       await press(find.text('Sammelfläche anlegen'));
       expect(find.textContaining('Tippe auf die Mitte'), findsOneWidget);
       expect(find.text('Speichern'), findsNothing);
       await c.tap(_at(7, 5));
       await tester.pumpAndSettle();
       expect(find.textContaining('6 an Land'), findsOneWidget);
-      await press(find.byTooltip('Mehr').first);
-      expect(find.text('Größe: 5 × 5 Felder'), findsOneWidget);
+      final map = find.byType(MapView);
+      final camera = tester.widget<MapView>(map).camera;
+      Offset at(int x, int y) =>
+          tester.getTopLeft(map) + camera.toScreen(x + 0.5, y + 0.5);
+      Future<void> drag(Offset from, Offset by, {bool wait = false}) async {
+        final finger = await tester.startGesture(from);
+        if (wait) await tester.pump(const Duration(milliseconds: 700));
+        for (var i = 0; i < 10; i++) {
+          await finger.moveBy(by / 10);
+          await tester.pump();
+        }
+        await finger.up();
+        await tester.pumpAndSettle();
+      }
+
+      // On a phone, the map is first moved and made smaller.
+      camera
+        ..zoom(22 / camera.tile, Offset.zero)
+        ..moveTo(camera.centerOf(_at(7, 5)));
+      await tester.pumpAndSettle();
+      final t = camera.tile, before = camera.center;
+      (int, int) draft() => (c.areaDraft!.center, c.areaDraft!.radius);
+      // The middle moves it, whether the finger waits first or not.
+      await drag(at(7, 5), Offset(-t, 0));
+      expect(draft(), (_at(6, 5), 1));
+      await drag(at(6, 5), Offset(t, 0), wait: true);
+      expect(draft(), (_at(7, 5), 1));
+      // Its border changes the size, also from a corner and back.
+      final edge = Offset(t * 1.45, 0);
+      await drag(at(7, 5) - edge, Offset(-t * 2, 0));
+      expect(draft(), (_at(7, 5), 3));
+      await drag(at(7, 5) - Offset(t * 3.4, 0), Offset(t, 0));
+      expect(draft(), (_at(7, 5), 2));
+      expect(camera.center, before, reason: 'the map stays');
+      expect(find.textContaining('5 × 5 Felder'), findsOneWidget);
       for (var i = 0; i < 2; i++) {
-        await press(find.byTooltip('Mehr').last);
+        await press(find.byTooltip('Mehr'));
       }
       expect(find.text('Meldung ab 2'), findsOneWidget);
       await shot('mark');

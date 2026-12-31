@@ -10,6 +10,9 @@ import 'camera.dart';
 import 'map_painter.dart';
 import 'terrain_art.dart';
 
+/// What a finger is doing to the rally area that is being marked.
+enum _Pull { size, place }
+
 /// The map: drag to move, pinch or scroll to zoom, tap to act.
 class MapView extends StatefulWidget {
   const MapView({super.key, required this.controller, required this.camera});
@@ -40,6 +43,13 @@ class _MapViewState extends State<MapView>
   final Set<int> _nukes = {};
   late final StreamSubscription<List<GameEvent>> _events;
   double _lastScale = 1;
+
+  /// Where the finger came down, before it is clear what it wants.
+  Offset _down = Offset.zero;
+  _Pull? _pull;
+
+  /// From the finger to the middle of the area, in fields.
+  Offset _grip = Offset.zero;
   int _focusRequest = 0;
   GameEvent? _struck;
 
@@ -153,6 +163,41 @@ class _MapViewState extends State<MapView>
     _travel.forward(from: 0);
   }
 
+  /// Which part of the rally area being marked is at [screen]: its border
+  /// changes the size, everything inside moves it.
+  _Pull? _pullAt(Offset screen) {
+    final area = widget.controller.areaDraft;
+    if (area == null) return null;
+    final off = _camera.toMap(screen) - _camera.centerOf(area.center);
+    final far = math.max(off.dx.abs(), off.dy.abs()) * _camera.tile;
+    final border = (area.radius + 0.5) * _camera.tile;
+    // A finger is about this wide, but the middle must stay free.
+    if (far > border + 28) return null;
+    return far > border - math.min(18, border * 0.35)
+        ? _Pull.size
+        : _Pull.place;
+  }
+
+  /// Lets the border of the area follow the finger.
+  void _resizeTo(Offset screen) {
+    final area = widget.controller.areaDraft;
+    if (area == null) return;
+    final off = _camera.toMap(screen) - _camera.centerOf(area.center);
+    final far = math.max(off.dx.abs(), off.dy.abs());
+    widget.controller.adjustArea(radius: (far - 0.5).round());
+  }
+
+  void _placeAt(Offset screen) {
+    final grid = _camera.grid;
+    final to = _camera.toMap(screen) + _grip;
+    widget.controller.adjustArea(
+      center: grid.at(
+        to.dx.floor().clamp(0, grid.width - 1),
+        to.dy.floor().clamp(0, grid.height - 1),
+      ),
+    );
+  }
+
   void _travelStep() => _camera.moveTo(
     Offset.lerp(_from, _to, Curves.easeOut.transform(_travel.value))!,
   );
@@ -167,6 +212,7 @@ class _MapViewState extends State<MapView>
         });
       }
       return Listener(
+        onPointerDown: (e) => _down = e.localPosition,
         onPointerSignal: (signal) {
           if (signal is PointerScrollEvent) {
             _camera.zoom(
@@ -177,11 +223,23 @@ class _MapViewState extends State<MapView>
         },
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
-          onScaleStart: (_) {
+          onScaleStart: (d) {
             _travel.stop();
             _lastScale = 1;
+            _pull = d.pointerCount == 1 ? _pullAt(_down) : null;
+            if (widget.controller.areaDraft case final area?) {
+              _grip = _camera.centerOf(area.center) - _camera.toMap(_down);
+            }
           },
           onScaleUpdate: (d) {
+            if (d.pointerCount > 1) _pull = null;
+            switch (_pull) {
+              case _Pull.size:
+                return _resizeTo(d.localFocalPoint);
+              case _Pull.place:
+                return _placeAt(d.localFocalPoint);
+              case null:
+            }
             _camera.pan(d.focalPointDelta);
             if (d.scale != _lastScale) {
               _camera.zoom(d.scale / _lastScale, d.localFocalPoint);
@@ -197,8 +255,28 @@ class _MapViewState extends State<MapView>
             widget.controller.tap(pos, precise: precise);
           },
           onLongPressStart: (d) {
+            final area = widget.controller.areaDraft;
+            _pull = _pullAt(d.localPosition);
+            if (area != null && _pull != null) {
+              _grip =
+                  _camera.centerOf(area.center) -
+                  _camera.toMap(d.localPosition);
+              return;
+            }
             final pos = _camera.posAt(d.localPosition);
-            if (pos != null) widget.controller.hold(pos);
+            if (pos == null) return;
+            widget.controller.hold(pos);
+            _pull = _Pull.size;
+          },
+          // Without letting go, the size can be pulled right away.
+          onLongPressMoveUpdate: (d) => _pull == _Pull.place
+              ? _placeAt(d.localPosition)
+              : _resizeTo(d.localPosition),
+          onLongPressEnd: (_) {
+            // The panel may have come up over it.
+            if (widget.controller.areaDraft case final area?) {
+              _focus(area.center);
+            }
           },
           child: RepaintBoundary(
             child: CustomPaint(

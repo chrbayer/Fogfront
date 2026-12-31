@@ -1,1 +1,4 @@
-Touch and hold an empty field to add a rally area there. Touch and hold a field within a rally area to manage it. New there: “All on guard”.
+• Rally areas: touch and hold an empty field and drag to size it, drag its middle to move it before you save
+• Touch and hold within a rally area to manage it, new: “All on guard”
+• All rally areas right in the top bar
+• Fast forward stops at the start of your next turn if nothing can be done in this one, so you have all your moves.

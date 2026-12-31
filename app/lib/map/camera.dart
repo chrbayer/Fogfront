@@ -98,12 +98,13 @@ class MapCamera extends ChangeNotifier {
       Offset(x - _center.dx, y - _center.dy) * _tile +
       _size.center(Offset.zero);
 
-  Offset _toMap(Offset screen) =>
+  /// The reverse of [toScreen].
+  Offset toMap(Offset screen) =>
       (screen - _size.center(Offset.zero)) / _tile + _center;
 
   /// The field at a screen position, or null outside of the map.
   int? posAt(Offset screen) {
-    final p = _toMap(screen);
+    final p = toMap(screen);
     final x = p.dx.floor(), y = p.dy.floor();
     if (x < 0 || y < 0 || x >= grid.width || y >= grid.height) return null;
     return grid.at(x, y);
@@ -125,9 +126,9 @@ class MapCamera extends ChangeNotifier {
 
   /// Zooms so that the field under [focal] stays there.
   void zoom(double factor, Offset focal) {
-    final before = _toMap(focal);
+    final before = toMap(focal);
     _tile = (_tile * factor).clamp(_minTile, maxTile);
-    moveTo(_center + before - _toMap(focal));
+    moveTo(_center + before - toMap(focal));
   }
 
   /// Whether a field is comfortably visible without moving the map, or would

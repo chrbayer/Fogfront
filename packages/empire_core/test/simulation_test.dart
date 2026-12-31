@@ -283,7 +283,7 @@ void main() {
             .replaceAll(RegExp(r',"losses":\d+'), '')
             .replaceAll(RegExp(r',"record":\{[^}]*\}'), ''),
       ),
-      3651173418,
+      2128860121,
     );
   });
 

@@ -1829,6 +1829,44 @@ class _Engine {
         );
   }
 
+  /// Whether [player] waits for something to happen, and it did, but there is
+  /// nothing left to do about it before the next turn. Then the wait ends
+  /// there, with all moves to spend. What happened is in [events] from number
+  /// [from] on.
+  bool _isTooLate(int player, int from) {
+    if (!s.players[player].untilEvent) return false;
+    final able = <Unit>[];
+    for (final u in s.unitsOf(player)) {
+      if (u.movesLeft < 1 || rules[u.type].isBuilding) continue;
+      final host = s.units[u.host];
+      // Those on board wait for their ship to stop.
+      if (host == null ? u.order == null : host.order == null) return false;
+      if (host != null) continue;
+      if (_falling(u)) return false;
+      able.add(u);
+    }
+    for (final e in events[player].skip(from)) {
+      switch (e) {
+        case UnitMoved() || CityDiscovered() || AreaReady() || OrderHalted():
+          break;
+        case EnemySighted(:final type, :final pos):
+          final enemy = rules[type];
+          bool near(Unit u) =>
+              s.grid.distance(u.pos, pos) <=
+              [
+                u.movesLeft,
+                rules[u.type].fireRange,
+                enemy.speed,
+                enemy.fireRange,
+              ].reduce((a, b) => a > b ? a : b);
+          if (able.any(near)) return false;
+        case _:
+          return false;
+      }
+    }
+    return true;
+  }
+
   /// Whether an aircraft crashes unless it lands this turn.
   bool _falling(Unit u) =>
       u.fuel == 1 &&
@@ -1839,8 +1877,9 @@ class _Engine {
   bool _playedAlone(int player) {
     final me = s.players[player];
     if (_canSkip(player)) {
+      final told = events[player].length;
       _runOrders(player);
-      if (_canSkip(player, moved: true)) {
+      if (_canSkip(player, moved: true) || _isTooLate(player, told)) {
         me.skipped++;
         _finishTurn(player);
         return s.winner == null && s.currentPlayer == player;

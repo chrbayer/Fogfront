@@ -1024,22 +1024,23 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     return AppBar(
       toolbarHeight: 48,
       titleSpacing: 0,
+      leadingWidth: 44,
       title: Row(
         children: [
           PlayerFlag(view.player, onDark: true),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(
-              // The flag shows whose side it is if there is no room for a name.
-              switch (_online?.timeLeft) {
-                final left? when view.isMyTurn =>
-                  '${l.turnN(view.turn)} · ${l.timeLeft(left)}',
-                _ => '${_session.names[view.player]} · ${l.turnN(view.turn)}',
-              },
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.titleMedium
-                  ?.copyWith(color: paper),
-            ),
+            // The flag shows whose side it is if there is no room for a name.
+            child: switch (_online?.timeLeft) {
+              final left? when view.isMyTurn => _Title(
+                '${l.turnN(view.turn)} · ${l.timeLeft(left)}',
+                short: l.timeLeft(left),
+              ),
+              _ => _Title(
+                '${_session.names[view.player]} · ${l.turnN(view.turn)}',
+                short: l.turnN(view.turn),
+              ),
+            },
           ),
         ],
       ),
@@ -1059,6 +1060,12 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
         ),
         IconButton(
           visualDensity: VisualDensity.compact,
+          icon: const Icon(Icons.select_all),
+          tooltip: l.areas,
+          onPressed: _openAreas,
+        ),
+        IconButton(
+          visualDensity: VisualDensity.compact,
           icon: const Icon(Icons.article_outlined),
           tooltip: l.report,
           onPressed: _openReport,
@@ -1072,7 +1079,6 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
               PopupMenuItem(value: open, child: Text(l.messages)),
             if (_review case final open?)
               PopupMenuItem(value: open, child: Text(l.review)),
-            PopupMenuItem(value: _openAreas, child: Text(l.areas)),
             PopupMenuItem(value: _openStats, child: Text(l.stats)),
             PopupMenuItem(value: _openManual, child: Text(l.manual)),
             if (_coach case final coach? when !_session.isOver)
@@ -1135,6 +1141,38 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
         ),
     ],
   );
+}
+
+/// A title that says less rather than being cut off.
+class _Title extends StatelessWidget {
+  const _Title(this.text, {required this.short});
+  final String text;
+  final String short;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = Theme.of(context).textTheme.titleMedium
+        ?.copyWith(color: paper);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final painter = TextPainter(
+          text: TextSpan(text: text, style: style),
+          textDirection: TextDirection.ltr,
+          textScaler: MediaQuery.textScalerOf(context),
+          maxLines: 1,
+        )..layout();
+        final fits = painter.width <= constraints.maxWidth;
+        painter.dispose();
+        return Text(
+          fits ? text : short,
+          semanticsLabel: text,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: style,
+        );
+      },
+    );
+  }
 }
 
 /// Hides the map between two humans while the computers move.
