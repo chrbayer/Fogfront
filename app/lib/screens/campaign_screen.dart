@@ -9,6 +9,7 @@ import '../session/save_store.dart';
 import '../texts.dart';
 import 'dialogs.dart';
 import 'manual_screen.dart';
+import 'mission_scenery.dart';
 import 'play.dart';
 
 const starColor = Color(0xFFC58A12);
@@ -118,6 +119,11 @@ class _CampaignScreenState extends State<CampaignScreen> {
                 : ListView(
                     padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
                     children: [
+                      CampaignChart(
+                        isOpen: (id) => Campaign.isOpen(id, results),
+                        isWon: (id) => results[id]?.won ?? false,
+                      ),
+                      const SizedBox(height: 16),
                       Text(l.campaignTitle, style: text.headlineSmall),
                       const SizedBox(height: 8),
                       Text(
@@ -144,24 +150,49 @@ class _CampaignScreenState extends State<CampaignScreen> {
   ) {
     final open = Campaign.isOpen(id, results);
     final running = _running[id];
+    final tile = ListTile(
+      enabled: open,
+      leading: CircleAvatar(
+        child: open ? Text('${id.index + 1}') : const Icon(Icons.lock),
+      ),
+      title: Text(l.missionText(id).name),
+      subtitle: !open
+          ? Text(l.missionLocked)
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (running != null) Text(l.missionRunning(running.turn)),
+                Stars(results[id]?.stars ?? const {}),
+              ],
+            ),
+      trailing: open ? const Icon(Icons.chevron_right) : null,
+    );
     return Card(
-      child: ListTile(
-        enabled: open,
-        leading: CircleAvatar(
-          child: open ? Text('${id.index + 1}') : const Icon(Icons.lock),
-        ),
-        title: Text(l.missionText(id).name),
-        subtitle: !open
-            ? Text(l.missionLocked)
-            : Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (running != null) Text(l.missionRunning(running.turn)),
-                  Stars(results[id]?.stars ?? const {}),
-                ],
-              ),
-        trailing: open ? const Icon(Icons.chevron_right) : null,
+      clipBehavior: Clip.antiAlias,
+      margin: const EdgeInsets.symmetric(vertical: 6),
+      child: InkWell(
         onTap: open ? () => _open(id) : null,
+        child: Column(
+          children: [
+            SizedBox(
+              height: 112,
+              child: open
+                  ? MissionScenery(id)
+                  // Only a hint of what is to come.
+                  : Opacity(
+                      opacity: 0.45,
+                      child: ColorFiltered(
+                        colorFilter: const ColorFilter.mode(
+                          Color(0xFF8A8F92),
+                          BlendMode.saturation,
+                        ),
+                        child: MissionScenery(id),
+                      ),
+                    ),
+            ),
+            tile,
+          ],
+        ),
       ),
     );
   }
@@ -297,6 +328,14 @@ class _MissionSheetState extends State<MissionSheet> {
         shrinkWrap: true,
         padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
         children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: SizedBox(
+              height: (MediaQuery.sizeOf(context).height * 0.24).clamp(90, 200),
+              child: MissionScenery(widget.id),
+            ),
+          ),
+          const SizedBox(height: 16),
           Text(
             l.missionN(widget.id.index + 1, texts.name),
             style: text.headlineSmall,

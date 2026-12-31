@@ -138,6 +138,7 @@ In Mission 4 ist der Kampf leicht, die Suche ist die Aufgabe; der sture Angreife
 ## Wie es gebaut ist
 
 - `app/lib/session/missions.dart` enthält Karten, Aufstellungen und Ziele als feste Daten. `campaign.dart` beschreibt, was eine Mission ist, prüft das Ziel nach jedem Befehl und jedem Zug des Computers (`MissionRun.judge`) und merkt sich den Fortschritt (`Campaign`, auch in der Sicherung).
+- Die Bilder der Missionen und die Seekarte mit dem Fortschritt sind gezeichnet, nicht geladen: `app/lib/screens/mission_scenery.dart`.
 - Die Regeln wissen nichts von Missionen. Am Ende trägt `LocalSession` den Sieger ein, damit endet die Partie wie jede andere.
 - Die Städte heißen in einer Mission anders als sonst: `placeNames` in `city_names.dart`, gesetzt, solange der Spielbildschirm offen ist.
 - Jede Mission hat genau einen Speicherplatz. Nach dem Ende wird er gelöscht, nur die Sterne bleiben. In der Bilanz zählen Missionen nicht.
