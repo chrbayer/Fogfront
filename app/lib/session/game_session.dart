@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 
 import 'computers.dart';
 import 'guide.dart';
+import 'new_session.dart';
 import 'stand_in.dart';
 
 /// A running game as the interface sees it, no matter where it is played.
@@ -63,6 +64,7 @@ class LocalSession extends GameSession {
     required this._state,
     List<ComputerLevel?>? computers,
     this.guide,
+    this.config,
   }) : computers = computers ?? List.filled(names.length, null),
        _pending = [for (final _ in names) []] {
     _viewer = _nextHuman();
@@ -80,6 +82,7 @@ class LocalSession extends GameSession {
       ],
       _state = GameState.fromJson(j['state'] as Map<String, dynamic>),
       _gaveUp = j['gaveUp'] as int?,
+      config = configFromJson(j['config']),
       guide = switch (j['guide']) {
         final Map<String, dynamic> g => Guide.fromJson(g),
         _ => null,
@@ -101,6 +104,9 @@ class LocalSession extends GameSession {
 
   /// Null for every human.
   final List<ComputerLevel?> computers;
+
+  /// How the game was set up. Missing in guided and older games.
+  final GameConfig? config;
 
   /// Only in a guided game.
   final Guide? guide;
@@ -152,6 +158,7 @@ class LocalSession extends GameSession {
     'computers': [for (final c in computers) c?.name],
     'state': _state.toJson(),
     'guide': ?guide?.toJson(),
+    if (config case final config?) 'config': configToJson(config),
     'gaveUp': ?_gaveUp,
     'pending': [
       for (final (p, list) in _pending.indexed)

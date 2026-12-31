@@ -153,7 +153,7 @@ void main() {
         await tester.pumpAndSettle();
       }
 
-      await press(find.textContaining('Anna'));
+      await press(find.textContaining('Anna').last);
       await press(find.text('Zug beginnen'));
       final c = tester.widget<MapView>(find.byType(MapView)).controller;
       expect(c.selected?.id, guard);

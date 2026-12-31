@@ -1,3 +1,7 @@
-• Sammelflächen lassen sich auf Land oder Wasser beschränken
-• Städte: „Jedes Mal fragen“ nimmt neue Einheiten vom Schicken zur Sammelfläche aus
-• Sammelflächen: Es ist jetzt klar, wann eine Fläche Bescheid gibt und was dann passiert
+• Städte haben Namen: auf der Karte, im Bericht und in den Listen
+• „Weiterspielen“ auf der Startseite, „Noch einmal“ nach dem Ende
+• Die Karte füllt immer das Bild
+• Querformat: feste Knöpfe, Listen neben der Karte
+• Reichweite der Jäger verdeckt das Gelände nicht mehr
+• Sammelflächen nur für Land oder Wasser, mit klarer Meldung
+• Städte: „Jedes Mal fragen“ statt zur Sammelfläche schicken

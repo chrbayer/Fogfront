@@ -104,7 +104,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Anna, Ben'));
       await tester.pumpAndSettle();
-      if (find.byType(BottomSheet).evaluate().isNotEmpty) {
+      if (find.text('Bericht').evaluate().isNotEmpty) {
         await tester.tapAt(const Offset(5, 60));
         await tester.pumpAndSettle();
       }

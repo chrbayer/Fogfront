@@ -92,7 +92,7 @@ void main() {
     await SaveStore(storage)
         .save(newSession(computers: [null, ComputerLevel.easy]));
     await open(t);
-    await t.tap(find.textContaining('Zug 1'));
+    await t.tap(find.text('Weiterspielen'));
     await t.pumpAndSettle();
     final before = t.getSize(find.byType(Overview));
     expect(before.width, lessThan(160));

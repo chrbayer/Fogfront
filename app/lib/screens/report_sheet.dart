@@ -48,10 +48,14 @@ class ReportSheet extends StatefulWidget {
     required this.entries,
     required this.onShow,
     this.onReplay,
+    this.placeOf,
   });
 
   final List<ReportEntry> entries;
   final void Function(ReportLine line) onShow;
+
+  /// Near which city a line with a place belongs.
+  final String? Function(ReportLine line)? placeOf;
 
   /// Null if there are no fights to look at.
   final VoidCallback? onReplay;
@@ -150,6 +154,10 @@ class _ReportSheetState extends State<ReportSheet> {
 
   Widget _row(ReportLine line) => ListTile(
     title: Text(line.text),
+    subtitle: switch (line.pos == null ? null : widget.placeOf?.call(line)) {
+      final place? => Text(place),
+      null => null,
+    },
     trailing: line.pos == null ? null : const Icon(Icons.my_location),
     onTap: line.pos == null
         ? null

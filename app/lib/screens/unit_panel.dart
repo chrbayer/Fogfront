@@ -23,6 +23,7 @@ class UnitPanel extends StatelessWidget {
     this.wide = false,
     this.onMessages,
     this.onReview,
+    this.above,
   });
 
   final GameController controller;
@@ -33,6 +34,9 @@ class UnitPanel extends StatelessWidget {
 
   /// Whether there is room for several rows of actions.
   final bool wide;
+
+  /// Shown over everything else next to the map, only if [wide].
+  final Widget? above;
 
   /// Null if there is nobody to talk to.
   final VoidCallback? onMessages;
@@ -46,64 +50,84 @@ class UnitPanel extends StatelessWidget {
     builder: (context, _) {
       if (controller.session.locked) return const SizedBox();
       final l = AppLocalizations.of(context);
+      Widget alone(Widget child) => wide
+          ? SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [?above, child],
+              ),
+            )
+          : child;
       if (controller.session.busy) {
-        return Material(
-          color: Theme.of(context).colorScheme.surfaceContainer,
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Text(l.computerThinking, textAlign: TextAlign.center),
+        return alone(
+          Material(
+            color: Theme.of(context).colorScheme.surfaceContainer,
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Text(l.computerThinking, textAlign: TextAlign.center),
+            ),
           ),
         );
       }
       if (controller.session case final OnlineSession online
           when !controller.view.isMyTurn) {
-        return WaitingPanel(online, onMessages: onMessages, onReview: onReview);
+        return alone(
+          WaitingPanel(online, onMessages: onMessages, onReview: onReview),
+        );
       }
       final unit = controller.selected;
       final waiting = controller.openIssues;
       final planning =
           controller.mode != TapMode.normal || controller.preview != null;
+      final actions = planning || unit == null
+          ? null
+          : _Actions(controller, unit, wide: wide);
       return Material(
         color: Theme.of(context).colorScheme.surfaceContainer,
         child: Padding(
           padding: const EdgeInsets.all(12),
           child: Column(
-            mainAxisSize: MainAxisSize.min,
+            mainAxisSize: wide ? MainAxisSize.max : MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               // With large text on a small phone, this part has to scroll. The
               // buttons always stay in sight.
-              if (planning || unit != null)
+              // Next to the map there is room for the hints, and the buttons
+              // keep their place at the bottom whatever the unit can do.
+              if (wide || planning || unit != null)
                 Flexible(
+                  fit: wide ? FlexFit.tight : FlexFit.loose,
                   child: SingleChildScrollView(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
+                        if (wide) ?above,
                         if (planning)
                           // The plan takes the place of the unit. Both would
                           // be too much on a phone.
                           _Plan(controller)
-                        else
-                          _Info(controller, unit!),
+                        else if (unit != null)
+                          _Info(controller, unit),
                         if (settings[Setting.reach] &&
                             controller.preview == null &&
                             controller.reach?.oneWay.isNotEmpty == true)
                           const _ReachLegend(),
+                        if (wide && actions != null) ...[
+                          const SizedBox(height: 8),
+                          actions,
+                        ],
                       ],
                     ),
                   ),
                 ),
               if (planning || unit != null) const SizedBox(height: 8),
-              if (planning)
-                _PlanButtons(controller)
-              else if (unit != null)
-                _Actions(controller, unit, wide: wide),
+              if (planning) _PlanButtons(controller) else if (!wide) ?actions,
               const SizedBox(height: 8),
               Row(
                 children: [
                   Expanded(
                     child: waiting > 0
-                        ? OutlinedButton(
+                        ? FilledButton(
                             onPressed: controller.next,
                             child: Text(l.nextUnit(waiting), maxLines: 1),
                           )
@@ -120,7 +144,7 @@ class UnitPanel extends StatelessWidget {
                   const SizedBox(width: 12),
                   Expanded(
                     child: waiting > 0
-                        ? FilledButton.tonal(
+                        ? OutlinedButton(
                             onPressed: onEndTurn,
                             child: Text(l.endTurn, maxLines: 1),
                           )

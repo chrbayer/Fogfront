@@ -98,6 +98,7 @@ class _UnitListState extends State<UnitList> {
       return SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             ListTile(title: Text(l.units, style: text.headlineSmall)),
             if (counts.isEmpty) ListTile(title: Text(l.unitsNone)),
@@ -150,7 +151,6 @@ class _UnitListState extends State<UnitList> {
         l.movesOf(u.movesLeft, view.rules.speed(u.type, u.hp)),
       if (u.host case final host?)
         if (view.units[host] case final ship?) l.unitName(ship.type),
-      if (u.host == null && view.ownCities.containsKey(u.pos)) l.inCity,
       if (u.hp < stats.hp) l.hpOf(u.hp, stats.hp),
       if (u.fuel case final fuel?) l.fuelOf(fuel),
       if (cargo > 0)
@@ -160,7 +160,7 @@ class _UnitListState extends State<UnitList> {
     ];
     return ListTile(
       leading: UnitBadge(u.type, colorOf(u.owner)),
-      title: Text(l.unitName(u.type)),
+      title: Text([l.unitName(u.type), ?l.place(view, u.pos)].join(' ')),
       subtitle: Text(details.join(' · ')),
       selected: u.id == widget.controller.selected?.id,
       onTap: () {

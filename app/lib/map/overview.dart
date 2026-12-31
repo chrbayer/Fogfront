@@ -12,7 +12,10 @@ import 'camera.dart';
 /// How much room the overview takes, zero if it is not needed.
 Size overviewSize(MapCamera camera) {
   final area = camera.size, grid = camera.grid;
-  if (!settings[Setting.overview] || area.isEmpty || camera.showsAll) {
+  if (!settings[Setting.overview] ||
+      area.isEmpty ||
+      // Without room to the sides it could not get out of the way.
+      camera.visible.width >= grid.width) {
     return Size.zero;
   }
   final scale = math.min(
@@ -39,22 +42,27 @@ class Overview extends StatelessWidget {
           camera.moveTo(at * (camera.grid.width / size.width));
       return Semantics(
         label: AppLocalizations.of(context).showOverview,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTapDown: (d) => go(d.localPosition),
-          onPanUpdate: (d) => go(d.localPosition),
-          child: DecoratedBox(
-            position: DecorationPosition.foreground,
-            decoration: BoxDecoration(
-              border: Border.all(color: paper, width: 1.5),
-            ),
-            child: CustomPaint(
-              size: size,
-              foregroundPainter: _FramePainter(camera),
-              child: RepaintBoundary(
-                child: CustomPaint(
-                  size: size,
-                  painter: OverviewPainter(controller),
+        child: Listener(
+          onPointerDown: (_) => camera.holdCorner(true),
+          onPointerUp: (_) => camera.holdCorner(false),
+          onPointerCancel: (_) => camera.holdCorner(false),
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTapDown: (d) => go(d.localPosition),
+            onPanUpdate: (d) => go(d.localPosition),
+            child: DecoratedBox(
+              position: DecorationPosition.foreground,
+              decoration: BoxDecoration(
+                border: Border.all(color: paper, width: 1.5),
+              ),
+              child: CustomPaint(
+                size: size,
+                foregroundPainter: _FramePainter(camera),
+                child: RepaintBoundary(
+                  child: CustomPaint(
+                    size: size,
+                    painter: OverviewPainter(controller),
+                  ),
                 ),
               ),
             ),

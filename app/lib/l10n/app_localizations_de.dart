@@ -480,7 +480,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get helpMapText =>
-      'Verschiebe die Karte mit einem Finger, zoome mit zweien.\n\nDie Übersichtskarte unten rechts zeigt die ganze Karte. Tippe oder ziehe darauf, um den Ausschnitt zu verschieben.\n\nHalte eine Stadt oder Einheit gedrückt, um sie zu öffnen. Hältst du ein leeres Feld gedrückt, legst du dort eine Sammelfläche an. In einer Sammelfläche öffnest du so ihre Verwaltung.\n\nHelle Felder erreicht die gewählte Einheit noch in diesem Zug.\n\nBlasse Einheiten sind nicht mehr in Sicht. Kam eine nur vorbei, zeigen Punkte ihren Weg bis dorthin, wo du sie zuletzt gesehen hast. Im Bericht steht sie als „Vorbeigekommen“, und ein Tipp darauf führt zu dieser Stelle. Nach deinem Zug verschwindet sie wieder.';
+      'Verschiebe die Karte mit einem Finger, zoome mit zweien.\n\nDie Übersichtskarte unten zeigt die ganze Karte. Tippe oder ziehe darauf, um den Ausschnitt zu verschieben. Bist du ganz unten rechts auf der Karte, wechselt sie auf die linke Seite.\n\nJede Stadt hat einen Namen. Er steht auf der Karte, im Bericht und in den Listen: „Armee bei Norhaven“ sagt dir, welche gemeint ist. Alle Spieler sehen dieselben Namen. In den Einstellungen kannst du sie auf der Karte ausblenden.\n\nHalte eine Stadt oder Einheit gedrückt, um sie zu öffnen. Hältst du ein leeres Feld gedrückt, legst du dort eine Sammelfläche an. In einer Sammelfläche öffnest du so ihre Verwaltung.\n\nHelle Felder erreicht die gewählte Einheit noch in diesem Zug.\n\nBlasse Einheiten sind nicht mehr in Sicht. Kam eine nur vorbei, zeigen Punkte ihren Weg bis dorthin, wo du sie zuletzt gesehen hast. Im Bericht steht sie als „Vorbeigekommen“, und ein Tipp darauf führt zu dieser Stelle. Nach deinem Zug verschwindet sie wieder.';
 
   @override
   String get helpOrders => 'Ziehen und Befehle';
@@ -501,7 +501,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get helpFightersText =>
-      'Jäger müssen rechtzeitig in einer Stadt oder auf einem Träger landen.\n\nDer gelbe Rahmen zeigt, wie weit sie kommen und danach noch landen können. Der rot gestrichelte zeigt, wie weit der Treibstoff ohne Rückflug reicht. Von roten Feldern gibt es keinen Weg zurück.\n\nEin Flug über den gelben Rahmen hinaus hält am letzten Punkt zur Umkehr an. Wählst du das Ziel dort noch einmal, fliegt der Jäger ohne Rückweg weiter.\n\nBeginnt eine Patrouille in einer Stadt, tankt der Jäger dort nach jeder Runde.\n\nAuch über dem Wasser sind Jäger nicht sicher, wenn direkt daneben an Land feindliche Truppen stehen.\n\nEin Jäger neben einer feindlichen Stadt sieht, was sie baut.\n\nJäger können Städte bombardieren, aber nicht erobern.';
+      'Jäger müssen rechtzeitig in einer Stadt oder auf einem Träger landen.\n\nDer gelbe Rahmen zeigt, wie weit sie kommen und danach noch landen können. Der rot gestrichelte zeigt, wie weit der Treibstoff ohne Rückflug reicht. Von dunklen Feldern gibt es keinen Weg zurück.\n\nEin Flug über den gelben Rahmen hinaus hält am letzten Punkt zur Umkehr an. Wählst du das Ziel dort noch einmal, fliegt der Jäger ohne Rückweg weiter.\n\nBeginnt eine Patrouille in einer Stadt, tankt der Jäger dort nach jeder Runde.\n\nAuch über dem Wasser sind Jäger nicht sicher, wenn direkt daneben an Land feindliche Truppen stehen.\n\nEin Jäger neben einer feindlichen Stadt sieht, was sie baut.\n\nJäger können Städte bombardieren, aber nicht erobern.';
 
   @override
   String get guidedGameHint =>
@@ -566,7 +566,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get lessonFighter =>
-      'Jäger sind schnell, müssen aber rechtzeitig in einer Stadt oder auf einem Träger landen. Von roten Feldern kommen sie nicht mehr zurück.';
+      'Jäger sind schnell, müssen aber rechtzeitig in einer Stadt oder auf einem Träger landen. Von dunklen Feldern kommen sie nicht mehr zurück.';
 
   @override
   String get lessonEnemy =>
@@ -626,30 +626,38 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get evCityCaptured => 'Stadt erobert';
-
-  @override
-  String get evCityRepelled => 'Angriff auf die Stadt gescheitert';
-
-  @override
-  String evCityLost(String name) {
-    return 'Stadt an $name verloren';
+  String evCityCaptured(String city) {
+    return '$city erobert';
   }
 
   @override
-  String evCityHeld(String name) {
-    return 'Stadt gegen $name gehalten';
+  String evCityRepelled(String city) {
+    return 'Angriff auf $city gescheitert';
   }
 
   @override
-  String get evRaidUnit => 'Luftangriff: Einheit in der Stadt zerstört';
+  String evCityLost(String city, String name) {
+    return '$city an $name verloren';
+  }
 
   @override
-  String get evRaidProduction => 'Luftangriff: Produktion zurückgeworfen';
+  String evCityHeld(String city, String name) {
+    return '$city gegen $name gehalten';
+  }
 
   @override
-  String evCitySeen(String name) {
-    return '$name greift eine Stadt an';
+  String evRaidUnit(String city) {
+    return 'Luftangriff auf $city: Einheit zerstört';
+  }
+
+  @override
+  String evRaidProduction(String city) {
+    return 'Luftangriff auf $city: Produktion zurückgeworfen';
+  }
+
+  @override
+  String evCitySeen(String name, String city) {
+    return '$name greift $city an';
   }
 
   @override
@@ -673,8 +681,8 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String evLostCity(String unit) {
-    return '$unit in der Stadt verloren';
+  String evLostCity(String unit, String city) {
+    return '$unit in $city verloren';
   }
 
   @override
@@ -703,7 +711,9 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get evDiscovered => 'Stadt entdeckt';
+  String evDiscovered(String city) {
+    return 'Stadt entdeckt: $city';
+  }
 
   @override
   String evEliminated(String name) {
@@ -1030,7 +1040,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get autoCargo => 'Transporter automatisch be- und entladen';
 
   @override
-  String get repeatBuild => 'Folgebau';
+  String get repeatBuild => 'Serienbau, geht schneller';
 
   @override
   String evLostOverboard(String unit) {
@@ -1157,14 +1167,14 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get showOverviewHint =>
-      'Zeigt unten rechts die ganze Karte. Ein Tipp darauf springt dorthin.';
+      'Zeigt unten die ganze Karte. Ein Tipp darauf springt dorthin.';
 
   @override
   String get showReach => 'Reichweite';
 
   @override
   String get showReachHint =>
-      'Hell: in diesem Zug erreichbar. Rot: Von dort kommt der Jäger nicht mehr zurück. Gelbe Linie: so weit kann er noch fliegen und zurückkehren.';
+      'Hell: in diesem Zug erreichbar. Dunkel: Von dort kommt der Jäger nicht mehr zurück. Gelbe Linie: so weit kann er noch fliegen und zurückkehren.';
 
   @override
   String get showSigns => 'Spieler leichter unterscheiden';
@@ -1525,7 +1535,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get manualReach =>
-      'Von roten Feldern kommt ein Jäger nicht mehr zurück. Die gelbe Linie zeigt, wie weit er mit Rückweg fliegen kann.';
+      'Von dunklen Feldern kommt ein Jäger nicht mehr zurück. Die gelbe Linie zeigt, wie weit er mit Rückweg fliegen kann.';
 
   @override
   String get manualComputers => 'Computergegner';
@@ -1756,13 +1766,13 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String evRaidEfficiency(int loss) {
-    return 'Bomber: Produktion zurückgeworfen, Effizienz der Stadt um $loss % gesenkt';
+  String evRaidEfficiency(String city, int loss) {
+    return 'Bomber über $city: Produktion zurückgeworfen, Effizienz um $loss % gesenkt';
   }
 
   @override
-  String evRecovered(int percent) {
-    return 'Ausgeruht: Diese Stadt hat wieder $percent % Effizienz';
+  String evRecovered(String city, int percent) {
+    return '$city ist ausgeruht und hat wieder $percent % Effizienz';
   }
 
   @override
@@ -1955,14 +1965,18 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get evShellMissed => 'Beschuss einer Stadt: kein Treffer';
+  String evShellMissed(String city) {
+    return 'Beschuss von $city: kein Treffer';
+  }
 
   @override
-  String get evShellUnit => 'Beschuss: Einheit in der Stadt zerstört';
+  String evShellUnit(String city) {
+    return 'Beschuss von $city: Einheit zerstört';
+  }
 
   @override
-  String evShellCity(int loss) {
-    return 'Beschuss: Produktion zurückgeworfen, Effizienz der Stadt um $loss % gesenkt';
+  String evShellCity(String city, int loss) {
+    return 'Beschuss von $city: Produktion zurückgeworfen, Effizienz um $loss % gesenkt';
   }
 
   @override
@@ -2573,14 +2587,14 @@ class AppLocalizationsDe extends AppLocalizations {
   String get clearOilRoute => 'Zur nächsten Stadt';
 
   @override
-  String evSuppliesLost(int amount) {
+  String evSuppliesLost(int amount, String city) {
     String _temp0 = intl.Intl.pluralLogic(
       amount,
       locale: localeName,
       other: '$amount Nachschub',
       one: '1 Nachschub',
     );
-    return '$_temp0 verloren: Die Stadt gehört dir nicht mehr';
+    return '$_temp0 verloren: $city gehört dir nicht mehr';
   }
 
   @override
@@ -3080,4 +3094,37 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get areaStayHint =>
       'Neue Einheiten warten in der Stadt auf deinen Befehl.';
+
+  @override
+  String evBuiltIn(String city, String unit) {
+    return '$city hat gebaut: $unit';
+  }
+
+  @override
+  String placeIn(String city) {
+    return 'in $city';
+  }
+
+  @override
+  String placeNear(String city) {
+    return 'bei $city';
+  }
+
+  @override
+  String get showCityNames => 'Städtenamen';
+
+  @override
+  String get resumeGame => 'Weiterspielen';
+
+  @override
+  String get playAgain => 'Noch einmal';
+
+  @override
+  String get playAgainHint => 'Gleiche Regeln, Gegner und Kartengröße.';
+
+  @override
+  String get newMap => 'Neue Karte';
+
+  @override
+  String get sameMap => 'Dieselbe Karte';
 }

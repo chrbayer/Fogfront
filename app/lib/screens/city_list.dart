@@ -1,6 +1,7 @@
 import 'package:empire_core/empire_core.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../city_names.dart';
 import '../game_controller.dart';
 import '../l10n/app_localizations.dart';
 import '../map/glyphs.dart';
@@ -163,19 +164,14 @@ class _CityListState extends State<CityList> {
             ),
           )
         : UnitBadge(type, colorOf(view.player));
-    final title = Text(
-      type != null
-          ? l.unitName(type)
-          : c.resting
-          ? l.resting
-          : l.nothing,
-    );
+    final title = Text(cityName(c.pos));
     final details = [
+      if (type != null) l.unitName(type) else c.resting ? l.resting : l.nothing,
       if (type != null) l.buildStatus(c, type, view),
       if (view.rules.citiesDiffer) ...l.cityQuality(c),
       if (view.isCoastal(c.pos)) l.coastal,
     ];
-    final subtitle = details.isEmpty ? null : Text(details.join(' · '));
+    final subtitle = Text(details.join(' · '));
     if (chosen != null) {
       return CheckboxListTile(
         controlAffinity: ListTileControlAffinity.leading,

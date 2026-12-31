@@ -52,12 +52,17 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _play(LocalSession session) async {
-    await Navigator.push(
-      context,
-      MaterialPageRoute<void>(
-        builder: (_) => GameScreen(session: session, store: widget.store),
-      ),
-    );
+    // The end of a game may lead right into the next one.
+    LocalSession? next = session;
+    while (next != null && mounted) {
+      final current = next;
+      next = await Navigator.push(
+        context,
+        MaterialPageRoute<LocalSession>(
+          builder: (_) => GameScreen(session: current, store: widget.store),
+        ),
+      );
+    }
     await _refresh();
   }
 
@@ -174,6 +179,8 @@ class _HomeScreenState extends State<HomeScreen> {
     final l = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final saves = _saves;
+    // The one played last, if it can go on.
+    final last = saves?.where((s) => !s.isOver).firstOrNull;
     return Scaffold(
       body: ListView(
         padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
@@ -222,14 +229,48 @@ class _HomeScreenState extends State<HomeScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      FilledButton.icon(
-                        onPressed: _newGame,
-                        icon: const Icon(Icons.add),
-                        label: Text(l.newGame),
-                        style: FilledButton.styleFrom(
-                          minimumSize: const Size.fromHeight(56),
+                      if (last != null) ...[
+                        FilledButton.icon(
+                          onPressed: () => _load(last),
+                          icon: const Icon(Icons.play_arrow),
+                          label: Column(
+                            children: [
+                              Text(l.resumeGame),
+                              Text(
+                                '${last.names.join(', ')} · '
+                                '${l.turnN(last.turn)}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: text.bodySmall?.copyWith(
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onPrimary,
+                                ),
+                              ),
+                            ],
+                          ),
+                          style: FilledButton.styleFrom(
+                            minimumSize: const Size.fromHeight(64),
+                          ),
                         ),
-                      ),
+                        const SizedBox(height: 12),
+                        OutlinedButton.icon(
+                          onPressed: _newGame,
+                          icon: const Icon(Icons.add),
+                          label: Text(l.newGame),
+                          style: OutlinedButton.styleFrom(
+                            minimumSize: const Size.fromHeight(48),
+                          ),
+                        ),
+                      ] else
+                        FilledButton.icon(
+                          onPressed: _newGame,
+                          icon: const Icon(Icons.add),
+                          label: Text(l.newGame),
+                          style: FilledButton.styleFrom(
+                            minimumSize: const Size.fromHeight(56),
+                          ),
+                        ),
                       // Later it is found further down.
                       if (saves != null && saves.isEmpty)
                         _FirstGame(onStart: _guidedGame),

@@ -143,6 +143,7 @@ void main() {
     );
     expect(status, findsOneWidget);
     await tester.ensureVisible(find.text('Aufheben'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Aufheben'));
     await tester.pumpAndSettle();
     expect(c.view.ownCities[city]!.saves, isTrue);

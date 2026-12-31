@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../coach.dart';
+import '../city_names.dart';
 import '../game_controller.dart';
 import '../l10n/app_localizations.dart';
 import '../map/camera.dart';
@@ -17,6 +18,7 @@ import '../online/online_session.dart';
 import '../online/players_sheet.dart';
 import '../online/request.dart';
 import '../session/game_session.dart';
+import '../session/new_session.dart';
 import '../session/save_store.dart';
 import '../sound/landscape.dart';
 import '../sound/music.dart';
@@ -277,6 +279,10 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     _newsTimer?.cancel();
     _newsTimer = Timer(const Duration(seconds: 5), () {
       setState(() => _news = const []);
+      // The map may have made room for them.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _controller.preview == null) _camera.settle();
+      });
     });
     setState(() => _news = lines.reversed.take(3).toList());
   }
@@ -354,16 +360,35 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   void _openCity(int city) =>
       _sheet((_) => CitySheet(controller: _controller, city: city));
 
-  Future<void> _sheet(WidgetBuilder builder) => showModalBottomSheet<void>(
-    context: context,
-    isScrollControlled: true,
-    showDragHandle: true,
-    constraints: BoxConstraints(
-      maxWidth: 640,
-      maxHeight: MediaQuery.sizeOf(context).height * 0.8,
-    ),
-    builder: builder,
-  );
+  /// Next to the map if there is room, so that it stays in sight.
+  Future<void> _sheet(WidgetBuilder builder) =>
+      MediaQuery.orientationOf(context) == Orientation.landscape
+      ? showGeneralDialog<void>(
+          context: context,
+          barrierDismissible: true,
+          barrierLabel: MaterialLocalizations.of(context)
+              .modalBarrierDismissLabel,
+          barrierColor: Colors.black12,
+          transitionDuration: const Duration(milliseconds: 180),
+          transitionBuilder: (_, animation, _, child) => SlideTransition(
+            position: Tween(begin: const Offset(1, 0), end: Offset.zero)
+                .animate(
+                  CurvedAnimation(parent: animation, curve: Curves.easeOut),
+                ),
+            child: child,
+          ),
+          pageBuilder: (context, _, _) => _SideSheet(builder: builder),
+        )
+      : showModalBottomSheet<void>(
+          context: context,
+          isScrollControlled: true,
+          showDragHandle: true,
+          constraints: BoxConstraints(
+            maxWidth: 640,
+            maxHeight: MediaQuery.sizeOf(context).height * 0.8,
+          ),
+          builder: builder,
+        );
 
   List<ReportEntry> _report() {
     final l = AppLocalizations.of(context);
@@ -469,11 +494,48 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     );
   }
 
+  GameConfig? get _config => switch (_session) {
+    LocalSession(:final config) => config,
+    _ => null,
+  };
+
+  /// Another game like this one. The screen that opened this one starts it.
+  Future<void> _playAgain() async {
+    final l = AppLocalizations.of(context);
+    final session = _session as LocalSession;
+    final answer = await ask(
+      context,
+      title: l.playAgain,
+      text: l.playAgainHint,
+      action: l.newMap,
+      other: l.sameMap,
+    );
+    if (answer == Answer.cancel || !mounted) return;
+    final next = await startGame(
+      session.config!,
+      names: session.names,
+      computers: session.computers,
+      sameMap: answer == Answer.other,
+    );
+    if (!mounted) return next?.dispose();
+    if (next == null) return showMessage(context, l.mapFailed);
+    Navigator.pop(context, next);
+  }
+
   void _openReport() {
     final fights = attacksOn(_session.view.player, _session.report);
     _sheet(
       (_) => ReportSheet(
         entries: _report(),
+        placeOf: (line) {
+          final view = _session.view;
+          final place = AppLocalizations.of(context).place(view, line.pos!);
+          final city = cityNear(view, line.pos!);
+          // Not again what the line says anyway.
+          return city != null && line.text.contains(cityName(city))
+              ? null
+              : place;
+        },
         onShow: (line) => _controller.show(line.pos!, unit: line.unit),
         onReplay: fights.isEmpty ? null : () => _showFights(fights),
       ),
@@ -887,6 +949,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
         color: colorOf(winner ?? _session.view.player),
         turn: _session.view.turn,
         eliminated: _online != null,
+        onAgain: _config == null ? null : _playAgain,
         onShowMap: () => setState(() => _resultClosed = true),
         onReview: _review,
         onStats: _openStats,
@@ -900,9 +963,17 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
         Positioned.fill(
           child: MapView(controller: _controller, camera: _camera),
         ),
-        Positioned(
-          right: 8,
-          bottom: 8,
+        ListenableBuilder(
+          listenable: _camera,
+          builder: (_, child) {
+            final left = _camera.cornerIsLeft();
+            return Positioned(
+              left: left ? 8 : null,
+              right: left ? null : 8,
+              bottom: 8,
+              child: child!,
+            );
+          },
           child: Overview(controller: _controller, camera: _camera),
         ),
         Positioned(
@@ -941,6 +1012,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       onEndTurn: _endTurn,
       onFastForward: () => _endTurn(untilEvent: true),
       wide: wide,
+      above: wide ? _lessons() : null,
       onMessages: _messages,
       onReview: _review,
     );
@@ -975,19 +1047,12 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                           children: [
                             Expanded(child: map),
                             Container(
-                              width: 300,
+                              width: _sideWidth,
                               height: double.infinity,
                               color: Theme.of(context)
                                   .colorScheme
                                   .surfaceContainer,
-                              child: SingleChildScrollView(
-                                // Next to the map there is room for the hints.
-                                child: Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.stretch,
-                                  children: [?_lessons(), panel],
-                                ),
-                              ),
+                              child: panel,
                             ),
                           ],
                         )
@@ -1233,6 +1298,50 @@ class _HandoverScreen extends StatelessWidget {
   }
 }
 
+/// How much the panel next to the map takes, and what is opened over it.
+const _sideWidth = 320.0;
+
+/// A list or a city in place of the panel.
+class _SideSheet extends StatelessWidget {
+  const _SideSheet({required this.builder});
+  final WidgetBuilder builder;
+
+  @override
+  Widget build(BuildContext context) => Align(
+    alignment: Alignment.centerRight,
+    child: SizedBox(
+      width: _sideWidth + MediaQuery.paddingOf(context).right,
+      height: double.infinity,
+      child: Material(
+        color: Theme.of(context).colorScheme.surfaceContainerLow,
+        elevation: 8,
+        child: SafeArea(
+          left: false,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Align(
+                alignment: Alignment.centerRight,
+                child: IconButton(
+                  icon: const Icon(Icons.close),
+                  tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+                  onPressed: () => Navigator.pop(context),
+                ),
+              ),
+              Expanded(
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  child: Builder(builder: builder),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
 class _ResultScreen extends StatelessWidget {
   const _ResultScreen({
     this.title,
@@ -1244,6 +1353,7 @@ class _ResultScreen extends StatelessWidget {
     required this.onShowMap,
     required this.onManual,
     required this.onStats,
+    this.onAgain,
     this.onReview,
     this.onMessages,
   });
@@ -1262,6 +1372,9 @@ class _ResultScreen extends StatelessWidget {
   final VoidCallback onShowMap;
   final VoidCallback onManual;
   final VoidCallback onStats;
+
+  /// Null if it is not known how the game began.
+  final VoidCallback? onAgain;
   final VoidCallback? onReview;
   final VoidCallback? onMessages;
 
@@ -1294,11 +1407,25 @@ class _ResultScreen extends StatelessWidget {
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 40),
-        FilledButton(
-          onPressed: () => Navigator.maybePop(context),
-          style: FilledButton.styleFrom(minimumSize: const Size(220, 56)),
-          child: Text(l.backToMenu),
-        ),
+        if (onAgain case final again?) ...[
+          FilledButton.icon(
+            onPressed: again,
+            style: FilledButton.styleFrom(minimumSize: const Size(220, 56)),
+            icon: const Icon(Icons.replay),
+            label: Text(l.playAgain),
+          ),
+          const SizedBox(height: 12),
+          OutlinedButton(
+            onPressed: () => Navigator.maybePop(context),
+            style: OutlinedButton.styleFrom(minimumSize: const Size(220, 48)),
+            child: Text(l.backToMenu),
+          ),
+        ] else
+          FilledButton(
+            onPressed: () => Navigator.maybePop(context),
+            style: FilledButton.styleFrom(minimumSize: const Size(220, 56)),
+            child: Text(l.backToMenu),
+          ),
         const SizedBox(height: 12),
         if (onReview != null)
           TextButton(onPressed: onReview, child: Text(l.review)),

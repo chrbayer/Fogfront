@@ -79,7 +79,7 @@ Future<GameController> _open(WidgetTester tester, LocalSession s) async {
     ),
   );
   await tester.pumpAndSettle();
-  await tester.tap(find.textContaining('Anna'));
+  await tester.tap(find.textContaining('Anna').last);
   await tester.pumpAndSettle();
   await tester.tap(find.text('Zug beginnen'));
   await tester.pump();

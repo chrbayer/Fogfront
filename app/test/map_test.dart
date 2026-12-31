@@ -37,7 +37,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.textContaining('Anna'));
+    await tester.tap(find.textContaining('Anna').last);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Zug beginnen'));
     await tester.pumpAndSettle();
@@ -59,7 +59,9 @@ void main() {
     await tester.tapAt(area.topLeft + area.size.center(Offset.zero) / 2);
     await tester.pump();
     expect(map.camera.center.dx, closeTo(7.5, 0.2));
-    expect(map.camera.center.dy, closeTo(6, 0.2));
+    // Closer to the edge there would be nothing to see.
+    final inside = map.camera.within(const Offset(7.5, 6));
+    expect(map.camera.center.dy, closeTo(inside.dy, 0.2));
     expect(map.controller.selected, before);
     await tester.dragFrom(
       area.topLeft + const Offset(4, 4),

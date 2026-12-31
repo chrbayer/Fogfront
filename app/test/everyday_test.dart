@@ -63,9 +63,9 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.textContaining('Anna'));
+    await tester.ensureVisible(find.textContaining('Anna').last);
     await tester.pumpAndSettle();
-    await tester.tap(find.textContaining('Anna'));
+    await tester.tap(find.textContaining('Anna').last);
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Zug beginnen'));
     await tester.tap(find.text('Zug beginnen'));
@@ -109,7 +109,11 @@ void main() {
       // Only those by the sea.
       await tester.tap(find.text('Mehrere'));
       await tester.pumpAndSettle();
-      final list = find.byType(Scrollable).last;
+      final list = find
+          .byWidgetPredicate(
+            (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+          )
+          .last;
       final ships = c.view.ownCities.keys.where(c.view.isCoastal).length;
       expect(ships, inInclusiveRange(1, count - 1));
       final rows = find.byWidgetPredicate(
@@ -122,7 +126,7 @@ void main() {
             },
       );
       for (var i = 0; i < ships; i++) {
-        for (var n = 0; n < 40 && rows.evaluate().isEmpty; n++) {
+        for (var n = 0; n < 120 && rows.evaluate().isEmpty; n++) {
           await tester.drag(list, const Offset(0, -60));
           await tester.pumpAndSettle();
         }
@@ -141,7 +145,7 @@ void main() {
       );
       expect(built, hasLength(ships));
       // Afterwards a tap opens a city again.
-      await tester.tap(find.text('Zerstörer').first);
+      await tester.tap(find.textContaining('Zerstörer · ').first);
       await tester.pumpAndSettle();
       expect(find.text('Produktion'), findsOneWidget);
     });
@@ -176,14 +180,14 @@ void main() {
     double y(String text) => tester.getTopLeft(find.text(text)).dy;
     expect(y('Wichtig'), lessThan(y('Gesehen')));
     expect(y('Gesehen'), lessThan(y('Gebaut')));
-    expect(find.text('Gebaut: Armee'), findsNothing);
-    expect(find.text('Gebaut: Jäger'), findsOneWidget);
+    expect(find.textContaining('hat gebaut: Armee'), findsNothing);
+    expect(find.textContaining('hat gebaut: Jäger'), findsOneWidget);
     await tester.tap(find.text('Gebaut: 3 × Armee'));
     await tester.pumpAndSettle();
-    expect(find.text('Gebaut: Armee'), findsNWidgets(3));
+    expect(find.textContaining('hat gebaut: Armee'), findsNWidgets(3));
     await tester.tap(find.text('Wichtig 1'));
     await tester.pumpAndSettle();
-    expect(find.text('Gebaut: Jäger'), findsNothing);
+    expect(find.textContaining('hat gebaut: Jäger'), findsNothing);
     expect(find.textContaining('abgestürzt'), findsOneWidget);
   });
 

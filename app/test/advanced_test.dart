@@ -206,7 +206,7 @@ void main() {
     expect(c.openIssues, 0);
     await tester.tap(find.byIcon(Icons.location_city));
     await tester.pumpAndSettle();
-    expect(find.text('Ruht'), findsOneWidget);
+    expect(find.textContaining('Ruht · '), findsOneWidget);
     expect(
       find.text('9 Einheiten, versorgt bis 8 · Neues dauert 12 % länger'),
       findsOneWidget,

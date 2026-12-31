@@ -17,6 +17,9 @@ enum Setting {
   /// The small map in the corner.
   overview(true),
 
+  /// The names of the cities on the map.
+  cityNames(true),
+
   /// Signs and stronger colours to tell the players apart.
   signs(false),
 

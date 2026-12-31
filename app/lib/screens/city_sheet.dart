@@ -1,6 +1,7 @@
 import 'package:empire_core/empire_core.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../city_names.dart';
 import '../game_controller.dart';
 import '../l10n/app_localizations.dart';
 import '../map/glyphs.dart';
@@ -57,7 +58,7 @@ class CitySheet extends StatelessWidget {
           shrinkWrap: true,
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
           children: [
-            Text(l.city, style: theme.textTheme.headlineSmall),
+            Text(cityName(city), style: theme.textTheme.headlineSmall),
             if (view.rules.citiesDiffer) Text(l.cityQuality(c).join(' · ')),
             if (units.isNotEmpty) ...[
               const SizedBox(height: 12),

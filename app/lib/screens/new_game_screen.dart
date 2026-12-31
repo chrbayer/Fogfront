@@ -1,11 +1,8 @@
-import 'dart:math';
-
 import 'package:empire_core/empire_core.dart';
-import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
-import '../session/game_session.dart';
+import '../session/new_session.dart';
 import '../map/glyphs.dart';
 import 'dialogs.dart';
 import 'efficiency_form.dart';
@@ -13,15 +10,6 @@ import 'manual_screen.dart';
 import 'map_form.dart';
 import 'opponent.dart';
 import 'rules_form.dart';
-
-/// Returns null if no map fits the configuration.
-GameState? _create(GameConfig config) {
-  try {
-    return newGame(config);
-  } on ArgumentError {
-    return null;
-  }
-}
 
 class NewGameScreen extends StatefulWidget {
   const NewGameScreen({super.key});
@@ -58,10 +46,10 @@ class _NewGameScreenState extends State<NewGameScreen> {
   Future<void> _start() async {
     final l = AppLocalizations.of(context);
     setState(() => _busy = true);
-    final state = await compute(
-      _create,
+    final session = await startGame(
       GameConfig(
-        seed: Random().nextInt(0x7FFFFFFF),
+        // Replaced by a random one.
+        seed: 0,
         players: _players,
         width: _map.size.width,
         height: _map.size.height,
@@ -71,21 +59,15 @@ class _NewGameScreenState extends State<NewGameScreen> {
         rules: _map.rules,
         efficiencies: _efficiencies.take(_players).toList(),
       ),
+      names: [for (var i = 0; i < _players; i++) _name(l, i)],
+      computers: [for (final o in _opponents.take(_players)) o.level],
     );
-    if (!mounted) return;
-    if (state == null) {
+    if (!mounted) return session?.dispose();
+    if (session == null) {
       setState(() => _busy = false);
       return showMessage(context, l.mapFailed);
     }
-    Navigator.pop(
-      context,
-      LocalSession.start(
-        id: '${DateTime.now().microsecondsSinceEpoch}',
-        names: [for (var i = 0; i < _players; i++) _name(l, i)],
-        computers: [for (final o in _opponents.take(_players)) o.level],
-        state: state,
-      ),
-    );
+    Navigator.pop(context, session);
   }
 
   String _name(AppLocalizations l, int player) {

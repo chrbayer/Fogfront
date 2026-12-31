@@ -2,6 +2,7 @@ import 'package:empire_core/empire_core.dart';
 import 'package:empire_protocol/empire_protocol.dart';
 
 import 'game_controller.dart';
+import 'city_names.dart';
 import 'l10n/app_localizations.dart';
 import 'session/guide.dart';
 
@@ -182,10 +183,8 @@ extension GameTexts on AppLocalizations {
         };
 
   /// How long [city] still needs for [type].
-  String buildStatus(City city, UnitType type, PlayerView view) => [
-    turnsLeft(view.turnsLeft(city, type)),
-    if (city.repeats(type)) repeatBuild,
-  ].join(' · ');
+  String buildStatus(City city, UnitType type, PlayerView view) =>
+      turnsLeft(view.turnsLeft(city, type));
 
   /// What is special about [city]: how well it builds, and what best.
   List<String> cityQuality(City city) => [
@@ -228,9 +227,10 @@ extension GameTexts on AppLocalizations {
   /// What is known about the foreign city at [pos].
   String cityInfo(PlayerView view, int pos, List<String> names) {
     final owner = view.knownCities[pos];
-    if (owner == null) return neutralCity;
+    final name = cityName(pos);
+    if (owner == null) return '$name: $neutralCity';
     return [
-      cityOf(names[owner]),
+      '$name: ${cityOf(names[owner])}',
       if (view.scouted[pos] case final report?)
         scouted(switch (report.production) {
           null => nothing,
@@ -238,6 +238,13 @@ extension GameTexts on AppLocalizations {
         }, report.turn),
     ].join('\n');
   }
+
+  /// Where [pos] is, if a known city is near.
+  String? place(PlayerView view, int pos) => switch (cityNear(view, pos)) {
+    null => null,
+    final city when city == pos => placeIn(cityName(city)),
+    final city => placeNear(cityName(city)),
+  };
 
   String violation(Violation reason) => switch (reason) {
     Violation.noMovesLeft => errNoMoves,
@@ -505,24 +512,28 @@ extension GameTexts on AppLocalizations {
       case CityAttacked(:final result):
         final mine = event.attackerOwner == viewer;
         final attacker = names[event.attackerOwner];
-        if (!mine && event.previousOwner != viewer) return evCitySeen(attacker);
+        final city = cityName(event.city);
+        if (!mine && event.previousOwner != viewer) {
+          return evCitySeen(attacker, city);
+        }
         final explodes = rules[event.attacker].explodes;
         final shells = rules[event.attacker].shellsCities || explodes;
         return switch (result) {
           CityAttackResult.captured =>
-            mine ? evCityCaptured : evCityLost(attacker),
+            mine ? evCityCaptured(city) : evCityLost(city, attacker),
           CityAttackResult.repelled =>
-            mine ? evCityRepelled : evCityHeld(attacker),
-          CityAttackResult.missed => evShellMissed,
-          CityAttackResult.unitDestroyed when shells => evShellUnit,
+            mine ? evCityRepelled(city) : evCityHeld(city, attacker),
+          CityAttackResult.missed => evShellMissed(city),
+          CityAttackResult.unitDestroyed when shells => evShellUnit(city),
           CityAttackResult.productionReset when shells => evShellCity(
+            city,
             explodes ? RuleSet.missileDamage : RuleSet.bombDamage,
           ),
-          CityAttackResult.unitDestroyed => evRaidUnit,
+          CityAttackResult.unitDestroyed => evRaidUnit(city),
           CityAttackResult.productionReset =>
             rules[event.attacker].wrecksCities && rules.citiesDiffer
-                ? evRaidEfficiency(RuleSet.bombDamage)
-                : evRaidProduction,
+                ? evRaidEfficiency(city, RuleSet.bombDamage)
+                : evRaidProduction(city),
         };
       case Shelled(:final shooterOwner, :final target, :final targetOwner):
         final gun = unitName(event.shooter);
@@ -578,20 +589,20 @@ extension GameTexts on AppLocalizations {
           if (relief > 0) evSupplyRelief(relief),
           if (hurried > 0) evSupplyHurried(hurried),
         ].join(' · ');
-      case SuppliesLost(:final amount):
-        return evSuppliesLost(amount);
-      case CityRecovered(:final efficiency):
-        return evRecovered(efficiency);
-      case UnitBuilt(:final type):
-        return evBuilt(unitName(type));
-      case UnitLost(:final type, :final reason):
+      case SuppliesLost(:final city, :final amount):
+        return evSuppliesLost(amount, cityName(city));
+      case CityRecovered(:final city, :final efficiency):
+        return evRecovered(cityName(city), efficiency);
+      case UnitBuilt(:final city, :final type):
+        return evBuiltIn(cityName(city), unitName(type));
+      case UnitLost(:final pos, :final type, :final reason):
         final unit = unitName(type);
         return switch (reason) {
           LossReason.outOfFuel => evLostFuel(unit),
           LossReason.noLandingSpace => evLostSpace(unit),
           LossReason.lostWithShip => evLostShip(unit),
           LossReason.shipDamaged => evLostOverboard(unit),
-          LossReason.lostInCity => evLostCity(unit),
+          LossReason.lostInCity => evLostCity(unit, cityName(pos)),
           LossReason.nuked => evLostNuked(unit),
           LossReason.disbanded => null,
         };
@@ -613,8 +624,8 @@ extension GameTexts on AppLocalizations {
         return (ships ? evAreaShips : evAreaTroops)(name, count);
       case EnemySighted(:final type, :final owner):
         return evSighted(unitName(type), names[owner]);
-      case CityDiscovered():
-        return evDiscovered;
+      case CityDiscovered(:final city):
+        return evDiscovered(cityName(city));
       case TurnsSkipped(:final count):
         return evSkipped(count);
       case SurrenderOffered(:final player):

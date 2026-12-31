@@ -208,7 +208,12 @@ class _MapViewState extends State<MapView>
       if (_camera.resize(constraints.biggest)) {
         // The overview was built before the new size was known.
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) _camera.resized();
+          if (!mounted) return;
+          _camera.resized();
+          // While something is planned, a second tap has to hit the same field.
+          if (widget.controller.preview == null && !_travel.isAnimating) {
+            _camera.settle();
+          }
         });
       }
       return Listener(

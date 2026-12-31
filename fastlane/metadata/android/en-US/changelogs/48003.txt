@@ -1,3 +1,7 @@
-• Rally areas can be limited to land or water
-• Cities: “Ask every time” keeps new units from being sent to a rally area
-• Rally areas: it is now clear when an area tells you that enough units are there, and what happens then
+• Cities have names: on the map, in the report and in the lists
+• “Continue” on the start page, “Play again” after the end
+• The map always fills the screen
+• Landscape: buttons keep their place, lists open next to the map
+• The reach of fighters no longer hides the ground
+• Rally areas for land or water only, with clear messages
+• Cities: “Ask every time” instead of sending units to a rally area

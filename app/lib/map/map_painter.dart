@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:empire_core/empire_core.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../city_names.dart';
 import '../game_controller.dart';
 import '../settings.dart';
 import '../texts.dart';
@@ -142,7 +143,7 @@ class MapPainter extends CustomPainter {
     final top = <int, Unit>{};
     final cargo = <int, int>{};
     // Drawn last, so that the ring around the active unit leaves them legible.
-    final counts = <VoidCallback>[];
+    final counts = <VoidCallback>[], names = <VoidCallback>[];
     for (final u in view.units.values) {
       if (u.flight != null) continue;
       garrison.update(u.pos, (n) => n + 1, ifAbsent: () => 1);
@@ -187,6 +188,9 @@ class MapPainter extends CustomPainter {
             ),
           ),
         );
+      }
+      if (t >= 36 && settings[Setting.cityNames]) {
+        names.add(() => _name(canvas, rectOf(e.key), cityName(e.key)));
       }
       final count = garrison[e.key] ?? 0;
       if (own != null && count > 0) {
@@ -383,7 +387,7 @@ class MapPainter extends CustomPainter {
     for (final to in controller.groupPlan.values.toSet()) {
       _goal(canvas, rectOf(to), true, orderColor);
     }
-    for (final draw in counts) {
+    for (final draw in [...names, ...counts]) {
       draw();
     }
 
@@ -474,7 +478,7 @@ class MapPainter extends CustomPainter {
     }
   }
 
-  /// Where the active unit can get to. Red means no way back for aircraft.
+  /// Where the active unit can get to. Dark means no way back for aircraft.
   void _reach(Canvas canvas, Rect Function(int) rectOf, Reach reach) {
     void fill(Iterable<int> fields, Color color) {
       final path = Path();
@@ -530,7 +534,7 @@ class MapPainter extends CustomPainter {
     }
 
     fill(reach.now.difference(reach.stranded), const Color(0x38FFFFFF));
-    fill(reach.stranded, const Color(0x66D32F2F));
+    fill(reach.stranded, const Color(0x66380F14));
     if (reach.oneWay.isNotEmpty) {
       border(
         {
@@ -829,6 +833,39 @@ class MapPainter extends CustomPainter {
           ..strokeWidth = math.max(2, t * 0.08)
           ..color = const Color(0xFFFFC107),
       );
+  }
+
+  /// Below a city, legible on any ground.
+  void _name(Canvas canvas, Rect area, String text) {
+    final size = (camera.tile * 0.25).clamp(10, 15).round();
+    TextPainter paint(Color color, Paint? outline) => _texts.putIfAbsent(
+      (text, size, color),
+      () => TextPainter(
+        text: TextSpan(
+          text: text,
+          style: TextStyle(
+            color: outline == null ? color : null,
+            foreground: outline,
+            fontSize: size.toDouble(),
+            height: 1,
+            fontFamily: 'Oswald',
+            letterSpacing: 0.3,
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout(),
+    );
+    final outline = paint(
+      Colors.black,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3
+        ..strokeJoin = StrokeJoin.round
+        ..color = const Color(0xCC0D1822),
+    );
+    final at = area.bottomCenter - Offset(outline.width / 2, size * 0.3);
+    outline.paint(canvas, at);
+    paint(Colors.white, null).paint(canvas, at);
   }
 
   void _badge(Canvas canvas, Offset corner, String text, Color color) {

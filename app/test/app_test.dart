@@ -130,7 +130,7 @@ void main() {
     await tester.pumpAndSettle();
     // The next army is ready five turns later.
     expect(find.text('4 Züge übersprungen'), findsOneWidget);
-    expect(find.text('Gebaut: Armee'), findsOneWidget);
+    expect(find.textContaining('hat gebaut: Armee'), findsOneWidget);
     expect(find.text('Zug beginnen'), findsNothing);
     expect(find.byType(MapView), findsOneWidget);
     await tester.tapAt(const Offset(200, 20));
@@ -163,13 +163,13 @@ void main() {
 
     await openCity();
     expect(find.text('noch 5 Züge'), findsOneWidget);
-    expect(find.text('Folgebau'), findsOneWidget);
+    expect(find.text('Serienbau, geht schneller'), findsOneWidget);
     await tester.tap(find.text('Jäger'));
     await tester.pumpAndSettle();
     await openCity();
     expect(find.text('noch 12 Züge'), findsOneWidget);
     expect(find.text('noch 5 Züge'), findsOneWidget);
-    expect(find.text('Folgebau'), findsOneWidget);
+    expect(find.text('Serienbau, geht schneller'), findsOneWidget);
   });
 
   testWidgets('a unit tapped in the report is the active one', (tester) async {
@@ -182,7 +182,12 @@ void main() {
     await tester.pumpAndSettle();
     // The ship was there first, but the report is about the new army.
     expect(find.text('Bericht'), findsOneWidget);
-    await tester.tap(find.widgetWithText(ListTile, 'Gebaut: Armee'));
+    await tester.tap(
+      find.ancestor(
+        of: find.textContaining('hat gebaut: Armee'),
+        matching: find.byType(ListTile),
+      ),
+    );
     await tester.pumpAndSettle();
     expect(find.text('Bericht'), findsNothing);
     expect(find.text('Transporter'), findsNothing);
@@ -382,11 +387,12 @@ void main() {
       // Just inside of the upper or lower edge.
       final middle = camera.centerOf(ship.pos);
       var shift = 0.0;
-      while (camera.shows(ship.pos, center: middle + Offset(0, shift + step))) {
+      while (shift.abs() < 20 &&
+          camera.shows(ship.pos, center: middle + Offset(0, shift + step))) {
         shift += step;
       }
       camera.moveTo(middle + Offset(0, shift));
-      expect(camera.center, middle + Offset(0, shift));
+      expect(camera.center, camera.within(middle + Offset(0, shift)));
       if (step > 0) map.controller.onRejected!(Violation.impassable);
       map.controller.select(ship.id, focus: true);
       await tester.pumpAndSettle();
@@ -428,7 +434,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Anna, Ben'));
+    await tester.tap(find.text('Weiterspielen'));
     await tester.pumpAndSettle();
     expect(find.text('Zug beginnen'), findsNothing);
     await tester.tap(find.byType(MapView));
@@ -438,7 +444,7 @@ void main() {
     await tester.tap(find.text('Zug beenden'));
     await tester.pumpAndSettle();
     expect(findTitle('Anna · Zug 7'), findsOneWidget);
-    expect(find.text('Gebaut: Armee'), findsOneWidget);
+    expect(find.textContaining('hat gebaut: Armee'), findsOneWidget);
     await tester.tapAt(const Offset(160, 20));
     await tester.pumpAndSettle();
 
@@ -465,7 +471,7 @@ void main() {
       await tester.tap(find.text('Zug beginnen'));
       await tester.pumpAndSettle();
       // The game was left in the middle of the turn, so the report is back.
-      expect(find.text('Gebaut: Armee'), findsOneWidget);
+      expect(find.textContaining('hat gebaut: Armee'), findsOneWidget);
       await tester.tapAt(const Offset(5, 5));
       await tester.pumpAndSettle();
       expect(find.text('Armee'), findsOneWidget);

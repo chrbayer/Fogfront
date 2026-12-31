@@ -830,7 +830,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpMapText.
   ///
   /// In en, this message translates to:
-  /// **'Drag to move the map, pinch to zoom.\n\nThe overview in the lower right corner shows the whole map. Tap or drag on it to move the view.\n\nTouch and hold a city or unit to open it. Hold an empty field to add a rally area there. Within a rally area, this lets you manage it.\n\nBright fields are within reach of the selected unit this turn.\n\nFaint units are out of sight. If one only passed by, dots show its way to where you saw it last. The report lists it as “Passed by”, and a tap on that leads to the place. After your turn it disappears again.'**
+  /// **'Drag to move the map, pinch to zoom.\n\nThe overview at the bottom shows the whole map. Tap or drag on it to move the view. When you are at the lower right end of the map, it changes to the left side.\n\nEvery city has a name. It is shown on the map, in the report and in the lists: “Army near Norhaven” tells you which one is meant. All players see the same names. In the settings you can hide them on the map.\n\nTouch and hold a city or unit to open it. Hold an empty field to add a rally area there. Within a rally area, this lets you manage it.\n\nBright fields are within reach of the selected unit this turn.\n\nFaint units are out of sight. If one only passed by, dots show its way to where you saw it last. The report lists it as “Passed by”, and a tap on that leads to the place. After your turn it disappears again.'**
   String get helpMapText;
 
   /// No description provided for @helpOrders.
@@ -866,7 +866,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpFightersText.
   ///
   /// In en, this message translates to:
-  /// **'Fighters must land in a city or on a carrier in time.\n\nThe yellow frame shows how far they get and can still land afterwards. The dashed red one shows how far the fuel lasts without returning. There is no way back from red fields.\n\nA flight beyond the yellow frame stops at the last point to turn back. If you choose the target there once more, the fighter goes on without a way back.\n\nIf a patrol begins in a city, the fighter refuels there after every round.\n\nEven above water, fighters are not safe if enemy troops stand on land right next to them.\n\nA fighter next to an enemy city sees what it builds.\n\nFighters can bomb cities but not capture them.'**
+  /// **'Fighters must land in a city or on a carrier in time.\n\nThe yellow frame shows how far they get and can still land afterwards. The dashed red one shows how far the fuel lasts without returning. There is no way back from dark fields.\n\nA flight beyond the yellow frame stops at the last point to turn back. If you choose the target there once more, the fighter goes on without a way back.\n\nIf a patrol begins in a city, the fighter refuels there after every round.\n\nEven above water, fighters are not safe if enemy troops stand on land right next to them.\n\nA fighter next to an enemy city sees what it builds.\n\nFighters can bomb cities but not capture them.'**
   String get helpFightersText;
 
   /// No description provided for @guidedGameHint.
@@ -968,7 +968,7 @@ abstract class AppLocalizations {
   /// No description provided for @lessonFighter.
   ///
   /// In en, this message translates to:
-  /// **'Fighters are fast but must land in a city or on a carrier in time. They cannot return from red fields.'**
+  /// **'Fighters are fast but must land in a city or on a carrier in time. They cannot return from dark fields.'**
   String get lessonFighter;
 
   /// No description provided for @lessonEnemy.
@@ -1046,44 +1046,44 @@ abstract class AppLocalizations {
   /// No description provided for @evCityCaptured.
   ///
   /// In en, this message translates to:
-  /// **'City captured'**
-  String get evCityCaptured;
+  /// **'{city} captured'**
+  String evCityCaptured(String city);
 
   /// No description provided for @evCityRepelled.
   ///
   /// In en, this message translates to:
-  /// **'Attack on the city failed'**
-  String get evCityRepelled;
+  /// **'Attack on {city} failed'**
+  String evCityRepelled(String city);
 
   /// No description provided for @evCityLost.
   ///
   /// In en, this message translates to:
-  /// **'City lost to {name}'**
-  String evCityLost(String name);
+  /// **'{city} lost to {name}'**
+  String evCityLost(String city, String name);
 
   /// No description provided for @evCityHeld.
   ///
   /// In en, this message translates to:
-  /// **'City held against {name}'**
-  String evCityHeld(String name);
+  /// **'{city} held against {name}'**
+  String evCityHeld(String city, String name);
 
   /// No description provided for @evRaidUnit.
   ///
   /// In en, this message translates to:
-  /// **'Air raid: unit in the city destroyed'**
-  String get evRaidUnit;
+  /// **'Air raid on {city}: unit destroyed'**
+  String evRaidUnit(String city);
 
   /// No description provided for @evRaidProduction.
   ///
   /// In en, this message translates to:
-  /// **'Air raid: production set back'**
-  String get evRaidProduction;
+  /// **'Air raid on {city}: production set back'**
+  String evRaidProduction(String city);
 
   /// No description provided for @evCitySeen.
   ///
   /// In en, this message translates to:
-  /// **'{name} attacks a city'**
-  String evCitySeen(String name);
+  /// **'{name} attacks {city}'**
+  String evCitySeen(String name, String city);
 
   /// No description provided for @evBuilt.
   ///
@@ -1112,8 +1112,8 @@ abstract class AppLocalizations {
   /// No description provided for @evLostCity.
   ///
   /// In en, this message translates to:
-  /// **'{unit} lost in the city'**
-  String evLostCity(String unit);
+  /// **'{unit} lost in {city}'**
+  String evLostCity(String unit, String city);
 
   /// No description provided for @evHaltEnemy.
   ///
@@ -1148,8 +1148,8 @@ abstract class AppLocalizations {
   /// No description provided for @evDiscovered.
   ///
   /// In en, this message translates to:
-  /// **'City discovered'**
-  String get evDiscovered;
+  /// **'City discovered: {city}'**
+  String evDiscovered(String city);
 
   /// No description provided for @evEliminated.
   ///
@@ -1700,7 +1700,7 @@ abstract class AppLocalizations {
   /// No description provided for @repeatBuild.
   ///
   /// In en, this message translates to:
-  /// **'repeat build'**
+  /// **'same again, takes less time'**
   String get repeatBuild;
 
   /// No description provided for @evLostOverboard.
@@ -1904,7 +1904,7 @@ abstract class AppLocalizations {
   /// No description provided for @showOverviewHint.
   ///
   /// In en, this message translates to:
-  /// **'Shows the whole map in the lower right corner. Tap it to go there.'**
+  /// **'Shows the whole map at the bottom. Tap it to go there.'**
   String get showOverviewHint;
 
   /// No description provided for @showReach.
@@ -1916,7 +1916,7 @@ abstract class AppLocalizations {
   /// No description provided for @showReachHint.
   ///
   /// In en, this message translates to:
-  /// **'Bright: within reach this turn. Red: no way back from there for the fighter. Yellow line: how far it can still fly and return.'**
+  /// **'Bright: within reach this turn. Dark: no way back from there for the fighter. Yellow line: how far it can still fly and return.'**
   String get showReachHint;
 
   /// No description provided for @showSigns.
@@ -2504,7 +2504,7 @@ abstract class AppLocalizations {
   /// No description provided for @manualReach.
   ///
   /// In en, this message translates to:
-  /// **'From red fields a fighter cannot return. The yellow line shows how far it can fly and still get back.'**
+  /// **'From dark fields a fighter cannot return. The yellow line shows how far it can fly and still get back.'**
   String get manualReach;
 
   /// No description provided for @manualComputers.
@@ -2858,14 +2858,14 @@ abstract class AppLocalizations {
   /// No description provided for @evRaidEfficiency.
   ///
   /// In en, this message translates to:
-  /// **'Bomber: production set back, efficiency of the city reduced by {loss}%'**
-  String evRaidEfficiency(int loss);
+  /// **'Bomber over {city}: production set back, efficiency reduced by {loss}%'**
+  String evRaidEfficiency(String city, int loss);
 
   /// No description provided for @evRecovered.
   ///
   /// In en, this message translates to:
-  /// **'Rested: this city is back at {percent}% efficiency'**
-  String evRecovered(int percent);
+  /// **'{city} has rested and is back at {percent}% efficiency'**
+  String evRecovered(String city, int percent);
 
   /// No description provided for @manualAdvancedCities.
   ///
@@ -3176,20 +3176,20 @@ abstract class AppLocalizations {
   /// No description provided for @evShellMissed.
   ///
   /// In en, this message translates to:
-  /// **'Fired at a city: no hit'**
-  String get evShellMissed;
+  /// **'Shelling of {city}: no hit'**
+  String evShellMissed(String city);
 
   /// No description provided for @evShellUnit.
   ///
   /// In en, this message translates to:
-  /// **'Shelling: unit in the city destroyed'**
-  String get evShellUnit;
+  /// **'Shelling of {city}: unit destroyed'**
+  String evShellUnit(String city);
 
   /// No description provided for @evShellCity.
   ///
   /// In en, this message translates to:
-  /// **'Shelling: production set back, efficiency of the city down by {loss}%'**
-  String evShellCity(int loss);
+  /// **'Shelling of {city}: production set back, efficiency reduced by {loss}%'**
+  String evShellCity(String city, int loss);
 
   /// No description provided for @manualFire.
   ///
@@ -4172,8 +4172,8 @@ abstract class AppLocalizations {
   /// No description provided for @evSuppliesLost.
   ///
   /// In en, this message translates to:
-  /// **'{amount, plural, =1{1 supply} other{{amount} supplies}} lost: the city is no longer yours'**
-  String evSuppliesLost(int amount);
+  /// **'{amount, plural, =1{1 supply} other{{amount} supplies}} lost: {city} is no longer yours {city} is no longer yours'**
+  String evSuppliesLost(int amount, String city);
 
   /// No description provided for @evSupplyRelief.
   ///
@@ -4882,6 +4882,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'New units wait in the city for your order.'**
   String get areaStayHint;
+
+  /// No description provided for @evBuiltIn.
+  ///
+  /// In en, this message translates to:
+  /// **'{city} has built: {unit}'**
+  String evBuiltIn(String city, String unit);
+
+  /// No description provided for @placeIn.
+  ///
+  /// In en, this message translates to:
+  /// **'in {city}'**
+  String placeIn(String city);
+
+  /// No description provided for @placeNear.
+  ///
+  /// In en, this message translates to:
+  /// **'near {city}'**
+  String placeNear(String city);
+
+  /// No description provided for @showCityNames.
+  ///
+  /// In en, this message translates to:
+  /// **'City names'**
+  String get showCityNames;
+
+  /// No description provided for @resumeGame.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get resumeGame;
+
+  /// No description provided for @playAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Play again'**
+  String get playAgain;
+
+  /// No description provided for @playAgainHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Same rules, opponents and map size.'**
+  String get playAgainHint;
+
+  /// No description provided for @newMap.
+  ///
+  /// In en, this message translates to:
+  /// **'New map'**
+  String get newMap;
+
+  /// No description provided for @sameMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Same map'**
+  String get sameMap;
 }
 
 class _AppLocalizationsDelegate

@@ -479,7 +479,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpMapText =>
-      'Drag to move the map, pinch to zoom.\n\nThe overview in the lower right corner shows the whole map. Tap or drag on it to move the view.\n\nTouch and hold a city or unit to open it. Hold an empty field to add a rally area there. Within a rally area, this lets you manage it.\n\nBright fields are within reach of the selected unit this turn.\n\nFaint units are out of sight. If one only passed by, dots show its way to where you saw it last. The report lists it as “Passed by”, and a tap on that leads to the place. After your turn it disappears again.';
+      'Drag to move the map, pinch to zoom.\n\nThe overview at the bottom shows the whole map. Tap or drag on it to move the view. When you are at the lower right end of the map, it changes to the left side.\n\nEvery city has a name. It is shown on the map, in the report and in the lists: “Army near Norhaven” tells you which one is meant. All players see the same names. In the settings you can hide them on the map.\n\nTouch and hold a city or unit to open it. Hold an empty field to add a rally area there. Within a rally area, this lets you manage it.\n\nBright fields are within reach of the selected unit this turn.\n\nFaint units are out of sight. If one only passed by, dots show its way to where you saw it last. The report lists it as “Passed by”, and a tap on that leads to the place. After your turn it disappears again.';
 
   @override
   String get helpOrders => 'Moving and orders';
@@ -500,7 +500,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpFightersText =>
-      'Fighters must land in a city or on a carrier in time.\n\nThe yellow frame shows how far they get and can still land afterwards. The dashed red one shows how far the fuel lasts without returning. There is no way back from red fields.\n\nA flight beyond the yellow frame stops at the last point to turn back. If you choose the target there once more, the fighter goes on without a way back.\n\nIf a patrol begins in a city, the fighter refuels there after every round.\n\nEven above water, fighters are not safe if enemy troops stand on land right next to them.\n\nA fighter next to an enemy city sees what it builds.\n\nFighters can bomb cities but not capture them.';
+      'Fighters must land in a city or on a carrier in time.\n\nThe yellow frame shows how far they get and can still land afterwards. The dashed red one shows how far the fuel lasts without returning. There is no way back from dark fields.\n\nA flight beyond the yellow frame stops at the last point to turn back. If you choose the target there once more, the fighter goes on without a way back.\n\nIf a patrol begins in a city, the fighter refuels there after every round.\n\nEven above water, fighters are not safe if enemy troops stand on land right next to them.\n\nA fighter next to an enemy city sees what it builds.\n\nFighters can bomb cities but not capture them.';
 
   @override
   String get guidedGameHint =>
@@ -565,7 +565,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lessonFighter =>
-      'Fighters are fast but must land in a city or on a carrier in time. They cannot return from red fields.';
+      'Fighters are fast but must land in a city or on a carrier in time. They cannot return from dark fields.';
 
   @override
   String get lessonEnemy =>
@@ -625,30 +625,38 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get evCityCaptured => 'City captured';
-
-  @override
-  String get evCityRepelled => 'Attack on the city failed';
-
-  @override
-  String evCityLost(String name) {
-    return 'City lost to $name';
+  String evCityCaptured(String city) {
+    return '$city captured';
   }
 
   @override
-  String evCityHeld(String name) {
-    return 'City held against $name';
+  String evCityRepelled(String city) {
+    return 'Attack on $city failed';
   }
 
   @override
-  String get evRaidUnit => 'Air raid: unit in the city destroyed';
+  String evCityLost(String city, String name) {
+    return '$city lost to $name';
+  }
 
   @override
-  String get evRaidProduction => 'Air raid: production set back';
+  String evCityHeld(String city, String name) {
+    return '$city held against $name';
+  }
 
   @override
-  String evCitySeen(String name) {
-    return '$name attacks a city';
+  String evRaidUnit(String city) {
+    return 'Air raid on $city: unit destroyed';
+  }
+
+  @override
+  String evRaidProduction(String city) {
+    return 'Air raid on $city: production set back';
+  }
+
+  @override
+  String evCitySeen(String name, String city) {
+    return '$name attacks $city';
   }
 
   @override
@@ -672,8 +680,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String evLostCity(String unit) {
-    return '$unit lost in the city';
+  String evLostCity(String unit, String city) {
+    return '$unit lost in $city';
   }
 
   @override
@@ -702,7 +710,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get evDiscovered => 'City discovered';
+  String evDiscovered(String city) {
+    return 'City discovered: $city';
+  }
 
   @override
   String evEliminated(String name) {
@@ -1028,7 +1038,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get autoCargo => 'Load and unload transports automatically';
 
   @override
-  String get repeatBuild => 'repeat build';
+  String get repeatBuild => 'same again, takes less time';
 
   @override
   String evLostOverboard(String unit) {
@@ -1155,14 +1165,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get showOverviewHint =>
-      'Shows the whole map in the lower right corner. Tap it to go there.';
+      'Shows the whole map at the bottom. Tap it to go there.';
 
   @override
   String get showReach => 'Reach';
 
   @override
   String get showReachHint =>
-      'Bright: within reach this turn. Red: no way back from there for the fighter. Yellow line: how far it can still fly and return.';
+      'Bright: within reach this turn. Dark: no way back from there for the fighter. Yellow line: how far it can still fly and return.';
 
   @override
   String get showSigns => 'Tell players apart more easily';
@@ -1521,7 +1531,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get manualReach =>
-      'From red fields a fighter cannot return. The yellow line shows how far it can fly and still get back.';
+      'From dark fields a fighter cannot return. The yellow line shows how far it can fly and still get back.';
 
   @override
   String get manualComputers => 'Computer opponents';
@@ -1752,13 +1762,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String evRaidEfficiency(int loss) {
-    return 'Bomber: production set back, efficiency of the city reduced by $loss%';
+  String evRaidEfficiency(String city, int loss) {
+    return 'Bomber over $city: production set back, efficiency reduced by $loss%';
   }
 
   @override
-  String evRecovered(int percent) {
-    return 'Rested: this city is back at $percent% efficiency';
+  String evRecovered(String city, int percent) {
+    return '$city has rested and is back at $percent% efficiency';
   }
 
   @override
@@ -1949,14 +1959,18 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get evShellMissed => 'Fired at a city: no hit';
+  String evShellMissed(String city) {
+    return 'Shelling of $city: no hit';
+  }
 
   @override
-  String get evShellUnit => 'Shelling: unit in the city destroyed';
+  String evShellUnit(String city) {
+    return 'Shelling of $city: unit destroyed';
+  }
 
   @override
-  String evShellCity(int loss) {
-    return 'Shelling: production set back, efficiency of the city down by $loss%';
+  String evShellCity(String city, int loss) {
+    return 'Shelling of $city: production set back, efficiency reduced by $loss%';
   }
 
   @override
@@ -2567,14 +2581,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clearOilRoute => 'To the nearest city';
 
   @override
-  String evSuppliesLost(int amount) {
+  String evSuppliesLost(int amount, String city) {
     String _temp0 = intl.Intl.pluralLogic(
       amount,
       locale: localeName,
       other: '$amount supplies',
       one: '1 supply',
     );
-    return '$_temp0 lost: the city is no longer yours';
+    return '$_temp0 lost: $city is no longer yours $city is no longer yours';
   }
 
   @override
@@ -3075,4 +3089,37 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get areaStayHint => 'New units wait in the city for your order.';
+
+  @override
+  String evBuiltIn(String city, String unit) {
+    return '$city has built: $unit';
+  }
+
+  @override
+  String placeIn(String city) {
+    return 'in $city';
+  }
+
+  @override
+  String placeNear(String city) {
+    return 'near $city';
+  }
+
+  @override
+  String get showCityNames => 'City names';
+
+  @override
+  String get resumeGame => 'Continue';
+
+  @override
+  String get playAgain => 'Play again';
+
+  @override
+  String get playAgainHint => 'Same rules, opponents and map size.';
+
+  @override
+  String get newMap => 'New map';
+
+  @override
+  String get sameMap => 'Same map';
 }

@@ -291,13 +291,13 @@
   },
   "resignQuestion": "Give up? Your units disappear and your cities become neutral.",
   "helpMap": "Map",
-  "helpMapText": "Drag to move the map, pinch to zoom.\n\nThe overview in the lower right corner shows the whole map. Tap or drag on it to move the view.\n\nTouch and hold a city or unit to open it. Hold an empty field to add a rally area there. Within a rally area, this lets you manage it.\n\nBright fields are within reach of the selected unit this turn.\n\nFaint units are out of sight. If one only passed by, dots show its way to where you saw it last. The report lists it as “Passed by”, and a tap on that leads to the place. After your turn it disappears again.",
+  "helpMapText": "Drag to move the map, pinch to zoom.\n\nThe overview at the bottom shows the whole map. Tap or drag on it to move the view. When you are at the lower right end of the map, it changes to the left side.\n\nEvery city has a name. It is shown on the map, in the report and in the lists: “Army near Norhaven” tells you which one is meant. All players see the same names. In the settings you can hide them on the map.\n\nTouch and hold a city or unit to open it. Hold an empty field to add a rally area there. Within a rally area, this lets you manage it.\n\nBright fields are within reach of the selected unit this turn.\n\nFaint units are out of sight. If one only passed by, dots show its way to where you saw it last. The report lists it as “Passed by”, and a tap on that leads to the place. After your turn it disappears again.",
   "helpOrders": "Moving and orders",
   "helpOrdersText": "Tap a field next to the unit to move or attack.\n\nTap a field further away to see the route, tap it again or tap “Go” to set off. “Cancel” drops the plan, then you can tap another unit. Patrols, roads and rally points are planned the same way.\n\nThe cross next to the unit or a tap on the unit itself deselects it. It goes on waiting, and you can tap cities and other units at your leisure. If you selected a unit yourself, the app does not move on to the next one after its order.\n\nIf there are units of yours in a city or on a ship, you can select them below after the first tap.\n\nIf the map is zoomed out far, the app also asks before a step to the next field.\n\nThe grid symbol to the right of the orders shows all of them at once.\n\n“Next” leads in turn to all units without an order, then to cities that build nothing. If only the active unit is still waiting, the button deselects it and selects it again the next time.\n\nThe medal at the top opens the list of all units. Tap one to select it, even while it carries out an order.\n\n“Fast forward” ends the turn and keeps carrying out standing orders until something happens or a unit needs an order. If there is nothing left to do in that turn, for example because an army has arrived and has no moves left, you are asked in the next one, with all your moves.\n\n“To rally area” sends a unit to the others once you have added a rally area.\n\n“Go home” sends ships to your nearest city. “Wait for cargo” lets a ship take aboard units without orders next to it until it is full.\n\n“Explore” sends a unit searching on its own. If several units explore, they spread out and search in different directions.",
   "helpShips": "Ships",
   "helpShipsText": "Transports leaving a city take armies without orders along and put them ashore in own cities. Off a coast, “Unload” sends the armies ashore one by one.\n\n“Escort” lets a ship follow another one. If an enemy turns up next to either of them, the escort stops. If the enemy is right next to it, you see the chance to win and can attack at once. At the end of the turn it returns to its ship by itself, even if you moved it. If you send it to a port, it stays there. Any other order or “Stop escorting” ends the escort.\n\nShips that are half destroyed only move 1 field per turn until repaired in a city. Transports are weak in combat. Cruisers and battleships can shell armies on the coast.",
   "helpFighters": "Fighters",
-  "helpFightersText": "Fighters must land in a city or on a carrier in time.\n\nThe yellow frame shows how far they get and can still land afterwards. The dashed red one shows how far the fuel lasts without returning. There is no way back from red fields.\n\nA flight beyond the yellow frame stops at the last point to turn back. If you choose the target there once more, the fighter goes on without a way back.\n\nIf a patrol begins in a city, the fighter refuels there after every round.\n\nEven above water, fighters are not safe if enemy troops stand on land right next to them.\n\nA fighter next to an enemy city sees what it builds.\n\nFighters can bomb cities but not capture them.",
+  "helpFightersText": "Fighters must land in a city or on a carrier in time.\n\nThe yellow frame shows how far they get and can still land afterwards. The dashed red one shows how far the fuel lasts without returning. There is no way back from dark fields.\n\nA flight beyond the yellow frame stops at the last point to turn back. If you choose the target there once more, the fighter goes on without a way back.\n\nIf a patrol begins in a city, the fighter refuels there after every round.\n\nEven above water, fighters are not safe if enemy troops stand on land right next to them.\n\nA fighter next to an enemy city sees what it builds.\n\nFighters can bomb cities but not capture them.",
   "guidedGameHint": "Small map, easy opponent, short hints while you play",
   "hints": "Hints",
   "hintsOff": "No hints",
@@ -314,7 +314,7 @@
   "lessonShip": "More cities lie across the sea. Let a coastal city build a transport and another one more armies.",
   "lessonSail": "A transport leaving a city takes along armies that have no order. Send it to a foreign coast.",
   "lessonLand": "Land in sight! “Unload” sends the armies ashore one by one. Tap a land field for each.",
-  "lessonFighter": "Fighters are fast but must land in a city or on a carrier in time. They cannot return from red fields.",
+  "lessonFighter": "Fighters are fast but must land in a city or on a carrier in time. They cannot return from dark fields.",
   "lessonEnemy": "An enemy! If your unit is next to them, the map shows its chance of winning. Tap to attack.",
   "lessonDamaged": "This ship is damaged. It is repaired in your own cities. “Go home” takes it to the nearest one.",
   "lessonUnits": "Your forces are growing. The medal at the top opens a list of all units and what each is doing.",
@@ -435,30 +435,39 @@
       }
     }
   },
-  "evCityCaptured": "City captured",
-  "evCityRepelled": "Attack on the city failed",
-  "evCityLost": "City lost to {name}",
+  "evCityCaptured": "{city} captured",
+  "evCityRepelled": "Attack on {city} failed",
+  "evCityLost": "{city} lost to {name}",
   "@evCityLost": {
     "placeholders": {
+      "city": {
+        "type": "String"
+      },
       "name": {
         "type": "String"
       }
     }
   },
-  "evCityHeld": "City held against {name}",
+  "evCityHeld": "{city} held against {name}",
   "@evCityHeld": {
     "placeholders": {
+      "city": {
+        "type": "String"
+      },
       "name": {
         "type": "String"
       }
     }
   },
-  "evRaidUnit": "Air raid: unit in the city destroyed",
-  "evRaidProduction": "Air raid: production set back",
-  "evCitySeen": "{name} attacks a city",
+  "evRaidUnit": "Air raid on {city}: unit destroyed",
+  "evRaidProduction": "Air raid on {city}: production set back",
+  "evCitySeen": "{name} attacks {city}",
   "@evCitySeen": {
     "placeholders": {
       "name": {
+        "type": "String"
+      },
+      "city": {
         "type": "String"
       }
     }
@@ -495,10 +504,13 @@
       }
     }
   },
-  "evLostCity": "{unit} lost in the city",
+  "evLostCity": "{unit} lost in {city}",
   "@evLostCity": {
     "placeholders": {
       "unit": {
+        "type": "String"
+      },
+      "city": {
         "type": "String"
       }
     }
@@ -546,7 +558,7 @@
       }
     }
   },
-  "evDiscovered": "City discovered",
+  "evDiscovered": "City discovered: {city}",
   "evEliminated": "{name} is out of the game",
   "@evEliminated": {
     "placeholders": {
@@ -743,7 +755,7 @@
   "seatOut": "Eliminated",
   "sound": "Sound",
   "autoCargo": "Load and unload transports automatically",
-  "repeatBuild": "repeat build",
+  "repeatBuild": "same again, takes less time",
   "evLostOverboard": "{unit} lost overboard: ship damaged",
   "willBoard": "{n, plural, =1{1 army will board on departure} other{{n} armies will board on departure}}",
   "@evLostOverboard": {
@@ -839,9 +851,9 @@
   "inCity": "In a city",
   "settings": "Settings",
   "showOverview": "Overview map",
-  "showOverviewHint": "Shows the whole map in the lower right corner. Tap it to go there.",
+  "showOverviewHint": "Shows the whole map at the bottom. Tap it to go there.",
   "showReach": "Reach",
-  "showReachHint": "Bright: within reach this turn. Red: no way back from there for the fighter. Yellow line: how far it can still fly and return.",
+  "showReachHint": "Bright: within reach this turn. Dark: no way back from there for the fighter. Yellow line: how far it can still fly and return.",
   "showSigns": "Tell players apart more easily",
   "showSignsHint": "Signs and strong colours, also clear with colour blindness",
   "sortByTime": "Ready soon",
@@ -1015,7 +1027,7 @@
   "manualFightsText": "Whoever moves onto the field of an enemy attacks. A fight goes on in rounds until one of them is destroyed. In each round either the attacker or the defender hits, usually with 50%. Ships hit aircraft with only 33% when they attack themselves. So better let them come.\n\nTroops on land attack anything right next to them, even ships and aircraft above water, but no submarines. After a victory at sea they stay ashore. On board a ship, they only fight for places where they could get off.\n\nOnly armies capture cities. Each attempt succeeds with 50%, and the army is used up either way. So better send several.\n\nIf enemies or foreign cities are next to the selected unit, the map shows the chance of winning. It assumes an undamaged enemy and can be switched off in the settings.\n\nDamage stays until it is repaired in a city.\n\nAt the end of a turn there is only one unit on a field, except in cities and aboard ships.\n\n“Units” shows who is good against whom.",
   "manualSubmarines": "Only cities, destroyers, cruisers and other submarines see submarines. They do not notice aircraft themselves. They hit hard but defend themselves badly.\n\nCarriers hold up to 8 fighters. When attacking, they fight with half their strength only.",
   "manualSightText": "When setting up a game, you choose what everybody sees:\n\nFog: the map is dark at first and uncovered by moving. You see enemies only right next to your units and cities. Whoever was there before stays as a faint last sighting.\n\nKnown map: everybody knows land and cities from the beginning. Units and captured cities are only seen close by.\n\nEverything: everybody sees everything except submarines and the inside of foreign cities.",
-  "manualReach": "From red fields a fighter cannot return. The yellow line shows how far it can fly and still get back.",
+  "manualReach": "From dark fields a fighter cannot return. The yellow line shows how far it can fly and still get back.",
   "manualComputers": "Computer opponents",
   "manualComputersText": "Easy: often hesitates and builds no warships.\n\nNormal: plays without a break.\n\nHard: explores better, escorts its transports and uses more of what the game offers.\n\nVery hard: plays like “Hard” and builds a fifth faster than you.\n\nNone of them sees more than you would in its place.\n\nWith “Efficiency” you can let every player build faster or slower and fight better or worse, yourself included.",
   "manualOthers": "Playing with others",
@@ -1108,8 +1120,8 @@
   "citySpecialty": "Specialty: {unit}",
   "unitsOfLimit": "{units} units, supported up to {limit}",
   "buildsSlower": "New ones take {percent}% longer",
-  "evRaidEfficiency": "Bomber: production set back, efficiency of the city reduced by {loss}%",
-  "evRecovered": "Rested: this city is back at {percent}% efficiency",
+  "evRaidEfficiency": "Bomber over {city}: production set back, efficiency reduced by {loss}%",
+  "evRecovered": "{city} has rested and is back at {percent}% efficiency",
   "manualAdvancedCities": "Not every city builds equally well. At 80% efficiency everything takes a quarter longer, above 100% it is faster. A captured city loses a tenth, and every hit by a bomber costs it a tenth as well.\n\n“Rest” repairs that: the city builds nothing and recovers by 1% per turn, from 103% on only every second turn, from 115% on every third, up to 120% at most. It reports by itself when it reaches 100%. This pays off mostly for badly damaged cities, and when you have too many units anyway.\n\nSome cities have a specialty. They build that unit a fifth faster and all others a tenth slower.\n\nToo many units slow down building. You can support 4, plus 2 for every building city and 4 for every other one. Beyond that, new ones take longer accordingly. The list of cities shows where you stand.",
   "manualAdvancedDamage": "Whoever has lost half of their hit points or more fights worse and only gets 1 field far.",
   "@restHint": {
@@ -1159,6 +1171,9 @@
   },
   "@evRaidEfficiency": {
     "placeholders": {
+      "city": {
+        "type": "String"
+      },
       "loss": {
         "type": "int"
       }
@@ -1166,6 +1181,9 @@
   },
   "@evRecovered": {
     "placeholders": {
+      "city": {
+        "type": "String"
+      },
       "percent": {
         "type": "int"
       }
@@ -1321,11 +1339,14 @@
       }
     }
   },
-  "evShellMissed": "Fired at a city: no hit",
-  "evShellUnit": "Shelling: unit in the city destroyed",
-  "evShellCity": "Shelling: production set back, efficiency of the city down by {loss}%",
+  "evShellMissed": "Shelling of {city}: no hit",
+  "evShellUnit": "Shelling of {city}: unit destroyed",
+  "evShellCity": "Shelling of {city}: production set back, efficiency reduced by {loss}%",
   "@evShellCity": {
     "placeholders": {
+      "city": {
+        "type": "String"
+      },
       "loss": {
         "type": "int"
       }
@@ -1603,11 +1624,14 @@
   "supplyRouteSet": "Supplies now go there by themselves.",
   "setOilRoute": "Send supplies",
   "clearOilRoute": "To the nearest city",
-  "evSuppliesLost": "{amount, plural, =1{1 supply} other{{amount} supplies}} lost: the city is no longer yours",
+  "evSuppliesLost": "{amount, plural, =1{1 supply} other{{amount} supplies}} lost: {city} is no longer yours {city} is no longer yours",
   "@evSuppliesLost": {
     "placeholders": {
       "amount": {
         "type": "int"
+      },
+      "city": {
+        "type": "String"
       }
     }
   },
@@ -1995,5 +2019,87 @@
   "areaForBoth": "Land and water",
   "areaForLand": "Land only",
   "areaForSea": "Water only",
-  "areaStayHint": "New units wait in the city for your order."
+  "areaStayHint": "New units wait in the city for your order.",
+  "evBuiltIn": "{city} has built: {unit}",
+  "placeIn": "in {city}",
+  "placeNear": "near {city}",
+  "showCityNames": "City names",
+  "resumeGame": "Continue",
+  "playAgain": "Play again",
+  "playAgainHint": "Same rules, opponents and map size.",
+  "newMap": "New map",
+  "sameMap": "Same map",
+  "@evCityCaptured": {
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "@evCityRepelled": {
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "@evRaidUnit": {
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "@evRaidProduction": {
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "@evShellMissed": {
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "@evShellUnit": {
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "@evDiscovered": {
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "@evBuiltIn": {
+    "placeholders": {
+      "city": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "@placeIn": {
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "@placeNear": {
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  }
 }

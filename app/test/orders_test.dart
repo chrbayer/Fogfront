@@ -1,3 +1,4 @@
+import 'package:empire_app/city_names.dart';
 import 'package:empire_app/game_controller.dart';
 import 'package:empire_app/l10n/app_localizations_de.dart';
 import 'package:empire_app/main.dart';
@@ -246,9 +247,9 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.textContaining('Anna'));
+      await tester.ensureVisible(find.textContaining('Anna').last);
       await tester.pumpAndSettle();
-      await tester.tap(find.textContaining('Anna'));
+      await tester.tap(find.textContaining('Anna').last);
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.text('Zug beginnen'));
       await tester.tap(find.text('Zug beginnen'));
@@ -395,7 +396,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.textContaining('Anna'));
+    await tester.tap(find.textContaining('Anna').last);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Zug beginnen'));
     await tester.pumpAndSettle();
@@ -487,7 +488,7 @@ void main() {
     final l = AppLocalizationsDe();
     expect(
       l.cityInfo(s.view, _enemy, s.names),
-      'Stadt von Ben\nBaut: Kreuzer (gesehen in Zug 1)',
+      '${cityName(_enemy)}: Stadt von Ben\nBaut: Kreuzer (gesehen in Zug 1)',
     );
   });
 
@@ -507,7 +508,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.textContaining('Anna'));
+    await tester.tap(find.textContaining('Anna').last);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Zug beginnen'));
     await tester.pumpAndSettle();
@@ -560,7 +561,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.textContaining('Anna'));
+    await tester.tap(find.textContaining('Anna').last);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Zug beginnen'));
     await tester.pumpAndSettle();

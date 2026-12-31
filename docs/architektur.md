@@ -284,7 +284,11 @@ Alles außer der Titelmusik ist selbst gemacht, damit eine Veröffentlichung auf
   Nebel aus dem, was der Spieler kennt, und verrät deshalb nichts. Je 8 x 8
   Felder werden als Bild aufbewahrt und nur bei Änderungen neu gezeichnet.
   Wald und Gras sind nur Schmuck, für die Regeln ist alles Land gleich.
-- **Übersichtskarte:** `app/lib/map/overview.dart`, zeigt nur, was der Spieler kennt.
+- **Übersichtskarte:** `app/lib/map/overview.dart`, zeigt nur, was der Spieler kennt. Unten rechts auf der Karte weicht sie nach links aus (`MapCamera.cornerIsLeft`), sonst wären die letzten Felder nie zu sehen.
+- **Kartenrand:** `MapCamera.within` hält die Karte so, dass sie das Bild füllt; eine kleinere steht mittig. Nur Meldungen über dem oberen Rand schaffen zusätzlichen Platz.
+- **Städtenamen:** `cityName` (`app/lib/city_names.dart`) leitet den Namen allein aus dem Feld ab. So kennen alle Spieler dieselben Namen, ohne dass Spielstand oder Protokoll sie enthalten.
+- **Querformat:** Listen und Städte öffnen sich in der Seitenleiste (`_SideSheet`), „Nächste“ und „Zug beenden“ stehen fest unten.
+- **Noch einmal:** `LocalSession.config` merkt sich, wie eine Partie angelegt wurde. Bei geführten und älteren Partien fehlt sie, dann gibt es den Knopf nicht.
 - **Sammelflächen (seit 0.46.0):** `RallyArea` liegt je Spieler im Zustand (`PlayerState.areas`), der Befehl `Gather` merkt sich das gewählte Feld. `RoutePlanner.gather` wählt Fläche und Feld für Regeln und App gleich, `RoutePlanner.spread` verteilt eine Gruppe auf Felder um ein Ziel. Das gemeinsame Losschicken ist reine Bedienung: Die App gibt jeder Einheit ein eigenes `GoTo`.
 - **Geleitschutz:** `Unit.guards` merkt sich das begleitete Schiff, solange das Geleitschiff angehalten ist oder vom Spieler selbst bewegt wird. `_resumeEscorts` macht daraus am Zugende wieder `Escort`. Die App wählt solche Schiffe zuerst aus und schlägt den Angriff nur vor (`GameController._offerDefence`, seit 0.47.0).
 - **Vorbeigekommene Einheiten:** `app/lib/passages.dart` setzt aus `UnitMoved` und `EnemySighted` im Bericht den Weg jeder fremden Einheit zusammen. Der Bericht hat je Einheit eine Zeile. Wer das Sichtfeld wieder verlassen hat, erscheint in diesem Zug blass am letzten gesehenen Feld, mit Punkten für den Weg davor (`GameController.passedBy`). Für Regeln und Computer zählt das nicht (seit 0.44.1).
