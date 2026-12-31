@@ -79,6 +79,111 @@ void main() {
       expect(g.events<OrderHalted>(0).single.reason, HaltReason.escortedLost);
     });
 
+    test('comes back after an own step or attack', () {
+      final g = TestGame(sea);
+      final ship = g.add(0, UnitType.transport, 6, 1);
+      final guard = g.add(0, UnitType.destroyer, 5, 1);
+      g
+        ..run(SetOrder(guard, Escort(ship)))
+        ..run(MoveUnit(guard, g.at(4, 1)));
+      expect((g.unit(guard).order, g.unit(guard).guards), (null, ship));
+      final saved = Unit.fromJson(g.unit(guard).toJson());
+      expect((saved.guards, saved.clone().guards), (ship, ship));
+      g.run(const EndTurn());
+      expect(g.unit(guard).order, isA<Escort>());
+      expect(g.unit(guard).guards, isNull);
+      expect(g.unit(guard).pos, g.at(5, 1));
+    });
+
+    test('any other order ends it, and so does a port', () {
+      for (final order in [null, const Sentry(), const Explore()]) {
+        final g = TestGame(sea);
+        final ship = g.add(0, UnitType.transport, 6, 1);
+        final guard = g.add(0, UnitType.destroyer, 5, 1);
+        g
+          ..run(SetOrder(guard, Escort(ship)))
+          ..run(MoveUnit(guard, g.at(4, 1)))
+          ..run(SetOrder(guard, order))
+          ..run(const EndTurn());
+        expect(g.unit(guard).guards, isNull);
+        expect(g.unit(guard).order, isNot(isA<Escort>()));
+      }
+      final g = TestGame(sea);
+      final ship = g.add(0, UnitType.transport, 2, 1);
+      final guard = g.add(0, UnitType.destroyer, 1, 1);
+      g
+        ..run(SetOrder(guard, Escort(ship)))
+        ..run(MoveUnit(guard, g.at(0, 0)))
+        ..run(const EndTurn());
+      expect((g.unit(guard).pos, g.unit(guard).order), (g.at(0, 0), null));
+    });
+
+    test('does not come back into a circle or to a lost ship', () {
+      final g = TestGame(sea);
+      final a = g.add(0, UnitType.destroyer, 5, 1);
+      final b = g.add(0, UnitType.destroyer, 6, 1);
+      g
+        ..run(SetOrder(a, Escort(b)))
+        ..run(MoveUnit(a, g.at(5, 2)))
+        ..run(SetOrder(b, Escort(a)))
+        ..run(const EndTurn());
+      expect(g.unit(a).order, isNull);
+      expect(g.unit(b).order, isA<Escort>());
+      final h = TestGame(sea);
+      final ship = h.add(0, UnitType.transport, 6, 1);
+      final guard = h.add(0, UnitType.destroyer, 5, 1);
+      h
+        ..run(SetOrder(guard, Escort(ship)))
+        ..run(MoveUnit(guard, h.at(4, 1)))
+        ..run(Disband(ship))
+        ..run(const EndTurn());
+      expect((h.unit(guard).order, h.unit(guard).guards), (null, null));
+    });
+
+    test('stops for whoever threatens the ship, but never attacks', () {
+      for (final forward in [false, true]) {
+        final g = TestGame(sea);
+        g.state.cities[g.at(0, 0)]!.production = UnitType.battleship;
+        final ship = g.add(0, UnitType.transport, 6, 1);
+        final guard = g.add(0, UnitType.destroyer, 5, 1);
+        final enemy = g.add(1, UnitType.destroyer, 9, 1);
+        g
+          ..run(SetOrder(guard, Escort(ship)))
+          ..run(SetOrder(ship, const Sentry()))
+          ..run(EndTurn(untilEvent: forward))
+          ..run(MoveUnit(enemy, g.at(8, 1)))
+          ..run(MoveUnit(enemy, g.at(7, 1)))
+          ..run(const EndTurn());
+        // The enemy is two fields away from the escort itself.
+        expect(g.state.currentPlayer, 0);
+        final u = g.unit(guard);
+        expect((u.order, u.guards, u.movesLeft), (null, ship, 3));
+        expect(g.exists(enemy), isTrue);
+        // Nothing decided: it goes on, and does not ask for the same again.
+        g.run(const EndTurn());
+        expect(g.unit(guard).order, isA<Escort>());
+        g.run(const EndTurn());
+        expect(g.unit(guard).order, isA<Escort>());
+      }
+    });
+
+    test('an enemy met on the way is asked about in the next turn', () {
+      final g = TestGame(sea);
+      g.state.cities[g.at(0, 0)]!.production = UnitType.battleship;
+      final ship = g.add(0, UnitType.transport, 5, 1);
+      final guard = g.add(0, UnitType.destroyer, 4, 1);
+      g.add(1, UnitType.destroyer, 13, 1);
+      g
+        ..run(SetOrder(guard, Escort(ship)))
+        ..run(SetOrder(ship, GoTo(g.at(18, 2))))
+        ..run(const EndTurn(untilEvent: true));
+      while (g.state.currentPlayer == 1) {
+        g.run(const EndTurn());
+      }
+      final u = g.unit(guard);
+      expect((u.order, u.guards, u.movesLeft), (null, ship, 3));
+    });
+
     test('survives saving', () {
       final order = Order.fromJson(const Escort(8).toJson());
       expect((order as Escort).ship, 8);

@@ -138,7 +138,7 @@ class _Engine {
         if (towed && !_sheltered(u) && _hostAt(u, to) == null) {
           if (s.cities[to]?.owner != player) _reject(Violation.impassable);
         }
-        u.order = null;
+        _interrupt(u);
         _step(u, to);
         if (towed) u.fired = true;
         _runEscorts(player);
@@ -209,6 +209,7 @@ class _Engine {
           case Sentry() || Explore() || null:
         }
         if (u.isDugIn || order is DigIn) u.movesLeft = 0;
+        u.guards = null;
         // It decides for itself where to go.
         u.order = switch (order) {
           Explore() => const Explore(),
@@ -229,6 +230,7 @@ class _Engine {
         u
           ..host = h.id
           ..order = null
+          ..guards = null
           ..stays = false;
       case Unload(:final unit):
         final u = _ownUnit(player, unit);
@@ -448,6 +450,32 @@ class _Engine {
     }
     for (Unit? next = ship; next != null; next = _escortedBy(next)) {
       if (next.id == u.id) _reject(Violation.invalidTarget);
+    }
+  }
+
+  /// Lets the player decide about [u]. An escort comes back afterwards.
+  void _interrupt(Unit u) {
+    if (u.order case Escort(:final ship)) u.guards = ship;
+    u.order = null;
+  }
+
+  /// Sends the escorts of [player] back to their ships, unless they got
+  /// something else to do.
+  void _resumeEscorts(int player) {
+    for (final u in s.unitsOf(player)) {
+      final ship = s.units[u.guards];
+      u.guards = null;
+      if (ship == null || ship.owner != player || u.order != null) continue;
+      // Whoever was sent to a port stays there, for example for repairs.
+      if (s.cities.containsKey(u.pos) && s.grid.distance(u.pos, ship.pos) > 1) {
+        continue;
+      }
+      // In the meantime, that ship may have been told to follow this one.
+      Unit? next = ship;
+      while (next != null && next.id != u.id) {
+        next = _escortedBy(next);
+      }
+      if (next == null) u.order = Escort(ship.id);
     }
   }
 
@@ -854,8 +882,8 @@ class _Engine {
     }
     // Above the map it does not matter who or what is below.
     if (_aimAbove(u, at) != null && me.sky.containsKey(at)) {
+      _interrupt(u);
       u
-        ..order = null
         ..movesLeft = 0
         ..fired = true;
       _shell(u, at);
@@ -873,8 +901,8 @@ class _Engine {
         _reject(Violation.cannotAttack);
       }
     }
+    _interrupt(u);
     u
-      ..order = null
       ..movesLeft = 0
       ..fired = true;
     if (city != null && city.owner != null && stats.shellsCities) {
@@ -1449,6 +1477,11 @@ class _Engine {
 
   void _halt(Unit u, HaltReason reason) {
     final flees = _ending && _cannotWait(u);
+    // Without a way to the ship, asking every turn would not help.
+    if (reason == HaltReason.enemySighted ||
+        reason == HaltReason.cityDiscovered) {
+      _interrupt(u);
+    }
     u.order = flees ? const GoHome() : null;
     // What came into sight is reported anyway.
     if (flees &&
@@ -1757,8 +1790,11 @@ class _Engine {
   /// Units of [player] that see [pos] themselves wait for new orders.
   void _haltNear(int player, int pos, HaltReason reason, {UnitType? by}) {
     final air = by != null && rules[by].domain == Domain.air;
+    bool sees(Unit u) =>
+        (!air || rules[u.type].seesAircraft) &&
+        s.grid.distance(u.pos, pos) <= rules[u.type].sight;
+    final escorted = {for (final u in s.unitsOf(player)) u.id: ?_escortedBy(u)};
     for (final u in s.unitsOf(player).toList()) {
-      if (air && !rules[u.type].seesAircraft) continue;
       // Aircraft cannot take a city, so they go on exploring.
       if (reason == HaltReason.cityDiscovered &&
           u.order is Explore &&
@@ -1770,7 +1806,10 @@ class _Engine {
           u.host == null &&
           // From up there somebody is always in sight.
           u.flight == null &&
-          s.grid.distance(u.pos, pos) <= rules[u.type].sight) {
+          // An escort looks after its ship as well.
+          (sees(u) ||
+              by != null &&
+                  (escorted[u.id] != null && sees(escorted[u.id]!)))) {
         _halt(u, reason);
       }
     }
@@ -1790,7 +1829,10 @@ class _Engine {
 
   // ------------------------------------------------------------------- Turns
 
-  void _finishTurn(int player) {
+  /// Ends the turn of [player]. Without [asked], they had no chance to decide
+  /// about escorts that have stopped, and will be asked in the next one.
+  void _finishTurn(int player, {bool asked = true}) {
+    if (asked) _resumeEscorts(player);
     for (final c in s.cities.values) {
       if (c.owner == player) c.former = null;
     }
@@ -1881,7 +1923,7 @@ class _Engine {
       _runOrders(player);
       if (_canSkip(player, moved: true) || _isTooLate(player, told)) {
         me.skipped++;
-        _finishTurn(player);
+        _finishTurn(player, asked: false);
         return s.winner == null && s.currentPlayer == player;
       }
     }

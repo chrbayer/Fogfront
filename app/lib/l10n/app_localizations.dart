@@ -842,7 +842,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpOrdersText.
   ///
   /// In en, this message translates to:
-  /// **'Tap a field next to the unit to move or attack.\n\nTap a field further away to see the route, tap it again or tap “Go” to set off. “Cancel” drops the plan, then you can tap another unit. Patrols, roads and rally points are planned the same way.\n\nThe cross next to the unit or a tap on the unit itself deselects it. It goes on waiting, and you can tap cities and other units at your leisure. If you selected a unit yourself, the app does not move on to the next one after its order.\n\nIf there are units of yours in a city or on a ship, you can select them below after the first tap.\n\nIf the map is zoomed out far, the app also asks before a step to the next field.\n\nThe grid symbol to the right of the orders shows all of them at once.\n\n“Next” leads in turn to all units without an order, then to cities that build nothing. If only the active unit is still waiting, the button deselects it and selects it again the next time.\n\nThe medal at the top opens the list of all units. Tap one to select it, even while it carries out an order.\n\n“Fast forward” ends the turn and keeps carrying out standing orders until something happens or a unit needs an order.\n\n“To rally area” sends a unit to the others once you have added a rally area.\n\n“Go home” sends ships to your nearest city. “Wait for cargo” lets a ship take aboard units without orders next to it until it is full.\n\n“Explore” sends a unit searching on its own. If several units explore, they spread out and search in different directions.'**
+  /// **'Tap a field next to the unit to move or attack.\n\nTap a field further away to see the route, tap it again or tap “Go” to set off. “Cancel” drops the plan, then you can tap another unit. Patrols, roads and rally points are planned the same way.\n\nThe cross next to the unit or a tap on the unit itself deselects it. It goes on waiting, and you can tap cities and other units at your leisure. If you selected a unit yourself, the app does not move on to the next one after its order.\n\nIf there are units of yours in a city or on a ship, you can select them below after the first tap.\n\nIf the map is zoomed out far, the app also asks before a step to the next field.\n\nThe grid symbol to the right of the orders shows all of them at once.\n\n“Next” leads in turn to all units without an order, then to cities that build nothing. If only the active unit is still waiting, the button deselects it and selects it again the next time.\n\nThe medal at the top opens the list of all units. Tap one to select it, even while it carries out an order.\n\n“Fast forward” ends the turn and keeps carrying out standing orders until something happens or a unit needs an order. If there is nothing left to do in that turn, for example because an army has arrived and has no moves left, you are asked in the next one, with all your moves.\n\n“To rally area” sends a unit to the others once you have added a rally area.\n\n“Go home” sends ships to your nearest city. “Wait for cargo” lets a ship take aboard units without orders next to it until it is full.\n\n“Explore” sends a unit searching on its own. If several units explore, they spread out and search in different directions.'**
   String get helpOrdersText;
 
   /// No description provided for @helpShips.
@@ -854,7 +854,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpShipsText.
   ///
   /// In en, this message translates to:
-  /// **'Transports leaving a city take armies without orders along and put them ashore in own cities. Off a coast, “Unload” sends the armies ashore one by one.\n\n“Escort” lets a ship follow another one.\n\nShips that are half destroyed only move 1 field per turn until repaired in a city. Transports are weak in combat. Cruisers and battleships can shell armies on the coast.'**
+  /// **'Transports leaving a city take armies without orders along and put them ashore in own cities. Off a coast, “Unload” sends the armies ashore one by one.\n\n“Escort” lets a ship follow another one. If an enemy turns up next to either of them, the escort stops. If the enemy is right next to it, you see the chance to win and can attack at once. At the end of the turn it returns to its ship by itself, even if you moved it. If you send it to a port, it stays there. Any other order or “Stop escorting” ends the escort.\n\nShips that are half destroyed only move 1 field per turn until repaired in a city. Transports are weak in combat. Cruisers and battleships can shell armies on the coast.'**
   String get helpShipsText;
 
   /// No description provided for @helpFighters.
@@ -2618,7 +2618,7 @@ abstract class AppLocalizations {
   /// No description provided for @manualGroundText.
   ///
   /// In en, this message translates to:
-  /// **'Land is not alike everywhere. During a game, tap an empty field to see what applies there. If a unit is selected, touch and hold the field.\n\nCover counts for whoever is attacked. Cities always lie on plains.'**
+  /// **'Land is not alike everywhere. During a game, tap an empty field to see what applies there. If a unit is selected, first close it with the cross.\n\nCover counts for whoever is attacked. Cities always lie on plains.'**
   String get manualGroundText;
 
   /// No description provided for @groundClear.
@@ -4834,6 +4834,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'All on guard'**
   String get areaGuard;
+
+  /// No description provided for @escortEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop escorting'**
+  String get escortEnd;
+
+  /// No description provided for @escortResumes.
+  ///
+  /// In en, this message translates to:
+  /// **'Returns to its ship at the end of the turn'**
+  String get escortResumes;
 }
 
 class _AppLocalizationsDelegate

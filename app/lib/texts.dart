@@ -93,7 +93,7 @@ extension GameTexts on AppLocalizations {
 
   /// What [u] does by itself, null without an order.
   String? orderOf(Unit u, RoutePlanner routes) => switch (u.order) {
-    null => null,
+    null => u.guards == null ? null : escortResumes,
     Explore(via: _?) => orderMoves,
     Explore()
         when u.fuel != null &&

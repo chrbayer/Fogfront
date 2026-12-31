@@ -2,3 +2,4 @@
 • Touch and hold within a rally area to manage it, new: “All on guard”
 • All rally areas right in the top bar
 • Fast forward stops at the start of your next turn if nothing can be done in this one, so you have all your moves.
+• Escort: stops if its ship is in danger, shows the chance to win and returns by itself at the end of the turn

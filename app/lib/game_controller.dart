@@ -463,7 +463,37 @@ class GameController extends ChangeNotifier {
     mode = TapMode.normal;
     final u = selected;
     if (focus && u != null) onFocus?.call(u.pos);
+    _offerDefence();
     notifyListeners();
+  }
+
+  /// Whether [u] has stopped escorting because it has to be decided about.
+  bool isAlert(Unit u) =>
+      u.order == null && view.units.containsKey(u.guards) && view.canAct(u);
+
+  /// Suggests that the active escort attacks whoever threatens its ship, with
+  /// the chance to win. Nothing happens before the player agrees.
+  void _offerDefence() {
+    final u = selected;
+    if (u == null || !isAlert(u)) return;
+    final ship = view.units[u.guards]!;
+    (bool, double) worth(int pos) =>
+        (view.grid.distance(pos, ship.pos) <= 1, view.attackChance(u, pos)!);
+    int? best;
+    for (final pos in view.grid.neighbors(u.pos)) {
+      if (!view.contacts.contains(pos) || view.attackChance(u, pos) == null) {
+        continue;
+      }
+      if (best != null) {
+        final (close, chance) = worth(pos);
+        final (closest, most) = worth(best);
+        if (close == closest ? chance <= most : closest) continue;
+      }
+      best = pos;
+    }
+    if (best != null) {
+      preview = RoutePreview(best, [best], 0, kind: PlanKind.step);
+    }
   }
 
   /// Leaves the active unit as it is. It goes on waiting, but no longer takes
@@ -504,6 +534,8 @@ class GameController extends ChangeNotifier {
         if (view.canAct(u) &&
             u.order == null &&
             !_skipped.contains(u.id) &&
+            // An escort goes on by itself once the player has seen it.
+            !(isAlert(u) && _visited.contains(u.id)) &&
             _worthAsking(u))
           u,
   ];
@@ -589,9 +621,11 @@ class GameController extends ChangeNotifier {
         ..add(id);
     }
     final shown = _visited.toList();
-    // First finish the landing that is under way.
+    // First whoever stands between an enemy and a ship, then finish the
+    // landing that is under way.
     int rank(Unit u) {
       final last = shown.indexOf(u.id);
+      if (last < 0 && isAlert(u)) return -3;
       return last < 0 && _landing.contains(u.host) ? -2 : last;
     }
 
@@ -696,6 +730,8 @@ class GameController extends ChangeNotifier {
     if (u == null) return;
     if (await send(MoveUnit(u.id, to))) {
       if (selected case final moved?) onFocus?.call(moved.pos);
+      _offerDefence();
+      if (preview != null) notifyListeners();
       _advanceSoon();
     }
   }
@@ -1547,14 +1583,7 @@ class GameController extends ChangeNotifier {
       select(here[(at + 1) % here.length].id);
     } else {
       if (selected != null) select(null);
-      final area = view.areas
-          .where((a) => a.covers(view.grid, pos))
-          .firstOrNull;
-      final foreign =
-          view.sightings.containsKey(pos) || view.knownCities.containsKey(pos);
-      area == null || foreign || onOpenArea == null
-          ? onInspect?.call(pos)
-          : onOpenArea!(area.id);
+      onInspect?.call(pos);
     }
   }
 

@@ -487,14 +487,14 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get helpOrdersText =>
-      'Tippe auf ein Feld neben der Einheit, um zu ziehen oder anzugreifen.\n\nTippe auf ein entferntes Feld, um den Weg zu sehen, und noch einmal oder auf „Los“, um loszugehen. „Abbrechen“ verwirft den Plan, danach kannst du eine andere Einheit antippen. Genauso planst du Patrouillen, Straßen und Sammelpunkte.\n\nDas Kreuz neben der Einheit oder ein Tipp auf sie selbst wählt sie ab. Sie wartet weiter, und du kannst in Ruhe Städte und andere Einheiten antippen. Hast du eine Einheit selbst ausgewählt, springt die App nach ihrem Befehl nicht zur nächsten.\n\nStehen in einer Stadt oder auf einem Schiff eigene Einheiten, kannst du sie nach dem ersten Tipp unten direkt auswählen.\n\nIst die Karte stark verkleinert, fragt die App auch vor einem Schritt auf das Nachbarfeld nach.\n\nDas Kästchen-Symbol rechts neben den Befehlen zeigt alle auf einmal.\n\n„Nächste“ führt reihum zu allen Einheiten ohne Befehl und danach zu Städten, die nichts bauen. Wartet nur noch die aktive Einheit, wählt der Knopf sie ab und beim nächsten Mal wieder aus.\n\nDie Medaille oben öffnet die Liste aller Einheiten. Ein Tipp wählt eine aus, auch wenn sie gerade einen Befehl ausführt.\n\n„Vorspulen“ beendet den Zug und führt Dauerbefehle weiter aus, bis etwas passiert oder eine Einheit einen Befehl braucht.\n\n„Zur Sammelfläche“ schickt eine Einheit zu den anderen, sobald du eine Sammelfläche angelegt hast.\n\n„Heimkehren“ schickt Schiffe zur nächsten eigenen Stadt. „Auf Ladung warten“ lässt ein Schiff Einheiten ohne Befehl aufnehmen, die neben ihm stehen, bis es voll ist.\n\n„Erkunden“ schickt eine Einheit selbst auf die Suche. Erkunden mehrere Einheiten, teilen sie sich auf und suchen in verschiedenen Richtungen.';
+      'Tippe auf ein Feld neben der Einheit, um zu ziehen oder anzugreifen.\n\nTippe auf ein entferntes Feld, um den Weg zu sehen, und noch einmal oder auf „Los“, um loszugehen. „Abbrechen“ verwirft den Plan, danach kannst du eine andere Einheit antippen. Genauso planst du Patrouillen, Straßen und Sammelpunkte.\n\nDas Kreuz neben der Einheit oder ein Tipp auf sie selbst wählt sie ab. Sie wartet weiter, und du kannst in Ruhe Städte und andere Einheiten antippen. Hast du eine Einheit selbst ausgewählt, springt die App nach ihrem Befehl nicht zur nächsten.\n\nStehen in einer Stadt oder auf einem Schiff eigene Einheiten, kannst du sie nach dem ersten Tipp unten direkt auswählen.\n\nIst die Karte stark verkleinert, fragt die App auch vor einem Schritt auf das Nachbarfeld nach.\n\nDas Kästchen-Symbol rechts neben den Befehlen zeigt alle auf einmal.\n\n„Nächste“ führt reihum zu allen Einheiten ohne Befehl und danach zu Städten, die nichts bauen. Wartet nur noch die aktive Einheit, wählt der Knopf sie ab und beim nächsten Mal wieder aus.\n\nDie Medaille oben öffnet die Liste aller Einheiten. Ein Tipp wählt eine aus, auch wenn sie gerade einen Befehl ausführt.\n\n„Vorspulen“ beendet den Zug und führt Dauerbefehle weiter aus, bis etwas passiert oder eine Einheit einen Befehl braucht. Kannst du in dem Zug nichts mehr ausrichten, zum Beispiel weil eine Armee angekommen ist und keine Bewegung mehr hat, bist du erst im nächsten wieder dran, dann mit voller Bewegung.\n\n„Zur Sammelfläche“ schickt eine Einheit zu den anderen, sobald du eine Sammelfläche angelegt hast.\n\n„Heimkehren“ schickt Schiffe zur nächsten eigenen Stadt. „Auf Ladung warten“ lässt ein Schiff Einheiten ohne Befehl aufnehmen, die neben ihm stehen, bis es voll ist.\n\n„Erkunden“ schickt eine Einheit selbst auf die Suche. Erkunden mehrere Einheiten, teilen sie sich auf und suchen in verschiedenen Richtungen.';
 
   @override
   String get helpShips => 'Schiffe';
 
   @override
   String get helpShipsText =>
-      'Transporter nehmen beim Auslaufen Armeen ohne Befehl mit und setzen sie in eigenen Städten ab. Vor einer Küste schickt „Ausladen“ die Armeen nacheinander an Land.\n\n„Geleitschutz“ lässt ein Schiff einem anderen folgen.\n\nHalb zerstörte Schiffe fahren nur noch 1 Feld pro Zug, bis sie in einer Stadt repariert sind. Transporter sind im Kampf schwach. Kreuzer und Schlachtschiffe können Armeen an der Küste beschießen.';
+      'Transporter nehmen beim Auslaufen Armeen ohne Befehl mit und setzen sie in eigenen Städten ab. Vor einer Küste schickt „Ausladen“ die Armeen nacheinander an Land.\n\n„Geleitschutz“ lässt ein Schiff einem anderen folgen. Taucht neben einem der beiden ein Gegner auf, hält das Geleitschiff an. Steht der Gegner direkt daneben, siehst du die Gewinnchance und kannst sofort angreifen. Am Ende des Zuges geht es von selbst zurück ins Geleit, auch wenn du es selbst bewegt hast. Schickst du es in einen Hafen, bleibt es dort. Ein anderer Befehl oder „Geleit beenden“ hebt den Geleitschutz auf.\n\nHalb zerstörte Schiffe fahren nur noch 1 Feld pro Zug, bis sie in einer Stadt repariert sind. Transporter sind im Kampf schwach. Kreuzer und Schlachtschiffe können Armeen an der Küste beschießen.';
 
   @override
   String get helpFighters => 'Jäger';
@@ -1596,7 +1596,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get manualGroundText =>
-      'Land ist nicht überall gleich. Tippe in der Partie auf ein leeres Feld, um zu sehen, was dort gilt. Ist gerade eine Einheit gewählt, halte das Feld gedrückt.\n\nDeckung zählt für den, der angegriffen wird. Städte liegen immer auf Ebenen.';
+      'Land ist nicht überall gleich. Tippe in der Partie auf ein leeres Feld, um zu sehen, was dort gilt. Ist gerade eine Einheit gewählt, wähle sie vorher mit dem Kreuz ab.\n\nDeckung zählt für den, der angegriffen wird. Städte liegen immer auf Ebenen.';
 
   @override
   String get groundClear => 'Ebene';
@@ -3045,4 +3045,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get areaGuard => 'Alle auf Wache';
+
+  @override
+  String get escortEnd => 'Geleit beenden';
+
+  @override
+  String get escortResumes => 'Geht am Zugende zurück ins Geleit';
 }

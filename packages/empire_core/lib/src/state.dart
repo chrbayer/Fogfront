@@ -31,6 +31,7 @@ class Unit {
     this.pumped = 0,
     this.relieves = false,
     this.supplyRoute,
+    this.guards,
   });
 
   Unit.fromJson(Map<String, dynamic> j)
@@ -61,7 +62,8 @@ class Unit {
       },
       pumped = j['pumped'] as int? ?? 0,
       relieves = j['relieves'] as bool? ?? false,
-      supplyRoute = j['supplyTo'] as int?;
+      supplyRoute = j['supplyTo'] as int?,
+      guards = j['guards'] as int?;
 
   final int id;
   final int owner;
@@ -108,6 +110,10 @@ class Unit {
   /// The own city an oil field sends its supplies to, null for the nearest.
   int? supplyRoute;
 
+  /// The ship it goes on escorting at the end of the turn. Only set while the
+  /// player decides what it does in between.
+  int? guards;
+
   bool get isDugIn => order is DigIn;
 
   /// The same unit after it has become a [type].
@@ -120,6 +126,10 @@ class Unit {
     movesLeft: movesLeft,
     readiness: readiness,
     xp: xp,
+    guards: switch (order) {
+      Escort(:final ship) => ship,
+      _ => guards,
+    },
   );
 
   Unit clone() => Unit(
@@ -142,6 +152,7 @@ class Unit {
     pumped: pumped,
     relieves: relieves,
     supplyRoute: supplyRoute,
+    guards: guards,
   );
 
   Map<String, dynamic> toJson() => {
@@ -163,6 +174,7 @@ class Unit {
     if (pumped > 0) 'pumped': pumped,
     if (relieves) 'relieves': true,
     'supplyTo': ?supplyRoute,
+    'guards': ?guards,
   };
 }
 

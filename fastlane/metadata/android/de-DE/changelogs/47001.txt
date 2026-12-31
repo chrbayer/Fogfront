@@ -2,3 +2,4 @@
 • Gedrückt halten in einer Sammelfläche öffnet ihre Verwaltung, neu: „Alle auf Wache“
 • Alle Sammelflächen direkt in der oberen Leiste
 • Vorspulen hält zu Beginn deines nächsten Zuges an, wenn in diesem nichts mehr zu tun ist. So hast du volle Bewegung.
+• Geleitschutz: hält bei Gefahr für das Schiff an, zeigt die Gewinnchance und geht am Zugende von selbst zurück

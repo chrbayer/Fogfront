@@ -1240,7 +1240,7 @@ class ComputerPlayer {
 
   bool _guards(Unit u, int transport) => switch (u.order) {
     Escort(:final ship) => ship == transport,
-    _ => false,
+    _ => u.guards == transport,
   };
 
   /// Whether [u] follows a transport with troops on board.

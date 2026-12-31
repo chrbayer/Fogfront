@@ -175,7 +175,7 @@ void main() {
     expect(units.map((u) => u.id), contains(c.selected!.id));
   });
 
-  test('a tap on an empty field opens the area', () async {
+  test('holding an empty field opens the area', () async {
     final (s, c) = await start();
     final opened = <int>[], looked = <int>[];
     c
@@ -184,8 +184,8 @@ void main() {
     await c.send(SetArea(center: _at(5, 10), radius: 1));
     c
       ..select(null)
-      ..open(_at(5, 11))
-      ..open(_at(5, 13));
+      ..hold(_at(5, 11))
+      ..hold(_at(5, 13));
     expect(opened, [0]);
     expect(looked, [_at(5, 13)]);
     expect(s.view.areas, hasLength(1));
@@ -218,6 +218,11 @@ void main() {
       ..hold(_at(4, 5));
     await c.go();
     expect((s.view.areas.single.center, c.selected?.id), (_at(4, 5), army));
+    // A tap still tells about the ground.
+    c
+      ..select(null)
+      ..open(_at(4, 6));
+    expect((looked.last, opened.length), (_at(4, 6), 0));
     // Units there do not get in the way, cities do.
     c.hold(_at(4, 4));
     expect(opened, [0]);
@@ -374,7 +379,7 @@ void main() {
       c.show(_at(7, 5));
       await tester.pumpAndSettle();
       await shot('map');
-      c.open(_at(7, 7));
+      c.hold(_at(7, 7));
       await tester.pumpAndSettle();
       expect(find.text('Sammelfläche A'), findsOneWidget);
       expect(find.text('2 × Armee'), findsOneWidget);

@@ -560,7 +560,9 @@ class _Actions extends StatelessWidget {
           Icons.close,
           unit.isDugIn ? l.leaveTrench : l.cancelOrder,
           () => controller.order(null),
-        ),
+        )
+      else if (controller.view.units.containsKey(unit.guards))
+        action(Icons.close, l.escortEnd, () => controller.order(null)),
       for (final depth in controller.depths)
         action(
           depth == controller.view.rules.depthsOf(unit.type).up
