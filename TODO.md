@@ -41,6 +41,9 @@ Stand: 31. Dezember 2026, Ergebnis der Durchsicht von Oberfläche und Bedienung.
 ## Ideen – noch nicht entschieden
 
 - [ ] Fertige Szenarien mit besonderer Ausgangslage
+- [ ] Einzelspieler-Kampagnen, mehrere, statt der Szenarien oder zusätzlich.
+      Vorschlag: zusätzlich, denn eine Kampagne ist eine Kette von Szenarien mit
+      kurzer Geschichte
 - [ ] Karte der Woche: alle auf derselben Karte, mit Vergleich der Züge
 - [ ] Karteneditor: eigene Karten zeichnen, mit Städten und Startplätzen; passt
       gut zu den Szenarien und zum Teilen von Karten
