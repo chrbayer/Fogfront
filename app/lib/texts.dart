@@ -742,6 +742,16 @@ extension GameTexts on AppLocalizations {
     Award.tenWins => awardTenWins,
     Award.allRules => awardAllRules,
     Award.hundredCities => awardHundredCities,
+    Award.firstMission => awardFirstMission,
+    Award.training => awardTraining,
+    Award.allCourses => awardAllCourses,
+    Award.fogWar => awardFogWar,
+    Award.highlands => awardHighlands,
+    Award.stormPetrel => awardStormPetrel,
+    Award.allScenarios => awardAllScenarios,
+    Award.hardMission => awardHardMission,
+    Award.allStars => awardAllStars,
+    Award.hardCampaign => awardHardCampaign,
   };
 
   String awardHint(Award award) => switch (award) {
@@ -757,6 +767,16 @@ extension GameTexts on AppLocalizations {
     Award.tenWins => awardTenWinsHint,
     Award.allRules => awardAllRulesHint,
     Award.hundredCities => awardHundredCitiesHint,
+    Award.firstMission => awardFirstMissionHint,
+    Award.training => awardTrainingHint,
+    Award.allCourses => awardAllCoursesHint,
+    Award.fogWar => awardFogWarHint,
+    Award.highlands => awardHighlandsHint,
+    Award.stormPetrel => awardStormPetrelHint,
+    Award.allScenarios => awardAllScenariosHint,
+    Award.hardMission => awardHardMissionHint,
+    Award.allStars => awardAllStarsHint,
+    Award.hardCampaign => awardHardCampaignHint,
   };
 
   String rulesName(RuleSet rules) => switch (rules) {

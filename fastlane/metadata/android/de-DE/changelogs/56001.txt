@@ -1,1 +1,4 @@
+• Online auf eigenen Karten spielen: „Eigene Karte“ beim Erstellen einer Partie
 • Deine Auszeichnungen stehen jetzt auf dem Startbildschirm
+• Zehn neue Orden für Missionen und Kampagnen, auch für schon gewonnene
+• Online-Partien brauchen einen Server ab 0.56.0

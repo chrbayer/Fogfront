@@ -3719,11 +3719,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get careerHint =>
-      'Counts finished games you played alone on this device, including online ones. Missions and games with several people on one device do not count, giving up counts as a defeat. Everything stays on this device and is part of the backup.';
+      'Counts finished games you played alone on this device, including online ones. Missions have their own awards and do not count otherwise, nor do games on your own maps or with several people on one device. Giving up counts as a defeat. Everything stays on this device and is part of the backup.';
 
   @override
   String get manualCampaignText =>
-      '“Missions” on the start page has four areas. Everything says which rules it is played with, and at the top you can filter by them.\n\n“Campaigns” tell a story, mission by mission: “The Fog War” with the “Original” rules, “The Highlands” with “Advanced” and “Petrel” with “Expert”. Every mission opens the next one. Whoever fails twice may move on all the same.\n\n“Scenarios” are single games with a special start. All of them are open from the beginning.\n\n“Courses” teach you the game with short exercises and hints: the “Basic Training” for “Basic” and “Original”, the “Advanced Course” for “Advanced” and the “Master Course” for “Expert”, with an exercise for each option.\n\nEvery mission has a goal, which is shown above the map. A golden frame marks the cities it is about. A tap on the goal shows everything again.\n\nIn campaigns and scenarios there is also a time limit, and two further tasks that earn a star each. You choose the difficulty before every mission: it changes the computer and the time limit. Missions do not count in your career.\n\n“My own” holds maps, scenarios and campaigns you made yourself. They have a chapter of their own.';
+      '“Missions” on the start page has four areas. Everything says which rules it is played with, and at the top you can filter by them.\n\n“Campaigns” tell a story, mission by mission: “The Fog War” with the “Original” rules, “The Highlands” with “Advanced” and “Petrel” with “Expert”. Every mission opens the next one. Whoever fails twice may move on all the same.\n\n“Scenarios” are single games with a special start. All of them are open from the beginning.\n\n“Courses” teach you the game with short exercises and hints: the “Basic Training” for “Basic” and “Original”, the “Advanced Course” for “Advanced” and the “Master Course” for “Expert”, with an exercise for each option.\n\nEvery mission has a goal, which is shown above the map. A golden frame marks the cities it is about. A tap on the goal shows everything again.\n\nIn campaigns and scenarios there is also a time limit, and two further tasks that earn a star each. You choose the difficulty before every mission: it changes the computer and the time limit. Missions do not count in your career, but they have awards of their own.\n\n“My own” holds maps, scenarios and campaigns you made yourself. They have a chapter of their own.';
 
   @override
   String get passesName => 'Across the Mountains';
@@ -4456,7 +4456,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get workMapHint =>
-      'For ordinary games with two to four players on this device.';
+      'For ordinary games with two to four players, on this device or online.';
 
   @override
   String get workScenarioHint =>
@@ -5048,7 +5048,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get manualWorkshopText =>
-      '“Missions”, “My own” is where your own maps, scenarios and campaigns are made. A map is for ordinary games with two to four players on this device. A scenario is an assignment for you alone against the computer. A campaign puts such assignments in a row.\n\nThe easiest start is a random map or a copy of a mission from the game. With “Empty sea” you draw everything yourself.\n\nIn the editor you choose the tool at the bottom. “Ground” paints with your finger, the circle on the left changes the brush size. “City” and “Unit” place something with a tap. Put a unit on a suitable ship to load it. The eraser takes units away first, then cities. Two fingers always move and zoom the map; with “Look”, “City” and “Unit” one is enough. Everything is saved at once and can be undone.\n\nWith “Look”, tap a city or unit to change its name, owner, hit points or cargo. In scenarios this is also where units get their mark: “Target” for what has to be destroyed, “Protect” and “Bonus star” for the stars.\n\nThe sliders at the top open the goal, time limit, opponent, story, picture and rules. The picture is made of painted pieces suggested to suit your map: time of day, landscape, weather and units. You can change each of them, roll the dice or take a picture from the game.\n\nThe arrow at the top starts a trial that saves nothing and earns no stars. If something is missing, it tells you what. Whether an assignment can be won only shows when you play it.\n\nIf you change the goal or the bonus stars, the stars for them are lost. Games already begun go on as they were.\n\n“Pass on” turns your work into a file or a text for friends, “Import” brings it in. The backup includes everything as well. Your own maps cannot be played online, and they do not count in the career.';
+      '“Missions”, “My own” is where your own maps, scenarios and campaigns are made. A map is for ordinary games with two to four players, on this device or online. A scenario is an assignment for you alone against the computer. A campaign puts such assignments in a row.\n\nThe easiest start is a random map or a copy of a mission from the game. With “Empty sea” you draw everything yourself.\n\nIn the editor you choose the tool at the bottom. “Ground” paints with your finger, the circle on the left changes the brush size. “City” and “Unit” place something with a tap. Put a unit on a suitable ship to load it. The eraser takes units away first, then cities. Two fingers always move and zoom the map; with “Look”, “City” and “Unit” one is enough. Everything is saved at once and can be undone.\n\nWith “Look”, tap a city or unit to change its name, owner, hit points or cargo. In scenarios this is also where units get their mark: “Target” for what has to be destroyed, “Protect” and “Bonus star” for the stars.\n\nThe sliders at the top open the goal, time limit, opponent, story, picture and rules. The picture is made of painted pieces suggested to suit your map: time of day, landscape, weather and units. You can change each of them, roll the dice or take a picture from the game.\n\nThe arrow at the top starts a trial that saves nothing and earns no stars. If something is missing, it tells you what. Whether an assignment can be won only shows when you play it.\n\nIf you change the goal or the bonus stars, the stars for them are lost. Games already begun go on as they were.\n\n“Pass on” turns your work into a file or a text for friends, “Import” brings it in. The backup includes everything as well. Your own maps do not count in the career.\n\nOnline: choose “Play online” in the menu of a map, or “Your own map” when you create a game. The map is sent to the server, and the others have nothing to load. Before the start they are told that you know the map, and they only see what they explore. In games visible to everyone, invented names for places take the place of yours.';
 
   @override
   String get careerTitle => 'Your achievements';
@@ -5057,4 +5057,113 @@ class AppLocalizationsEn extends AppLocalizations {
   String awardsCount(int n, int all) {
     return '$n of $all reached';
   }
+
+  @override
+  String get awardFirstMission => 'First assignment';
+
+  @override
+  String get awardFirstMissionHint =>
+      'Completed a campaign mission or a scenario';
+
+  @override
+  String get awardTraining => 'Basic training';
+
+  @override
+  String get awardTrainingHint =>
+      'Completed all exercises of the basic training';
+
+  @override
+  String get awardAllCourses => 'Graduate';
+
+  @override
+  String get awardAllCoursesHint => 'Completed all exercises of all courses';
+
+  @override
+  String get awardFogWar => 'The fog lifts';
+
+  @override
+  String get awardFogWarHint => 'Completed all missions of “The Fog War”';
+
+  @override
+  String get awardHighlands => 'Peace in the highlands';
+
+  @override
+  String get awardHighlandsHint => 'Completed all missions of “The Highlands”';
+
+  @override
+  String get awardStormPetrel => 'After the storm';
+
+  @override
+  String get awardStormPetrelHint => 'Completed all missions of “Petrel”';
+
+  @override
+  String get awardAllScenarios => 'In any situation';
+
+  @override
+  String get awardAllScenariosHint => 'Completed all scenarios';
+
+  @override
+  String get awardHardMission => 'Under pressure';
+
+  @override
+  String get awardHardMissionHint => 'Completed a mission on “Hard”';
+
+  @override
+  String get awardAllStars => 'Starry sky';
+
+  @override
+  String get awardAllStarsHint => 'Collected all stars of a campaign';
+
+  @override
+  String get awardHardCampaign => 'Iron will';
+
+  @override
+  String get awardHardCampaignHint =>
+      'Completed every mission of a campaign on “Hard”';
+
+  @override
+  String get awardsGames => 'Games';
+
+  @override
+  String get mapHeading => 'Map';
+
+  @override
+  String get mapRolled => 'Random';
+
+  @override
+  String get mapOwn => 'Your own map';
+
+  @override
+  String get noOwnMaps =>
+      'You have no playable map of your own yet. Draw one under “Missions”, “My own”.';
+
+  @override
+  String mapTooFull(int cities, int units) {
+    return 'This map is too crowded for online games: at most $cities cities and $units units, including cargo.';
+  }
+
+  @override
+  String get ownMapOnline =>
+      'You play the colour of player 1. Before the start, the others are told that you know the map already. They only see the names of cities they have found.';
+
+  @override
+  String get ownMapVisible =>
+      'If the game is visible to everyone, the name of the map and your names for places are left out.';
+
+  @override
+  String drawnMap(String name) {
+    return 'Map: $name';
+  }
+
+  @override
+  String drawnBy(String name) {
+    return '$name has drawn this map and knows it already.';
+  }
+
+  @override
+  String get openDrawn =>
+      'Hand-drawn map: whoever created the game knows it already.';
+
+  @override
+  String get playOnline => 'Play online';
 }

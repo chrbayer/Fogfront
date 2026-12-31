@@ -7,7 +7,7 @@ Fogfront continues the tradition of Empire, the classic of turn-based strategy.
 * Alone against the computer, in several strengths
 * With two to four players on one device
 * Missions for one player: three campaigns with a story, seven scenarios and three courses
-* Draw your own maps, scenarios and campaigns and pass them on
+* Draw your own maps, scenarios and campaigns, pass them on, and play online on your own maps
 * Online, live or one turn a day. No account needed, a code, link or QR code is enough. Anyone can join open games.
 
 <b>Four sets of rules</b>

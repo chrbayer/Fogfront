@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:typed_data';
 
 import 'package:empire_ai/empire_ai.dart';
 import 'package:empire_core/empire_core.dart';
@@ -280,6 +279,9 @@ class Setup {
     cargoTag: cargoTag == null ? this.cargoTag : cargoTag(),
   );
 
+  StartUnit at(int pos) =>
+      StartUnit(owner, type, pos, hp: hp, cargo: cargo, count: count);
+
   Setup movedTo(Field field) => Setup(
     owner,
     type,
@@ -371,15 +373,7 @@ class Mission {
 
   int posOf(Field field) => field.$2 * map.first.length + field.$1;
 
-  static const grounds = {
-    'f': Ground.forest,
-    'h': Ground.hills,
-    'r': Ground.river,
-    's': Ground.swamp,
-    'd': Ground.desert,
-    'm': Ground.mountain,
-    'p': Ground.peak,
-  };
+  static const grounds = StartMap.grounds;
 
   /// What the cities are called here.
   Map<int, String> get names => {
@@ -393,83 +387,35 @@ class Mission {
     bool skipIdle = true,
     List<Efficiency> efficiencies = const [],
   }) {
-    final grid = Grid(map.first.length, map.length);
-    final cells = map.join().split('');
-    final terrain = List<Terrain>.unmodifiable([
-      for (final c in cells) c == '.' ? Terrain.sea : Terrain.land,
-    ]);
-    final ground = [for (final c in cells) grounds[c] ?? Ground.clear];
-    if (rules.depths) addDepths(grid, terrain, ground);
-    final special = {
-      for (final e in specialties.entries) posOf(e.key): e.value,
-    };
-    final state = GameState(
-      rules: rules,
-      sight: sight,
-      grid: grid,
-      terrain: terrain,
-      ground: rules.usesGround ? List.unmodifiable(ground) : const [],
-      resources: {for (final f in resources) posOf(f)},
-      roads: {for (final f in roads) posOf(f)},
-      cities: {
-        for (final (pos, c) in cells.indexed)
-          if ('*0123'.contains(c))
-            pos: City(
-              pos: pos,
-              owner: int.tryParse(c),
-              specialty: special[pos],
-            ),
-      },
-      units: {},
-      players: [
-        for (var p = 0; p < players; p++)
-          PlayerState(
-            explored: Uint8List(grid.size),
-            efficiency: efficiencies.elementAtOrNull(p) ?? const Efficiency(),
-          ),
-      ],
-      rng: Rng(seed),
-      skipIdle: skipIdle,
-    );
-    for (final MapEntry(:key, :value) in quality.entries) {
-      state.cities[posOf(key)]!.efficiency = value;
-    }
-    for (final city in state.cities.values.where((c) => c.owner == 0)) {
-      city.supply = supply;
-    }
     final tags = <Tag, Set<int>>{};
-    int add(Setup u, UnitType type, Tag? tag, {int? hp, int? host}) {
-      final stats = state.rules[type];
-      final id =
-          state.players[u.owner].nextUnit++ * GameState.maxPlayers + u.owner;
-      state.units[id] = Unit(
-        id: id,
-        owner: u.owner,
-        type: type,
-        pos: posOf(u.field),
-        hp: hp ?? stats.hp,
-        movesLeft: state.rules.speed(type, hp ?? stats.hp),
-        fuel: stats.fuel,
-        host: host,
-      );
-      if (tag != null) (tags[tag] ??= {}).add(id);
-      return id;
-    }
-
-    for (final u in units) {
-      final id = add(u, u.type, u.tag, hp: u.hp);
-      for (var i = 0; i < u.count; i++) {
-        add(u, u.cargo!, u.cargoTag, host: id);
-      }
-    }
-    if (sight != Sight.fog) {
-      for (final p in state.players) {
-        p.explored.fillRange(0, grid.size, 1);
-        p.knownCities.addAll({
-          for (final c in state.cities.values) c.pos: c.owner,
-        });
-      }
-    }
+    final state =
+        StartMap(
+          width: map.first.length,
+          height: map.length,
+          cells: map.join().split(''),
+          rules: rules,
+          sight: sight,
+          quality: {for (final e in quality.entries) posOf(e.key): e.value},
+          specialties: {
+            for (final e in specialties.entries) posOf(e.key): e.value,
+          },
+          resources: {for (final f in resources) posOf(f)},
+          roads: {for (final f in roads) posOf(f)},
+          units: [for (final u in units) u.at(posOf(u.field))],
+          supply: supply,
+        ).place(
+          seed,
+          players: players,
+          skipIdle: skipIdle,
+          efficiencies: efficiencies,
+          // Only the player begins with supplies.
+          supplied: const {0},
+          onUnit: (i, id, {required isCargo}) {
+            final tag = isCargo ? units[i].cargoTag : units[i].tag;
+            if (tag != null) (tags[tag] ??= {}).add(id);
+          },
+        );
+    final grid = state.grid;
     // The orders say where to go, so these places are known.
     final me = state.players.first;
     final told = switch (goal) {
@@ -484,9 +430,6 @@ class Mission {
         me.explored[p] = 1;
       }
       me.knownCities[pos] = state.cities[pos]!.owner;
-    }
-    for (final p in state.players) {
-      p.roads.addAll(state.roads);
     }
     putInPlay(state);
     // Where the ship was seen last.

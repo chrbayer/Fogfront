@@ -80,6 +80,10 @@ class Room {
       },
       rules: _game.request.rules,
       sight: _game.request.sight,
+      map: switch (_game.request.map) {
+        final m? => DrawnMap(m.name, m.width, m.height),
+        null => null,
+      },
       said: _game.said,
     );
   }
@@ -93,10 +97,15 @@ class Room {
   void _sendState(int seat, [List<GameEvent> events = const []]) {
     final client = _clients[seat];
     if (client == null) return;
+    final view = viewFor(_state!, seat);
+    final names = _game.request.map?.names ?? const {};
     client.send(
       StateMessage(
         info: infoFor(seat),
-        view: viewFor(_state!, seat),
+        view: view,
+        places: _game.status == GameStatus.finished
+            ? names
+            : {for (final pos in view.knownCities.keys) pos: ?names[pos]},
         report: _seats[seat].report,
         notices: _seats[seat].notices,
         events: events,
@@ -191,6 +200,15 @@ class Room {
 
   static Future<GameState?> _createMap(GameRequest request, int players) {
     final seed = Random.secure().nextInt(0x7FFFFFFF);
+    if (request.map case final map?) {
+      return Future.value(
+        map.begin(
+          seed,
+          skipIdle: request.skipIdle,
+          efficiencies: request.efficiencies,
+        ),
+      );
+    }
     return Isolate.run(() {
       // Now and then no map fits; another seed usually helps.
       for (var i = 0; i < 5; i++) {
@@ -321,7 +339,8 @@ class Room {
     _sendStates();
   });
 
-  /// The whole state for the last human in a running game. Null for everybody
+  /// The whole state for the last human in a running game, and what the
+  /// places are called. Null for everybody
   /// else: they could learn something about their opponents from it.
   Future<Map<String, dynamic>?> takeHome(int seat) => _run(() {
     final state = _state;
@@ -330,7 +349,13 @@ class Room {
       final plays = s.kind == SeatKind.human && state.players[i].alive;
       if (plays != (i == seat)) return null;
     }
-    return state.toJson();
+    return {
+      'state': state.toJson(),
+      'places': [
+        for (final e in (_game.request.map?.names ?? const {}).entries)
+          [e.key, e.value],
+      ],
+    };
   });
 
   /// Null as long as there is something to hide.

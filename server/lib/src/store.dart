@@ -241,23 +241,18 @@ class Store {
       "SELECT listing, request, seats FROM games WHERE status = 'lobby' "
       'AND listing IS NOT NULL ORDER BY id DESC',
     )) {
-      final request = GameRequest.fromJson(
-        jsonDecode(row['request'] as String) as Map<String, dynamic>,
-      );
-      final game = OpenGame(
-        id: row['listing'] as String,
-        seats: [
+      final request =
+          jsonDecode(row['request'] as String) as Map<String, dynamic>;
+      // Drawn maps were checked before, and take a while to read.
+      final game = OpenGame.fromJson({
+        ...request,
+        'id': row['listing'],
+        'seats': [
           for (final s in jsonDecode(row['seats'] as String) as List)
-            SeatKind.values.byName((s as Map)['kind'] as String),
+            (s as Map)['kind'],
         ],
-        width: request.width,
-        height: request.height,
-        landPercent: request.landPercent,
-        limitSeconds: request.limitSeconds,
-        rules: request.rules,
-        sight: request.sight,
-        efficiencies: request.efficiencies,
-      );
+        'drawn': request['map'] != null,
+      });
       if (game.freeSeats > 0) games.add(game);
       if (games.length == maxListed) break;
     }

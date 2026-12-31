@@ -1,1 +1,4 @@
+• Play online on your own maps: choose “Your own map” when creating a game
 • Your awards are now on the start page
+• Ten new awards for missions and campaigns, including those already won
+• Online games need a server from 0.56.0

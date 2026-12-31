@@ -5876,13 +5876,13 @@ abstract class AppLocalizations {
   /// No description provided for @careerHint.
   ///
   /// In en, this message translates to:
-  /// **'Counts finished games you played alone on this device, including online ones. Missions and games with several people on one device do not count, giving up counts as a defeat. Everything stays on this device and is part of the backup.'**
+  /// **'Counts finished games you played alone on this device, including online ones. Missions have their own awards and do not count otherwise, nor do games on your own maps or with several people on one device. Giving up counts as a defeat. Everything stays on this device and is part of the backup.'**
   String get careerHint;
 
   /// No description provided for @manualCampaignText.
   ///
   /// In en, this message translates to:
-  /// **'“Missions” on the start page has four areas. Everything says which rules it is played with, and at the top you can filter by them.\n\n“Campaigns” tell a story, mission by mission: “The Fog War” with the “Original” rules, “The Highlands” with “Advanced” and “Petrel” with “Expert”. Every mission opens the next one. Whoever fails twice may move on all the same.\n\n“Scenarios” are single games with a special start. All of them are open from the beginning.\n\n“Courses” teach you the game with short exercises and hints: the “Basic Training” for “Basic” and “Original”, the “Advanced Course” for “Advanced” and the “Master Course” for “Expert”, with an exercise for each option.\n\nEvery mission has a goal, which is shown above the map. A golden frame marks the cities it is about. A tap on the goal shows everything again.\n\nIn campaigns and scenarios there is also a time limit, and two further tasks that earn a star each. You choose the difficulty before every mission: it changes the computer and the time limit. Missions do not count in your career.\n\n“My own” holds maps, scenarios and campaigns you made yourself. They have a chapter of their own.'**
+  /// **'“Missions” on the start page has four areas. Everything says which rules it is played with, and at the top you can filter by them.\n\n“Campaigns” tell a story, mission by mission: “The Fog War” with the “Original” rules, “The Highlands” with “Advanced” and “Petrel” with “Expert”. Every mission opens the next one. Whoever fails twice may move on all the same.\n\n“Scenarios” are single games with a special start. All of them are open from the beginning.\n\n“Courses” teach you the game with short exercises and hints: the “Basic Training” for “Basic” and “Original”, the “Advanced Course” for “Advanced” and the “Master Course” for “Expert”, with an exercise for each option.\n\nEvery mission has a goal, which is shown above the map. A golden frame marks the cities it is about. A tap on the goal shows everything again.\n\nIn campaigns and scenarios there is also a time limit, and two further tasks that earn a star each. You choose the difficulty before every mission: it changes the computer and the time limit. Missions do not count in your career, but they have awards of their own.\n\n“My own” holds maps, scenarios and campaigns you made yourself. They have a chapter of their own.'**
   String get manualCampaignText;
 
   /// No description provided for @passesName.
@@ -7148,7 +7148,7 @@ abstract class AppLocalizations {
   /// No description provided for @workMapHint.
   ///
   /// In en, this message translates to:
-  /// **'For ordinary games with two to four players on this device.'**
+  /// **'For ordinary games with two to four players, on this device or online.'**
   String get workMapHint;
 
   /// No description provided for @workScenarioHint.
@@ -8162,7 +8162,7 @@ abstract class AppLocalizations {
   /// No description provided for @manualWorkshopText.
   ///
   /// In en, this message translates to:
-  /// **'“Missions”, “My own” is where your own maps, scenarios and campaigns are made. A map is for ordinary games with two to four players on this device. A scenario is an assignment for you alone against the computer. A campaign puts such assignments in a row.\n\nThe easiest start is a random map or a copy of a mission from the game. With “Empty sea” you draw everything yourself.\n\nIn the editor you choose the tool at the bottom. “Ground” paints with your finger, the circle on the left changes the brush size. “City” and “Unit” place something with a tap. Put a unit on a suitable ship to load it. The eraser takes units away first, then cities. Two fingers always move and zoom the map; with “Look”, “City” and “Unit” one is enough. Everything is saved at once and can be undone.\n\nWith “Look”, tap a city or unit to change its name, owner, hit points or cargo. In scenarios this is also where units get their mark: “Target” for what has to be destroyed, “Protect” and “Bonus star” for the stars.\n\nThe sliders at the top open the goal, time limit, opponent, story, picture and rules. The picture is made of painted pieces suggested to suit your map: time of day, landscape, weather and units. You can change each of them, roll the dice or take a picture from the game.\n\nThe arrow at the top starts a trial that saves nothing and earns no stars. If something is missing, it tells you what. Whether an assignment can be won only shows when you play it.\n\nIf you change the goal or the bonus stars, the stars for them are lost. Games already begun go on as they were.\n\n“Pass on” turns your work into a file or a text for friends, “Import” brings it in. The backup includes everything as well. Your own maps cannot be played online, and they do not count in the career.'**
+  /// **'“Missions”, “My own” is where your own maps, scenarios and campaigns are made. A map is for ordinary games with two to four players, on this device or online. A scenario is an assignment for you alone against the computer. A campaign puts such assignments in a row.\n\nThe easiest start is a random map or a copy of a mission from the game. With “Empty sea” you draw everything yourself.\n\nIn the editor you choose the tool at the bottom. “Ground” paints with your finger, the circle on the left changes the brush size. “City” and “Unit” place something with a tap. Put a unit on a suitable ship to load it. The eraser takes units away first, then cities. Two fingers always move and zoom the map; with “Look”, “City” and “Unit” one is enough. Everything is saved at once and can be undone.\n\nWith “Look”, tap a city or unit to change its name, owner, hit points or cargo. In scenarios this is also where units get their mark: “Target” for what has to be destroyed, “Protect” and “Bonus star” for the stars.\n\nThe sliders at the top open the goal, time limit, opponent, story, picture and rules. The picture is made of painted pieces suggested to suit your map: time of day, landscape, weather and units. You can change each of them, roll the dice or take a picture from the game.\n\nThe arrow at the top starts a trial that saves nothing and earns no stars. If something is missing, it tells you what. Whether an assignment can be won only shows when you play it.\n\nIf you change the goal or the bonus stars, the stars for them are lost. Games already begun go on as they were.\n\n“Pass on” turns your work into a file or a text for friends, “Import” brings it in. The backup includes everything as well. Your own maps do not count in the career.\n\nOnline: choose “Play online” in the menu of a map, or “Your own map” when you create a game. The map is sent to the server, and the others have nothing to load. Before the start they are told that you know the map, and they only see what they explore. In games visible to everyone, invented names for places take the place of yours.'**
   String get manualWorkshopText;
 
   /// No description provided for @careerTitle.
@@ -8176,6 +8176,198 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{n} of {all} reached'**
   String awardsCount(int n, int all);
+
+  /// No description provided for @awardFirstMission.
+  ///
+  /// In en, this message translates to:
+  /// **'First assignment'**
+  String get awardFirstMission;
+
+  /// No description provided for @awardFirstMissionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed a campaign mission or a scenario'**
+  String get awardFirstMissionHint;
+
+  /// No description provided for @awardTraining.
+  ///
+  /// In en, this message translates to:
+  /// **'Basic training'**
+  String get awardTraining;
+
+  /// No description provided for @awardTrainingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed all exercises of the basic training'**
+  String get awardTrainingHint;
+
+  /// No description provided for @awardAllCourses.
+  ///
+  /// In en, this message translates to:
+  /// **'Graduate'**
+  String get awardAllCourses;
+
+  /// No description provided for @awardAllCoursesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed all exercises of all courses'**
+  String get awardAllCoursesHint;
+
+  /// No description provided for @awardFogWar.
+  ///
+  /// In en, this message translates to:
+  /// **'The fog lifts'**
+  String get awardFogWar;
+
+  /// No description provided for @awardFogWarHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed all missions of “The Fog War”'**
+  String get awardFogWarHint;
+
+  /// No description provided for @awardHighlands.
+  ///
+  /// In en, this message translates to:
+  /// **'Peace in the highlands'**
+  String get awardHighlands;
+
+  /// No description provided for @awardHighlandsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed all missions of “The Highlands”'**
+  String get awardHighlandsHint;
+
+  /// No description provided for @awardStormPetrel.
+  ///
+  /// In en, this message translates to:
+  /// **'After the storm'**
+  String get awardStormPetrel;
+
+  /// No description provided for @awardStormPetrelHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed all missions of “Petrel”'**
+  String get awardStormPetrelHint;
+
+  /// No description provided for @awardAllScenarios.
+  ///
+  /// In en, this message translates to:
+  /// **'In any situation'**
+  String get awardAllScenarios;
+
+  /// No description provided for @awardAllScenariosHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed all scenarios'**
+  String get awardAllScenariosHint;
+
+  /// No description provided for @awardHardMission.
+  ///
+  /// In en, this message translates to:
+  /// **'Under pressure'**
+  String get awardHardMission;
+
+  /// No description provided for @awardHardMissionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed a mission on “Hard”'**
+  String get awardHardMissionHint;
+
+  /// No description provided for @awardAllStars.
+  ///
+  /// In en, this message translates to:
+  /// **'Starry sky'**
+  String get awardAllStars;
+
+  /// No description provided for @awardAllStarsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Collected all stars of a campaign'**
+  String get awardAllStarsHint;
+
+  /// No description provided for @awardHardCampaign.
+  ///
+  /// In en, this message translates to:
+  /// **'Iron will'**
+  String get awardHardCampaign;
+
+  /// No description provided for @awardHardCampaignHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed every mission of a campaign on “Hard”'**
+  String get awardHardCampaignHint;
+
+  /// No description provided for @awardsGames.
+  ///
+  /// In en, this message translates to:
+  /// **'Games'**
+  String get awardsGames;
+
+  /// No description provided for @mapHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Map'**
+  String get mapHeading;
+
+  /// No description provided for @mapRolled.
+  ///
+  /// In en, this message translates to:
+  /// **'Random'**
+  String get mapRolled;
+
+  /// No description provided for @mapOwn.
+  ///
+  /// In en, this message translates to:
+  /// **'Your own map'**
+  String get mapOwn;
+
+  /// No description provided for @noOwnMaps.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no playable map of your own yet. Draw one under “Missions”, “My own”.'**
+  String get noOwnMaps;
+
+  /// No description provided for @mapTooFull.
+  ///
+  /// In en, this message translates to:
+  /// **'This map is too crowded for online games: at most {cities} cities and {units} units, including cargo.'**
+  String mapTooFull(int cities, int units);
+
+  /// No description provided for @ownMapOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'You play the colour of player 1. Before the start, the others are told that you know the map already. They only see the names of cities they have found.'**
+  String get ownMapOnline;
+
+  /// No description provided for @ownMapVisible.
+  ///
+  /// In en, this message translates to:
+  /// **'If the game is visible to everyone, the name of the map and your names for places are left out.'**
+  String get ownMapVisible;
+
+  /// No description provided for @drawnMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Map: {name}'**
+  String drawnMap(String name);
+
+  /// No description provided for @drawnBy.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} has drawn this map and knows it already.'**
+  String drawnBy(String name);
+
+  /// No description provided for @openDrawn.
+  ///
+  /// In en, this message translates to:
+  /// **'Hand-drawn map: whoever created the game knows it already.'**
+  String get openDrawn;
+
+  /// No description provided for @playOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'Play online'**
+  String get playOnline;
 }
 
 class _AppLocalizationsDelegate

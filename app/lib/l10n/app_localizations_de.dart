@@ -3724,11 +3724,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get careerHint =>
-      'Zählt beendete Partien, die du allein an diesem Gerät gespielt hast, auch online. Missionen und Partien zu mehreren an einem Gerät zählen nicht, Aufgeben zählt als Niederlage. Alles bleibt auf diesem Gerät und ist in der Sicherung enthalten.';
+      'Zählt beendete Partien, die du allein an diesem Gerät gespielt hast, auch online. Missionen haben ihre eigenen Auszeichnungen und zählen sonst nicht, ebenso Partien auf eigenen Karten und zu mehreren an einem Gerät. Aufgeben zählt als Niederlage. Alles bleibt auf diesem Gerät und ist in der Sicherung enthalten.';
 
   @override
   String get manualCampaignText =>
-      '„Missionen“ auf dem Startbildschirm hat vier Bereiche. Überall steht, nach welchen Regeln gespielt wird, und oben kannst du danach filtern.\n\n„Kampagnen“ erzählen eine Geschichte, Mission für Mission: „Der Nebelkrieg“ mit den Regeln „Original“, „Das Hochland“ mit „Erweitert“ und „Sturmvogel“ mit „Experte“. Jede Mission öffnet die nächste. Wer zweimal scheitert, darf trotzdem weiterziehen.\n\n„Szenarien“ sind einzelne Partien mit besonderer Ausgangslage. Sie sind alle von Anfang an offen.\n\n„Lehrgänge“ bringen dir das Spiel mit kurzen Übungen und Hinweisen bei: die „Grundausbildung“ für „Basis“ und „Original“, der „Aufbaulehrgang“ für „Erweitert“ und der „Meisterlehrgang“ für „Experte“, mit einer Übung zu jeder Option.\n\nUnter „Eigene“ stehen Karten, Szenarien und Kampagnen, die du selbst gemacht hast. Dazu gibt es ein eigenes Kapitel.\n\nJede Mission hat einen Auftrag, er steht über der Karte. Ein goldener Rahmen zeigt, um welche Städte es geht. Ein Tipp auf den Auftrag zeigt alles noch einmal.\n\nIn Kampagnen und Szenarien gibt es außerdem eine Frist und zwei Zusatzaufgaben, die je einen Stern bringen. Die Schwierigkeit wählst du vor jeder Mission: Sie ändert den Computer und die Frist. In der Bilanz zählen Missionen nicht.';
+      '„Missionen“ auf dem Startbildschirm hat vier Bereiche. Überall steht, nach welchen Regeln gespielt wird, und oben kannst du danach filtern.\n\n„Kampagnen“ erzählen eine Geschichte, Mission für Mission: „Der Nebelkrieg“ mit den Regeln „Original“, „Das Hochland“ mit „Erweitert“ und „Sturmvogel“ mit „Experte“. Jede Mission öffnet die nächste. Wer zweimal scheitert, darf trotzdem weiterziehen.\n\n„Szenarien“ sind einzelne Partien mit besonderer Ausgangslage. Sie sind alle von Anfang an offen.\n\n„Lehrgänge“ bringen dir das Spiel mit kurzen Übungen und Hinweisen bei: die „Grundausbildung“ für „Basis“ und „Original“, der „Aufbaulehrgang“ für „Erweitert“ und der „Meisterlehrgang“ für „Experte“, mit einer Übung zu jeder Option.\n\nUnter „Eigene“ stehen Karten, Szenarien und Kampagnen, die du selbst gemacht hast. Dazu gibt es ein eigenes Kapitel.\n\nJede Mission hat einen Auftrag, er steht über der Karte. Ein goldener Rahmen zeigt, um welche Städte es geht. Ein Tipp auf den Auftrag zeigt alles noch einmal.\n\nIn Kampagnen und Szenarien gibt es außerdem eine Frist und zwei Zusatzaufgaben, die je einen Stern bringen. Die Schwierigkeit wählst du vor jeder Mission: Sie ändert den Computer und die Frist. In der Bilanz zählen Missionen nicht, aber es gibt eigene Auszeichnungen dafür.';
 
   @override
   String get passesName => 'Über die Berge';
@@ -4467,7 +4467,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get workMapHint =>
-      'Für gewöhnliche Partien mit zwei bis vier Spielern an diesem Gerät.';
+      'Für gewöhnliche Partien mit zwei bis vier Spielern, an diesem Gerät oder online.';
 
   @override
   String get workScenarioHint =>
@@ -5061,7 +5061,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get manualWorkshopText =>
-      'Unter „Missionen“, „Eigene“ entstehen eigene Karten, Szenarien und Kampagnen. Eine Karte ist für gewöhnliche Partien mit zwei bis vier Spielern an diesem Gerät. Ein Szenario ist ein Auftrag für dich allein gegen den Computer. Eine Kampagne reiht solche Aufträge aneinander.\n\nAm leichtesten beginnst du mit einer gewürfelten Karte oder der Kopie einer Mission aus dem Spiel. Mit „Leeres Meer“ zeichnest du alles selbst.\n\nIm Editor wählst du unten das Werkzeug. „Gelände“ malt mit dem Finger, der Kreis links ändert die Pinselgröße. „Stadt“ und „Einheit“ setzen mit einem Tipp. Wer eine Einheit auf ein passendes Schiff setzt, lädt sie ein. Der Radierer nimmt zuerst Einheiten weg, dann Städte. Zwei Finger verschieben und vergrößern die Karte immer, mit „Ansehen“, „Stadt“ und „Einheit“ genügt einer. Alles wird sofort gespeichert und lässt sich rückgängig machen.\n\nTippe mit „Ansehen“ auf eine Stadt oder Einheit, um Namen, Besitzer, Trefferpunkte oder Ladung zu ändern. In Szenarien bekommen Einheiten dort auch ihr Zeichen: „Ziel“ für das, was vernichtet werden muss, „Schützen“ und „Zusatzstern“ für die Sterne.\n\nDie Regler oben öffnen Auftrag, Frist, Gegner, Geschichte, Bild und Regeln. Das Bild entsteht aus gemalten Teilen, die zu deiner Karte vorgeschlagen werden: Tageszeit, Landschaft, Wetter und Einheiten. Du kannst jedes davon ändern, würfeln oder ein Bild aus dem Spiel nehmen.\n\nDer Pfeil oben startet einen Versuch, der nichts speichert und keine Sterne bringt. Fehlt noch etwas, sagt er dir, was. Ob ein Auftrag zu schaffen ist, zeigt aber nur das Spielen.\n\nÄnderst du Ziel oder Zusatzsterne, verfallen die Sterne dafür. Begonnene Spiele laufen mit dem alten Stand weiter.\n\n„Weitergeben“ macht aus deinem Werk eine Datei oder einen Text für Freunde, „Einlesen“ holt es herein. Auch die Sicherung enthält alles. Online lassen sich eigene Karten nicht spielen, und in der Bilanz zählen sie nicht.';
+      'Unter „Missionen“, „Eigene“ entstehen eigene Karten, Szenarien und Kampagnen. Eine Karte ist für gewöhnliche Partien mit zwei bis vier Spielern, an diesem Gerät oder online. Ein Szenario ist ein Auftrag für dich allein gegen den Computer. Eine Kampagne reiht solche Aufträge aneinander.\n\nAm leichtesten beginnst du mit einer gewürfelten Karte oder der Kopie einer Mission aus dem Spiel. Mit „Leeres Meer“ zeichnest du alles selbst.\n\nIm Editor wählst du unten das Werkzeug. „Gelände“ malt mit dem Finger, der Kreis links ändert die Pinselgröße. „Stadt“ und „Einheit“ setzen mit einem Tipp. Wer eine Einheit auf ein passendes Schiff setzt, lädt sie ein. Der Radierer nimmt zuerst Einheiten weg, dann Städte. Zwei Finger verschieben und vergrößern die Karte immer, mit „Ansehen“, „Stadt“ und „Einheit“ genügt einer. Alles wird sofort gespeichert und lässt sich rückgängig machen.\n\nTippe mit „Ansehen“ auf eine Stadt oder Einheit, um Namen, Besitzer, Trefferpunkte oder Ladung zu ändern. In Szenarien bekommen Einheiten dort auch ihr Zeichen: „Ziel“ für das, was vernichtet werden muss, „Schützen“ und „Zusatzstern“ für die Sterne.\n\nDie Regler oben öffnen Auftrag, Frist, Gegner, Geschichte, Bild und Regeln. Das Bild entsteht aus gemalten Teilen, die zu deiner Karte vorgeschlagen werden: Tageszeit, Landschaft, Wetter und Einheiten. Du kannst jedes davon ändern, würfeln oder ein Bild aus dem Spiel nehmen.\n\nDer Pfeil oben startet einen Versuch, der nichts speichert und keine Sterne bringt. Fehlt noch etwas, sagt er dir, was. Ob ein Auftrag zu schaffen ist, zeigt aber nur das Spielen.\n\nÄnderst du Ziel oder Zusatzsterne, verfallen die Sterne dafür. Begonnene Spiele laufen mit dem alten Stand weiter.\n\n„Weitergeben“ macht aus deinem Werk eine Datei oder einen Text für Freunde, „Einlesen“ holt es herein. Auch die Sicherung enthält alles. In der Bilanz zählen eigene Karten nicht.\n\nOnline: „Online spielen“ im Menü einer Karte oder „Eigene Karte“ beim Erstellen einer Partie. Die Karte geht dabei an den Server, deine Mitspieler müssen nichts laden. Sie lesen vor dem Start, dass du die Karte kennst, und sehen von ihr nur, was sie erkunden. In Partien, die für alle sichtbar sind, erscheinen erfundene Ortsnamen statt deiner eigenen.';
 
   @override
   String get careerTitle => 'Deine Erfolge';
@@ -5070,4 +5070,114 @@ class AppLocalizationsDe extends AppLocalizations {
   String awardsCount(int n, int all) {
     return '$n von $all erreicht';
   }
+
+  @override
+  String get awardFirstMission => 'Erster Auftrag';
+
+  @override
+  String get awardFirstMissionHint =>
+      'Eine Mission einer Kampagne oder ein Szenario geschafft';
+
+  @override
+  String get awardTraining => 'Grundausbildung';
+
+  @override
+  String get awardTrainingHint => 'Alle Übungen der Grundausbildung geschafft';
+
+  @override
+  String get awardAllCourses => 'Ausgelernt';
+
+  @override
+  String get awardAllCoursesHint => 'Alle Übungen aller Lehrgänge geschafft';
+
+  @override
+  String get awardFogWar => 'Der Nebel lichtet sich';
+
+  @override
+  String get awardFogWarHint => 'Alle Missionen von „Der Nebelkrieg“ geschafft';
+
+  @override
+  String get awardHighlands => 'Frieden im Hochland';
+
+  @override
+  String get awardHighlandsHint =>
+      'Alle Missionen von „Das Hochland“ geschafft';
+
+  @override
+  String get awardStormPetrel => 'Nach dem Sturm';
+
+  @override
+  String get awardStormPetrelHint =>
+      'Alle Missionen von „Sturmvogel“ geschafft';
+
+  @override
+  String get awardAllScenarios => 'In jeder Lage';
+
+  @override
+  String get awardAllScenariosHint => 'Alle Szenarien geschafft';
+
+  @override
+  String get awardHardMission => 'Unter Druck';
+
+  @override
+  String get awardHardMissionHint => 'Eine Mission auf „Schwer“ geschafft';
+
+  @override
+  String get awardAllStars => 'Sternenhimmel';
+
+  @override
+  String get awardAllStarsHint => 'Alle Sterne einer Kampagne gesammelt';
+
+  @override
+  String get awardHardCampaign => 'Eiserner Wille';
+
+  @override
+  String get awardHardCampaignHint =>
+      'Jede Mission einer Kampagne auf „Schwer“ geschafft';
+
+  @override
+  String get awardsGames => 'Partien';
+
+  @override
+  String get mapHeading => 'Karte';
+
+  @override
+  String get mapRolled => 'Gewürfelt';
+
+  @override
+  String get mapOwn => 'Eigene Karte';
+
+  @override
+  String get noOwnMaps =>
+      'Du hast noch keine spielbare eigene Karte. Zeichne eine unter „Missionen“, „Eigene“.';
+
+  @override
+  String mapTooFull(int cities, int units) {
+    return 'Diese Karte ist für Online-Partien zu voll: höchstens $cities Städte und $units Einheiten, Ladung mitgezählt.';
+  }
+
+  @override
+  String get ownMapOnline =>
+      'Du spielst die Farbe von Spieler 1. Deine Mitspieler lesen vor dem Start, dass du die Karte schon kennst. Ortsnamen sehen sie erst, wenn sie die Stadt gefunden haben.';
+
+  @override
+  String get ownMapVisible =>
+      'Ist die Partie für alle sichtbar, bleiben der Name der Karte und deine Ortsnamen weg.';
+
+  @override
+  String drawnMap(String name) {
+    return 'Karte: $name';
+  }
+
+  @override
+  String drawnBy(String name) {
+    return '$name hat die Karte selbst gezeichnet und kennt sie schon.';
+  }
+
+  @override
+  String get openDrawn =>
+      'Selbst gezeichnete Karte: Wer die Partie erstellt hat, kennt sie schon.';
+
+  @override
+  String get playOnline => 'Online spielen';
 }

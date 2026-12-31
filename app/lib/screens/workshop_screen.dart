@@ -7,6 +7,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
 import '../map/terrain_art.dart';
+import '../online/create_screen.dart';
+import '../online/online_store.dart';
 import '../session/campaign.dart';
 import '../session/files.dart';
 import '../session/game_session.dart';
@@ -28,8 +30,9 @@ import 'rules_form.dart';
 
 /// What the player has made, and the way to more of it.
 class WorkshopPage extends StatefulWidget {
-  const WorkshopPage(this.store, {super.key});
+  const WorkshopPage(this.store, {super.key, this.online});
   final SaveStore store;
+  final OnlineStore? online;
 
   @override
   State<WorkshopPage> createState() => _WorkshopPageState();
@@ -96,6 +99,17 @@ class _WorkshopPageState extends State<WorkshopPage> with Missions {
     if (!mounted) return session.dispose();
     await playGame(context, store, session);
     await load();
+  }
+
+  Future<void> _playOnline(OnlineStore online, OwnWork work) async {
+    final problems = work.draft.problems(work.kind);
+    if (problems.isNotEmpty) return showProblems(context, problems);
+    await Navigator.push(
+      context,
+      MaterialPageRoute<void>(
+        builder: (_) => CreateScreen(store: online, own: work.draft),
+      ),
+    );
   }
 
   Future<void> _copy(OwnWork work) async {
@@ -339,6 +353,12 @@ class _WorkshopPageState extends State<WorkshopPage> with Missions {
                   PopupMenuButton<VoidCallback>(
                     onSelected: (action) => action(),
                     itemBuilder: (_) => [
+                      if (widget.online case final online?
+                          when work.kind == WorkKind.map)
+                        PopupMenuItem(
+                          value: () => _playOnline(online, work),
+                          child: Text(l.playOnline),
+                        ),
                       PopupMenuItem(
                         value: () => _share(work),
                         child: Text(l.shareWork),

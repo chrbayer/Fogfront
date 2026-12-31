@@ -57,7 +57,7 @@ class _HomeScreenState extends State<HomeScreen> {
     setState(() {
       _saves = saves;
       _hasStars = stars.isNotEmpty;
-      _awards = Award.reachedIn(games);
+      _awards = Award.reachedIn(games, stars);
     });
   }
 
@@ -96,7 +96,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _campaign() async {
-    await CampaignsScreen.open(context, widget.store);
+    await CampaignsScreen.open(context, widget.store, online: widget.online);
     await _refresh();
   }
 

@@ -252,7 +252,7 @@ Spieler können sich nur feste Sätze schicken (`Phrase`), freien Text gibt es a
 
 ## Bilanz und Auszeichnungen
 
-`app/lib/session/career.dart` hält zu jeder beendeten Partie ein `Outcome` fest, unabhängig davon, ob der Spielstand später gelöscht wird. Gezählt wird nur, wer allein am Gerät spielt; Missionen zählen nicht, Aufgeben ist eine Niederlage. Auszeichnungen (`Award`) stehen nirgends, sie werden aus den Partien berechnet. Beendete Spielstände aus der Zeit davor kommen beim Öffnen der Seite dazu. Auf dem Startbildschirm zeigt `AwardStrip` alle Orden, die erreichten in Gold.
+`app/lib/session/career.dart` hält zu jeder beendeten Partie ein `Outcome` fest, unabhängig davon, ob der Spielstand später gelöscht wird. Gezählt wird nur, wer allein am Gerät spielt; Missionen zählen nicht, Aufgeben ist eine Niederlage. Auszeichnungen (`Award`) stehen nirgends, sie werden aus den Partien und den Sternen der mitgelieferten Missionen berechnet. Eigene Missionen bringen keine, sie könnten beliebig leicht sein. Beendete Spielstände aus der Zeit davor kommen beim Öffnen der Seite dazu. Auf dem Startbildschirm zeigt `AwardStrip` alle Orden, die erreichten in Gold.
 
 ## Missionen
 
@@ -274,7 +274,17 @@ Der vierte Bereich „Eigene“ gehört den Spielern.
 - **Editor:** `editor_screen.dart` zeichnet mit denselben Bildern wie die Partie (`draft_view.dart`). Rückgängig merkt sich ganze Stände als Text.
 - **Bilder:** `picture.dart` beschreibt ein Bild mit wenigen Angaben (Tageszeit, Landschaft, Wetter, Beiwerk, zwei Einheiten), `own_scenery.dart` malt es aus den Teilen der mitgelieferten Bilder. `Picture.suggest` schlägt eines nach Karte, Einheiten und Ziel vor. So braucht niemand eine Bilddatei, und ein Werk bleibt klein genug, um es als Text zu verschicken.
 - **Weitergeben:** als Datei oder als Text (`FOGFRONT:` und gepacktes JSON). Beim Einlesen wird alles geprüft, denn es kommt von Fremden; ein schon vorhandenes Werk bleibt neben dem neuen bestehen.
-- **Grenzen:** nur am Gerät, der Server kennt keine eigenen Karten. In der Bilanz zählen sie nicht. Ob ein Auftrag zu schaffen ist, prüft die App nicht.
+- **Online:** Eigene Karten (keine Szenarien) gehen beim Erstellen als `StartMap` an den Server, siehe unten.
+- **Grenzen:** In der Bilanz zählen sie nicht, auch online nicht. Ob ein Auftrag zu schaffen ist, prüft die App nicht.
+
+### Online auf eigenen Karten
+
+- `StartMap` (`packages/empire_core/lib/src/start_map.dart`) ist der Anfang einer Partie auf einer gezeichneten Karte. Missionen, der Editor und der Server stellen damit auf; die Regeln, wo etwas stehen darf, gibt es deshalb nur einmal.
+- Der Server vertraut der App nicht: `StartMap.fromJson` prüft alles. Dazu kommen höchstens 250 Städte und 500 Einheiten samt Ladung, damit eine Partie den Server nicht aufhält. Nur `create` nimmt mehr als 64 KB an (256 KB).
+- Die Karte steht mit den Einstellungen in der Datenbank und übersteht so jeden Neustart.
+- Mitspieler bekommen die Karte nie, nur ihre gewöhnliche Sicht. Ortsnamen schickt der Server erst, wenn der Spieler die Stadt kennt: Schon das Feld eines Namens würde sonst verraten, wo eine Stadt liegt. Nach dem Ende kommen alle.
+- Lobby und Liste sagen, dass der Ersteller die Karte kennt.
+- Fremde schreiben einander nirgends freien Text. In Partien mit einem Platz für alle fallen deshalb Kartenname und Ortsnamen weg, die App erfindet dann wie sonst welche.
 
 ## Karten teilen
 

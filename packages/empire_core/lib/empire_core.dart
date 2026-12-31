@@ -16,6 +16,7 @@ export 'src/record.dart';
 export 'src/rng.dart';
 export 'src/route.dart';
 export 'src/ruleset.dart';
+export 'src/start_map.dart';
 export 'src/state.dart';
 export 'src/view.dart';
 export 'src/work.dart';

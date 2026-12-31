@@ -521,7 +521,8 @@ void main() {
     expect(cleo.view.terrain, isNot(contains(null)));
     await cleo.playTurn();
     await cleo.untilMyTurn();
-    final state = await api.takeHome(cleo.ticket);
+    final (:state, :places) = await api.takeHome(cleo.ticket);
+    expect(places, isEmpty);
     expect(state.turn, cleo.view.turn);
     expect(state.sight, Sight.map);
     expect(state.history, isNotEmpty);
@@ -533,6 +534,167 @@ void main() {
       api.takeHome(cleo.ticket),
       refuses(ServerError.notAllowed),
     );
+  });
+
+  group('maps drawn by players', () {
+    // One long island with a city for each, and two that nobody has found.
+    StartMap map({int cities = 0}) => StartMap(
+      width: 40,
+      height: 12,
+      cells: [
+        for (var y = 0; y < 12; y++)
+          for (var x = 0; x < 40; x++)
+            switch ((x, y)) {
+              (3, 5) => '0',
+              (36, 5) => '1',
+              (20, 5) || (24, 6) => '*',
+              _ when y > 8 && y * 40 + x < 360 + cities => '*',
+              _ when y > 2 && y < 9 && x > 1 && x < 38 => '#',
+              _ => '.',
+            },
+      ],
+      rules: RuleSet.advanced,
+      sight: Sight.fog,
+      name: 'Lange Insel',
+      names: const {
+        203: 'Westhafen',
+        236: 'Osthafen',
+        220: 'Mittelstadt',
+        264: 'Verstecken',
+      },
+      units: const [StartUnit(1, UnitType.tank, 235)],
+    );
+
+    GameRequest on(StartMap map, [List<SeatKind> others = const [.open]]) =>
+        GameRequest.on(
+          map,
+          name: 'Anna',
+          others: others,
+          skipIdle: false,
+          limitSeconds: null,
+        );
+
+    test(
+      'are played on by all, and only names of found places are told',
+      () async {
+        var (server, api) = await start();
+        final ticket = await api.create(on(map()));
+        final lobby = (await info(api, ticket))!;
+        expect(lobby.map!.name, 'Lange Insel');
+        expect((lobby.map!.width, lobby.map!.height), (40, 12));
+        expect(lobby.rules, RuleSet.advanced);
+        // The map has to be there after a restart.
+        await server.stop();
+        (server, api) = await start();
+        final second = await api.join(lobby.code!, 'Ben');
+        var anna = Player(api.server, ticket), ben = Player(api.server, second);
+        await anna.untilMyTurn();
+        await ben.until(() => ben.state != null);
+        expect(anna.view.ownCities.keys, [203]);
+        expect(ben.view.ownCities.keys, [236]);
+        expect(ben.view.units.values.single.type, UnitType.tank);
+        expect(anna.state!.places, {203: 'Westhafen'});
+        expect(ben.state!.places, {236: 'Osthafen'});
+        expect(jsonEncode(anna.state!.toJson()), isNot(contains('Osthafen')));
+        expect(jsonEncode(anna.state!.toJson()), isNot(contains('Verstecken')));
+
+        await server.stop();
+        (server, api) = await start();
+        anna = Player(api.server, ticket);
+        ben = Player(api.server, second);
+        await anna.untilMyTurn();
+        expect(anna.state!.places, {203: 'Westhafen'});
+        // Once there is nothing to hide any more, all of them are told.
+        expect(await anna.connection.send(const Resign()), isNull);
+        await ben.until(() => ben.info?.status == GameStatus.finished);
+        expect(ben.state!.places, hasLength(4));
+      },
+    );
+
+    test('are taken home with the names', () async {
+      final (_, api) = await start();
+      final anna = Player(
+        api.server,
+        await api.create(on(map(), const [SeatKind.easy])),
+      );
+      await api.start(anna.ticket).catchError((_) {});
+      await anna.untilMyTurn();
+      final (:state, :places) = await api.takeHome(anna.ticket);
+      expect(state.grid.width, 40);
+      expect(places[264], 'Verstecken');
+    });
+
+    test('show strangers nothing that somebody has written', () async {
+      final (_, api) = await start();
+      final ticket = await api.create(on(map(), const [SeatKind.forAll]));
+      final game = (await api.openGames()).single;
+      expect(game.isDrawn, isTrue);
+      expect((game.width, game.height), (40, 12));
+      expect((await info(api, ticket))!.map!.name, '');
+      await api.joinOpen(game.id, 'Eve');
+      final anna = Player(api.server, ticket);
+      await anna.untilMyTurn();
+      expect(anna.state!.places, isEmpty);
+    });
+
+    test('are refused if they do not fit', () async {
+      final (_, api) = await start();
+      for (final bad in [
+        on(map(), const [SeatKind.open, SeatKind.open]),
+        on(map(), const [SeatKind.human]),
+        on(
+          StartMap(
+            width: 40,
+            height: 12,
+            cells: List.filled(480, '#')..[0] = '0',
+            rules: RuleSet.standard,
+            sight: Sight.fog,
+          ),
+        ),
+        on(
+          StartMap(
+            width: 40,
+            height: 12,
+            cells: List.filled(480, '*')
+              ..[0] = '0'
+              ..[9] = '1',
+            rules: RuleSet.standard,
+            sight: Sight.fog,
+          ),
+        ),
+      ]) {
+        await expectLater(api.create(bad), refuses(ServerError.badRequest));
+      }
+      expect(await api.openGames(), isEmpty);
+    });
+
+    test('of the largest size fit into a request', () async {
+      final (_, api) = await start();
+      // Hardly two fields alike, with names for as many cities as allowed.
+      final large = StartMap(
+        width: 100,
+        height: 80,
+        cells: [
+          for (var i = 0; i < 8000; i++)
+            switch (i) {
+              0 => '0',
+              7999 => '1',
+              _ when i % 33 == 0 => '*',
+              _ => i.isEven ? '#' : 'd',
+            },
+        ],
+        rules: RuleSet.advanced,
+        sight: Sight.all,
+        names: {for (var i = 33; i < 7999; i += 33) i: 'ß' * StartMap.maxName},
+        roads: {
+          for (var i = 1; i < 7999; i++)
+            if (i % 33 > 0) i,
+        },
+      );
+      expect(large.isTooFull, isFalse);
+      final ticket = await api.create(on(large, const [SeatKind.easy]));
+      expect((await info(api, ticket))!.map!.width, 100);
+    });
   });
 
   test('the review is only for finished games and survives restarts', () async {

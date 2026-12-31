@@ -110,10 +110,15 @@ class ServerApi {
 
   /// The whole present state, for playing it to its end elsewhere. Only given
   /// out if there is nobody left to keep something from but computers.
-  Future<GameState> takeHome(String ticket) async => GameState.fromJson(
-    (await _post('takeHome', {'ticket': ticket}))['state']
-        as Map<String, dynamic>,
-  );
+  Future<({GameState state, Map<int, String> places})> takeHome(
+    String ticket,
+  ) async {
+    final answer = await _post('takeHome', {'ticket': ticket});
+    return (
+      state: GameState.fromJson(answer['state'] as Map<String, dynamic>),
+      places: placesFromJson(answer['places']),
+    );
+  }
 
   void close() => _client.close();
 

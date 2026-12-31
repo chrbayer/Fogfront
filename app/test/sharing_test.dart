@@ -11,6 +11,7 @@ import 'package:empire_app/screens/career_screen.dart';
 import 'package:empire_app/screens/game_screen.dart';
 import 'package:empire_app/screens/new_game_screen.dart';
 import 'package:empire_app/session/backup.dart';
+import 'package:empire_app/session/campaign.dart';
 import 'package:empire_app/session/career.dart';
 import 'package:empire_app/session/game_session.dart';
 import 'package:empire_app/session/map_code.dart';
@@ -425,6 +426,68 @@ void main() {
       });
     });
 
+    test('awards for missions follow from their stars', () {
+      MissionResult result(
+        MissionId id, {
+        MissionLevel level = MissionLevel.normal,
+        bool all = false,
+      }) => MissionResult(
+        stars: all ? {for (var i = 0; i < id.mission.stars; i++) i} : {0},
+        level: level,
+      );
+      Set<Award> reached(Map<MissionRef, MissionResult> missions) =>
+          Award.reachedIn(const [], missions);
+
+      expect(reached(const {}), isEmpty);
+      // Every number that is asked for fits to what there is.
+      final everything = {
+        for (final id in MissionId.values)
+          id: result(id, level: MissionLevel.hard, all: true),
+      };
+      expect(reached(everything), {
+        for (final a in Award.values)
+          if (a.isForMissions) a,
+      });
+      for (final (award, part) in [
+        (Award.training, CampaignPart.training),
+        (Award.fogWar, CampaignPart.fogWar),
+        (Award.highlands, CampaignPart.highlands),
+        (Award.stormPetrel, CampaignPart.stormPetrel),
+        (Award.allScenarios, CampaignPart.scenarios),
+      ]) {
+        expect(award.goal, part.missions.length, reason: award.name);
+        final won = <MissionRef, MissionResult>{
+          for (final id in part.missions) id: result(id),
+        };
+        expect(reached(won), {
+          award,
+          if (part != CampaignPart.training) Award.firstMission,
+        });
+        won[part.missions.last] = MissionResult(failed: 2);
+        expect(reached(won), isNot(contains(award)));
+        expect(award.progress(const [], won), award.goal - 1);
+      }
+      expect(
+        Award.allCourses.goal,
+        MissionId.values.where((id) => id.part.teaches).length,
+      );
+      // One that is hard is enough for the one award, but not for the other.
+      final story = <MissionRef, MissionResult>{
+        for (final id in CampaignPart.fogWar.missions)
+          id: result(id, level: MissionLevel.hard),
+      };
+      expect(reached(story), {
+        Award.firstMission,
+        Award.fogWar,
+        Award.hardMission,
+        Award.hardCampaign,
+      });
+      story[CampaignPart.fogWar.missions.first] = result(
+        CampaignPart.fogWar.missions.first,
+      );
+      expect(reached(story), isNot(contains(Award.hardCampaign)));
+    });
+
     test('goes along with a backup', () async {
       final saves = SaveStore(MemoryStorage());
       final online = OnlineStore(MemoryStorage());
@@ -449,14 +512,14 @@ void main() {
         );
         await start(tester, store: store, size: size, textScale: scale);
         // The older game is only counted once the page was open.
-        expect(find.text('1 von 12 erreicht'), findsOneWidget);
+        expect(find.text('1 von 22 erreicht'), findsOneWidget);
         await tap(tester, find.text('Bilanz'));
         expect(find.byType(CareerScreen), findsOneWidget);
         expect(find.text('1 Sieg, 1 Niederlage'), findsOneWidget);
         await tester.binding.handlePopRoute();
         await tester.pumpAndSettle();
         final strip = find.byType(AwardStrip);
-        expect(find.text('1 von 12 erreicht'), findsNothing);
+        expect(find.text('1 von 22 erreicht'), findsNothing);
         await tap(tester, strip);
         expect(find.text('Erster Sieg'), findsOneWidget);
         await tester.scrollUntilVisible(

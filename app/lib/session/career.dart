@@ -5,6 +5,7 @@ import 'package:empire_core/empire_core.dart';
 
 import '../online/online_session.dart';
 import '../screens/opponent.dart';
+import 'campaign.dart';
 import 'game_session.dart';
 import 'save_store.dart';
 
@@ -83,6 +84,7 @@ class Outcome {
           turns = turn;
         }
       case final OnlineSession s:
+        if (s.info.map != null) return null;
         // Enough to tell games apart, but not to play in them.
         id = 'online-${s.ticket.substring(0, 8)}';
         rivalOf = (i) => s.info.seats[i].kind.isComputer
@@ -146,8 +148,8 @@ class Outcome {
   };
 }
 
-/// What a player can be proud of. Worked out from the finished games, so
-/// there is nothing else to store.
+/// What a player can be proud of. Worked out from the finished games and the
+/// stars of the missions, so there is nothing else to store.
 enum Award {
   firstCity,
   firstWin,
@@ -160,9 +162,24 @@ enum Award {
   noCityLost,
   tenWins(10),
   allRules(4),
-  hundredCities(100);
+  hundredCities(100),
+
+  // The rest is for missions. Those made by players do not count, as they
+  // can be as easy as anybody likes.
+  firstMission,
+  training(7),
+  allCourses(21),
+  fogWar(6),
+  highlands(5),
+  stormPetrel(6),
+  allScenarios(7),
+  hardMission,
+  allStars,
+  hardCampaign;
 
   const Award([this.goal = 1]);
+
+  bool get isForMissions => index >= firstMission.index;
 
   /// How much of it is needed.
   final int goal;
@@ -171,8 +188,27 @@ enum Award {
   static const quickTurns = 100;
   static const largeFields = 80 * 60;
 
-  /// How much of [goal] is reached with [games].
-  int progress(Iterable<Outcome> games) {
+  /// How much of [goal] is reached with [games] and [missions].
+  int progress(
+    Iterable<Outcome> games, [
+    Map<MissionRef, MissionResult> missions = const {},
+  ]) {
+    int won(bool Function(CampaignPart) test) => MissionId.values
+        .where((id) => test(id.part) && (missions[id]?.won ?? false))
+        .length;
+    int campaign(bool Function(MissionId, MissionResult) test) =>
+        CampaignPart.values.any(
+          (part) =>
+              part.kind == CampaignKind.story &&
+              part.missions.every(
+                (id) => switch (missions[id]) {
+                  final result? => test(id, result),
+                  null => false,
+                },
+              ),
+        )
+        ? 1
+        : 0;
     final wins = games.where((g) => g.won);
     int once(bool Function(Outcome) test) => wins.any(test) ? 1 : 0;
     final cities = games.fold(0, (sum, g) => sum + g.captured);
@@ -192,13 +228,32 @@ enum Award {
       tenWins => wins.length,
       allRules => {for (final g in wins) g.rules}.length,
       hundredCities => cities,
+      firstMission => won((part) => !part.teaches),
+      training => won((part) => part == CampaignPart.training),
+      allCourses => won((part) => part.teaches),
+      fogWar => won((part) => part == CampaignPart.fogWar),
+      highlands => won((part) => part == CampaignPart.highlands),
+      stormPetrel => won((part) => part == CampaignPart.stormPetrel),
+      allScenarios => won((part) => part == CampaignPart.scenarios),
+      hardMission =>
+        MissionId.values.any(
+              (id) =>
+                  !id.part.teaches && missions[id]?.level == MissionLevel.hard,
+            )
+            ? 1
+            : 0,
+      allStars => campaign((id, r) => r.stars.length >= id.mission.stars),
+      hardCampaign => campaign((_, r) => r.won && r.level == MissionLevel.hard),
     };
     return reached < goal ? reached : goal;
   }
 
-  static Set<Award> reachedIn(Iterable<Outcome> games) => {
+  static Set<Award> reachedIn(
+    Iterable<Outcome> games, [
+    Map<MissionRef, MissionResult> missions = const {},
+  ]) => {
     for (final a in values)
-      if (a.progress(games) == a.goal) a,
+      if (a.progress(games, missions) == a.goal) a,
   };
 }
 

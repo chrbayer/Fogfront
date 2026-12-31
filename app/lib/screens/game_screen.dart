@@ -253,6 +253,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       if (_missionDone) return;
       _missionDone = true;
       // Only the stars are kept, or the list would fill with old missions.
+      final before = await store.campaign.results();
       await store.campaign.add(run);
       await store.delete(session.id);
       final results = await store.campaign.results();
@@ -263,6 +264,10 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       if (mounted) {
         setState(() {
           _results = results;
+          _awards = Award.reachedIn(
+            const [],
+            results,
+          ).difference(Award.reachedIn(const [], before));
           _work = work;
         });
       }
@@ -282,9 +287,11 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     _ => null,
   };
 
-  /// The names of the cities, as long as this screen is there.
-  late final Map<int, String>? _names = switch (_session) {
+  /// The names of the cities, as long as this screen is there. Online, more
+  /// become known with the map.
+  late Map<int, String>? _names = switch (_session) {
     LocalSession(:final places) => places,
+    OnlineSession(:final places) => places,
     _ => null,
   };
 
@@ -349,6 +356,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       onAgain: widget.store == null ? null : () => _playMission(run.id),
       past: _past,
       best: view.record == null ? null : bestUnit(view.record!),
+      awards: _awards,
       names: _session.names,
       onShowMap: () {
         setState(() => _resultClosed = true);
@@ -363,6 +371,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   void _changed() {
     _hearEnd();
     if (_online case final online?) {
+      placeNames = _names = online.places;
       setState(() {});
       _listen(online);
       return _openOnline();
@@ -846,12 +855,12 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   /// Fetches an online game and plays it to its end here. Only then the player
   /// has given up on the server as well.
   Future<void> _takeHome(OnlineSession online) async {
-    final state = await request(
+    final game = await request(
       context,
       online.server,
       (api) => api.takeHome(online.ticket),
     );
-    if (state == null || !mounted) return;
+    if (game == null || !mounted) return;
     final me = online.info.seat;
     final home = LocalSession.start(
       id: '${DateTime.now().microsecondsSinceEpoch}',
@@ -860,7 +869,8 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
         for (final (i, s) in online.info.seats.indexed)
           i == me ? null : levelOf(s.kind),
       ],
-      state: state,
+      state: game.state,
+      placesOnline: game.places.isEmpty ? null : game.places,
     );
     if (!await _playOut(home) || !mounted) return home.dispose();
     try {

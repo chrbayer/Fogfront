@@ -232,9 +232,10 @@ class _GameCard extends StatelessWidget {
           children: [
             Text(l.rulesTitle(game.rules), style: text.titleMedium),
             Text(
-              '${l.openMap(game.width, game.height, game.landPercent)} · '
+              '${game.isDrawn ? l.mapFields(game.width, game.height) : l.openMap(game.width, game.height, game.landPercent)} · '
               '${l.sight}: ${l.sightName(game.sight)}',
             ),
+            if (game.isDrawn) Text(l.openDrawn),
             Text('${l.timeForTurn}: ${l.limit(game.limitSeconds)}'),
             Text(
               [

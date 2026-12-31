@@ -78,6 +78,9 @@ class OnlineSession extends GameSession {
   /// To be called when the app returns to the foreground.
   void check() => _connection.check();
 
+  /// What the cities are called that the player has found, by field.
+  Map<int, String> get places => _state!.places;
+
   @override
   List<String> get names => info.names;
   @override

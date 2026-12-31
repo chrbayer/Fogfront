@@ -66,7 +66,8 @@ LegalPage privacy(Operator operator, {required bool german}) {
             title: 'Online-Partien',
             text:
                 'Für eine Online-Partie speichert der Server den Namen, den du '
-                'eingibst, die Einstellungen und den Verlauf der Partie, die '
+                'eingibst, die Einstellungen und den Verlauf der Partie, eine '
+                'selbst gezeichnete Karte mit ihren Ortsnamen, die '
                 'darin verschickten Kurznachrichten und den Zeitpunkt der '
                 'letzten Änderung. Du kannst einen erfundenen Namen '
                 'verwenden. Deine Mitspieler sehen ihn, die Kurznachrichten '
@@ -151,7 +152,8 @@ LegalPage privacy(Operator operator, {required bool german}) {
             title: 'Online games',
             text:
                 'For an online game the server stores the name you enter, the '
-                'settings and course of the game, the short messages sent in '
+                'settings and course of the game, a map drawn by you with the '
+                'names of its places, the short messages sent in '
                 'it and the time of the last change. You may use a made-up '
                 'name. The other players see it, the short messages, and your '
                 'moves as far as the rules allow. Playing through the server '

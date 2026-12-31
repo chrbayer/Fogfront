@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
 import '../map/glyphs.dart';
+import '../session/campaign.dart';
 import '../session/career.dart';
 import '../session/highlights.dart';
 import '../session/save_store.dart';
@@ -35,6 +36,7 @@ class CareerScreen extends StatefulWidget {
 
 class _CareerScreenState extends State<CareerScreen> {
   List<Outcome>? _games;
+  Map<MissionRef, MissionResult> _missions = const {};
 
   @override
   void initState() {
@@ -46,7 +48,12 @@ class _CareerScreenState extends State<CareerScreen> {
     final career = widget.store.career;
     await career.catchUp(widget.store);
     final games = await career.games();
-    if (mounted) setState(() => _games = games);
+    final missions = await widget.store.campaign.results();
+    if (!mounted) return;
+    setState(() {
+      _games = games;
+      _missions = missions;
+    });
   }
 
   @override
@@ -80,13 +87,17 @@ class _CareerScreenState extends State<CareerScreen> {
                   _page(l, [
                     Text(
                       l.awardsCount(
-                        Award.reachedIn(games).length,
+                        Award.reachedIn(games, _missions).length,
                         Award.values.length,
                       ),
                       style: Theme.of(context).textTheme.headlineSmall,
                     ),
-                    const SizedBox(height: 8),
-                    for (final a in Award.values) _AwardTile(a, games),
+                    for (final forMissions in [false, true]) ...[
+                      _heading(forMissions ? l.missions : l.awardsGames),
+                      for (final a in Award.values)
+                        if (a.isForMissions == forMissions)
+                          _AwardTile(a, a.progress(games, _missions)),
+                    ],
                   ]),
                   _page(l, [
                     if (games.isEmpty)
@@ -269,15 +280,14 @@ class AwardStrip extends StatelessWidget {
 }
 
 class _AwardTile extends StatelessWidget {
-  const _AwardTile(this.award, this.games);
+  const _AwardTile(this.award, this.progress);
   final Award award;
-  final List<Outcome> games;
+  final int progress;
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final colors = Theme.of(context).colorScheme;
-    final progress = award.progress(games);
     final reached = progress == award.goal;
     return ListTile(
       contentPadding: EdgeInsets.zero,

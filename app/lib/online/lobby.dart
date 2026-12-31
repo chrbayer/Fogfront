@@ -109,6 +109,15 @@ class _LobbyState extends State<Lobby> {
                     }),
                     trailing: i == info.seat ? Text(l.seatYou) : null,
                   ),
+                if (info.map case final map?) ...[
+                  Text(
+                    [
+                      l.drawnMap(map.name.isEmpty ? l.mapOwn : map.name),
+                      l.mapFields(map.width, map.height),
+                    ].join(' · '),
+                  ),
+                  if (!info.isCreator) Text(l.drawnBy(info.names.first)),
+                ],
                 Text('${l.rules}: ${l.rulesTitle(info.rules)}'),
                 Text('${l.sight}: ${l.sightName(info.sight)}'),
                 Text('${l.timeForTurn}: ${l.limit(info.limitSeconds)}'),

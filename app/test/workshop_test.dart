@@ -516,6 +516,26 @@ void main() {
           cameraOf(tester).toScreen(f.$1 + 0.5, f.$2 + 0.5);
     }
 
+    testWidgets('a map is played online from its menu', (tester) async {
+      await store.workshop.save(OwnWork(WorkKind.map, drafts: [islands()]));
+      await openOwn(tester);
+      await press(tester, find.byType(PopupMenuButton<VoidCallback>));
+      await press(tester, find.text('Online spielen'));
+      expect(find.text('Online-Partie erstellen'), findsOneWidget);
+      expect(find.text('Inseln'), findsOneWidget);
+      expect(find.textContaining('Du spielst die Farbe'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a scenario cannot be played online', (tester) async {
+      await store.workshop.save(
+        OwnWork(WorkKind.scenario, drafts: [islands()]),
+      );
+      await openOwn(tester);
+      await press(tester, find.byType(PopupMenuButton<VoidCallback>));
+      expect(find.text('Online spielen'), findsNothing);
+    });
+
     testWidgets('a scenario is drawn, tried out and played', (tester) async {
       await openOwn(tester);
       expect(find.textContaining('Noch nichts da'), findsOneWidget);

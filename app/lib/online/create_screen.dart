@@ -4,10 +4,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
 import '../screens/dialogs.dart';
+import '../screens/draft_view.dart';
 import '../screens/efficiency_form.dart';
 import '../screens/map_form.dart';
 import '../screens/opponent.dart';
 import '../screens/rules_form.dart';
+import '../session/workshop.dart';
 import '../texts.dart';
 import '../map/glyphs.dart';
 import 'form.dart';
@@ -16,8 +18,16 @@ import 'online_store.dart';
 import 'request.dart';
 
 class CreateScreen extends StatefulWidget {
-  const CreateScreen({super.key, required this.store, this.visible = false});
+  const CreateScreen({
+    super.key,
+    required this.store,
+    this.visible = false,
+    this.own,
+  });
   final OnlineStore store;
+
+  /// A map made by the player to begin with.
+  final Draft? own;
 
   /// Whether to begin with a game that everybody can see.
   final bool visible;
@@ -39,10 +49,22 @@ class _CreateScreenState extends State<CreateScreen> {
     GameState.maxPlayers,
     const Efficiency(),
   );
-  int _players = 2;
+  int _rolledPlayers = 2;
+  int get _players => _played?.players ?? _rolledPlayers;
   int? _limit = 24 * 3600;
   MapOptions _map = const MapOptions();
   bool _askPassword = false;
+
+  /// Whether to play on a map of one's own, and on which one. Null if there
+  /// is none.
+  late bool _isDrawn = widget.own != null;
+  late Draft? _own = widget.own;
+
+  /// All that can be played on.
+  List<Draft> _drawn = const [];
+
+  Draft? get _played => _isDrawn ? _own : null;
+  RuleSet get _rules => _played?.rules ?? _map.rules;
 
   /// Whether the game is in the list of open games.
   late bool _visible = widget.visible;
@@ -63,6 +85,20 @@ class _CreateScreenState extends State<CreateScreen> {
     if (!mounted) return;
     if (_server.text.isEmpty) _server.text = server;
     if (_name.text.isEmpty) _name.text = name;
+    final works = await widget.store.saves.workshop.list();
+    if (!mounted) return;
+    setState(() {
+      _drawn = [
+        for (final w in works)
+          if (w.kind == WorkKind.map && w.draft.problems(WorkKind.map).isEmpty)
+            w.draft,
+      ];
+      // The one that was asked for, as it is in the list.
+      _own =
+          _drawn.where((d) => d.id == _own?.id).firstOrNull ??
+          _own ??
+          _drawn.firstOrNull;
+    });
   }
 
   @override
@@ -81,6 +117,14 @@ class _CreateScreenState extends State<CreateScreen> {
     final name = _name.text.trim();
     setState(() => _nameMissing = name.isEmpty);
     if (_nameMissing) return askFor(_nameFocus);
+    if (_isDrawn && _own == null) return showMessage(context, l.noOwnMaps);
+    final map = _played?.toStart();
+    if (map != null && map.isTooFull) {
+      return showMessage(
+        context,
+        l.mapTooFull(StartMap.maxCities, StartMap.maxUnits),
+      );
+    }
     setState(() => _busy = true);
     await widget.store.remember(server, name);
     if (!mounted) return;
@@ -90,10 +134,24 @@ class _CreateScreenState extends State<CreateScreen> {
         if (mounted) setState(() => _askPassword = true);
         return null;
       }
+      final others = [for (var i = 0; i < _players - 1; i++) _seatOf(i)];
+      if (map != null) {
+        return api.create(
+          GameRequest.on(
+            map,
+            name: name,
+            others: others,
+            skipIdle: _map.skipIdle,
+            limitSeconds: _limit,
+            efficiencies: _efficiencies.take(_players).toList(),
+            password: _password.text,
+          ),
+        );
+      }
       return api.create(
         GameRequest(
           name: name,
-          others: [for (var i = 0; i < _players - 1; i++) _seatOf(i)],
+          others: others,
           width: _map.size.width,
           height: _map.size.height,
           landPercent: _map.land,
@@ -136,7 +194,7 @@ class _CreateScreenState extends State<CreateScreen> {
       action: l.createGame,
       busy: _busy,
       onSubmit: _create,
-      rules: _map.rules,
+      rules: _rules,
       children: [
         ServerField(_server),
         if (_askPassword)
@@ -153,21 +211,36 @@ class _CreateScreenState extends State<CreateScreen> {
             ),
           ),
         NameField(_name, focusNode: _nameFocus, isMissing: _nameMissing),
-        FormHeading(l.rules),
-        RulesChoice(
-          _map.rules,
-          onChanged: (r) => setState(() => _map = _map.copyWith(rules: r)),
-        ),
-        FormHeading(l.players),
-        SegmentedButton<int>(
-          segments: const [
-            ButtonSegment(value: 2, label: Text('2')),
-            ButtonSegment(value: 3, label: Text('3')),
-            ButtonSegment(value: 4, label: Text('4')),
+        FormHeading(l.mapHeading),
+        SegmentedButton<bool>(
+          key: const ValueKey('drawn'),
+          showSelectedIcon: false,
+          segments: [
+            ButtonSegment(value: false, label: Text(l.mapRolled)),
+            ButtonSegment(value: true, label: Text(l.mapOwn)),
           ],
-          selected: {_players},
-          onSelectionChanged: (s) => setState(() => _players = s.first),
+          selected: {_isDrawn},
+          onSelectionChanged: (s) => setState(() => _isDrawn = s.first),
         ),
+        if (_isDrawn) ..._ownMap(l, small),
+        if (!_isDrawn) ...[
+          FormHeading(l.rules),
+          RulesChoice(
+            _map.rules,
+            onChanged: (r) => setState(() => _map = _map.copyWith(rules: r)),
+          ),
+        ],
+        FormHeading(l.players),
+        if (_played == null)
+          SegmentedButton<int>(
+            segments: const [
+              ButtonSegment(value: 2, label: Text('2')),
+              ButtonSegment(value: 3, label: Text('3')),
+              ButtonSegment(value: 4, label: Text('4')),
+            ],
+            selected: {_players},
+            onSelectionChanged: (s) => setState(() => _rolledPlayers = s.first),
+          ),
         for (final i in others) ...[
           Padding(
             padding: const EdgeInsets.only(top: 12),
@@ -269,8 +342,60 @@ class _CreateScreenState extends State<CreateScreen> {
             padding: const EdgeInsets.only(top: 8),
             child: Text(l.visibleNeedsLimit, style: small),
           ),
-        MapForm(options: _map, onChanged: (map) => setState(() => _map = map)),
+        if (_isDrawn)
+          SkipIdleSwitch(
+            _map.skipIdle,
+            onChanged: (on) =>
+                setState(() => _map = _map.copyWith(skipIdle: on)),
+          )
+        else
+          MapForm(
+            options: _map,
+            onChanged: (map) => setState(() => _map = map),
+          ),
       ],
     );
+  }
+
+  List<Widget> _ownMap(AppLocalizations l, TextStyle? small) {
+    final own = _own;
+    if (own == null) {
+      return [
+        Padding(
+          padding: const EdgeInsets.only(top: 12),
+          child: Text(l.noOwnMaps),
+        ),
+      ];
+    }
+    return [
+      if (_drawn.length > 1)
+        Padding(
+          padding: const EdgeInsets.only(top: 12),
+          child: DropdownButtonFormField<Draft>(
+            key: ValueKey(('own', _drawn.length)),
+            initialValue: _drawn.contains(own) ? own : null,
+            isExpanded: true,
+            decoration: const InputDecoration(border: OutlineInputBorder()),
+            items: [
+              for (final d in _drawn)
+                DropdownMenuItem(
+                  value: d,
+                  child: Text(
+                    d.name.isEmpty ? l.unnamed : d.name,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+            ],
+            onChanged: (d) => setState(() => _own = d),
+          ),
+        ),
+      OwnMapCard(own),
+      const SizedBox(height: 8),
+      Text(l.ownMapOnline, style: small),
+      if (_visible) ...[
+        const SizedBox(height: 4),
+        Text(l.ownMapVisible, style: small),
+      ],
+    ];
   }
 }

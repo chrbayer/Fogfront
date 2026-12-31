@@ -111,14 +111,29 @@ class MapForm extends StatelessWidget {
           Sight.all => l.sightAllHint,
         }, style: Theme.of(context).textTheme.bodySmall),
         const SizedBox(height: 16),
-        SwitchListTile(
-          contentPadding: EdgeInsets.zero,
-          title: Text(l.skipIdle),
-          subtitle: Text(l.skipIdleHint),
-          value: options.skipIdle,
+        SkipIdleSwitch(
+          options.skipIdle,
           onChanged: (v) => onChanged(options.copyWith(skipIdle: v)),
         ),
       ],
+    );
+  }
+}
+
+class SkipIdleSwitch extends StatelessWidget {
+  const SkipIdleSwitch(this.value, {super.key, required this.onChanged});
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return SwitchListTile(
+      contentPadding: EdgeInsets.zero,
+      title: Text(l.skipIdle),
+      subtitle: Text(l.skipIdleHint),
+      value: value,
+      onChanged: onChanged,
     );
   }
 }

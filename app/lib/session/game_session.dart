@@ -71,6 +71,7 @@ class LocalSession extends GameSession {
     this.config,
     this.mission,
     this.map,
+    this.placesOnline,
   }) : computers = computers ?? List.filled(names.length, null),
        _pending = [for (final _ in names) []] {
     _viewer = _nextHuman();
@@ -96,6 +97,10 @@ class LocalSession extends GameSession {
       map = switch (j['map']) {
         final Map<String, dynamic> m => Draft.fromJson(m),
         _ => null,
+      },
+      placesOnline = switch (j['places']) {
+        null => null,
+        final list => placesFromJson(list),
       },
       guide = switch (j['guide']) {
         final Map<String, dynamic> g => Guide.fromJson(g),
@@ -131,8 +136,12 @@ class LocalSession extends GameSession {
   /// The map a player has made for it, null for all others.
   final Draft? map;
 
+  /// The same names as before in a game that was fetched from a server.
+  final Map<int, String>? placesOnline;
+
   /// What the cities are called, null if nobody has given them names.
-  Map<int, String>? get places => map?.places ?? mission?.mission.names;
+  Map<int, String>? get places =>
+      map?.places ?? mission?.mission.names ?? placesOnline;
 
   @override
   Set<int> get goals => isOver ? const {} : mission?.goalsOf(view) ?? const {};
@@ -186,6 +195,10 @@ class LocalSession extends GameSession {
     'guide': ?guide?.toJson(),
     'mission': ?mission?.toJson(),
     'map': ?map?.toJson(),
+    if (placesOnline case final places?)
+      'places': [
+        for (final e in places.entries) [e.key, e.value],
+      ],
     if (config case final config?) 'config': configToJson(config),
     'gaveUp': ?_gaveUp,
     'pending': [

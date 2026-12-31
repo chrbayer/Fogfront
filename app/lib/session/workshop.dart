@@ -59,7 +59,7 @@ class Draft {
       name: _text(j['name'], maxName),
       width: width,
       height: height,
-      cells: _unpack(j['map'] as String, width * height),
+      cells: StartMap.unpack(j['map'] as String, width * height),
       rules: RuleSet.byId(j['rules'] as String),
       sight: Sight.values.byName(j['sight'] as String),
       goal: _goalFrom(j['goal'] as Map<String, dynamic>, field, fields),
@@ -173,13 +173,14 @@ class Draft {
       });
   }
 
-  static const sea = '.', land = '#', free = '*';
+  static const sea = StartMap.sea, land = StartMap.land;
+  static const free = StartMap.freeCity;
 
-  /// Smaller maps leave no room, larger ones are no fun to draw by hand.
-  static const minWidth = 12, minHeight = 10, maxWidth = 100, maxHeight = 80;
-  static const maxName = 40, maxSide = 20, maxText = 1500;
-  static const maxRounds = 300, maxSupply = 20, maxBonuses = 3;
-  static const maxUnits = 300, maxCargo = 20;
+  static const minWidth = StartMap.minWidth, maxWidth = StartMap.maxWidth;
+  static const minHeight = StartMap.minHeight, maxHeight = StartMap.maxHeight;
+  static const maxName = StartMap.maxName, maxSupply = StartMap.maxSupply;
+  static const maxSide = 20, maxText = 1500, maxRounds = 300, maxBonuses = 3;
+  static const maxUnits = 300, maxCargo = StartMap.maxCargo;
 
   /// How land is written, by what it is like.
   static final letters = {
@@ -248,7 +249,7 @@ class Draft {
 
   String operator [](Field f) => cells[posOf(f)];
 
-  static bool isCityLetter(String letter) => '*0123'.contains(letter);
+  static bool isCityLetter(String letter) => StartMap.isCityLetter(letter);
 
   bool isCity(Field f) => isCityLetter(this[f]);
   bool isSea(Field f) => this[f] == sea;
@@ -301,24 +302,14 @@ class Draft {
   }
 
   /// Whether a unit may begin at [f], leaving aside who else is there.
-  bool canStand(int owner, UnitType type, Field f) {
-    if (!rules.has(type)) return false;
-    final stats = rules[type];
-    if (stats.goods) return false;
-    if (isCity(f)) {
-      return ownerOf(f) == owner &&
-          !stats.isBuilding &&
-          (stats.domain != Domain.sea || isCoastal(f)) &&
-          !stats.deep;
-    }
-    return stats.domain != Domain.orbit &&
-        rules.enterCost(
-              type,
-              isSea(f) ? Terrain.sea : Terrain.land,
-              rules.usesGround ? groundAt(f) : Ground.clear,
-            ) !=
-            null;
-  }
+  bool canStand(int owner, UnitType type, Field f) => StartMap.canStand(
+    rules,
+    type,
+    inOwnCity: isCity(f) ? ownerOf(f) == owner : null,
+    isCoastal: isCoastal(f),
+    terrain: isSea(f) ? Terrain.sea : Terrain.land,
+    ground: groundAt(f),
+  );
 
   /// Whether another unit fits there. Outside of cities there is only one.
   bool canPlace(int owner, UnitType type, Field f) =>
@@ -389,13 +380,8 @@ class Draft {
   }
 
   /// How many of [cargo] fit on a [type].
-  int roomFor(UnitType type, UnitType cargo, [int? hp]) {
-    if (!rules.has(cargo) || !rules.canCarry(type, cargo)) return 0;
-    final stats = rules[type];
-    final room =
-        rules.capacity(type, hp ?? stats.hp) ~/ max(1, rules[cargo].weight);
-    return [room, stats.maxGuests ?? room, maxCargo].reduce(min);
-  }
+  int roomFor(UnitType type, UnitType cargo, [int? hp]) =>
+      StartMap.roomFor(rules, type, cargo, hp);
 
   /// Adds fields on each side, or takes them away if negative.
   void resize({int left = 0, int top = 0, int right = 0, int bottom = 0}) {
@@ -506,15 +492,36 @@ class Draft {
     isAlone: isAlone,
   );
 
-  /// The begin of a game on this map for everybody on it.
-  GameState begin(int seed, {List<Efficiency> efficiencies = const []}) {
-    // What is to be done in a mission does not matter here.
-    final game = copy()..goal = const Own(1);
-    final (state, _) = game
-        .toMission(OwnMission(game))
-        .begin(seed, players: players, efficiencies: efficiencies);
-    return state;
+  /// What an ordinary game on this map needs, without anything that is only
+  /// for missions.
+  StartMap toStart() {
+    final d = copy();
+    return StartMap(
+      width: d.width,
+      height: d.height,
+      cells: d.cells,
+      rules: d.rules,
+      sight: d.sight,
+      name: StartMap.tidyName(d.name),
+      names: {
+        for (final e in d.names.entries)
+          if (StartMap.tidyName(e.value) case final name when name.isNotEmpty)
+            d.posOf(e.key): name,
+      },
+      quality: {for (final e in d.quality.entries) d.posOf(e.key): e.value},
+      specialties: {
+        for (final e in d.specialties.entries) d.posOf(e.key): e.value,
+      },
+      resources: d.resources.map(d.posOf).toSet(),
+      roads: d.roads.map(d.posOf).toSet(),
+      units: [for (final u in d.units) u.at(d.posOf(u.field))],
+      supply: d.supply,
+    );
   }
+
+  /// The begin of a game on this map for everybody on it.
+  GameState begin(int seed, {List<Efficiency> efficiencies = const []}) =>
+      toStart().begin(seed, efficiencies: efficiencies);
 
   /// What the cities are called, by field.
   Map<int, String> get places => {for (final f in cities) posOf(f): nameOf(f)};
@@ -621,7 +628,7 @@ class Draft {
       'name': name,
       'width': width,
       'height': height,
-      'map': _pack(cells),
+      'map': StartMap.pack(cells),
       'rules': rules.id,
       'sight': sight.name,
       'names': [
@@ -757,41 +764,6 @@ class Draft {
       count: cargo == null ? 0 : _within(j['count'], 0, maxCargo),
       cargoTag: Tag.values.asNameMap()[j['cargoTag']],
     );
-  }
-
-  /// Cities of players get letters, as digits say how often a field follows.
-  static const _written = {'0': 'A', '1': 'B', '2': 'C', '3': 'D'};
-  static final _read = {for (final e in _written.entries) e.value: e.key};
-
-  static String _pack(List<String> cells) {
-    final text = StringBuffer();
-    for (var i = 0, end = 0; i < cells.length; i = end) {
-      end = i + 1;
-      while (end < cells.length && cells[end] == cells[i]) {
-        end++;
-      }
-      if (end - i > 1) text.write(end - i);
-      text.write(_written[cells[i]] ?? cells[i]);
-    }
-    return '$text';
-  }
-
-  static List<String> _unpack(String text, int size) {
-    final cells = <String>[];
-    for (final m in RegExp(r'(\d*)(\D)').allMatches(text)) {
-      final count = m[1]!.isEmpty ? 1 : int.parse(m[1]!);
-      final letter = _read[m[2]!] ?? m[2]!;
-      _check(
-        count <= size - cells.length &&
-            (letter == sea ||
-                letter == land ||
-                isCityLetter(letter) ||
-                Mission.grounds.containsKey(letter)),
-      );
-      cells.addAll(List.filled(count, letter));
-    }
-    _check(cells.length == size);
-    return cells;
   }
 
   static void _check(bool isFine) {

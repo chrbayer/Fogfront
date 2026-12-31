@@ -4,6 +4,7 @@ import 'package:empire_core/empire_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
+import '../online/online_store.dart';
 import '../session/campaign.dart';
 import '../session/game_session.dart';
 import '../session/guide.dart';
@@ -134,14 +135,22 @@ mixin Missions<T extends StatefulWidget> on State<T> {
 
 /// All there is to play with a goal: stories, scenarios and courses.
 class CampaignsScreen extends StatefulWidget {
-  const CampaignsScreen(this.store, {super.key});
+  const CampaignsScreen(this.store, {super.key, this.online});
   final SaveStore store;
 
-  static Future<void> open(BuildContext context, SaveStore store) =>
-      Navigator.push(
-        context,
-        MaterialPageRoute<void>(builder: (_) => CampaignsScreen(store)),
-      );
+  /// For playing on own maps with others.
+  final OnlineStore? online;
+
+  static Future<void> open(
+    BuildContext context,
+    SaveStore store, {
+    OnlineStore? online,
+  }) => Navigator.push(
+    context,
+    MaterialPageRoute<void>(
+      builder: (_) => CampaignsScreen(store, online: online),
+    ),
+  );
 
   @override
   State<CampaignsScreen> createState() => _CampaignsScreenState();
@@ -202,7 +211,7 @@ class _CampaignsScreenState extends State<CampaignsScreen> with Missions {
           child: TabBarView(
             children: [
               for (final kind in CampaignKind.values) _page(l, kind, results),
-              WorkshopPage(store),
+              WorkshopPage(store, online: widget.online),
             ],
           ),
         ),

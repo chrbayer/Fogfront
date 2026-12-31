@@ -2,7 +2,7 @@ import 'package:empire_core/empire_core.dart';
 
 /// Increased whenever app and server of different versions would no longer
 /// understand each other. This includes changes to the rules.
-const protocolVersion = 23;
+const protocolVersion = 24;
 
 /// Characters of game codes, without those that look alike.
 const codeAlphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -94,6 +94,25 @@ class SeatInfo {
 
 enum GameStatus { lobby, running, finished }
 
+/// What players may know beforehand about a map that somebody has drawn.
+class DrawnMap {
+  const DrawnMap(this.name, this.width, this.height);
+
+  DrawnMap.fromJson(Map<String, dynamic> j)
+    : this(j['name'] as String, j['width'] as int, j['height'] as int);
+
+  /// Empty if there is none, or if it is not for strangers.
+  final String name;
+  final int width;
+  final int height;
+
+  Map<String, dynamic> toJson() => {
+    'name': name,
+    'width': width,
+    'height': height,
+  };
+}
+
 /// A waiting game that anybody may join. Neither names nor the code are in it:
 /// those are only for people who take part.
 class OpenGame {
@@ -106,6 +125,7 @@ class OpenGame {
     required this.limitSeconds,
     required this.rules,
     required this.sight,
+    this.isDrawn = false,
     this.efficiencies = const [],
   });
 
@@ -120,6 +140,7 @@ class OpenGame {
       limitSeconds = j['limit'] as int?,
       rules = RuleSet.byId(j['rules'] as String),
       sight = Sight.values.byName(j['sight'] as String),
+      isDrawn = j['drawn'] as bool,
       efficiencies = [
         for (final e in j['efficiencies'] as List)
           Efficiency.fromJson(e as Map<String, dynamic>),
@@ -135,6 +156,9 @@ class OpenGame {
   final RuleSet rules;
   final Sight sight;
 
+  /// Whether the creator has drawn the map, and so knows it.
+  final bool isDrawn;
+
   /// By seat, so that nobody is surprised by the advantage of another.
   final List<Efficiency> efficiencies;
 
@@ -149,6 +173,7 @@ class OpenGame {
     'limit': limitSeconds,
     'rules': rules.id,
     'sight': sight.name,
+    'drawn': isDrawn,
     'efficiencies': [for (final e in efficiencies) e.toJson()],
   };
 }
@@ -168,6 +193,7 @@ class GameInfo {
     this.said = const [],
     this.rules = RuleSet.standard,
     this.sight = Sight.fog,
+    this.map,
   });
 
   GameInfo.fromJson(Map<String, dynamic> j)
@@ -185,6 +211,10 @@ class GameInfo {
       remainingSeconds = j['remaining'] as int?,
       rules = RuleSet.byId(j['rules'] as String),
       sight = Sight.values.byName(j['sight'] as String),
+      map = switch (j['map']) {
+        final Map<String, dynamic> m => DrawnMap.fromJson(m),
+        _ => null,
+      },
       said = [
         for (final s in j['said'] as List)
           Said.fromJson(s as Map<String, dynamic>),
@@ -215,6 +245,9 @@ class GameInfo {
   final RuleSet rules;
   final Sight sight;
 
+  /// Null for rolled maps.
+  final DrawnMap? map;
+
   bool get isCreator => seat == 0;
   bool get isMyTurn => status == GameStatus.running && currentPlayer == seat;
   List<String> get names => [for (final s in seats) s.name];
@@ -231,6 +264,7 @@ class GameInfo {
     'remaining': remainingSeconds,
     'rules': rules.id,
     'sight': sight.name,
+    'map': ?map?.toJson(),
     'said': [for (final s in said) s.toJson()],
   };
 }
@@ -327,9 +361,26 @@ class GameRequest {
     this.rules = RuleSet.standard,
     this.efficiencies = const [],
     this.password = '',
+    this.map,
   });
 
+  /// For a game on a [map] that was drawn, which decides about nearly all.
+  GameRequest.on(
+    StartMap this.map, {
+    required this.name,
+    required this.others,
+    required this.skipIdle,
+    required this.limitSeconds,
+    this.efficiencies = const [],
+    this.password = '',
+  }) : width = map.width,
+       height = map.height,
+       landPercent = 0,
+       sight = map.sight,
+       rules = map.rules;
+
   factory GameRequest.fromJson(Map<String, dynamic> j) {
+    if (j['map'] case final Map<String, dynamic> m) return _drawn(j, m);
     final request = GameRequest(
       name: cleanName(j['name']),
       others: [
@@ -345,29 +396,58 @@ class GameRequest {
       sight: Sight.values.byName(j['sight'] as String? ?? Sight.fog.name),
       // Missing in games from before 0.25.0.
       rules: RuleSet.byId(j['rules'] as String? ?? RuleSet.standard.id),
-      efficiencies: [
-        for (final e in j['efficiencies'] as List? ?? const [])
-          Efficiency.fromJson(e as Map<String, dynamic>),
-      ],
+      efficiencies: _efficiencies(j),
       password: j['password'] as String? ?? '',
     );
-    final others = request.others;
-    final limit = request.limitSeconds;
-    if (others.isEmpty ||
-        others.length >= GameState.maxPlayers ||
-        others.contains(SeatKind.human) ||
+    if (!request._isValid ||
         request.width < 20 ||
         request.width > 80 ||
         request.height < 20 ||
         request.height > 60 ||
         request.landPercent < 20 ||
-        request.landPercent > 50 ||
-        request.efficiencies.length > others.length + 1 ||
-        request.efficiencies.any((e) => !e.isValid) ||
-        limit != null && (limit < 10 || limit > 30 * 24 * 3600)) {
+        request.landPercent > 50) {
       throw const FormatException('Invalid game');
     }
     return request;
+  }
+
+  static GameRequest _drawn(Map<String, dynamic> j, Map<String, dynamic> m) {
+    final map = StartMap.fromJson(m);
+    final others = [
+      for (final k in j['others'] as List) SeatKind.values.byName(k as String),
+    ];
+    final request = GameRequest.on(
+      // Strangers get to read nothing that somebody has written.
+      others.contains(SeatKind.forAll) ? map.unnamed : map,
+      name: cleanName(j['name']),
+      others: others,
+      skipIdle: j['skipIdle'] as bool,
+      limitSeconds: j['limit'] as int?,
+      efficiencies: _efficiencies(j),
+      password: j['password'] as String? ?? '',
+    );
+    if (map.isTooFull ||
+        others.length != map.players - 1 ||
+        !request._isValid) {
+      throw const FormatException('Invalid game');
+    }
+    return request;
+  }
+
+  static List<Efficiency> _efficiencies(Map<String, dynamic> j) => [
+    for (final e in j['efficiencies'] as List? ?? const [])
+      Efficiency.fromJson(e as Map<String, dynamic>),
+  ];
+
+  /// Apart from the map.
+  bool get _isValid {
+    final limit = limitSeconds;
+    return others.isNotEmpty &&
+        others.length < GameState.maxPlayers &&
+        !others.contains(SeatKind.human) &&
+        efficiencies.length <= others.length + 1 &&
+        efficiencies.every((e) => e.isValid) &&
+        (limit == null || limit >= 10 && limit <= 30 * 24 * 3600);
   }
 
   final String name;
@@ -386,6 +466,9 @@ class GameRequest {
   /// Some servers let only those create games who know a password.
   final String password;
 
+  /// Drawn by the creator, or null for a rolled one.
+  final StartMap? map;
+
   Map<String, dynamic> toJson() => {
     'name': name,
     'others': [for (final k in others) k.name],
@@ -398,6 +481,7 @@ class GameRequest {
     'rules': rules.id,
     'efficiencies': [for (final e in efficiencies) e.toJson()],
     'password': password,
+    'map': ?map?.toJson(),
   };
 }
 
@@ -496,6 +580,7 @@ sealed class ServerMessage {
             Notice.fromJson(n as Map<String, dynamic>),
         ],
         events: eventsFromJson(j['events']),
+        places: placesFromJson(j['places']),
       ),
       'result' => ResultMessage(j['id'] as String, switch (j['violation']) {
         null => null,
@@ -514,6 +599,12 @@ List<GameEvent> eventsFromJson(Object? list) => [
   for (final e in list as List) GameEvent.fromJson(e as Map<String, dynamic>),
 ];
 
+/// What places on a drawn map are called, by field.
+Map<int, String> placesFromJson(Object? list) => {
+  for (final [pos, name] in (list as List? ?? const []).cast<List<dynamic>>())
+    pos as int: name as String,
+};
+
 /// Something about the players changed. The only message before the start.
 class InfoMessage extends ServerMessage {
   const InfoMessage(this.info);
@@ -530,9 +621,14 @@ class StateMessage extends ServerMessage {
     required this.report,
     required this.notices,
     required this.events,
+    this.places = const {},
   });
   final GameInfo info;
   final PlayerView view;
+
+  /// What the creator of the map calls its cities. Only those the player has
+  /// found, or these names would tell where the others are.
+  final Map<int, String> places;
 
   /// Since the player ended their last turn.
   final List<GameEvent> report;
@@ -549,6 +645,10 @@ class StateMessage extends ServerMessage {
     'report': [for (final e in report) e.toJson()],
     'notices': [for (final n in notices) n.toJson()],
     'events': [for (final e in events) e.toJson()],
+    if (places.isNotEmpty)
+      'places': [
+        for (final e in places.entries) [e.key, e.value],
+      ],
   };
 }
 

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:empire_app/city_names.dart';
 import 'package:empire_app/main.dart';
 import 'package:empire_app/map/map_view.dart';
 import 'package:empire_app/online/lobby.dart';
@@ -9,7 +10,9 @@ import 'package:empire_app/screens/review_screen.dart';
 import 'package:empire_app/screens/scenery.dart';
 import 'package:empire_app/sound/sounds.dart';
 import 'package:empire_app/session/computers.dart';
+import 'package:empire_app/session/game_session.dart';
 import 'package:empire_app/session/save_store.dart';
+import 'package:empire_app/session/workshop.dart';
 import 'package:empire_ai/empire_ai.dart';
 import 'package:empire_core/empire_core.dart';
 import 'package:empire_protocol/client.dart';
@@ -45,6 +48,9 @@ class FakeConnection implements GameConnection {
   bool finished = false;
   SeatKind other = SeatKind.human;
   RuleSet rules = RuleSet.standard;
+  DrawnMap? drawn;
+  int seat = 0;
+  Map<int, String> places = const {};
 
   GameInfo get info => GameInfo(
     status: state == null
@@ -54,7 +60,8 @@ class FakeConnection implements GameConnection {
         : GameStatus.running,
     said: [...said],
     rules: rules,
-    seat: 0,
+    map: drawn,
+    seat: seat,
     seats: [
       SeatInfo(name: 'Anna', kind: SeatKind.human, connected: true, away: away),
       state == null
@@ -77,6 +84,7 @@ class FakeConnection implements GameConnection {
             report: report,
             notices: notices,
             events: events,
+            places: places,
           ),
   );
 
@@ -293,9 +301,13 @@ void main() {
     );
     await tester.enterText(find.widgetWithText(TextField, 'Dein Name'), 'Anna');
 
+    // The message from before is still in the way.
+    await tester.pump(const Duration(seconds: 10));
+    await tester.pumpAndSettle();
     // The password is asked for only where it is needed.
     answer = (action) =>
         action == 'info' ? {'password': true} : {'ticket': 't' * 32};
+    await tester.ensureVisible(find.text('Partie erstellen'));
     await tester.tap(find.text('Partie erstellen'));
     await tester.pumpAndSettle();
     expect(requests.map((r) => r.$1), ['info']);
@@ -303,6 +315,7 @@ void main() {
       find.widgetWithText(TextField, 'Serverpasswort'),
       'secret',
     );
+    await tester.ensureVisible(find.text('Partie erstellen'));
     await tester.tap(find.text('Partie erstellen'));
     await wait(tester);
     final body = requests.singleWhere((r) => r.$1 == 'create').$2;
@@ -402,6 +415,197 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
   }
+
+  Draft island(String name) {
+    final d = Draft(width: 20, height: 12, name: name);
+    for (var x = 2; x < 18; x++) {
+      d.paint((x, 5), Draft.land);
+    }
+    return d
+      ..paint((2, 5), '0')
+      ..paint((17, 5), '1')
+      ..names[(2, 5)] = 'Westheim'
+      ..names[(17, 5)] = 'Ostheim';
+  }
+
+  for (final (size, scale) in const [
+    (Size(400, 2000), 1.0),
+    (Size(320, 3000), 1.6),
+    (Size(860, 1600), 1.0),
+  ]) {
+    online('a game is created on an own map at $size x $scale', (tester) async {
+      await store.saves.workshop.save(
+        OwnWork(WorkKind.map, drafts: [island('Alte Insel')]),
+      );
+      final three = island('Drei')..paint((9, 5), '2');
+      await store.saves.workshop.save(OwnWork(WorkKind.map, drafts: [three]));
+      // Neither scenarios nor what is not finished can be chosen.
+      await store.saves.workshop.save(
+        OwnWork(WorkKind.scenario, drafts: [island('Szenario')]),
+      );
+      await store.saves.workshop.save(
+        OwnWork(WorkKind.map, drafts: [Draft(width: 20, height: 12)]),
+      );
+      await open(tester, size: size, textScale: scale);
+      await tester.ensureVisible(find.text('Online-Partie erstellen'));
+      await tester.tap(find.text('Online-Partie erstellen'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Dein Name'),
+        'Anna',
+      );
+      await tester.ensureVisible(find.text('Eigene Karte'));
+      await tester.tap(find.text('Eigene Karte'));
+      await tester.pumpAndSettle();
+      expect(find.text('Szenario'), findsNothing);
+      final choice = find.byType(DropdownButtonFormField<Draft>);
+      await tester.ensureVisible(choice);
+      await tester.tap(choice);
+      await tester.pumpAndSettle();
+      expect(find.text('Ohne Namen'), findsNothing);
+      await tester.tap(find.text('Drei').last);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      await tester.ensureVisible(find.text('Partie erstellen'));
+      await tester.tap(find.text('Partie erstellen'));
+      await wait(tester);
+      final body = requests.singleWhere((r) => r.$1 == 'create').$2;
+      final request = GameRequest.fromJson(body);
+      expect(request.map!.name, 'Drei');
+      expect(request.map!.players, 3);
+      expect(request.others, hasLength(2));
+      expect(request.map!.names.values, contains('Ostheim'));
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
+
+  for (final (seat, name) in [(0, 'Insel'), (1, 'Insel'), (1, '')]) {
+    online('the lobby tells $seat about the map "$name"', (tester) async {
+      await store.add(
+        OnlineTicket(
+          Uri.parse('http://desk/'),
+          't' * 32,
+          names: ['Anna', 'Ben'],
+        ),
+      );
+      // The start page lists it under the names of both.
+      connection = FakeConnection(Uri.parse('http://desk/'), 't' * 32)
+        ..state = map();
+      await open(tester);
+      await tester.scrollUntilVisible(find.text('Anna, Ben'), 100);
+      await tester.ensureVisible(find.text('Anna, Ben'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Anna, Ben'));
+      await wait(tester);
+      connection
+        ..seat = seat
+        ..drawn = DrawnMap(name, 20, 12)
+        ..push();
+      await tester.pumpAndSettle();
+      final title = name.isEmpty ? 'Eigene Karte' : name;
+      expect(find.text('Karte: $title · 20 × 12 Felder'), findsOneWidget);
+      expect(
+        find.textContaining('Anna hat die Karte selbst gezeichnet'),
+        seat == 0 ? findsNothing : findsOneWidget,
+      );
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
+
+  online('the list tells which maps were drawn', (tester) async {
+    await open(tester);
+    answer = (action) => switch (action) {
+      'open' => {
+        'games': [
+          const OpenGame(
+            id: 'list-1',
+            seats: [SeatKind.human, SeatKind.forAll],
+            width: 20,
+            height: 12,
+            landPercent: 0,
+            limitSeconds: null,
+            rules: RuleSet.advanced,
+            sight: Sight.map,
+            isDrawn: true,
+          ).toJson(),
+        ],
+      },
+      _ => {'ok': true},
+    };
+    await tester.ensureVisible(find.text('Offene Partien'));
+    await tester.tap(find.text('Offene Partien'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('20 × 12 Felder'), findsOneWidget);
+    expect(find.textContaining('kennt sie schon'), findsOneWidget);
+    expect(find.textContaining('0 %'), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  online('a game is taken home with the names of its map', (tester) async {
+    final state = island('Insel').begin(1);
+    final session = LocalSession.start(
+      id: 'a',
+      names: const ['Anna', 'Computer'],
+      computers: const [null, ComputerLevel.easy],
+      state: state,
+      placesOnline: const {102: 'Westheim'},
+    );
+    final json = jsonDecode(jsonEncode(session.toJson()));
+    final again = LocalSession.fromJson(json as Map<String, dynamic>);
+    expect(again.places, {102: 'Westheim'});
+  });
+
+  online('without an own map the player is told where to draw one', (
+    tester,
+  ) async {
+    await open(tester);
+    await tester.tap(find.text('Online-Partie erstellen'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextField, 'Dein Name'), 'Anna');
+    await tester.tap(find.text('Eigene Karte'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('keine spielbare eigene Karte'), findsOneWidget);
+    await tester.ensureVisible(find.text('Partie erstellen'));
+    await tester.tap(find.text('Partie erstellen'));
+    await tester.pumpAndSettle();
+    expect(requests.where((r) => r.$1 == 'create'), isEmpty);
+    // Back to a rolled one everything is as usual.
+    await tester.ensureVisible(find.text('Gewürfelt'));
+    await tester.tap(find.text('Gewürfelt'));
+    await tester.pumpAndSettle();
+    expect(find.text('Regeln'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 10));
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  online('names of an own map appear as they are found', (tester) async {
+    final state = island('Insel').begin(1);
+    int at(int x) => 5 * 20 + x;
+    await play(
+      tester,
+      state: state,
+      prepare: () => connection
+        ..drawn = const DrawnMap('Insel', 20, 12)
+        ..places = {at(2): 'Westheim'},
+    );
+    expect(placeNames, {at(2): 'Westheim'});
+    connection
+      ..places = {at(2): 'Westheim', at(17): 'Ostheim'}
+      ..push();
+    await tester.pumpAndSettle();
+    expect(placeNames![at(17)], 'Ostheim');
+    // Such games do not count.
+    connection
+      ..state!.winner = 0
+      ..finished = true
+      ..push();
+    await tester.pumpAndSettle();
+    expect(await store.saves.career.games(), isEmpty);
+    await tester.pump(const Duration(seconds: 60));
+    await tester.pumpWidget(const SizedBox());
+    expect(placeNames, isNull);
+  });
 
   online('each free seat is for everybody or for friends', (tester) async {
     await open(tester);

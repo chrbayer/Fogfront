@@ -57,6 +57,9 @@ class EmpireServer {
 
   static const _maxBody = 64 * 1024;
 
+  /// Whoever creates a game may send a map along.
+  static const _maxMap = 256 * 1024;
+
   final ServerConfig _config;
   final HttpServer _http;
   final Store _store;
@@ -300,7 +303,10 @@ class EmpireServer {
       if (request.method != 'POST') {
         throw const _Refused(ServerError.badRequest);
       }
-      final body = await _body(request);
+      final body = await _body(
+        request,
+        action == 'create' ? _maxMap : _maxBody,
+      );
       if (body['version'] != protocolVersion) {
         throw const _Refused(ServerError.version);
       }
@@ -345,11 +351,11 @@ class EmpireServer {
     }
   }
 
-  Future<Map<String, dynamic>> _body(HttpRequest request) async {
+  Future<Map<String, dynamic>> _body(HttpRequest request, int longest) async {
     final bytes = BytesBuilder(copy: false);
     await for (final chunk in request.timeout(const Duration(seconds: 15))) {
       bytes.add(chunk);
-      if (bytes.length > _maxBody) {
+      if (bytes.length > longest) {
         throw const _Refused(ServerError.badRequest);
       }
     }
@@ -527,9 +533,9 @@ class EmpireServer {
     _checkAttempts(client);
     final found = _store.findTicket(body['ticket'] as String);
     if (found == null) _failed(client, ServerError.unknownTicket);
-    final state = await _withRoom(found.game, (r) => r.takeHome(found.seat));
-    if (state == null) throw const _Refused(ServerError.notAllowed);
-    return {'state': state};
+    final game = await _withRoom(found.game, (r) => r.takeHome(found.seat));
+    if (game == null) throw const _Refused(ServerError.notAllowed);
+    return game;
   }
 
   void _check(ServerError? error) {

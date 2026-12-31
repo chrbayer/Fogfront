@@ -2,13 +2,6 @@
 
 Hier steht nur, was noch offen ist. Was in welcher Version dazukam, steht in den [Änderungen je Version](fastlane/metadata/android/de-DE/changelogs).
 
-## Version 0.56.0
-
-- [ ] Online auf eigenen Karten spielen: Wer die Partie erstellt, schickt seine
-      Karte mit, der Server prüft sie. Mitspieler laden nichts herunter, sie
-      bekommen nur die Ortsnamen; die ganze Karte würde den Nebel aushebeln.
-      Beim Beitreten steht, dass der Ersteller die Karte kennt.
-
 ## Ideen – noch nicht entschieden
 
 - [ ] Kartensammlung auf dem Server: eigene Karten, Szenarien und Kampagnen
