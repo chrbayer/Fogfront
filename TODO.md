@@ -27,7 +27,7 @@ Stand: 31. Dezember 2026, Ergebnis der Durchsicht von Oberfläche und Bedienung.
       Einheit und Wendepunkt
 - [x] Eigene Klänge für Sieg und Niederlage
 
-## 0.50.0 – fertig
+## 0.50.0 – veröffentlicht
 
 - [x] Spuren auf der Karte: Rauch und Wracks nach Kämpfen, leicht bewegtes
       Wasser, größere Städte bei hoher Leistung; abschaltbar und akkuschonend
