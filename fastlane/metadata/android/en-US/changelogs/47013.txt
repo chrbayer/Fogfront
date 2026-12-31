@@ -1,0 +1,1 @@
+• Rally areas: it is now clear when an area tells you that enough units are there, and what happens then

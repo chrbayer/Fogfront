@@ -371,7 +371,10 @@ void main() {
       for (var i = 0; i < 2; i++) {
         await press(find.byTooltip('Mehr'));
       }
-      expect(find.text('Meldung ab 2'), findsOneWidget);
+      expect(
+        find.text('Bescheid geben, sobald 2 Einheiten da sind'),
+        findsOneWidget,
+      );
       await shot('mark');
       await press(find.text('Speichern'));
       expect(c.view.areas.single.calls, 2);

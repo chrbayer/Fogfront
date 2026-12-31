@@ -338,10 +338,11 @@ class _AreaForm extends StatelessWidget {
       children: [
         Text(l.areaSize(2 * area.radius + 1)),
         row(
-          calls == 0 ? l.areaCallsNever : l.areaCallsAt(calls),
+          calls == 0 ? l.areaCallsNever : l.areaCallsWhen(calls),
           calls > 0 ? () => controller.adjustArea(calls: calls - 1) : null,
           calls < 81 ? () => controller.adjustArea(calls: calls + 1) : null,
         ),
+        Text(l.areaCallsHint, style: Theme.of(context).textTheme.bodySmall),
       ],
     );
   }

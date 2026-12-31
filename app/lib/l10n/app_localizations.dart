@@ -2462,7 +2462,7 @@ abstract class AppLocalizations {
   /// No description provided for @manualCitiesText.
   ///
   /// In en, this message translates to:
-  /// **'Every city builds only one type of unit, one after another. Tap the city to change that.\n\nIf you switch halfway, the new one begins from the start. If you return to the old one right away, its progress is still there.\n\nOnly cities on the coast build ships. Damaged ships are repaired there as well: 1 hit point per turn as long as they do not move.\n\nA rally point sends the new units of a city to one field by themselves.\n\nRally areas do this for all cities at once. Touch and hold an empty field to add one there, or tap the dotted square at the top. It also shows all rally areas at once. If you keep dragging, it grows. Until you save it, drag its border to change the size and its middle to move it. There can be several on different continents. Every new unit goes to the nearest area that it can reach and that has room, and stands guard there. Armies use the land, ships the water. Aircraft stay in the city. If there is no room anywhere, the unit asks for an order as usual.\n\nTouch and hold a field of the rally area to see who is there and to change it. “Send off” gives all of them a target together, “Wake” lets them ask for orders one after another, “All on guard” does the opposite. If you like, the area tells you once enough units are there.\n\nIn every city you can choose that new units stay there. A rally point of the city itself comes first.\n\nA city has room for any number of units. They do not help to defend it though, and are lost if it falls.\n\nThe city sign at the top opens the list of all cities. There you can also change several at once.'**
+  /// **'Every city builds only one type of unit, one after another. Tap the city to change that.\n\nIf you switch halfway, the new one begins from the start. If you return to the old one right away, its progress is still there.\n\nOnly cities on the coast build ships. Damaged ships are repaired there as well: 1 hit point per turn as long as they do not move.\n\nA rally point sends the new units of a city to one field by themselves.\n\nRally areas do this for all cities at once. Touch and hold an empty field to add one there, or tap the dotted square at the top. It also shows all rally areas at once. If you keep dragging, it grows. Until you save it, drag its border to change the size and its middle to move it. There can be several on different continents. Every new unit goes to the nearest area that it can reach and that has room, and stands guard there. Armies use the land, ships the water. Aircraft stay in the city. If there is no room anywhere, the unit asks for an order as usual.\n\nTouch and hold a field of the rally area to see who is there and to change it. “Send off” gives all of them a target together, “Wake” lets them ask for orders one after another, “All on guard” does the opposite. If you want to attack with six armies, for example, set “Tell me” to 6: once the sixth arrives, the report says so and fast forward stops. Troops and ships are counted separately.\n\nIn every city you can choose that new units stay there. A rally point of the city itself comes first.\n\nA city has room for any number of units. They do not help to defend it though, and are lost if it falls.\n\nThe city sign at the top opens the list of all cities. There you can also change several at once.'**
   String get manualCitiesText;
 
   /// No description provided for @manualRepeat.
@@ -4724,13 +4724,13 @@ abstract class AppLocalizations {
   /// No description provided for @areaCallsNever.
   ///
   /// In en, this message translates to:
-  /// **'No message'**
+  /// **'Tell me when enough units are there: off'**
   String get areaCallsNever;
 
   /// No description provided for @areaCallsAt.
   ///
   /// In en, this message translates to:
-  /// **'Message at {count}'**
+  /// **'Tells you at {count}'**
   String areaCallsAt(int count);
 
   /// No description provided for @areaChoose.
@@ -4846,6 +4846,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Returns to its ship at the end of the turn'**
   String get escortResumes;
+
+  /// No description provided for @areaCallsWhen.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Tell me when 1 unit is there} other{Tell me when {count} units are there}}'**
+  String areaCallsWhen(int count);
+
+  /// No description provided for @areaCallsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The report then says so, and fast forward stops. Troops and ships are counted separately.'**
+  String get areaCallsHint;
 }
 
 class _AppLocalizationsDelegate
