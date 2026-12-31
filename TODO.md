@@ -27,17 +27,20 @@ Stand: 31. Dezember 2026, Ergebnis der Durchsicht von Oberfläche und Bedienung.
       Einheit und Wendepunkt
 - [x] Eigene Klänge für Sieg und Niederlage
 
-## Ideen – noch nicht entschieden
+## 0.50.0 – geplant
 
 - [ ] Spuren auf der Karte: Rauch und Wracks nach Kämpfen, leicht bewegtes
       Wasser, größere Städte bei hoher Leistung; abschaltbar und akkuschonend
 - [ ] Statistik über alle Partien, dazu ein paar Auszeichnungen
+- [ ] Karten teilen per Code oder QR-Code
+- [ ] Offene Partien auf dem öffentlichen Server, für Mitspieler ohne Verabredung
+
+## Ideen – noch nicht entschieden
+
 - [ ] Fertige Szenarien mit besonderer Ausgangslage
 - [ ] Karte der Woche: alle auf derselben Karte, mit Vergleich der Züge
 - [ ] Karteneditor: eigene Karten zeichnen, mit Städten und Startplätzen; passt
       gut zu den Szenarien und zum Teilen von Karten
-- [ ] Karten teilen per Code oder QR-Code
-- [ ] Offene Partien auf dem öffentlichen Server, für Mitspieler ohne Verabredung
 
 ## Grundsätze
 
