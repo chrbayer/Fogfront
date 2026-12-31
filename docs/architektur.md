@@ -162,7 +162,7 @@ Nur in der Android-App (`scanner.dart`, `Scanner.kt`): Sie liest den QR-Code aus
 
 `RuleSet.all` listet alle auf, vom einfachsten zum reichsten: *Basis* (`basic-1`) und *Original* (`standard-2`, im Code `standard`). Ein Satz enthält nur seine eigenen Einheiten (`RuleSet.types`, `has`); Listen in der App müssen darüber gehen, nicht über `UnitType.values`. Unbekannte Sätze lehnt `RuleSet.byId` ab, deshalb gehört zu jedem neuen Satz eine höhere `protocolVersion`.
 
-Für einen neuen Satz sind nötig: Eintrag in `RuleSet.all`, Name und Texte in `texts.dart` (`rulesName`, `rulesHint`, `guidedHint`), eigene Kapitel in der Anleitung und neue `Lesson`s für das geführte Spiel.
+Für einen neuen Satz sind nötig: Eintrag in `RuleSet.all`, Name und Texte in `texts.dart` (`rulesName`, `rulesHint`, `guidedHint`), eigene Kapitel in der Anleitung und neue `Lesson`s für die Lehrpartie.
 
 ## Fracht
 
@@ -226,13 +226,15 @@ Nur in *Experte*. Optionen (`RuleOption`) sind Teil der Kennung, zum Beispiel `e
 
 `manual_screen.dart` zeigt Kapitel passend zum Regelsatz. Die Einheiten sind ein Kapitel wie jedes andere (`unit_details.dart`), kein eigener Bildschirm; `ManualScreen.open(unit: …)` öffnet die Anleitung gleich an dieser Stelle. `ManualButton` gehört in jede Titelleiste, während der Partie steht sie im Menü. Was nur in manchen Sätzen gilt, steht in eigenen Texten. Die Bilder (`MapFigure`) zeichnet die App aus kleinen Karten mit denselben Grafiken wie im Spiel.
 
-## Geführte Spiele
+## Lehrpartien
+
+Im Code heißen sie `guided`. *Basis* und *Original* lehrt seit 0.52.0 die Grundausbildung (siehe Kampagne), Lehrpartien gibt es noch für *Erweitert* und *Experte*.
 
 `guidedGame` (`app/lib/session/guide.dart`) sucht eine kleine Karte mit freien Städten auf der eigenen Insel und dem Gegner jenseits des Meeres. `Coach` (`app/lib/coach.dart`) wählt daraus, was gerade geschieht, den dringendsten Hinweis (`Lesson`). Was der Spieler schon von selbst getan hat, wird nie erklärt. Der Fortschritt (`Guide`) liegt im Spielstand; gewöhnliche Partien haben keinen.
 
-Es gibt eins je Regelsatz, und sie bauen aufeinander auf: `KnownLessons` merkt sich auf dem Gerät, was schon gelernt wurde, und das nächste lässt es weg.
+Sie bauen aufeinander und auf der Grundausbildung auf: `KnownLessons` merkt sich auf dem Gerät, was schon gelernt wurde, und das nächste lässt es weg.
 
-**Der Computer spielt dazwischen** (`Guide.skips`, abschaltbar, nicht in *Basis*): `topicsOf` listet, worum es in einem Regelsatz geht. „Zum nächsten Thema“ lässt über `LocalSession.standIn` und `playForPlayer` (`stand_in.dart`) einen Computer der Stufe *Schwer* für den Spieler ziehen, bis eines davon ausprobiert werden kann, höchstens 60 Runden. Er baut dabei bevorzugt, was für offene Themen fehlt (`unitsForTopics`). Bei der Übergabe ist die Einheit ausgewählt, um die es geht, alle anderen halten Wache. Was der Computer getan hat, gilt nicht als gelernt (`Guide.byComputer`). In 32 Probepartien kam jedes Thema vor; *Erweitert* war nach 41 bis 97, *Experte* nach 67 bis 131 Zügen durch.
+**Der Computer spielt dazwischen** (`Guide.skips`, abschaltbar): `topicsOf` listet, worum es in einem Regelsatz geht. „Zum nächsten Thema“ lässt über `LocalSession.standIn` und `playForPlayer` (`stand_in.dart`) einen Computer der Stufe *Schwer* für den Spieler ziehen, bis eines davon ausprobiert werden kann, höchstens 60 Runden. Er baut dabei bevorzugt, was für offene Themen fehlt (`unitsForTopics`). Bei der Übergabe ist die Einheit ausgewählt, um die es geht, alle anderen halten Wache. Was der Computer getan hat, gilt nicht als gelernt (`Guide.byComputer`). In 32 Probepartien kam jedes Thema vor; *Erweitert* war nach 41 bis 97, *Experte* nach 67 bis 131 Zügen durch.
 
 ## Rückblick
 
@@ -254,11 +256,11 @@ Spieler können sich nur feste Sätze schicken (`Phrase`), freien Text gibt es a
 
 ## Bilanz und Auszeichnungen
 
-`app/lib/session/career.dart` hält zu jeder beendeten Partie ein `Outcome` fest, unabhängig davon, ob der Spielstand später gelöscht wird. Gezählt wird nur, wer allein am Gerät spielt; geführte Spiele zählen nicht, Aufgeben ist eine Niederlage. Auszeichnungen (`Award`) stehen nirgends, sie werden aus den Partien berechnet. Beendete Spielstände aus der Zeit davor kommen beim Öffnen der Seite dazu.
+`app/lib/session/career.dart` hält zu jeder beendeten Partie ein `Outcome` fest, unabhängig davon, ob der Spielstand später gelöscht wird. Gezählt wird nur, wer allein am Gerät spielt; Missionen und Lehrpartien zählen nicht, Aufgeben ist eine Niederlage. Auszeichnungen (`Award`) stehen nirgends, sie werden aus den Partien berechnet. Beendete Spielstände aus der Zeit davor kommen beim Öffnen der Seite dazu.
 
 ## Kampagne
 
-Sechs Missionen mit eigenen Zielen, siehe [kampagne.md](kampagne.md).
+Zwei Teile (`CampaignPart`), siehe [kampagne.md](kampagne.md): die *Grundausbildung* mit Hinweisen und *Der Nebelkrieg* mit eigenen Zielen, Fristen und Sternen.
 
 ## Karten teilen
 
@@ -319,7 +321,7 @@ Alles außer der Titelmusik ist selbst gemacht, damit eine Veröffentlichung auf
 - **Kartenrand:** `MapCamera.within` hält die Karte so, dass sie das Bild füllt; eine kleinere steht mittig. Nur Meldungen über dem oberen Rand schaffen zusätzlichen Platz.
 - **Städtenamen:** `cityName` (`app/lib/city_names.dart`) leitet den Namen allein aus dem Feld ab. So kennen alle Spieler dieselben Namen, ohne dass Spielstand oder Protokoll sie enthalten.
 - **Querformat:** Listen und Städte öffnen sich in der Seitenleiste (`_SideSheet`), „Nächste“ und „Zug beenden“ stehen fest unten.
-- **Noch einmal:** `LocalSession.config` merkt sich, wie eine Partie angelegt wurde. Bei geführten und älteren Partien fehlt sie, dann gibt es den Knopf nicht.
+- **Noch einmal:** `LocalSession.config` merkt sich, wie eine Partie angelegt wurde. Bei Lehrpartien und älteren Partien fehlt sie, dann gibt es den Knopf nicht.
 - **Sammelflächen (seit 0.46.0):** `RallyArea` liegt je Spieler im Zustand (`PlayerState.areas`), der Befehl `Gather` merkt sich das gewählte Feld. `RoutePlanner.gather` wählt Fläche und Feld für Regeln und App gleich, `RoutePlanner.spread` verteilt eine Gruppe auf Felder um ein Ziel. Das gemeinsame Losschicken ist reine Bedienung: Die App gibt jeder Einheit ein eigenes `GoTo`.
 - **Geleitschutz:** `Unit.guards` merkt sich das begleitete Schiff, solange das Geleitschiff angehalten ist oder vom Spieler selbst bewegt wird. `_resumeEscorts` macht daraus am Zugende wieder `Escort`. Die App wählt solche Schiffe zuerst aus und schlägt den Angriff nur vor (`GameController._offerDefence`, seit 0.47.0).
 - **Vorbeigekommene Einheiten:** `app/lib/passages.dart` setzt aus `UnitMoved` und `EnemySighted` im Bericht den Weg jeder fremden Einheit zusammen. Der Bericht hat je Einheit eine Zeile. Wer das Sichtfeld wieder verlassen hat, erscheint in diesem Zug blass am letzten gesehenen Feld, mit Punkten für den Weg davor (`GameController.passedBy`). Für Regeln und Computer zählt das nicht (seit 0.44.1).

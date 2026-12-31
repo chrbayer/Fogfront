@@ -59,5 +59,5 @@ Zusätzlich zu allem aus *Erweitert*:
 3. **Einheiten:** Infanterie, Panzer, Jäger, Bomber, Fliegerhorst mit Symbolen und Einheitenkunde.
 4. **Städte:** Effizienz, Spezialisierung, Produktionsbremse mit Anzeige in Stadt und Städteliste.
 5. **KI und Balance** für *Erweitert*, geprüft mit `compare.dart`.
-   Zu jedem Satz gehören ein geführtes Spiel und eigene Kapitel in der Anleitung.
+   Zu jedem Satz gehören eine Einführung mit Hinweisen und eigene Kapitel in der Anleitung.
 6. *Experte*: Grundgerüst und die Optionen *Luftlandung*, *Tiefsee* und *Bauen* sind seit 0.33.0 fertig, mit geführtem Spiel. Seit 0.33.1 nutzt die KI auch Häfen, Forts und Seepioniere. Seit 0.34.0 gibt es *Raketen* und *Atomwaffen* (eigener Schalter, anfangs aus). Seit 0.35.0 gibt es *Wirtschaft* (braucht *Bauen*, weitgehend automatisch). Damit sind alle geplanten Optionen fertig.

@@ -302,7 +302,7 @@ class Coach extends ChangeNotifier {
     final units = view.units.values;
     return switch (l) {
       Lesson.production => cities.any((c) => c.production != null),
-      Lesson.endTurn => view.turn > 1,
+      Lesson.endTurn || Lesson.endMoves => view.turn > 1,
       Lesson.journey => units.any((u) => u.order is GoTo),
       Lesson.explore => units.any((u) => u.order is Explore),
       Lesson.capture => cities.length > 1,
@@ -354,6 +354,8 @@ class Coach extends ChangeNotifier {
         return (view.ownCities.isNotEmpty, null);
       case Lesson.endTurn:
         return (_controller.openIssues == 0, null);
+      case Lesson.endMoves:
+        return (view.ownCities.isEmpty && _controller.openIssues == 0, null);
       case Lesson.failed:
         return (_failed, null);
       case Lesson.land:
@@ -452,6 +454,12 @@ class Coach extends ChangeNotifier {
         );
       case Lesson.submarine:
         return at(unit((u) => u.type == UnitType.submarine));
+      case Lesson.destroyer:
+        return at(
+          rules.has(UnitType.submarine)
+              ? unit((u) => u.type == UnitType.destroyer)
+              : null,
+        );
       case Lesson.carrier:
         return at(unit((u) => u.type == UnitType.carrier));
       case Lesson.tank:
@@ -488,8 +496,8 @@ class Coach extends ChangeNotifier {
           null,
         );
       case Lesson.enemy:
-        // If everything is in sight, only who comes close is of interest.
-        final all = view.visible.length == view.grid.size;
+        // If the whole map is known, only who comes close is of interest.
+        final all = !view.terrain.contains(null);
         return at(
           [...view.contacts, ...enemyCities]
               .where(

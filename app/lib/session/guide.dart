@@ -4,6 +4,9 @@ import 'package:empire_core/empire_core.dart';
 enum Lesson {
   production,
   endTurn,
+
+  /// The same without a city.
+  endMoves,
   failed,
   graduate,
   land,
@@ -20,6 +23,7 @@ enum Lesson {
   oil,
   supply,
   submarine,
+  destroyer,
   carrier,
   tank,
   bomber,

@@ -4,14 +4,48 @@ import 'dart:typed_data';
 import 'package:empire_ai/empire_ai.dart';
 import 'package:empire_core/empire_core.dart';
 
+import 'guide.dart';
 import 'missions.dart';
 import 'save_store.dart';
+import 'training.dart';
 
 /// A column and a row.
 typedef Field = (int, int);
 
+/// Missions that belong together.
+enum CampaignPart {
+  /// Teaches the game: with hints, without any hurry, and open from the begin.
+  training,
+  fogWar;
+
+  List<MissionId> get missions => [
+    for (final id in MissionId.values)
+      if (id.part == this) id,
+  ];
+}
+
 /// In the order they are played.
-enum MissionId { sandvik, brennholm, convoy, crow, shipyards, varnstadt }
+enum MissionId {
+  steps(CampaignPart.training),
+  town(CampaignPart.training),
+  overseas(CampaignPart.training),
+  contact(CampaignPart.training),
+  fog(CampaignPart.training),
+  depths(CampaignPart.training),
+  carrier(CampaignPart.training),
+  sandvik(CampaignPart.fogWar),
+  brennholm(CampaignPart.fogWar),
+  convoy(CampaignPart.fogWar),
+  crow(CampaignPart.fogWar),
+  shipyards(CampaignPart.fogWar),
+  varnstadt(CampaignPart.fogWar);
+
+  const MissionId(this.part);
+  final CampaignPart part;
+
+  /// Counted from 1 within its part.
+  int get number => part.missions.indexOf(this) + 1;
+}
 
 enum MissionLevel {
   easy,
@@ -19,15 +53,16 @@ enum MissionLevel {
   hard;
 
   /// How long the player has. Whoever defends must hold out for longer when
-  /// it is hard.
-  int roundsOf(Mission mission) =>
-      (mission.rounds *
-              switch (this) {
-                normal => 1,
-                easy => mission.goal is Defend ? 0.8 : 1.3,
-                hard => mission.goal is Defend ? 1.2 : 0.8,
-              })
-          .round();
+  /// it is hard. Null without a limit.
+  int? roundsOf(Mission mission) => mission.rounds == null
+      ? null
+      : (mission.rounds! *
+                switch (this) {
+                  normal => 1,
+                  easy => mission.goal is Defend ? 0.8 : 1.3,
+                  hard => mission.goal is Defend ? 1.2 : 0.8,
+                })
+            .round();
 
   ComputerLevel computerOf(Mission mission) =>
       ComputerLevel.values[(mission.level.index + index - normal.index).clamp(
@@ -43,8 +78,11 @@ sealed class Goal {
 
 /// Own all [cities] at the same time.
 class Conquer extends Goal {
-  const Conquer(this.cities);
+  const Conquer(this.cities, {this.secret = false});
   final List<Field> cities;
+
+  /// Whether the player has to find them first.
+  final bool secret;
 }
 
 /// Still own [city] when the time is over.
@@ -60,7 +98,7 @@ class Ashore extends Goal {
   final int count;
 }
 
-/// Sink the ship with [Tag.target].
+/// Sink all ships with [Tag.target].
 class Sink extends Goal {
   const Sink();
 }
@@ -126,10 +164,14 @@ class Mission {
     required this.map,
     required this.cities,
     required this.goal,
-    required this.bonuses,
+    this.bonuses = const [],
     required this.rounds,
     required this.level,
     required this.units,
+    this.rules = RuleSet.standard,
+    this.sight = Sight.fog,
+    this.lessons = const {},
+    this.isAlone = false,
   });
 
   final MissionId id;
@@ -139,13 +181,27 @@ class Mission {
   final Map<Field, String> cities;
   final Goal goal;
   final List<Bonus> bonuses;
-  final int rounds;
+  final int? rounds;
 
   /// Of the opponent, on the middle level.
   final ComputerLevel level;
   final List<Setup> units;
+  final RuleSet rules;
+  final Sight sight;
 
-  static Mission of(MissionId id) => missions[id.index];
+  /// What is explained on the way.
+  final Set<Lesson> lessons;
+
+  /// Whether the opponent, which there must be, never does anything.
+  final bool isAlone;
+
+  /// How many stars there are.
+  int get stars => 1 + bonuses.length;
+
+  static Mission of(MissionId id) => switch (id.part) {
+    CampaignPart.training => training,
+    CampaignPart.fogWar => missions,
+  }[id.number - 1];
 
   int posOf(Field field) => field.$2 * map.first.length + field.$1;
 
@@ -159,7 +215,8 @@ class Mission {
     final grid = Grid(map.first.length, map.length);
     final cells = map.join().split('');
     final state = GameState(
-      rules: RuleSet.standard,
+      rules: rules,
+      sight: sight,
       grid: grid,
       terrain: List.unmodifiable([
         for (final c in cells) c == '.' ? Terrain.sea : Terrain.land,
@@ -200,9 +257,18 @@ class Mission {
         add(u, u.cargo!, u.cargoTag, host: id);
       }
     }
+    if (sight != Sight.fog) {
+      for (final p in state.players) {
+        p.explored.fillRange(0, grid.size, 1);
+        p.knownCities.addAll({
+          for (final c in state.cities.values) c.pos: c.owner,
+        });
+      }
+    }
     // The orders say where to go, so these places are known.
     final me = state.players.first;
     final told = switch (goal) {
+      Conquer(secret: true) => const <Field>[],
       Conquer(:final cities) => cities,
       Ashore(:final city) || Defend(:final city) => [city],
       Sink() => const <Field>[],
@@ -250,7 +316,7 @@ class MissionRun {
   final Map<Tag, Set<int>> tags;
 
   Mission get mission => Mission.of(id);
-  int get rounds => level.roundsOf(mission);
+  int? get rounds => level.roundsOf(mission);
 
   /// Null while it goes on.
   bool? get won => _won;
@@ -274,7 +340,10 @@ class MissionRun {
   void judge(GameState state) {
     if (_won != null) return;
     bool owns(Field f) => state.cities[mission.posOf(f)]?.owner == 0;
-    final late = state.turn > rounds;
+    final late = switch (rounds) {
+      final last? => state.turn > last,
+      null => false,
+    };
     if (state.winner == 0) {
       _won = true;
     } else if (state.winner != null || !state.players.first.alive) {
@@ -352,7 +421,9 @@ class MissionRun {
   Set<int> goalsOf(PlayerView view) => switch (mission.goal) {
     Conquer(:final cities) => {
       for (final f in cities)
-        if (!view.ownCities.containsKey(mission.posOf(f))) mission.posOf(f),
+        if (!view.ownCities.containsKey(mission.posOf(f)) &&
+            view.knownCities.containsKey(mission.posOf(f)))
+          mission.posOf(f),
     },
     Defend(:final city) || Ashore(:final city) => {mission.posOf(city)},
     Sink() => const {},
@@ -433,7 +504,11 @@ class Campaign {
   }
 
   static bool isOpen(MissionId id, Map<MissionId, MissionResult> results) {
-    if (id.index == 0 || (results[id]?.won ?? false)) return true;
+    if (id.part == CampaignPart.training ||
+        id.number == 1 ||
+        (results[id]?.won ?? false)) {
+      return true;
+    }
     final before = MissionId.values[id.index - 1];
     final result = results[before];
     return isOpen(before, results) &&

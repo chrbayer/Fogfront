@@ -297,7 +297,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     final next = _nextMission;
     final reason = switch (run.mission.goal) {
       _ when run.gaveUp => l.missionLostGaveUp,
-      _ when view.turn > run.rounds => l.missionLostTime,
+      _ when run.rounds != null && view.turn > run.rounds! => l.missionLostTime,
       Defend(:final city) => l.missionLostCity(run.mission.cities[city]!),
       _ => l.missionLostForces,
     };
@@ -1502,16 +1502,21 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     );
   }
 
-  Widget? _lessons() => switch (_coach) {
-    null when _mission != null =>
-      _session.isOver ? null : GoalBar(_session as LocalSession),
-    null => null,
-    final coach => LessonCard(
+  Widget? _lessons() {
+    final goal = _mission == null || _session.isOver
+        ? null
+        : GoalBar(_session as LocalSession);
+    final coach = _coach;
+    if (coach == null) return goal;
+    final card = LessonCard(
       coach,
       onShow: (pos) => _controller.onFocus?.call(pos, center: true),
       onSkip: _skipAhead,
-    ),
-  };
+    );
+    return goal == null
+        ? card
+        : Column(mainAxisSize: MainAxisSize.min, children: [goal, card]);
+  }
 
   Widget _newsList(Widget? lessons) => Column(
     key: _newsKey,

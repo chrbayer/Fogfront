@@ -143,3 +143,23 @@ In Mission 4 ist der Kampf leicht, die Suche ist die Aufgabe; der sture Angreife
 - Die Städte heißen in einer Mission anders als sonst: `placeNames` in `city_names.dart`, gesetzt, solange der Spielbildschirm offen ist.
 - Jede Mission hat genau einen Speicherplatz. Nach dem Ende wird er gelöscht, nur die Sterne bleiben. In der Bilanz zählen Missionen nicht.
 - Nur am Gerät, der Server weiß nichts davon.
+
+# Kampagne „Grundausbildung“
+
+Sieben kurze Übungen, seit 0.52.0. Sie ersetzen die geführten Spiele für *Basis* und *Original*. Keine Frist, keine Schwierigkeit, ein Stern je Übung, alle von Anfang an offen. Die Karten stehen in `app/lib/session/training.dart`.
+
+| Übung | Regeln | Ziel | Hinweise | Züge des Computers |
+|---|---|---|---|---|
+| 1. Erste Schritte | Basis | Moorby erobern | Ziehen, weite Wege, Erobern | 3 bis 6 |
+| 2. Die eigene Stadt | Basis | zwei freie Städte erobern | Bauen, Zug beenden, Vorspulen | 17 bis 35 |
+| 3. Übers Meer | Basis | Strandby erobern | Auslaufen, Ausladen | 7 bis 10 |
+| 4. Feindberührung | Basis | Rotby erobern | Siegchance, Reparatur | 9 bis 20 |
+| 5. Im Nebel | Original | das versteckte Nebelby finden und erobern | Nebel, Erkunden, Jäger | 16 bis 55 |
+| 6. Unter Wasser | Original | zwei Transporter versenken | U-Boote, Zerstörer | 4 |
+| 7. Der Träger | Original | Rotburg erobern | Träger | 11 bis 18 |
+
+- Die Hinweise sind die der Lehrpartien (`Lesson`, `Coach`). `Mission.lessons` lässt nur die zu, um die es gerade geht.
+- In den ersten drei Übungen tut der Gegner nichts (`Mission.isAlone`). Es muss ihn geben, sonst wäre die Partie sofort gewonnen.
+- Ein Ziel mit `secret` wird erst gezeigt, wenn es gefunden ist.
+
+Die Zugzahlen stammen aus je zwölf Partien, in denen ein starker Computer den Menschen vertrat. In Übung 6 kannte er den Ort der Schiffe. Verloren hat er einmal in Übung 4 und einmal in Übung 6; Übung 7 war dreimal nach 80 Zügen noch offen. Züge ohne Aufgaben werden übersprungen.

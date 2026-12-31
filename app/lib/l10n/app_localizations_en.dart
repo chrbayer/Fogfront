@@ -503,10 +503,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Fighters must land in a city or on a carrier in time.\n\nThe yellow frame shows how far they get and can still land afterwards. The dashed red one shows how far the fuel lasts without returning. There is no way back from dark fields.\n\nA flight beyond the yellow frame stops at the last point to turn back. If you choose the target there once more, the fighter goes on without a way back.\n\nIf a patrol begins in a city, the fighter refuels there after every round.\n\nEven above water, fighters are not safe if enemy troops stand on land right next to them.\n\nA fighter next to an enemy city sees what it builds.\n\nFighters can bomb cities but not capture them.';
 
   @override
-  String get guidedGameHint =>
-      'Small map, easy opponent, short hints while you play';
-
-  @override
   String get hints => 'Hints';
 
   @override
@@ -1473,17 +1469,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'The classic rules with fighters, submarines and carriers. You have to explore the map first.';
 
   @override
-  String get guidedGames => 'Guided games';
-
-  @override
-  String get guidedBasicHint =>
-      'Cities, armies, transports: the basics, step by step';
-
-  @override
-  String get guidedOriginalHint =>
-      'Adds exploring, fighters, submarines and carriers';
-
-  @override
   String get guidedOnlyNew => 'Only explain what is new';
 
   @override
@@ -1557,11 +1542,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get manualKeysText =>
       'Arrows or number pad: move and attack, without a chosen unit move the map\nSpace: skip\nN: next unit\nM: choose several\nS: guard\nE: explore\nH: go home\nL: wait for cargo\nG: escort\nP: patrol\nEnter: carry out the plan\nEsc: cancel the choice\nT: end turn\nV: fast forward\nPlus and minus: zoom the map\n\nWith the mouse: a right click sends the chosen unit there at once and cancels everything else. If the fuel does not last for the way back, you see the plan first. If the pointer rests on a field, you are told what is there.';
-
-  @override
-  String lessonGraduate(String rules) {
-    return 'You have taken a city from the enemy! You know the basics and can manage the rest on your own. After that, the next guided game is waiting: “$rules”.';
-  }
 
   @override
   String get lessonScout =>
@@ -2691,16 +2671,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get domainOrbit => 'In space';
 
   @override
-  String guidedGame(String rules) {
-    return 'Guided: $rules';
-  }
-
-  @override
   String get guidedSkips => 'The computer plays in between';
-
-  @override
-  String get guidedSkipsHint =>
-      'From “Original” on: you take over as soon as there is something new to try.';
 
   @override
   String get skipTry => 'Try it as long as you like.';
@@ -3357,10 +3328,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get careerFights => 'Fights won';
 
   @override
-  String get careerHint =>
-      'Counts finished games you played alone on this device, including online ones. Guided games and games with several people on one device do not count, giving up counts as a defeat. Everything stays on this device and is part of the backup.';
-
-  @override
   String get rivalHuman => 'Human';
 
   @override
@@ -3479,24 +3446,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'Every mission has its own forces, nothing is carried over. You can collect the stars one after the other. Whoever fails twice may move on.';
 
   @override
-  String campaignDone(int n, int all) {
-    return 'The war is over. $n of $all stars collected.';
-  }
-
-  @override
   String missionN(int n, String name) {
     return 'Mission $n: $name';
-  }
-
-  @override
-  String missionStars(int n) {
-    String _temp0 = intl.Intl.pluralLogic(
-      n,
-      locale: localeName,
-      other: '$n of 3 stars',
-      one: '1 of 3 stars',
-    );
-    return '$_temp0';
   }
 
   @override
@@ -3714,14 +3665,192 @@ class AppLocalizationsEn extends AppLocalizations {
       'Halmar, Lindhaven and Brennholm are yours in the end';
 
   @override
-  String get manualCampaignText =>
-      '“Campaign” on the start page tells a story in six missions with the Original rules. Each one has a goal and a time limit, both shown above the map. A golden frame marks the cities it is about. A tap on the goal shows everything again.\n\nThe goal earns a star, two further tasks one more each. You choose the difficulty before every mission: it changes the computer and the time limit. Missions do not count in your career.';
-
-  @override
   String missionLostCity(String city) {
     return '$city has fallen.';
   }
 
   @override
   String get missionLostGaveUp => 'You have called off the mission.';
+
+  @override
+  String get trainingTitle => 'Basic Training';
+
+  @override
+  String get trainingIntro =>
+      'One year before the war. You are new at the naval school of Lindhaven. Seven short exercises show you step by step how Fogfront is played.';
+
+  @override
+  String get trainingHint =>
+      'Hints appear as soon as they help. There is no time limit, and you can play every exercise as often as you like and in any order.';
+
+  @override
+  String get trainingDone => 'Training passed. The Fog War is waiting.';
+
+  @override
+  String get trainingShort => 'Learn the game in seven short exercises';
+
+  @override
+  String get trainingStart => 'New here? Start here.';
+
+  @override
+  String get fogWarShort =>
+      'Six missions with their own goals, for those who know the game';
+
+  @override
+  String get campaignNew => 'New here? The basic training shows you the game.';
+
+  @override
+  String get practiceHint =>
+      'Whole games with hints, for the Advanced and Expert rules';
+
+  @override
+  String get lessonEndMoves =>
+      'All armies are done for this turn. Tap “End turn”, then they can move on.';
+
+  @override
+  String get lessonDestroyer =>
+      'Destroyers are fast and see submarines too. Let it go ahead, so that your other ships are not taken by surprise.';
+
+  @override
+  String get goalFind => 'Find the hidden city';
+
+  @override
+  String get goalSinkAll => 'Sink the transports';
+
+  @override
+  String get stepsName => 'First Steps';
+
+  @override
+  String get stepsGoal => 'Lead your armies to Moorby and capture the city.';
+
+  @override
+  String get stepsBefore =>
+      'Five armies, one free city, no opponent far and wide. Here you learn how to move and how to take a city.';
+
+  @override
+  String get stepsAfter =>
+      'Moorby is yours. Every captured city costs an army, which stays behind to hold it. That is why you need new ones, and cities build them.';
+
+  @override
+  String get townName => 'A City of Your Own';
+
+  @override
+  String get townGoal =>
+      'Build armies and capture the free cities of Moorby and Ekwall.';
+
+  @override
+  String get townBefore =>
+      'Lindhaven is your city. It builds what you tell it to, and every further city joins in.';
+
+  @override
+  String get townAfter =>
+      'Three cities build faster than one. More cities, more units: that is what the whole game is about.';
+
+  @override
+  String get overseasName => 'Across the Sea';
+
+  @override
+  String get overseasGoal =>
+      'Cross the sea with the transport and capture Strandby.';
+
+  @override
+  String get overseasBefore =>
+      'Strandby is on the neighbouring island. A transport and five armies are waiting in the port of Lindhaven.';
+
+  @override
+  String get overseasAfter =>
+      'Load, cross, unload: that is how nearly every conquest begins. So far nobody has fought back. That is about to change.';
+
+  @override
+  String get contactName => 'Enemy Contact';
+
+  @override
+  String get contactGoal => 'Capture Rotby, the city of the opposing team.';
+
+  @override
+  String get contactBefore =>
+      'The red team plays the enemy. Look at the chance of winning before every attack. Your destroyer is damaged and has to get to port.';
+
+  @override
+  String get contactAfter =>
+      'Well fought. Whoever attacks with several armies does not have to rely on luck.';
+
+  @override
+  String get fogName => 'In the Fog';
+
+  @override
+  String get fogGoal => 'Find the hidden city of Nebelby and capture it.';
+
+  @override
+  String get fogBefore =>
+      'From now on you only see what your units see. Two fighters help you to search. Keep an eye on their fuel.';
+
+  @override
+  String get fogAfter =>
+      'Found and taken. Scouting costs time, but surprises cost more.';
+
+  @override
+  String get depthsName => 'Under Water';
+
+  @override
+  String get depthsGoal => 'Sink both transports of the red team.';
+
+  @override
+  String get depthsBefore =>
+      'The red team wants to land on your island. Your two submarines are hard to see, but the other side has one out there, too.';
+
+  @override
+  String get depthsAfter =>
+      'Not one red soldier kept dry feet. A loaded transport is always the most rewarding target.';
+
+  @override
+  String get carrierName => 'The Carrier';
+
+  @override
+  String get carrierGoal => 'Capture the island fortress of Rotburg.';
+
+  @override
+  String get carrierBefore =>
+      'The final exam. A carrier with five fighters, a full transport, two escorts. Everything you have learned, in a single attack.';
+
+  @override
+  String get carrierAfter =>
+      'You have passed, Lindhaven salutes. Enjoy the quiet days: in the east, Varn is arming.';
+
+  @override
+  String get campaignDone => 'The war is over.';
+
+  @override
+  String get guidedGames => 'Practice Games';
+
+  @override
+  String guidedGame(String rules) {
+    return 'Practice game: $rules';
+  }
+
+  @override
+  String get guidedGameHint =>
+      'Whole games on a small map against an easy opponent, with hints while you play';
+
+  @override
+  String missionStars(int n, int all) {
+    return '$n of $all stars';
+  }
+
+  @override
+  String lessonGraduate(String rules) {
+    return 'You have taken a city from the enemy! You know the basics and can manage the rest on your own. After that, the next practice game is waiting: “$rules”.';
+  }
+
+  @override
+  String get careerHint =>
+      'Counts finished games you played alone on this device, including online ones. Missions, practice games and games with several people on one device do not count, giving up counts as a defeat. Everything stays on this device and is part of the backup.';
+
+  @override
+  String get manualCampaignText =>
+      '“Campaign” on the start page has two parts. The “Basic Training” teaches you the game in seven short exercises, with hints and without a time limit. “The Fog War” tells a story in six missions.\n\nEvery mission has a goal, which is shown above the map. A golden frame marks the cities it is about. A tap on the goal shows everything again.\n\nIn the Fog War there is also a time limit, and two further tasks that earn a star each. You choose the difficulty before every mission: it changes the computer and the time limit. Missions do not count in your career.';
+
+  @override
+  String get guidedSkipsHint =>
+      'You take over as soon as there is something new to try.';
 }

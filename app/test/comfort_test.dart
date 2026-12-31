@@ -46,7 +46,7 @@ void main() {
     );
     await store.save(newSession());
     await open(t);
-    expect(find.textContaining('Geführt: Erweitert · Zug 1'), findsOne);
+    expect(find.textContaining('Lehrpartie: Erweitert · Zug 1'), findsOne);
     expect(find.textContaining(RegExp('^Original · Zug 1')), findsOne);
     // From before the rules were noted.
     storage.values.updateAll(

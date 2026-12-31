@@ -504,10 +504,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Jäger müssen rechtzeitig in einer Stadt oder auf einem Träger landen.\n\nDer gelbe Rahmen zeigt, wie weit sie kommen und danach noch landen können. Der rot gestrichelte zeigt, wie weit der Treibstoff ohne Rückflug reicht. Von dunklen Feldern gibt es keinen Weg zurück.\n\nEin Flug über den gelben Rahmen hinaus hält am letzten Punkt zur Umkehr an. Wählst du das Ziel dort noch einmal, fliegt der Jäger ohne Rückweg weiter.\n\nBeginnt eine Patrouille in einer Stadt, tankt der Jäger dort nach jeder Runde.\n\nAuch über dem Wasser sind Jäger nicht sicher, wenn direkt daneben an Land feindliche Truppen stehen.\n\nEin Jäger neben einer feindlichen Stadt sieht, was sie baut.\n\nJäger können Städte bombardieren, aber nicht erobern.';
 
   @override
-  String get guidedGameHint =>
-      'Kleine Karte, leichter Gegner, kurze Hinweise beim Spielen';
-
-  @override
   String get hints => 'Hinweise';
 
   @override
@@ -1477,17 +1473,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die klassischen Regeln mit Jägern, U-Booten und Trägern. Die Karte musst du erst erkunden.';
 
   @override
-  String get guidedGames => 'Geführte Spiele';
-
-  @override
-  String get guidedBasicHint =>
-      'Städte, Armeen, Transporter: die Grundlagen, Schritt für Schritt';
-
-  @override
-  String get guidedOriginalHint =>
-      'Dazu kommen Erkunden, Jäger, U-Boote und Träger';
-
-  @override
   String get guidedOnlyNew => 'Nur Neues erklären';
 
   @override
@@ -1561,11 +1546,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get manualKeysText =>
       'Pfeile oder Ziffernblock: ziehen und angreifen, ohne gewählte Einheit die Karte verschieben\nLeertaste: aussetzen\nN: nächste Einheit\nM: mehrere wählen\nS: Wache\nE: erkunden\nH: heimkehren\nL: auf Ladung warten\nG: Geleitschutz\nP: Patrouille\nEingabe: Plan ausführen\nEsc: Auswahl abbrechen\nT: Zug beenden\nV: vorspulen\nPlus und Minus: Karte vergrößern und verkleinern\n\nMit der Maus: Ein Rechtsklick schickt die gewählte Einheit sofort dorthin und bricht alles andere ab. Reicht der Treibstoff nicht für den Rückweg, siehst du erst den Plan. Bleibt der Zeiger auf einem Feld stehen, erfährst du, was dort ist.';
-
-  @override
-  String lessonGraduate(String rules) {
-    return 'Du hast dem Gegner eine Stadt abgenommen! Die Grundlagen sitzen, den Rest schaffst du allein. Danach wartet das nächste geführte Spiel: „$rules“.';
-  }
 
   @override
   String get lessonScout =>
@@ -2691,16 +2671,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get domainOrbit => 'Im All';
 
   @override
-  String guidedGame(String rules) {
-    return 'Geführt: $rules';
-  }
-
-  @override
   String get guidedSkips => 'Dazwischen spielt der Computer';
-
-  @override
-  String get guidedSkipsHint =>
-      'Ab „Original“: Du übernimmst, sobald es etwas Neues auszuprobieren gibt.';
 
   @override
   String get skipTry => 'Probiere es aus, so lange du magst.';
@@ -3362,10 +3333,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get careerFights => 'Gewonnene Gefechte';
 
   @override
-  String get careerHint =>
-      'Zählt beendete Partien, die du allein an diesem Gerät gespielt hast, auch online. Geführte Spiele und Partien zu mehreren an einem Gerät zählen nicht, Aufgeben zählt als Niederlage. Alles bleibt auf diesem Gerät und ist in der Sicherung enthalten.';
-
-  @override
   String get rivalHuman => 'Mensch';
 
   @override
@@ -3484,24 +3451,8 @@ class AppLocalizationsDe extends AppLocalizations {
       'Jede Mission hat ihre eigene Aufstellung, mitgenommen wird nichts. Sterne sammelst du auch nacheinander. Wer zweimal scheitert, darf weiterziehen.';
 
   @override
-  String campaignDone(int n, int all) {
-    return 'Der Krieg ist vorbei. $n von $all Sternen gesammelt.';
-  }
-
-  @override
   String missionN(int n, String name) {
     return 'Mission $n: $name';
-  }
-
-  @override
-  String missionStars(int n) {
-    String _temp0 = intl.Intl.pluralLogic(
-      n,
-      locale: localeName,
-      other: '$n von 3 Sternen',
-      one: '1 von 3 Sternen',
-    );
-    return '$_temp0';
   }
 
   @override
@@ -3719,14 +3670,194 @@ class AppLocalizationsDe extends AppLocalizations {
       'Halmar, Lindhaven und Brennholm gehören am Ende dir';
 
   @override
-  String get manualCampaignText =>
-      '„Kampagne“ auf dem Startbildschirm erzählt eine Geschichte in sechs Missionen mit den Regeln Original. Jede hat einen Auftrag und eine Frist, beides steht über der Karte. Ein goldener Rahmen zeigt, um welche Städte es geht. Ein Tipp auf den Auftrag zeigt alles noch einmal.\n\nDer Auftrag bringt einen Stern, zwei Zusatzaufgaben je einen weiteren. Die Schwierigkeit wählst du vor jeder Mission: Sie ändert den Computer und die Frist. In der Bilanz zählen Missionen nicht.';
-
-  @override
   String missionLostCity(String city) {
     return '$city ist gefallen.';
   }
 
   @override
   String get missionLostGaveUp => 'Du hast den Auftrag abgebrochen.';
+
+  @override
+  String get trainingTitle => 'Grundausbildung';
+
+  @override
+  String get trainingIntro =>
+      'Ein Jahr vor dem Krieg. Du bist neu an der Marineschule von Lindhaven. Sieben kurze Übungen zeigen dir Schritt für Schritt, wie Fogfront gespielt wird.';
+
+  @override
+  String get trainingHint =>
+      'Hinweise erscheinen, sobald sie helfen. Es gibt keine Frist, und du kannst jede Übung beliebig oft und in jeder Reihenfolge spielen.';
+
+  @override
+  String get trainingDone => 'Ausbildung bestanden. Der Nebelkrieg wartet.';
+
+  @override
+  String get trainingShort => 'Das Spiel lernen, in sieben kurzen Übungen';
+
+  @override
+  String get trainingStart => 'Neu hier? Fang hier an.';
+
+  @override
+  String get fogWarShort =>
+      'Sechs Missionen mit eigenen Zielen, für alle, die das Spiel kennen';
+
+  @override
+  String get campaignNew =>
+      'Neu hier? Die Grundausbildung zeigt dir das Spiel.';
+
+  @override
+  String get practiceHint =>
+      'Ganze Partien mit Hinweisen, für die Regeln Erweitert und Experte';
+
+  @override
+  String get lessonEndMoves =>
+      'Alle Armeen sind für diesen Zug fertig. Tippe auf „Zug beenden“, dann können sie weiterziehen.';
+
+  @override
+  String get lessonDestroyer =>
+      'Zerstörer sind schnell und sehen auch U-Boote. Lass ihn vorausfahren, damit deine anderen Schiffe nicht überrascht werden.';
+
+  @override
+  String get goalFind => 'Versteckte Stadt finden';
+
+  @override
+  String get goalSinkAll => 'Transporter versenken';
+
+  @override
+  String get stepsName => 'Erste Schritte';
+
+  @override
+  String get stepsGoal =>
+      'Führe deine Armeen nach Moorby und erobere die Stadt.';
+
+  @override
+  String get stepsBefore =>
+      'Fünf Armeen, eine freie Stadt, kein Gegner weit und breit. Hier lernst du, wie man zieht und wie man eine Stadt einnimmt.';
+
+  @override
+  String get stepsAfter =>
+      'Moorby gehört dir. Jede eroberte Stadt kostet eine Armee, sie bleibt als Besatzung zurück. Deshalb brauchst du Nachschub, und den bauen Städte.';
+
+  @override
+  String get townName => 'Die eigene Stadt';
+
+  @override
+  String get townGoal =>
+      'Baue Armeen und erobere die freien Städte Moorby und Ekwall.';
+
+  @override
+  String get townBefore =>
+      'Lindhaven ist deine Stadt. Sie baut, was du ihr sagst, und jede weitere Stadt baut mit.';
+
+  @override
+  String get townAfter =>
+      'Drei Städte bauen schneller als eine. Mehr Städte, mehr Einheiten: Darum dreht sich das ganze Spiel.';
+
+  @override
+  String get overseasName => 'Übers Meer';
+
+  @override
+  String get overseasGoal =>
+      'Setze mit dem Transporter über und erobere Strandby.';
+
+  @override
+  String get overseasBefore =>
+      'Strandby liegt auf der Nachbarinsel. Im Hafen von Lindhaven warten ein Transporter und fünf Armeen.';
+
+  @override
+  String get overseasAfter =>
+      'Beladen, übersetzen, ausladen: So beginnt fast jede Eroberung. Bisher hat sich niemand gewehrt. Das ändert sich jetzt.';
+
+  @override
+  String get contactName => 'Feindberührung';
+
+  @override
+  String get contactGoal => 'Erobere Rotby, die Stadt der Übungsgegner.';
+
+  @override
+  String get contactBefore =>
+      'Das rote Team stellt den Gegner. Achte vor jedem Angriff auf die Siegchance. Dein Zerstörer ist beschädigt und muss in den Hafen.';
+
+  @override
+  String get contactAfter =>
+      'Gut gekämpft. Wer mit mehreren Armeen angreift, verlässt sich nicht auf sein Glück.';
+
+  @override
+  String get fogName => 'Im Nebel';
+
+  @override
+  String get fogGoal => 'Finde die versteckte Stadt Nebelby und erobere sie.';
+
+  @override
+  String get fogBefore =>
+      'Ab jetzt siehst du nur, was deine Einheiten sehen. Zwei Jäger helfen dir beim Suchen. Achte auf ihren Treibstoff.';
+
+  @override
+  String get fogAfter =>
+      'Gefunden und genommen. Aufklärung kostet Zeit, aber Überraschungen kosten mehr.';
+
+  @override
+  String get depthsName => 'Unter Wasser';
+
+  @override
+  String get depthsGoal => 'Versenke beide Transporter des roten Teams.';
+
+  @override
+  String get depthsBefore =>
+      'Das rote Team will auf deiner Insel landen. Deine beiden U-Boote sind schwer zu sehen, aber auch drüben ist eins unterwegs.';
+
+  @override
+  String get depthsAfter =>
+      'Kein roter Soldat hat trockene Füße behalten. Ein Transporter mit Ladung ist immer das lohnendste Ziel.';
+
+  @override
+  String get carrierName => 'Der Träger';
+
+  @override
+  String get carrierGoal => 'Erobere die Inselfestung Rotburg.';
+
+  @override
+  String get carrierBefore =>
+      'Die Abschlussprüfung. Ein Träger mit fünf Jägern, ein voller Transporter, zwei Begleitschiffe. Alles, was du gelernt hast, in einem Angriff.';
+
+  @override
+  String get carrierAfter =>
+      'Prüfung bestanden, Lindhaven salutiert. Genieß die ruhigen Tage: Im Osten rüstet Varn auf.';
+
+  @override
+  String get campaignDone => 'Der Krieg ist vorbei.';
+
+  @override
+  String get guidedGames => 'Lehrpartien';
+
+  @override
+  String guidedGame(String rules) {
+    return 'Lehrpartie: $rules';
+  }
+
+  @override
+  String get guidedGameHint =>
+      'Ganze Partien auf kleiner Karte gegen einen leichten Gegner, mit Hinweisen beim Spielen';
+
+  @override
+  String missionStars(int n, int all) {
+    return '$n von $all Sternen';
+  }
+
+  @override
+  String lessonGraduate(String rules) {
+    return 'Du hast dem Gegner eine Stadt abgenommen! Die Grundlagen sitzen, den Rest schaffst du allein. Danach wartet die nächste Lehrpartie: „$rules“.';
+  }
+
+  @override
+  String get careerHint =>
+      'Zählt beendete Partien, die du allein an diesem Gerät gespielt hast, auch online. Missionen, Lehrpartien und Partien zu mehreren an einem Gerät zählen nicht, Aufgeben zählt als Niederlage. Alles bleibt auf diesem Gerät und ist in der Sicherung enthalten.';
+
+  @override
+  String get manualCampaignText =>
+      '„Kampagne“ auf dem Startbildschirm hat zwei Teile. Die „Grundausbildung“ bringt dir das Spiel in sieben kurzen Übungen bei, mit Hinweisen und ohne Frist. „Der Nebelkrieg“ erzählt eine Geschichte in sechs Missionen.\n\nJede Mission hat einen Auftrag, er steht über der Karte. Ein goldener Rahmen zeigt, um welche Städte es geht. Ein Tipp auf den Auftrag zeigt alles noch einmal.\n\nIm Nebelkrieg gibt es außerdem eine Frist und zwei Zusatzaufgaben, die je einen Stern bringen. Die Schwierigkeit wählst du vor jeder Mission: Sie ändert den Computer und die Frist. In der Bilanz zählen Missionen nicht.';
+
+  @override
+  String get guidedSkipsHint =>
+      'Du übernimmst, sobald es etwas Neues auszuprobieren gibt.';
 }

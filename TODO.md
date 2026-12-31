@@ -46,6 +46,14 @@ Stand: 31. Dezember 2026, Ergebnis der Durchsicht von Oberfläche und Bedienung.
 - [x] Auch eigene Städte zeigen auf der Karte, was sie gerade bauen; bei fremden
       verblasst das Zeichen nach dem Zug der Erkundung
 
+## 0.52.0 – fertig
+
+- [x] Kampagne „Grundausbildung“ mit sieben kurzen Übungen und Hinweisen; sie
+      ersetzt die geführten Spiele für *Basis* und *Original*
+- [x] Geführte Spiele für *Erweitert* und *Experte* heißen jetzt Lehrpartien und
+      stehen auf der Kampagnenseite
+- [ ] Später: eigene Lehrmissionen auch für *Erweitert* und *Experte*
+
 ## Ideen – noch nicht entschieden
 
 - [ ] Fertige Szenarien mit besonderer Ausgangslage

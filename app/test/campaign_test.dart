@@ -12,6 +12,10 @@ import 'package:empire_app/session/career.dart';
 import 'package:empire_app/session/game_session.dart';
 import 'package:empire_app/session/missions.dart';
 import 'package:empire_app/session/save_store.dart';
+import 'package:empire_app/session/training.dart';
+import 'package:empire_app/coach.dart';
+import 'package:empire_app/game_controller.dart';
+import 'package:empire_app/session/guide.dart';
 import 'package:empire_app/texts.dart';
 import 'package:empire_core/empire_core.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -30,10 +34,12 @@ void main() {
 
   group('the missions', () {
     test('are in order and fit together', () async {
-      expect([for (final m in missions) m.id], MissionId.values);
+      expect([
+        for (final m in [...training, ...missions]) m.id,
+      ], MissionId.values);
       final de = await AppLocalizations.delegate.load(const Locale('de'));
       final en = await AppLocalizations.delegate.load(const Locale('en'));
-      for (final m in missions) {
+      for (final m in [...training, ...missions]) {
         final (state, tags) = m.begin(1);
         final grid = state.grid;
         expect(m.map.map((r) => r.length).toSet(), hasLength(1));
@@ -41,6 +47,7 @@ void main() {
         for (final u in state.units.values) {
           final sea = state.rules[u.type].domain == Domain.sea;
           final onSea = state.terrain[u.pos] == Terrain.sea;
+          if (state.cities.containsKey(u.pos)) continue;
           expect(
             sea || u.host != null ? onSea : !onSea,
             isTrue,
@@ -56,13 +63,19 @@ void main() {
             reason: m.names[c],
           );
         }
-        if (m.goal is Sink) expect(tags[Tag.target], hasLength(1));
+        if (m.goal is Sink) {
+          expect(tags[Tag.target], hasLength(m.id == MissionId.crow ? 1 : 2));
+        }
         if (m.bonuses.any((b) => b is Keep)) expect(tags[Tag.keep], isNotEmpty);
         if (m.bonuses.any((b) => b is Hunt)) expect(tags[Tag.hunt], isNotEmpty);
         for (final l in [de, en]) {
           final texts = l.missionText(m.id);
           expect(texts.bonuses, hasLength(m.bonuses.length));
-          expect(m.bonuses, hasLength(2));
+          expect(
+            m.bonuses,
+            hasLength(m.id.part == CampaignPart.training ? 0 : 2),
+          );
+          expect(m.lessons.isEmpty, m.id.part == CampaignPart.fogWar);
           if (m.goal case Conquer(:final cities)) {
             for (final c in cities) {
               expect('${texts.goal} ${l.sandvikGoal}', contains(m.cities[c]));
@@ -141,7 +154,7 @@ void main() {
       expect(second.won, isFalse);
       expect(
         MissionLevel.hard.roundsOf(second.mission),
-        greaterThan(MissionLevel.easy.roundsOf(second.mission)),
+        greaterThan(MissionLevel.easy.roundsOf(second.mission)!),
       );
     });
 
@@ -182,7 +195,7 @@ void main() {
     });
 
     test('can be saved in the middle and always come to an end', () {
-      for (final id in MissionId.values) {
+      for (final id in CampaignPart.fogWar.missions) {
         for (final level in [MissionLevel.easy, MissionLevel.hard]) {
           var (state, run) = begin(id, level);
           while (run.won == null) {
@@ -195,7 +208,7 @@ void main() {
               jsonDecode(jsonEncode(run.toJson())) as Map<String, dynamic>,
             )..judge(state);
           }
-          expect(state.turn, lessThanOrEqualTo(run.rounds + 1));
+          expect(state.turn, lessThanOrEqualTo(run.rounds! + 1));
         }
       }
     });
@@ -215,7 +228,9 @@ void main() {
       final c = Campaign(MemoryStorage());
       Future<List<bool>> open() async {
         final r = await c.results();
-        return [for (final id in MissionId.values) Campaign.isOpen(id, r)];
+        return [
+          for (final id in CampaignPart.fogWar.missions) Campaign.isOpen(id, r),
+        ];
       }
 
       expect(await open(), [true, false, false, false, false, false]);
@@ -268,6 +283,78 @@ void main() {
     },
   );
 
+  group('the training', () {
+    LocalSession start(MissionId id) => beginMission(id, MissionLevel.normal);
+
+    test('tells what each exercise is about, and nothing else', () async {
+      for (final (id, first) in [
+        (MissionId.steps, Lesson.move),
+        (MissionId.town, Lesson.production),
+        (MissionId.overseas, Lesson.sail),
+        (MissionId.contact, Lesson.damaged),
+        (MissionId.fog, Lesson.fighter),
+        (MissionId.depths, Lesson.submarine),
+        (MissionId.carrier, Lesson.carrier),
+      ]) {
+        final session = start(id);
+        final controller = GameController(session, advanceDelay: Duration.zero);
+        final coach = Coach(controller, session, session.guide!);
+        await controller.startTurn(newMap: true);
+        expect(coach.lesson, first, reason: id.name);
+        expect(coach.canSkip, isFalse);
+        final told = <Lesson>{};
+        while (coach.lesson != null) {
+          told.add(coach.lesson!);
+          coach.dismiss();
+        }
+        expect(Mission.of(id).lessons, containsAll(told));
+        coach.dispose();
+        controller.dispose();
+      }
+    });
+
+    test('has no limit, is open from the begin and leads to the war', () async {
+      final (state, run) = begin(MissionId.steps);
+      state.turn = 500;
+      run.judge(state);
+      expect(run.won, isNull);
+      for (final id in CampaignPart.training.missions) {
+        expect(Campaign.isOpen(id, const {}), isTrue);
+      }
+      expect(starsOf(CampaignPart.training, const {}), (0, 7));
+      expect(starsOf(CampaignPart.fogWar, const {}), (0, 18));
+    });
+
+    test('a hidden city is not given away', () {
+      final (state, run) = begin(MissionId.fog);
+      final view = viewFor(state, 0);
+      expect(
+        view.knownCities.keys,
+        isNot(contains(run.mission.posOf((20, 6)))),
+      );
+      expect(run.goalsOf(view), isEmpty);
+      state.players.first.knownCities[run.mission.posOf((20, 6))] = 1;
+      expect(run.goalsOf(viewFor(state, 0)), hasLength(1));
+    });
+
+    test('nobody offers to give up, and turns go on', () async {
+      final session = start(MissionId.town);
+      await session.unlock();
+      for (final f in [(11, 5), (9, 9)]) {
+        expect(
+          session.view.knownCities,
+          contains(session.mission!.mission.posOf(f)),
+        );
+      }
+      for (var i = 0; i < 3; i++) {
+        expect(await session.send(const EndTurn()), isNull);
+        await session.unlock();
+        expect(session.view.surrenderOffers, isEmpty);
+        expect(session.isOver, isFalse);
+      }
+    });
+  });
+
   for (final (size, scale) in const [
     (Size(400, 860), 1.0),
     (Size(360, 640), 1.6),
@@ -314,7 +401,8 @@ void main() {
       }
 
       await tap(find.text('Kampagne'));
-      expect(find.text('Der Nebelkrieg'), findsOneWidget);
+      await find_(find.text('Der Nebelkrieg'));
+      await tap(find.text('Der Nebelkrieg'));
       await find_(find.text('Nebel über Sandvik'));
       await tap(find.text('Nebel über Sandvik'));
       await find_(find.text('Mission beginnen'));

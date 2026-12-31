@@ -275,11 +275,13 @@ extension GameTexts on AppLocalizations {
   String lesson(Lesson lesson, RuleSet rules) => switch (lesson) {
     Lesson.production => lessonProduction,
     Lesson.endTurn => lessonEndTurn,
+    Lesson.endMoves => lessonEndMoves,
     Lesson.failed => lessonFailed,
     Lesson.land => lessonLand,
     Lesson.fighter => lessonFighter,
     Lesson.scout => lessonScout,
     Lesson.submarine => lessonSubmarine,
+    Lesson.destroyer => lessonDestroyer,
     Lesson.carrier => lessonCarrier,
     Lesson.enemy => lessonEnemy,
     Lesson.damaged => lessonDamaged,
@@ -344,6 +346,55 @@ extension GameTexts on AppLocalizations {
     List<String> bonuses,
   })
   missionText(MissionId id) => switch (id) {
+    MissionId.steps => (
+      name: stepsName,
+      goal: stepsGoal,
+      before: stepsBefore,
+      after: stepsAfter,
+      bonuses: const [],
+    ),
+    MissionId.town => (
+      name: townName,
+      goal: townGoal,
+      before: townBefore,
+      after: townAfter,
+      bonuses: const [],
+    ),
+    MissionId.overseas => (
+      name: overseasName,
+      goal: overseasGoal,
+      before: overseasBefore,
+      after: overseasAfter,
+      bonuses: const [],
+    ),
+    MissionId.contact => (
+      name: contactName,
+      goal: contactGoal,
+      before: contactBefore,
+      after: contactAfter,
+      bonuses: const [],
+    ),
+    MissionId.fog => (
+      name: fogName,
+      goal: fogGoal,
+      before: fogBefore,
+      after: fogAfter,
+      bonuses: const [],
+    ),
+    MissionId.depths => (
+      name: depthsName,
+      goal: depthsGoal,
+      before: depthsBefore,
+      after: depthsAfter,
+      bonuses: const [],
+    ),
+    MissionId.carrier => (
+      name: carrierName,
+      goal: carrierGoal,
+      before: carrierBefore,
+      after: carrierAfter,
+      bonuses: const [],
+    ),
     MissionId.sandvik => (
       name: sandvikName,
       goal: sandvikGoal,
@@ -390,6 +441,24 @@ extension GameTexts on AppLocalizations {
 
   int _within(MissionId id) =>
       Mission.of(id).bonuses.whereType<Within>().single.turns;
+
+  ({String name, String intro, String hint, String short, String done})
+  partText(CampaignPart part) => switch (part) {
+    CampaignPart.training => (
+      name: trainingTitle,
+      intro: trainingIntro,
+      hint: trainingHint,
+      short: trainingShort,
+      done: trainingDone,
+    ),
+    CampaignPart.fogWar => (
+      name: campaignTitle,
+      intro: campaignIntro,
+      hint: campaignHint,
+      short: fogWarShort,
+      done: campaignDone,
+    ),
+  };
 
   String missionLevelName(MissionLevel level) => switch (level) {
     MissionLevel.easy => missionEasy,
@@ -465,10 +534,8 @@ extension GameTexts on AppLocalizations {
   };
 
   String guidedHint(RuleSet rules) => switch (rules) {
-    RuleSet.basic => guidedBasicHint,
-    RuleSet.advanced => guidedAdvancedHint,
     _ when rules.isExpert => guidedExpertHint,
-    _ => guidedOriginalHint,
+    _ => guidedAdvancedHint,
   };
 
   String groundName(Ground ground) => switch (ground) {

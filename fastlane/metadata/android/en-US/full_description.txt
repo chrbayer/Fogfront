@@ -6,7 +6,7 @@ Fogfront continues the tradition of Empire, the classic of turn-based strategy.
 
 * Alone against the computer, in several strengths
 * With two to four players on one device
-* Campaign for one player: six missions with their own goals
+* Campaigns for one player: basic training and “The Fog War” with six missions
 * Online, live or one turn a day. No account needed, a code, link or QR code is enough. Anyone can join open games.
 
 <b>Four sets of rules</b>
@@ -16,7 +16,7 @@ Fogfront continues the tradition of Empire, the classic of turn-based strategy.
 * Advanced: ground that matters, tanks, bombers and air bases
 * Expert: artillery, entrenching and experience, and as options roads and mines, airborne troops, missiles and satellites, resources and supplies
 
-Each set has a guided game that introduces everything step by step. The manual with pictures is part of the app.
+The basic training shows the game in seven short exercises, and there are practice games with hints for the bigger rules. The manual with pictures is part of the app.
 
 <b>Comfortable</b>
 

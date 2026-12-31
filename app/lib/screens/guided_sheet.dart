@@ -9,7 +9,8 @@ import '../texts.dart';
 /// whether a computer plays what lies between the topics.
 typedef GuidedChoice = ({RuleSet rules, bool onlyNew, bool skips});
 
-/// The guided games, which build on each other.
+/// The guided games for the bigger rules. The others are taught in the
+/// campaign.
 class GuidedSheet extends StatefulWidget {
   const GuidedSheet({super.key});
 
@@ -48,16 +49,16 @@ class _GuidedSheetState extends State<GuidedSheet> {
             ),
             subtitle: Text(l.guidedGameHint),
           ),
-          for (final (i, rules) in RuleSet.all.indexed) ...[
+          for (final rules in [RuleSet.advanced, RuleSet.expert]) ...[
             ListTile(
-              leading: CircleAvatar(child: Text('${i + 1}')),
+              leading: const CircleAvatar(child: Icon(Icons.lightbulb_outline)),
               title: Text(l.rulesName(rules)),
               subtitle: Text(l.guidedHint(rules)),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => Navigator.pop(context, (
                 rules: rules.isExpert ? RuleSet.expertWith(_options) : rules,
                 onlyNew: _hasLearned && _onlyNew,
-                skips: _skips && rules != RuleSet.basic,
+                skips: _skips,
               )),
             ),
             if (rules.isExpert)

@@ -1,8 +1,4 @@
-import 'dart:math';
-
-import 'package:empire_ai/empire_ai.dart';
 import 'package:empire_core/empire_core.dart';
-import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
@@ -12,8 +8,6 @@ import '../online/online_store.dart';
 import '../session/backup.dart';
 import '../session/files.dart';
 import '../session/game_session.dart';
-import '../session/guide.dart';
-import '../session/known_lessons.dart';
 import '../session/save_store.dart';
 import '../settings.dart';
 import '../sound/sounds.dart';
@@ -22,7 +16,6 @@ import '../theme.dart';
 import 'dialogs.dart';
 import 'campaign_screen.dart';
 import 'career_screen.dart';
-import 'guided_sheet.dart';
 import 'manual_screen.dart';
 import 'new_game_screen.dart';
 import 'play.dart';
@@ -57,8 +50,16 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<void> _refresh() async {
     final saves = await widget.store.list();
-    if (mounted) setState(() => _saves = saves);
+    final stars = await widget.store.campaign.results();
+    if (!mounted) return;
+    setState(() {
+      _saves = saves;
+      _hasStars = stars.isNotEmpty;
+    });
   }
+
+  /// Whether any mission was tried.
+  bool _hasStars = false;
 
   Future<void> _play(LocalSession session) async {
     await playGame(context, widget.store, session);
@@ -73,37 +74,6 @@ class _HomeScreenState extends State<HomeScreen> {
     if (session != null && mounted) await _play(session);
   }
 
-  bool _preparing = false;
-
-  Future<void> _guidedGame() async {
-    if (_preparing) return;
-    final choice = await GuidedSheet.choose(context);
-    if (choice == null || !mounted) return;
-    final l = AppLocalizations.of(context);
-    _preparing = true;
-    try {
-      final state = await compute(guidedGame, (
-        seed: Random().nextInt(0x7FFFFFFF),
-        rules: choice.rules,
-      ));
-      if (!mounted) return;
-      await _play(
-        LocalSession.start(
-          id: '${DateTime.now().microsecondsSinceEpoch}',
-          names: [l.playerN(1), l.computerN(2)],
-          computers: const [null, ComputerLevel.easy],
-          state: state,
-          guide: Guide(
-            known: choice.onlyNew ? knownLessons.all : const [],
-            skips: choice.skips,
-          ),
-        ),
-      );
-    } finally {
-      _preparing = false;
-    }
-  }
-
   Future<void> _load(SaveInfo info) async {
     final session = await widget.store.load(info.id);
     if (!mounted) return;
@@ -115,14 +85,14 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _campaign() async {
-    await CampaignScreen.open(context, widget.store);
+    await CampaignsScreen.open(context, widget.store);
     await _refresh();
   }
 
   String _titleOf(SaveInfo info) {
     final l = AppLocalizations.of(context);
     return switch (info.mission) {
-      final id? => l.missionN(id.index + 1, l.missionText(id).name),
+      final id? => l.missionN(id.number, l.missionText(id).name),
       null => info.names.join(', '),
     };
   }
@@ -284,17 +254,10 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                         ),
                       const SizedBox(height: 12),
-                      OutlinedButton.icon(
+                      _CampaignButton(
                         onPressed: _campaign,
-                        icon: const Icon(Icons.flag_outlined),
-                        label: Text(l.campaign),
-                        style: OutlinedButton.styleFrom(
-                          minimumSize: const Size.fromHeight(48),
-                        ),
+                        isNew: saves != null && saves.isEmpty && !_hasStars,
                       ),
-                      // Later it is found further down.
-                      if (saves != null && saves.isEmpty)
-                        _FirstGame(onStart: _guidedGame),
                       const SizedBox(height: 12),
                       OnlineGames(
                         // Keeps its state when the entry above goes.
@@ -345,12 +308,6 @@ class _HomeScreenState extends State<HomeScreen> {
                             onPressed: () =>
                                 CareerScreen.open(context, widget.store),
                           ),
-                          if (saves != null && saves.isNotEmpty)
-                            TextButton.icon(
-                              icon: const Icon(Icons.lightbulb_outline),
-                              label: Text(l.guidedGames),
-                              onPressed: _guidedGame,
-                            ),
                           TextButton.icon(
                             icon: const Icon(Icons.settings),
                             label: Text(l.settings),
@@ -388,27 +345,36 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
-/// Invites whoever has not played yet.
-class _FirstGame extends StatelessWidget {
-  const _FirstGame({required this.onStart});
-  final VoidCallback onStart;
+/// Leads to the campaign, and invites whoever has not played yet.
+class _CampaignButton extends StatelessWidget {
+  const _CampaignButton({required this.onPressed, required this.isNew});
+  final VoidCallback onPressed;
+  final bool isNew;
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    const icon = Icon(Icons.flag_outlined);
+    if (!isNew) {
+      return OutlinedButton.icon(
+        onPressed: onPressed,
+        icon: icon,
+        label: Text(l.campaign),
+        style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SizedBox(height: 12),
         FilledButton.tonalIcon(
-          onPressed: onStart,
-          icon: const Icon(Icons.lightbulb_outline),
-          label: Text(l.guidedGames),
+          onPressed: onPressed,
+          icon: icon,
+          label: Text(l.campaign),
           style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
         ),
         const SizedBox(height: 4),
         Text(
-          l.guidedGameHint,
+          l.campaignNew,
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.bodySmall,
         ),

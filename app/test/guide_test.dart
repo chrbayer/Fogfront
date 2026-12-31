@@ -32,6 +32,25 @@ LocalSession guided({
   guide: guide ?? Guide(),
 );
 
+Future<void> openCampaign(WidgetTester tester, String what) async {
+  await tester.ensureVisible(find.text('Kampagne'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Kampagne'));
+  await tester.pumpAndSettle();
+  await tester.scrollUntilVisible(
+    find.text(what),
+    100,
+    scrollable: find.byType(Scrollable).last,
+  );
+  await tester.ensureVisible(find.text(what));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(what));
+  await tester.pumpAndSettle();
+}
+
+Future<void> openPractice(WidgetTester tester) =>
+    openCampaign(tester, 'Lehrpartien');
+
 void main() {
   setUp(knownLessons.clear);
 
@@ -472,10 +491,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Geführte Spiele'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Geführte Spiele'));
-    await tester.pumpAndSettle();
+    await openPractice(tester);
     await tester.scrollUntilVisible(
       find.text('Von vorn beginnen'),
       100,
@@ -547,7 +563,7 @@ void main() {
     (const Size(320, 568), 1.3),
     (const Size(740, 360), 1.0),
   ]) {
-    testWidgets('the guided first game at $size', (tester) async {
+    testWidgets('the first city in the training at $size', (tester) async {
       tester.view
         ..physicalSize = size
         ..devicePixelRatio = 1;
@@ -563,12 +579,19 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text('Geführte Spiele'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Geführte Spiele'));
-      await tester.pumpAndSettle();
-      expect(find.text('Nur Neues erklären'), findsNothing);
-      await tester.tap(find.text('Basis'));
+      await openCampaign(tester, 'Grundausbildung');
+      for (final step in ['Die eigene Stadt', 'Mission beginnen']) {
+        await tester.scrollUntilVisible(
+          find.text(step),
+          100,
+          scrollable: find.byType(Scrollable).last,
+        );
+        await tester.ensureVisible(find.text(step));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(step));
+        await tester.pump(const Duration(seconds: 1));
+        await tester.pump(const Duration(seconds: 1));
+      }
       for (var i = 0; i < 100 && find.byType(MapView).evaluate().isEmpty; i++) {
         await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 50)),

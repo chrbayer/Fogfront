@@ -298,7 +298,6 @@
   "helpShipsText": "Transports leaving a city take armies without orders along and put them ashore in own cities. Off a coast, “Unload” sends the armies ashore one by one.\n\n“Escort” lets a ship follow another one. If an enemy turns up next to either of them, the escort stops. If the enemy is right next to it, you see the chance to win and can attack at once. At the end of the turn it returns to its ship by itself, even if you moved it. If you send it to a port, it stays there. Any other order or “Stop escorting” ends the escort.\n\nShips that are half destroyed only move 1 field per turn until repaired in a city. Transports are weak in combat. Cruisers and battleships can shell armies on the coast.",
   "helpFighters": "Fighters",
   "helpFightersText": "Fighters must land in a city or on a carrier in time.\n\nThe yellow frame shows how far they get and can still land afterwards. The dashed red one shows how far the fuel lasts without returning. There is no way back from dark fields.\n\nA flight beyond the yellow frame stops at the last point to turn back. If you choose the target there once more, the fighter goes on without a way back.\n\nIf a patrol begins in a city, the fighter refuels there after every round.\n\nEven above water, fighters are not safe if enemy troops stand on land right next to them.\n\nA fighter next to an enemy city sees what it builds.\n\nFighters can bomb cities but not capture them.",
-  "guidedGameHint": "Small map, easy opponent, short hints while you play",
   "hints": "Hints",
   "hintsOff": "No hints",
   "gotIt": "Got it",
@@ -1011,9 +1010,6 @@
   "rulesOriginal": "Original",
   "rulesBasicHint": "Five units, and everything is in sight from the beginning. Good for getting to know the game.",
   "rulesOriginalHint": "The classic rules with fighters, submarines and carriers. You have to explore the map first.",
-  "guidedGames": "Guided games",
-  "guidedBasicHint": "Cities, armies, transports: the basics, step by step",
-  "guidedOriginalHint": "Adds exploring, fighters, submarines and carriers",
   "guidedOnlyNew": "Only explain what is new",
   "guidedOnlyNewHint": "Leaves out hints you already know",
   "manualGoal": "Goal and course of the game",
@@ -1035,20 +1031,12 @@
   "manualAfterText": "“Resign” is in the menu of the game. If you play alone against computers, the computer can take over your side and play to the end.\n\nAfter the end, the review shows the whole map in time lapse, with curves for cities, units and losses.\n\nGames on this device are saved by themselves. The backup on the start page writes all of them into one file, also for a new device.\n\n“Statistics” in the menu shows how often you won and lost fights, also by unit. During the game you only see your own numbers, after its end those of everybody.\n\n“Career” on the start page adds up all finished games, by rules and by the strongest opponent, and shows your awards.",
   "manualKeys": "Keyboard",
   "manualKeysText": "Arrows or number pad: move and attack, without a chosen unit move the map\nSpace: skip\nN: next unit\nM: choose several\nS: guard\nE: explore\nH: go home\nL: wait for cargo\nG: escort\nP: patrol\nEnter: carry out the plan\nEsc: cancel the choice\nT: end turn\nV: fast forward\nPlus and minus: zoom the map\n\nWith the mouse: a right click sends the chosen unit there at once and cancels everything else. If the fuel does not last for the way back, you see the plan first. If the pointer rests on a field, you are told what is there.",
-  "lessonGraduate": "You have taken a city from the enemy! You know the basics and can manage the rest on your own. After that, the next guided game is waiting: “{rules}”.",
   "lessonScout": "Next to an enemy city, a fighter sees what it builds. It can also bomb the city and undo its work, but not capture it.",
   "lessonSubmarine": "Only cities, destroyers, cruisers and other submarines see your submarine. Attack with it, it defends itself badly.",
   "lessonCarrier": "Up to 8 fighters land and refuel on a carrier. This way they can be used far away from your cities.",
   "lessonFog": "You do not know the dark fields yet. Every move uncovers a piece of the map.",
   "lessonExplore": "“Explore” lets a unit search on its own until it finds something.",
   "lessonRepeat": "If a city builds the same again, it takes a sixth less time. So do not switch without a reason.",
-  "@lessonGraduate": {
-    "placeholders": {
-      "rules": {
-        "type": "String"
-      }
-    }
-  },
   "rulesAdvanced": "Advanced",
   "rulesAdvancedHint": "Ground, tanks, bombers and air bases. Cities build differently well, and too many units slow building down.",
   "manualGround": "Ground",
@@ -1715,16 +1703,7 @@
   "domainAir": "In the air",
   "domainSea": "At sea",
   "domainOrbit": "In space",
-  "guidedGame": "Guided: {rules}",
-  "@guidedGame": {
-    "placeholders": {
-      "rules": {
-        "type": "String"
-      }
-    }
-  },
   "guidedSkips": "The computer plays in between",
-  "guidedSkipsHint": "From “Original” on: you take over as soon as there is something new to try.",
   "skipTry": "Try it as long as you like.",
   "skipNext": "To the next topic",
   "skipping": "The computer goes on for you …",
@@ -2285,7 +2264,6 @@
   "careerRivals": "Strongest opponent",
   "careerDeeds": "On the battlefield",
   "careerFights": "Fights won",
-  "careerHint": "Counts finished games you played alone on this device, including online ones. Guided games and games with several people on one device do not count, giving up counts as a defeat. Everything stays on this device and is part of the backup.",
   "rivalHuman": "Human",
   "awards": "Awards",
   "awardReached": "Reached",
@@ -2337,17 +2315,6 @@
   "campaignTitle": "The Fog War",
   "campaignIntro": "The island republic of Halmar lives on trade. To the east, the realm of Varn has been arming for years. On a foggy night in autumn, Varn lands on the island of Sandvik. You lead the forces of Halmar through six missions.",
   "campaignHint": "Every mission has its own forces, nothing is carried over. You can collect the stars one after the other. Whoever fails twice may move on.",
-  "campaignDone": "The war is over. {n} of {all} stars collected.",
-  "@campaignDone": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      },
-      "all": {
-        "type": "int"
-      }
-    }
-  },
   "missionN": "Mission {n}: {name}",
   "@missionN": {
     "placeholders": {
@@ -2356,14 +2323,6 @@
       },
       "name": {
         "type": "String"
-      }
-    }
-  },
-  "missionStars": "{n, plural, =1{1 of 3 stars} other{{n} of 3 stars}}",
-  "@missionStars": {
-    "placeholders": {
-      "n": {
-        "type": "int"
       }
     }
   },
@@ -2487,7 +2446,6 @@
   "varnstadtBefore": "One more city. It is better protected than any before, and this time Varn knows that we are coming.",
   "varnstadtAfter": "In the morning the fog lifts over Varnstadt. For the first time since autumn you can see to the horizon, and there is nothing but water.",
   "varnstadtOwns": "Halmar, Lindhaven and Brennholm are yours in the end",
-  "manualCampaignText": "“Campaign” on the start page tells a story in six missions with the Original rules. Each one has a goal and a time limit, both shown above the map. A golden frame marks the cities it is about. A tap on the goal shows everything again.\n\nThe goal earns a star, two further tasks one more each. You choose the difficulty before every mission: it changes the computer and the time limit. Missions do not count in your career.",
   "missionLostCity": "{city} has fallen.",
   "@missionLostCity": {
     "placeholders": {
@@ -2496,5 +2454,79 @@
       }
     }
   },
-  "missionLostGaveUp": "You have called off the mission."
+  "missionLostGaveUp": "You have called off the mission.",
+  "trainingTitle": "Basic Training",
+  "trainingIntro": "One year before the war. You are new at the naval school of Lindhaven. Seven short exercises show you step by step how Fogfront is played.",
+  "trainingHint": "Hints appear as soon as they help. There is no time limit, and you can play every exercise as often as you like and in any order.",
+  "trainingDone": "Training passed. The Fog War is waiting.",
+  "trainingShort": "Learn the game in seven short exercises",
+  "trainingStart": "New here? Start here.",
+  "fogWarShort": "Six missions with their own goals, for those who know the game",
+  "campaignNew": "New here? The basic training shows you the game.",
+  "practiceHint": "Whole games with hints, for the Advanced and Expert rules",
+  "lessonEndMoves": "All armies are done for this turn. Tap “End turn”, then they can move on.",
+  "lessonDestroyer": "Destroyers are fast and see submarines too. Let it go ahead, so that your other ships are not taken by surprise.",
+  "goalFind": "Find the hidden city",
+  "goalSinkAll": "Sink the transports",
+  "stepsName": "First Steps",
+  "stepsGoal": "Lead your armies to Moorby and capture the city.",
+  "stepsBefore": "Five armies, one free city, no opponent far and wide. Here you learn how to move and how to take a city.",
+  "stepsAfter": "Moorby is yours. Every captured city costs an army, which stays behind to hold it. That is why you need new ones, and cities build them.",
+  "townName": "A City of Your Own",
+  "townGoal": "Build armies and capture the free cities of Moorby and Ekwall.",
+  "townBefore": "Lindhaven is your city. It builds what you tell it to, and every further city joins in.",
+  "townAfter": "Three cities build faster than one. More cities, more units: that is what the whole game is about.",
+  "overseasName": "Across the Sea",
+  "overseasGoal": "Cross the sea with the transport and capture Strandby.",
+  "overseasBefore": "Strandby is on the neighbouring island. A transport and five armies are waiting in the port of Lindhaven.",
+  "overseasAfter": "Load, cross, unload: that is how nearly every conquest begins. So far nobody has fought back. That is about to change.",
+  "contactName": "Enemy Contact",
+  "contactGoal": "Capture Rotby, the city of the opposing team.",
+  "contactBefore": "The red team plays the enemy. Look at the chance of winning before every attack. Your destroyer is damaged and has to get to port.",
+  "contactAfter": "Well fought. Whoever attacks with several armies does not have to rely on luck.",
+  "fogName": "In the Fog",
+  "fogGoal": "Find the hidden city of Nebelby and capture it.",
+  "fogBefore": "From now on you only see what your units see. Two fighters help you to search. Keep an eye on their fuel.",
+  "fogAfter": "Found and taken. Scouting costs time, but surprises cost more.",
+  "depthsName": "Under Water",
+  "depthsGoal": "Sink both transports of the red team.",
+  "depthsBefore": "The red team wants to land on your island. Your two submarines are hard to see, but the other side has one out there, too.",
+  "depthsAfter": "Not one red soldier kept dry feet. A loaded transport is always the most rewarding target.",
+  "carrierName": "The Carrier",
+  "carrierGoal": "Capture the island fortress of Rotburg.",
+  "carrierBefore": "The final exam. A carrier with five fighters, a full transport, two escorts. Everything you have learned, in a single attack.",
+  "carrierAfter": "You have passed, Lindhaven salutes. Enjoy the quiet days: in the east, Varn is arming.",
+  "campaignDone": "The war is over.",
+  "guidedGames": "Practice Games",
+  "guidedGame": "Practice game: {rules}",
+  "@guidedGame": {
+    "placeholders": {
+      "rules": {
+        "type": "String"
+      }
+    }
+  },
+  "guidedGameHint": "Whole games on a small map against an easy opponent, with hints while you play",
+  "missionStars": "{n} of {all} stars",
+  "@missionStars": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "all": {
+        "type": "int"
+      }
+    }
+  },
+  "lessonGraduate": "You have taken a city from the enemy! You know the basics and can manage the rest on your own. After that, the next practice game is waiting: “{rules}”.",
+  "@lessonGraduate": {
+    "placeholders": {
+      "rules": {
+        "type": "String"
+      }
+    }
+  },
+  "careerHint": "Counts finished games you played alone on this device, including online ones. Missions, practice games and games with several people on one device do not count, giving up counts as a defeat. Everything stays on this device and is part of the backup.",
+  "manualCampaignText": "“Campaign” on the start page has two parts. The “Basic Training” teaches you the game in seven short exercises, with hints and without a time limit. “The Fog War” tells a story in six missions.\n\nEvery mission has a goal, which is shown above the map. A golden frame marks the cities it is about. A tap on the goal shows everything again.\n\nIn the Fog War there is also a time limit, and two further tasks that earn a star each. You choose the difficulty before every mission: it changes the computer and the time limit. Missions do not count in your career.",
+  "guidedSkipsHint": "You take over as soon as there is something new to try."
 }

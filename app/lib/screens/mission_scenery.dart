@@ -51,6 +51,13 @@ class _Scene {
   Offset at(double x, double y) => Offset(w / 2 + x * h, y * h);
 
   void paint(MissionId id) => switch (id) {
+    MissionId.steps => _steps(),
+    MissionId.town => _town(),
+    MissionId.overseas => _overseas(),
+    MissionId.contact => _contact(),
+    MissionId.fog => _inFog(),
+    MissionId.depths => _depths(),
+    MissionId.carrier => _carrier(),
     MissionId.sandvik => _sandvik(),
     MissionId.brennholm => _brennholm(),
     MissionId.convoy => _convoy(),
@@ -58,6 +65,214 @@ class _Scene {
     MissionId.shipyards => _shipyards(),
     MissionId.varnstadt => _varnstadt(),
   };
+
+  // ----------------------------------------------------------- The training
+
+  /// A camp in the morning, and the way to the first town.
+  void _steps() {
+    _sky(const [Color(0xFF6FA6C4), Color(0xFFBFD9D8), Color(0xFFFBE7B8)], 0.7);
+    _ground(const Color(0xFF7DA379), 0.7);
+    _light(at(0.62, 0.3), 0.08, const Color(0xFFFFF6DA), 0.6);
+    _hills(const Color(0xFF8FB08A), 0.72, 0.24, seed: 4);
+    _houses(0.62, 0.62, 6, const Color(0xFF5A6B5E), const Color(0xFFFFE9B8));
+    _hills(const Color(0xFF5F8A5A), 0.86, 0.22, seed: 9);
+    _ground(const Color(0xFF3F6A45), 0.85);
+    // The way.
+    canvas.drawPath(
+      Path()
+        ..moveTo(at(-0.5, 1).dx, h)
+        ..quadraticBezierTo(
+          at(0.35, 0.9).dx,
+          at(0.35, 0.9).dy,
+          at(0.55, 0.68).dx,
+          at(0.55, 0.68).dy,
+        )
+        ..quadraticBezierTo(
+          at(0.45, 0.95).dx,
+          at(0.45, 0.95).dy,
+          at(-0.2, 1).dx,
+          h,
+        )
+        ..close(),
+      Paint()..color = const Color(0xFFD9C48E),
+    );
+    const cloth = Color(0xFF24402F);
+    for (final (x, y, s) in const [
+      (-0.95, 0.82, 0.24),
+      (-0.62, 0.8, 0.2),
+      (-0.36, 0.78, 0.16),
+    ]) {
+      canvas
+        ..drawPath(
+          Path()..addPolygon([
+            at(x - s * 0.75, y),
+            at(x, y - s),
+            at(x + s * 0.75, y),
+          ], true),
+          Paint()..color = cloth,
+        )
+        ..drawPath(
+          Path()..addPolygon([
+            at(x - s * 0.16, y),
+            at(x, y - s * 0.62),
+            at(x + s * 0.16, y),
+          ], true),
+          Paint()..color = const Color(0xFFE9D9A8),
+        );
+    }
+    _flag(at(-0.14, 0.84), 0.46);
+  }
+
+  /// A busy town at noon.
+  void _town() {
+    _sky(const [Color(0xFF4C8FB8), Color(0xFFA9D0DA), Color(0xFFF6EBCB)], 0.77);
+    _clouds();
+    _hills(const Color(0xFF7FA68C), 0.74, 0.2, seed: 12);
+    _smoke(at(-0.78, 0.4), 0.34, const Color(0xFF6D7B80));
+    const far = Color(0xFF557385), near = Color(0xFF22394A);
+    _houses(0.0, 0.7, 24, far, null, tall: 1.4);
+    _crane(0.5, 0.74, 0.5, near);
+    _hall(at(-0.72, 0.76), 0.6, 0.24, near, lit: true);
+    _houses(0.02, 0.74, 11, near, const Color(0xFFFFE2A6), tall: 1.3);
+    _houses(0.86, 0.74, 7, near, const Color(0xFFFFE2A6));
+    _ground(const Color(0xFF3D6B4C), 0.76);
+    _flag(at(0.4, 0.8), 0.34);
+    _ground(const Color(0xFF2B5139), 0.9);
+  }
+
+  /// From the beach to the next island.
+  void _overseas() {
+    _sky(const [Color(0xFF4A90B5), Color(0xFFB5DBDD), Color(0xFFFDF0CF)], 0.57);
+    _clouds();
+    _hills(const Color(0xFF6B9B86), 0.56, 0.2, from: 0.1, to: 1.5, seed: 7);
+    _houses(0.72, 0.5, 5, const Color(0xFF44695F), const Color(0xFFFFE9B8));
+    _sea(const [Color(0xFF7DBBC2), Color(0xFF2F7F96), Color(0xFF16506A)], 0.56);
+    _glitter(0.1, 0.58, const Color(0xFFFDF6E0), width: 0.7, count: 40);
+    _ship(UnitType.transport, -0.18, 0.8, 0.52, const Color(0xFF17303F));
+    _foam(-0.2, 0.8, 0.22);
+    // Palms and sand in front.
+    canvas.drawPath(
+      Path()
+        ..moveTo(0, h * 0.84)
+        ..quadraticBezierTo(at(-0.6, 0.86).dx, h * 0.84, at(0.1, 1).dx, h)
+        ..lineTo(0, h)
+        ..close(),
+      Paint()..color = const Color(0xFFE8D29A),
+    );
+    _flag(at(-0.98, 0.9), 0.4);
+  }
+
+  /// Two destroyers, and shots that fall short.
+  void _contact() {
+    _sky(const [Color(0xFF34566B), Color(0xFF93AFB0), Color(0xFFF0C98F)], 0.62);
+    _clouds();
+    _hills(const Color(0xFF5B7D80), 0.63, 0.1, from: -0.4, to: 0.6, seed: 3);
+    _sea(const [Color(0xFF8FA89D), Color(0xFF2F5F6E), Color(0xFF12313F)], 0.62);
+    for (final (x, y, s) in const [
+      (0.02, 0.8, 0.3),
+      (-0.16, 0.74, 0.2),
+      (0.2, 0.72, 0.16),
+    ]) {
+      _splash(at(x, y), s);
+    }
+    _ship(UnitType.destroyer, -0.72, 0.82, 0.62, const Color(0xFF123A5C));
+    canvas
+      ..save()
+      ..translate(at(0.72, 0).dx, 0)
+      ..scale(-1, 1)
+      ..translate(-at(0.72, 0).dx, 0);
+    _ship(UnitType.destroyer, 0.72, 0.76, 0.46, const Color(0xFF7A2E1C));
+    canvas.restore();
+    _foam(-0.72, 0.82, 0.26);
+    final flash = at(0.5, 0.63);
+    canvas.drawCircle(
+      flash,
+      h * 0.1,
+      Paint()
+        ..shader = ui.Gradient.radial(flash, h * 0.1, const [
+          Color(0xFFFFF0B8),
+          Color(0x00FF9A3C),
+        ]),
+    );
+  }
+
+  /// A fighter above the fog, hills and a tower below.
+  void _inFog() {
+    _sky(const [Color(0xFF3F6684), Color(0xFF9DB9C2), Color(0xFFE6E4D4)], 1);
+    _light(at(-0.6, 0.24), 0.07, const Color(0xFFFFF8E2), 0.6);
+    _hills(const Color(0xFF7C98A3), 0.72, 0.3, seed: 14);
+    _fog(0.62, const Color(0xFFEDF0EA), 0.8);
+    _hills(const Color(0xFF4F6F7D), 0.86, 0.28, seed: 21);
+    _houses(0.62, 0.72, 6, const Color(0xFF3B5664), const Color(0xFFFFE2A6));
+    _tower(at(0.62, 0.72), 0.26, const Color(0xFF3B5664));
+    _fog(0.76, const Color(0xFFEDF0EA), 0.85);
+    _fog(0.9, const Color(0xFFEDF0EA), 0.9);
+    _ground(const Color(0xCCEDF0EA), 0.93);
+    _plane(-0.12, 0.36, 0.34, 1.2, const Color(0xFF14303F));
+    _plane(-0.62, 0.52, 0.18, 1.2, const Color(0xFF3B5664));
+  }
+
+  /// Below the keel of a transport.
+  void _depths() {
+    _sky(const [Color(0xFF7FB4C4), Color(0xFFD9E8DC)], 0.28);
+    _ship(UnitType.transport, 0.42, 0.29, 0.44, const Color(0xFF7A2E1C));
+    _ship(UnitType.transport, 0.98, 0.28, 0.3, const Color(0xFF8D4A36));
+    _sea(const [Color(0xFF3F9AA6), Color(0xFF125468), Color(0xFF041C28)], 0.27);
+    _line(0.27, const Color(0xAAE4F3EA));
+    final hull = at(0.42, 0.27);
+    canvas.drawPath(
+      Path()
+        ..moveTo(hull.dx - h * 0.17, hull.dy)
+        ..quadraticBezierTo(
+          hull.dx,
+          hull.dy + h * 0.12,
+          hull.dx + h * 0.18,
+          hull.dy,
+        )
+        ..close(),
+      Paint()..color = const Color(0xFF0C3442),
+    );
+    _hills(const Color(0xFF06222E), 1.02, 0.2, seed: 5);
+    _ship(UnitType.submarine, -0.42, 0.79, 0.74, const Color(0xFF03141D));
+    _ship(UnitType.submarine, 0.78, 0.76, 0.24, const Color(0xFF0D3F4E));
+    final from = at(-0.02, 0.62), to = at(0.32, 0.4);
+    canvas.drawLine(
+      from,
+      to,
+      Paint()
+        ..strokeWidth = h * 0.014
+        ..strokeCap = StrokeCap.round
+        ..shader = ui.Gradient.linear(from, to, const [
+          Color(0x00E4F3EA),
+          Color(0xDDE4F3EA),
+        ]),
+    );
+    final random = math.Random(8);
+    for (var i = 0; i < 16; i++) {
+      canvas.drawCircle(
+        at(-0.7 + 0.12 * random.nextDouble(), 0.36 + 0.3 * random.nextDouble()),
+        h * (0.004 + 0.01 * random.nextDouble()),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..color = const Color(0x99E4F3EA),
+      );
+    }
+  }
+
+  /// Fighters take off towards the evening sun.
+  void _carrier() {
+    _sky(const [Color(0xFF2F5D86), Color(0xFFE3A06A), Color(0xFFFFE3A8)], 0.66);
+    _clouds();
+    _light(at(0.55, 0.56), 0.12, const Color(0xFFFFF3D0), 0.6);
+    _sea(const [Color(0xFFEDBE82), Color(0xFF3E7288), Color(0xFF14384D)], 0.66);
+    _glitter(0.55, 0.68, const Color(0xFFFFF0C4), width: 0.26, count: 34);
+    _ship(UnitType.destroyer, 0.98, 0.72, 0.24, const Color(0xFF2B4B5C));
+    _ship(UnitType.carrier, -0.26, 0.88, 0.96, const Color(0xFF0F2635));
+    _foam(-0.26, 0.88, 0.38);
+    _plane(0.36, 0.42, 0.15, 1.15, const Color(0xFF0F2635));
+    _plane(0.58, 0.28, 0.13, 1.1, const Color(0xFF0F2635));
+    _plane(0.78, 0.16, 0.11, 1.05, const Color(0xFF0F2635));
+  }
 
   // ------------------------------------------------------------- The places
 
@@ -273,6 +488,108 @@ class _Scene {
   }
 
   // -------------------------------------------------------------- The pieces
+
+  void _plane(double x, double y, double size, double turn, Color color) {
+    canvas
+      ..save()
+      ..translate(at(x, y).dx, at(x, y).dy)
+      ..rotate(turn);
+    paintGlyph(
+      canvas,
+      UnitType.fighter,
+      Rect.fromCenter(center: Offset.zero, width: h * size, height: h * size),
+      color,
+    );
+    canvas.restore();
+  }
+
+  void _flag(Offset foot, double height) {
+    final top = foot - Offset(0, h * height);
+    canvas
+      ..drawLine(
+        foot,
+        top,
+        Paint()
+          ..strokeWidth = math.max(1.5, h * 0.014)
+          ..color = const Color(0xFF1B2B33),
+      )
+      ..drawPath(
+        Path()
+          ..moveTo(top.dx, top.dy)
+          ..quadraticBezierTo(
+            top.dx + h * 0.09,
+            top.dy - h * 0.03,
+            top.dx + h * 0.2,
+            top.dy + h * 0.02,
+          )
+          ..lineTo(top.dx + h * 0.2, top.dy + h * 0.13)
+          ..quadraticBezierTo(
+            top.dx + h * 0.09,
+            top.dy + h * 0.08,
+            top.dx,
+            top.dy + h * 0.12,
+          )
+          ..close(),
+        Paint()..color = const Color(0xFF2B6FD6),
+      );
+  }
+
+  void _clouds() {
+    final random = math.Random(10);
+    final paint = Paint()..color = const Color(0x44FFFFFF);
+    for (var x = -side; x < side; x += 0.55) {
+      final y = 0.1 + 0.2 * random.nextDouble();
+      final dx = x + 0.3 * random.nextDouble();
+      for (var i = 0; i < 3; i++) {
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            Rect.fromCenter(
+              center: at(dx + 0.06 * (i - 1), y - 0.022 * (i % 2)),
+              width: h * (0.2 + 0.1 * random.nextDouble()),
+              height: h * 0.045,
+            ),
+            Radius.circular(h * 0.03),
+          ),
+          paint,
+        );
+      }
+    }
+  }
+
+  /// White water along the hull.
+  void _foam(double x, double y, double reach) => canvas.drawLine(
+    at(x - reach, y),
+    at(x + reach, y),
+    Paint()
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = math.max(1, h * 0.014)
+      ..color = const Color(0x88FFFFFF),
+  );
+
+  /// A column of water.
+  void _splash(Offset foot, double size) {
+    final s = h * size;
+    for (final (x, tall) in const [(-0.22, 0.6), (0.0, 1.0), (0.22, 0.7)]) {
+      canvas.drawPath(
+        Path()
+          ..moveTo(foot.dx - s * 0.12, foot.dy)
+          ..quadraticBezierTo(
+            foot.dx + s * x * 0.4,
+            foot.dy - s * tall * 0.6,
+            foot.dx + s * x,
+            foot.dy - s * tall,
+          )
+          ..quadraticBezierTo(
+            foot.dx + s * x * 0.9 + s * 0.08,
+            foot.dy - s * tall * 0.5,
+            foot.dx + s * 0.12,
+            foot.dy,
+          )
+          ..close(),
+        Paint()..color = const Color(0xBBF2F7F2),
+      );
+    }
+  }
 
   void _fill(Rect area, List<Color> colors) => canvas.drawRect(
     area,
@@ -598,7 +915,13 @@ class _Scene {
 
 /// The chart of the war: where the missions take place, and how far it went.
 class CampaignChart extends StatelessWidget {
-  const CampaignChart({super.key, required this.isOpen, required this.isWon});
+  const CampaignChart(
+    this.part, {
+    super.key,
+    required this.isOpen,
+    required this.isWon,
+  });
+  final CampaignPart part;
   final bool Function(MissionId) isOpen;
   final bool Function(MissionId) isWon;
 
@@ -610,8 +933,9 @@ class CampaignChart extends StatelessWidget {
         aspectRatio: 2,
         child: CustomPaint(
           painter: _ChartPainter(
-            [for (final id in MissionId.values) isOpen(id)],
-            [for (final id in MissionId.values) isWon(id)],
+            part,
+            [for (final id in part.missions) isOpen(id)],
+            [for (final id in part.missions) isWon(id)],
           ),
         ),
       ),
@@ -620,11 +944,27 @@ class CampaignChart extends StatelessWidget {
 }
 
 class _ChartPainter extends CustomPainter {
-  const _ChartPainter(this.open, this.won);
+  const _ChartPainter(this.part, this.open, this.won);
+  final CampaignPart part;
   final List<bool> open, won;
 
   /// In shares of the width and the height, in the order of the missions.
-  static const _places = [
+  List<Offset> get _places => _isTraining ? _exercises : _war;
+
+  /// Drawn like a plan, not like an old chart.
+  bool get _isTraining => part == CampaignPart.training;
+
+  static const _exercises = [
+    Offset(0.13, 0.7),
+    Offset(0.22, 0.3),
+    Offset(0.4, 0.5),
+    Offset(0.52, 0.22),
+    Offset(0.62, 0.68),
+    Offset(0.76, 0.42),
+    Offset(0.89, 0.66),
+  ];
+
+  static const _war = [
     Offset(0.3, 0.27),
     Offset(0.2, 0.74),
     Offset(0.45, 0.62),
@@ -633,13 +973,16 @@ class _ChartPainter extends CustomPainter {
     Offset(0.86, 0.3),
   ];
 
-  static const _brown = Color(0xFF6B4A2B);
+  Color get _brown => Color(_isTraining ? 0xFFBFD9EC : 0xFF6B4A2B);
 
   @override
   void paint(Canvas canvas, Size size) {
     final w = size.width, h = size.height;
     final all = Offset.zero & size;
-    canvas.drawRect(all, Paint()..color = const Color(0xFFE9D9B0));
+    canvas.drawRect(
+      all,
+      Paint()..color = Color(_isTraining ? 0xFF1D4263 : 0xFFE9D9B0),
+    );
     final grid = Paint()
       ..color = _brown.withValues(alpha: 0.16)
       ..strokeWidth = 1;
@@ -650,14 +993,26 @@ class _ChartPainter extends CustomPainter {
       }
     }
     // Halmar in the west, small islands between, Varn in the east.
-    _island(canvas, size, const Offset(0.09, 0.42), 0.13, 1);
-    for (final (i, s) in const [0.1, 0.12, 0.07, 0.06, 0.13, 0.16].indexed) {
+    if (!_isTraining) {
+      _island(canvas, size, const Offset(0.09, 0.42), 0.13, 1);
+    }
+    for (final (i, s)
+        in (_isTraining
+                ? const [0.1, 0.1, 0.09, 0.08, 0.1, 0.05, 0.1]
+                : const [0.1, 0.12, 0.07, 0.06, 0.13, 0.16])
+            .indexed) {
       _island(canvas, size, _places[i] + const Offset(0.015, 0.02), s, i + 2);
     }
-    _compass(canvas, Offset(w * 0.4, h * 0.2), h * 0.12);
+    _compass(
+      canvas,
+      _isTraining ? Offset(w * 0.9, h * 0.2) : Offset(w * 0.4, h * 0.2),
+      h * 0.12,
+    );
 
-    final route = Path()..moveTo(w * 0.09, h * 0.42);
-    var last = Offset(w * 0.09, h * 0.42);
+    var last = _isTraining
+        ? Offset(_places.first.dx * w, _places.first.dy * h)
+        : Offset(w * 0.09, h * 0.42);
+    final route = Path()..moveTo(last.dx, last.dy);
     for (final (i, place) in _places.indexed) {
       final to = Offset(place.dx * w, place.dy * h);
       final mid = (last + to) / 2;
@@ -670,7 +1025,8 @@ class _ChartPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = math.max(1.5, h * 0.013)
       ..strokeCap = StrokeCap.round
-      ..color = const Color(0xFFB3261E).withValues(alpha: 0.75);
+      ..color = Color(_isTraining ? 0xFFF7F0DC : 0xFFB3261E)
+          .withValues(alpha: 0.75);
     for (final m in route.computeMetrics()) {
       for (var d = 0.0; d < m.length; d += h * 0.055) {
         canvas.drawPath(m.extractPath(d, d + h * 0.03), dash);
@@ -721,7 +1077,10 @@ class _ChartPainter extends CustomPainter {
           ..shader = ui.Gradient.radial(
             all.center,
             w * 0.6,
-            [const Color(0x00000000), const Color(0x446B4A2B)],
+            [
+              const Color(0x00000000),
+              Color(_isTraining ? 0x4406121C : 0x446B4A2B),
+            ],
             const [0.6, 1],
           ),
       )
@@ -759,7 +1118,10 @@ class _ChartPainter extends CustomPainter {
         outline(size.height * 0.03),
         line..color = _brown.withValues(alpha: 0.2),
       )
-      ..drawPath(outline(0), Paint()..color = const Color(0xFFC9BE84))
+      ..drawPath(
+        outline(0),
+        Paint()..color = Color(_isTraining ? 0xFF2F6188 : 0xFFC9BE84),
+      )
       ..drawPath(
         outline(0),
         line

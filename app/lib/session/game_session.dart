@@ -332,6 +332,19 @@ class LocalSession extends GameSession {
   /// Lets the computers play and hands over to the next human.
   Future<void> _passOn({bool resuming = false}) async {
     final previous = _viewer;
+    if (mission?.mission.isAlone ?? false) {
+      while (_state.winner == null && isComputerUp(_state, computers)) {
+        final idle = applyCommand(
+          _state,
+          _state.currentPlayer,
+          const EndTurn(),
+        );
+        if (idle is! Applied) break;
+        _state = idle.state;
+        _view = null;
+      }
+      _judge();
+    }
     if (!isOver && isComputerUp(_state, computers)) {
       _busy = true;
       // Whoever is next must not see the map of the previous player.
@@ -345,9 +358,10 @@ class LocalSession extends GameSession {
       for (var p = 0; p < names.length; p++) {
         _remember(p, result.events[p]);
       }
-      final offer = surrenderOffer(_state, [
-        for (final c in computers) c != null,
-      ]);
+      // In training there may be next to nobody to give up.
+      final offer = mission?.id.part == CampaignPart.training
+          ? null
+          : surrenderOffer(_state, [for (final c in computers) c != null]);
       if (offer != null) {
         _state = offer.state;
         for (var p = 0; p < names.length; p++) {

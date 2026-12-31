@@ -869,12 +869,6 @@ abstract class AppLocalizations {
   /// **'Fighters must land in a city or on a carrier in time.\n\nThe yellow frame shows how far they get and can still land afterwards. The dashed red one shows how far the fuel lasts without returning. There is no way back from dark fields.\n\nA flight beyond the yellow frame stops at the last point to turn back. If you choose the target there once more, the fighter goes on without a way back.\n\nIf a patrol begins in a city, the fighter refuels there after every round.\n\nEven above water, fighters are not safe if enemy troops stand on land right next to them.\n\nA fighter next to an enemy city sees what it builds.\n\nFighters can bomb cities but not capture them.'**
   String get helpFightersText;
 
-  /// No description provided for @guidedGameHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Small map, easy opponent, short hints while you play'**
-  String get guidedGameHint;
-
   /// No description provided for @hints.
   ///
   /// In en, this message translates to:
@@ -2405,24 +2399,6 @@ abstract class AppLocalizations {
   /// **'The classic rules with fighters, submarines and carriers. You have to explore the map first.'**
   String get rulesOriginalHint;
 
-  /// No description provided for @guidedGames.
-  ///
-  /// In en, this message translates to:
-  /// **'Guided games'**
-  String get guidedGames;
-
-  /// No description provided for @guidedBasicHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Cities, armies, transports: the basics, step by step'**
-  String get guidedBasicHint;
-
-  /// No description provided for @guidedOriginalHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Adds exploring, fighters, submarines and carriers'**
-  String get guidedOriginalHint;
-
   /// No description provided for @guidedOnlyNew.
   ///
   /// In en, this message translates to:
@@ -2548,12 +2524,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Arrows or number pad: move and attack, without a chosen unit move the map\nSpace: skip\nN: next unit\nM: choose several\nS: guard\nE: explore\nH: go home\nL: wait for cargo\nG: escort\nP: patrol\nEnter: carry out the plan\nEsc: cancel the choice\nT: end turn\nV: fast forward\nPlus and minus: zoom the map\n\nWith the mouse: a right click sends the chosen unit there at once and cancels everything else. If the fuel does not last for the way back, you see the plan first. If the pointer rests on a field, you are told what is there.'**
   String get manualKeysText;
-
-  /// No description provided for @lessonGraduate.
-  ///
-  /// In en, this message translates to:
-  /// **'You have taken a city from the enemy! You know the basics and can manage the rest on your own. After that, the next guided game is waiting: “{rules}”.'**
-  String lessonGraduate(String rules);
 
   /// No description provided for @lessonScout.
   ///
@@ -4283,23 +4253,11 @@ abstract class AppLocalizations {
   /// **'In space'**
   String get domainOrbit;
 
-  /// No description provided for @guidedGame.
-  ///
-  /// In en, this message translates to:
-  /// **'Guided: {rules}'**
-  String guidedGame(String rules);
-
   /// No description provided for @guidedSkips.
   ///
   /// In en, this message translates to:
   /// **'The computer plays in between'**
   String get guidedSkips;
-
-  /// No description provided for @guidedSkipsHint.
-  ///
-  /// In en, this message translates to:
-  /// **'From “Original” on: you take over as soon as there is something new to try.'**
-  String get guidedSkipsHint;
 
   /// No description provided for @skipTry.
   ///
@@ -5243,12 +5201,6 @@ abstract class AppLocalizations {
   /// **'Fights won'**
   String get careerFights;
 
-  /// No description provided for @careerHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Counts finished games you played alone on this device, including online ones. Guided games and games with several people on one device do not count, giving up counts as a defeat. Everything stays on this device and is part of the backup.'**
-  String get careerHint;
-
   /// No description provided for @rivalHuman.
   ///
   /// In en, this message translates to:
@@ -5471,23 +5423,11 @@ abstract class AppLocalizations {
   /// **'Every mission has its own forces, nothing is carried over. You can collect the stars one after the other. Whoever fails twice may move on.'**
   String get campaignHint;
 
-  /// No description provided for @campaignDone.
-  ///
-  /// In en, this message translates to:
-  /// **'The war is over. {n} of {all} stars collected.'**
-  String campaignDone(int n, int all);
-
   /// No description provided for @missionN.
   ///
   /// In en, this message translates to:
   /// **'Mission {n}: {name}'**
   String missionN(int n, String name);
-
-  /// No description provided for @missionStars.
-  ///
-  /// In en, this message translates to:
-  /// **'{n, plural, =1{1 of 3 stars} other{{n} of 3 stars}}'**
-  String missionStars(int n);
 
   /// No description provided for @missionLocked.
   ///
@@ -5837,12 +5777,6 @@ abstract class AppLocalizations {
   /// **'Halmar, Lindhaven and Brennholm are yours in the end'**
   String get varnstadtOwns;
 
-  /// No description provided for @manualCampaignText.
-  ///
-  /// In en, this message translates to:
-  /// **'“Campaign” on the start page tells a story in six missions with the Original rules. Each one has a goal and a time limit, both shown above the map. A golden frame marks the cities it is about. A tap on the goal shows everything again.\n\nThe goal earns a star, two further tasks one more each. You choose the difficulty before every mission: it changes the computer and the time limit. Missions do not count in your career.'**
-  String get manualCampaignText;
-
   /// No description provided for @missionLostCity.
   ///
   /// In en, this message translates to:
@@ -5854,6 +5788,306 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You have called off the mission.'**
   String get missionLostGaveUp;
+
+  /// No description provided for @trainingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Basic Training'**
+  String get trainingTitle;
+
+  /// No description provided for @trainingIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'One year before the war. You are new at the naval school of Lindhaven. Seven short exercises show you step by step how Fogfront is played.'**
+  String get trainingIntro;
+
+  /// No description provided for @trainingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Hints appear as soon as they help. There is no time limit, and you can play every exercise as often as you like and in any order.'**
+  String get trainingHint;
+
+  /// No description provided for @trainingDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Training passed. The Fog War is waiting.'**
+  String get trainingDone;
+
+  /// No description provided for @trainingShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn the game in seven short exercises'**
+  String get trainingShort;
+
+  /// No description provided for @trainingStart.
+  ///
+  /// In en, this message translates to:
+  /// **'New here? Start here.'**
+  String get trainingStart;
+
+  /// No description provided for @fogWarShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Six missions with their own goals, for those who know the game'**
+  String get fogWarShort;
+
+  /// No description provided for @campaignNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New here? The basic training shows you the game.'**
+  String get campaignNew;
+
+  /// No description provided for @practiceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole games with hints, for the Advanced and Expert rules'**
+  String get practiceHint;
+
+  /// No description provided for @lessonEndMoves.
+  ///
+  /// In en, this message translates to:
+  /// **'All armies are done for this turn. Tap “End turn”, then they can move on.'**
+  String get lessonEndMoves;
+
+  /// No description provided for @lessonDestroyer.
+  ///
+  /// In en, this message translates to:
+  /// **'Destroyers are fast and see submarines too. Let it go ahead, so that your other ships are not taken by surprise.'**
+  String get lessonDestroyer;
+
+  /// No description provided for @goalFind.
+  ///
+  /// In en, this message translates to:
+  /// **'Find the hidden city'**
+  String get goalFind;
+
+  /// No description provided for @goalSinkAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Sink the transports'**
+  String get goalSinkAll;
+
+  /// No description provided for @stepsName.
+  ///
+  /// In en, this message translates to:
+  /// **'First Steps'**
+  String get stepsName;
+
+  /// No description provided for @stepsGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Lead your armies to Moorby and capture the city.'**
+  String get stepsGoal;
+
+  /// No description provided for @stepsBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Five armies, one free city, no opponent far and wide. Here you learn how to move and how to take a city.'**
+  String get stepsBefore;
+
+  /// No description provided for @stepsAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Moorby is yours. Every captured city costs an army, which stays behind to hold it. That is why you need new ones, and cities build them.'**
+  String get stepsAfter;
+
+  /// No description provided for @townName.
+  ///
+  /// In en, this message translates to:
+  /// **'A City of Your Own'**
+  String get townName;
+
+  /// No description provided for @townGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Build armies and capture the free cities of Moorby and Ekwall.'**
+  String get townGoal;
+
+  /// No description provided for @townBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Lindhaven is your city. It builds what you tell it to, and every further city joins in.'**
+  String get townBefore;
+
+  /// No description provided for @townAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Three cities build faster than one. More cities, more units: that is what the whole game is about.'**
+  String get townAfter;
+
+  /// No description provided for @overseasName.
+  ///
+  /// In en, this message translates to:
+  /// **'Across the Sea'**
+  String get overseasName;
+
+  /// No description provided for @overseasGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Cross the sea with the transport and capture Strandby.'**
+  String get overseasGoal;
+
+  /// No description provided for @overseasBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Strandby is on the neighbouring island. A transport and five armies are waiting in the port of Lindhaven.'**
+  String get overseasBefore;
+
+  /// No description provided for @overseasAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Load, cross, unload: that is how nearly every conquest begins. So far nobody has fought back. That is about to change.'**
+  String get overseasAfter;
+
+  /// No description provided for @contactName.
+  ///
+  /// In en, this message translates to:
+  /// **'Enemy Contact'**
+  String get contactName;
+
+  /// No description provided for @contactGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Capture Rotby, the city of the opposing team.'**
+  String get contactGoal;
+
+  /// No description provided for @contactBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'The red team plays the enemy. Look at the chance of winning before every attack. Your destroyer is damaged and has to get to port.'**
+  String get contactBefore;
+
+  /// No description provided for @contactAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Well fought. Whoever attacks with several armies does not have to rely on luck.'**
+  String get contactAfter;
+
+  /// No description provided for @fogName.
+  ///
+  /// In en, this message translates to:
+  /// **'In the Fog'**
+  String get fogName;
+
+  /// No description provided for @fogGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Find the hidden city of Nebelby and capture it.'**
+  String get fogGoal;
+
+  /// No description provided for @fogBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'From now on you only see what your units see. Two fighters help you to search. Keep an eye on their fuel.'**
+  String get fogBefore;
+
+  /// No description provided for @fogAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Found and taken. Scouting costs time, but surprises cost more.'**
+  String get fogAfter;
+
+  /// No description provided for @depthsName.
+  ///
+  /// In en, this message translates to:
+  /// **'Under Water'**
+  String get depthsName;
+
+  /// No description provided for @depthsGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Sink both transports of the red team.'**
+  String get depthsGoal;
+
+  /// No description provided for @depthsBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'The red team wants to land on your island. Your two submarines are hard to see, but the other side has one out there, too.'**
+  String get depthsBefore;
+
+  /// No description provided for @depthsAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Not one red soldier kept dry feet. A loaded transport is always the most rewarding target.'**
+  String get depthsAfter;
+
+  /// No description provided for @carrierName.
+  ///
+  /// In en, this message translates to:
+  /// **'The Carrier'**
+  String get carrierName;
+
+  /// No description provided for @carrierGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Capture the island fortress of Rotburg.'**
+  String get carrierGoal;
+
+  /// No description provided for @carrierBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'The final exam. A carrier with five fighters, a full transport, two escorts. Everything you have learned, in a single attack.'**
+  String get carrierBefore;
+
+  /// No description provided for @carrierAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'You have passed, Lindhaven salutes. Enjoy the quiet days: in the east, Varn is arming.'**
+  String get carrierAfter;
+
+  /// No description provided for @campaignDone.
+  ///
+  /// In en, this message translates to:
+  /// **'The war is over.'**
+  String get campaignDone;
+
+  /// No description provided for @guidedGames.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice Games'**
+  String get guidedGames;
+
+  /// No description provided for @guidedGame.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice game: {rules}'**
+  String guidedGame(String rules);
+
+  /// No description provided for @guidedGameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole games on a small map against an easy opponent, with hints while you play'**
+  String get guidedGameHint;
+
+  /// No description provided for @missionStars.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} of {all} stars'**
+  String missionStars(int n, int all);
+
+  /// No description provided for @lessonGraduate.
+  ///
+  /// In en, this message translates to:
+  /// **'You have taken a city from the enemy! You know the basics and can manage the rest on your own. After that, the next practice game is waiting: “{rules}”.'**
+  String lessonGraduate(String rules);
+
+  /// No description provided for @careerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Counts finished games you played alone on this device, including online ones. Missions, practice games and games with several people on one device do not count, giving up counts as a defeat. Everything stays on this device and is part of the backup.'**
+  String get careerHint;
+
+  /// No description provided for @manualCampaignText.
+  ///
+  /// In en, this message translates to:
+  /// **'“Campaign” on the start page has two parts. The “Basic Training” teaches you the game in seven short exercises, with hints and without a time limit. “The Fog War” tells a story in six missions.\n\nEvery mission has a goal, which is shown above the map. A golden frame marks the cities it is about. A tap on the goal shows everything again.\n\nIn the Fog War there is also a time limit, and two further tasks that earn a star each. You choose the difficulty before every mission: it changes the computer and the time limit. Missions do not count in your career.'**
+  String get manualCampaignText;
+
+  /// No description provided for @guidedSkipsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You take over as soon as there is something new to try.'**
+  String get guidedSkipsHint;
 }
 
 class _AppLocalizationsDelegate
