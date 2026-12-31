@@ -24,9 +24,12 @@ LocalSession beginMission(MissionId id, MissionLevel level) {
   final (state, tags) = mission.begin(Random().nextInt(0x7FFFFFFF));
   return LocalSession.start(
     id: _saveId(id),
-    names: id.part.teaches
-        ? const ['Lindhaven', 'Team Rot']
-        : const ['Halmar', 'Varn'],
+    names: switch (id.part) {
+      CampaignPart.fogWar || CampaignPart.scenarios => const ['Halmar', 'Varn'],
+      CampaignPart.highlands ||
+      CampaignPart.stormPetrel => const ['Halmar', 'Corvin'],
+      _ => const ['Lindhaven', 'Team Rot'],
+    },
     computers: [null, level.computerOf(mission)],
     state: state,
     mission: MissionRun(id, level, tags),
@@ -36,7 +39,72 @@ LocalSession beginMission(MissionId id, MissionLevel level) {
   );
 }
 
-/// All there is to play with a goal, and what comes with hints.
+/// Knows how far the player has come and starts missions.
+mixin _Missions<T extends StatefulWidget> on State<T> {
+  SaveStore get store;
+  Map<MissionId, MissionResult>? results;
+  Map<MissionId, SaveInfo> running = const {};
+
+  @override
+  void initState() {
+    super.initState();
+    load();
+  }
+
+  Future<void> load() async {
+    final all = await store.campaign.results();
+    final saves = await store.list();
+    if (!mounted) return;
+    setState(() {
+      results = all;
+      running = {
+        for (final s in saves)
+          if (s.mission case final id? when !s.isOver) id: s,
+      };
+    });
+  }
+
+  Future<void> play(MissionId id) async {
+    final l = AppLocalizations.of(context);
+    final begun = running[id];
+    final choice = await MissionSheet.open(
+      context,
+      id,
+      result: results?[id],
+      running: begun,
+    );
+    if (choice == null || !mounted) return;
+    LocalSession? session;
+    if (choice.level case final level?) {
+      if (begun != null &&
+          !await confirm(
+            context,
+            title: l.missionRestart,
+            text: l.missionRestartQuestion,
+            action: l.missionRestart,
+          )) {
+        return;
+      }
+      session = beginMission(id, level);
+    } else {
+      session = await store.load(begun!.id);
+    }
+    if (!mounted) return session?.dispose();
+    if (session == null) return showMessage(context, l.loadFailed);
+    await playGame(context, store, session);
+    await load();
+  }
+
+  Widget tileOf(MissionId id) => _MissionTile(
+    id,
+    isOpen: Campaign.isOpen(id, results!),
+    stars: results![id]?.stars ?? const {},
+    running: running[id],
+    onTap: () => play(id),
+  );
+}
+
+/// All there is to play with a goal: stories, scenarios and courses.
 class CampaignsScreen extends StatefulWidget {
   const CampaignsScreen(this.store, {super.key});
   final SaveStore store;
@@ -51,65 +119,121 @@ class CampaignsScreen extends StatefulWidget {
   State<CampaignsScreen> createState() => _CampaignsScreenState();
 }
 
-class _CampaignsScreenState extends State<CampaignsScreen> {
-  Map<MissionId, MissionResult>? _results;
+class _CampaignsScreenState extends State<CampaignsScreen> with _Missions {
+  @override
+  SaveStore get store => widget.store;
 
-  /// Only campaigns with these rules are shown, unless null.
+  /// Only what is played with these rules is shown, unless null.
   RuleSet? _rules;
 
-  @override
-  void initState() {
-    super.initState();
-    _load();
-  }
-
-  Future<void> _load() async {
-    final results = await widget.store.campaign.results();
-    if (mounted) setState(() => _results = results);
-  }
-
   Future<void> _open(CampaignPart part) async {
-    await CampaignScreen.open(context, widget.store, part);
-    if (mounted) await _load();
+    await CampaignScreen.open(context, store, part);
+    if (mounted) await load();
   }
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final results = _results;
-    return Scaffold(
-      appBar: AppBar(title: Text(l.campaign), actions: const [ManualButton()]),
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 560),
-            child: results == null
-                ? const Center(child: CircularProgressIndicator())
-                : ListView(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-                    children: [
-                      Wrap(
-                        spacing: 8,
-                        children: [
-                          for (final rules in [null, ...RuleSet.all])
-                            ChoiceChip(
-                              label: Text(
-                                rules == null
-                                    ? l.allCampaigns
-                                    : l.rulesName(rules),
-                              ),
-                              showCheckmark: false,
-                              selected: _rules == rules,
-                              onSelected: (_) => setState(() => _rules = rules),
-                            ),
-                        ],
-                      ),
-                      for (final part in CampaignPart.values)
-                        if (_rules == null || part.rules.contains(_rules))
-                          _card(l, part, results),
-                    ],
+    final results = this.results;
+    if (results == null) {
+      return Scaffold(
+        appBar: AppBar(title: Text(l.missions)),
+        body: const Center(child: CircularProgressIndicator()),
+      );
+    }
+    return DefaultTabController(
+      length: CampaignKind.values.length,
+      // Whoever is new begins with the courses.
+      initialIndex: results.isEmpty ? CampaignKind.course.index : 0,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(l.missions),
+          actions: const [ManualButton()],
+          bottom: TabBar(
+            labelColor: Colors.white,
+            unselectedLabelColor: Colors.white70,
+            indicatorColor: Colors.white,
+            dividerColor: Colors.transparent,
+            labelPadding: const EdgeInsets.symmetric(horizontal: 4),
+            tabs: [
+              for (final kind in CampaignKind.values)
+                Tab(
+                  child: FittedBox(
+                    child: Text(switch (kind) {
+                      CampaignKind.story => l.stories,
+                      CampaignKind.scenario => l.scenarios,
+                      CampaignKind.course => l.courses,
+                    }),
                   ),
+                ),
+            ],
           ),
+        ),
+        body: SafeArea(
+          child: TabBarView(
+            children: [
+              for (final kind in CampaignKind.values) _page(l, kind, results),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _page(
+    AppLocalizations l,
+    CampaignKind kind,
+    Map<MissionId, MissionResult> results,
+  ) {
+    bool fits(Iterable<RuleSet> rules) =>
+        _rules == null || rules.contains(_rules);
+    final parts = [
+      for (final part in CampaignPart.values)
+        if (part.kind == kind) part,
+    ];
+    final found = [
+      if (kind == CampaignKind.scenario)
+        for (final id in parts.single.missions)
+          if (fits([Mission.of(id).rules.plain])) tileOf(id),
+      if (kind != CampaignKind.scenario)
+        for (final part in parts)
+          if (fits(part.rules)) _card(l, part, results),
+    ];
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 560),
+        child: ListView(
+          key: PageStorageKey(kind),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+          children: [
+            Wrap(
+              spacing: 8,
+              children: [
+                for (final rules in [null, ...RuleSet.all])
+                  ChoiceChip(
+                    label: Text(
+                      rules == null ? l.allCampaigns : l.rulesName(rules),
+                    ),
+                    showCheckmark: false,
+                    selected: _rules == rules,
+                    onSelected: (_) => setState(() => _rules = rules),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(switch (kind) {
+              CampaignKind.story => l.storiesHint,
+              CampaignKind.scenario => l.scenariosHint,
+              CampaignKind.course => l.coursesHint,
+            }),
+            const SizedBox(height: 4),
+            ...found,
+            if (found.isEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 24),
+                child: Text(l.noneWithRules, textAlign: TextAlign.center),
+              ),
+          ],
         ),
       ),
     );
@@ -140,6 +264,9 @@ class _CampaignsScreenState extends State<CampaignsScreen> {
                 CampaignPart.fogWar => MissionId.crow,
                 CampaignPart.advanced => MissionId.bombing,
                 CampaignPart.expert => MissionId.orbiting,
+                CampaignPart.highlands => MissionId.lastKeep,
+                CampaignPart.stormPetrel => MissionId.petrel,
+                CampaignPart.scenarios => MissionId.archipelago,
               }),
             ),
             Padding(
@@ -226,65 +353,15 @@ class CampaignScreen extends StatefulWidget {
   State<CampaignScreen> createState() => _CampaignScreenState();
 }
 
-class _CampaignScreenState extends State<CampaignScreen> {
-  Map<MissionId, MissionResult>? _results;
-  Map<MissionId, SaveInfo> _running = const {};
-
+class _CampaignScreenState extends State<CampaignScreen> with _Missions {
   @override
-  void initState() {
-    super.initState();
-    _load();
-  }
-
-  Future<void> _load() async {
-    final results = await widget.store.campaign.results();
-    final saves = await widget.store.list();
-    if (!mounted) return;
-    setState(() {
-      _results = results;
-      _running = {
-        for (final s in saves)
-          if (s.mission case final id? when !s.isOver) id: s,
-      };
-    });
-  }
-
-  Future<void> _open(MissionId id) async {
-    final l = AppLocalizations.of(context);
-    final running = _running[id];
-    final choice = await MissionSheet.open(
-      context,
-      id,
-      result: _results?[id],
-      running: running,
-    );
-    if (choice == null || !mounted) return;
-    LocalSession? session;
-    if (choice.level case final level?) {
-      if (running != null &&
-          !await confirm(
-            context,
-            title: l.missionRestart,
-            text: l.missionRestartQuestion,
-            action: l.missionRestart,
-          )) {
-        return;
-      }
-      session = beginMission(id, level);
-    } else {
-      session = await widget.store.load(running!.id);
-    }
-    if (!mounted) return session?.dispose();
-    if (session == null) return showMessage(context, l.loadFailed);
-    await playGame(context, widget.store, session);
-    await _load();
-  }
+  SaveStore get store => widget.store;
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
-    final results = _results;
+    final results = this.results;
     final part = widget.part, texts = l.partText(part);
     bool won(MissionId id) => results?[id]?.won ?? false;
     final done = part.missions.every(won);
@@ -314,7 +391,7 @@ class _CampaignScreenState extends State<CampaignScreen> {
                       ],
                       const SizedBox(height: 16),
 
-                      for (final id in part.missions) _tile(l, id, results),
+                      for (final id in part.missions) tileOf(id),
                       const SizedBox(height: 12),
 
                       Text(texts.hint, style: text.bodySmall),
@@ -325,49 +402,64 @@ class _CampaignScreenState extends State<CampaignScreen> {
       ),
     );
   }
+}
 
-  Widget _tile(
-    AppLocalizations l,
-    MissionId id,
-    Map<MissionId, MissionResult> results,
-  ) {
-    final open = Campaign.isOpen(id, results);
-    final running = _running[id];
+/// A mission with its picture, and what was reached there.
+class _MissionTile extends StatelessWidget {
+  const _MissionTile(
+    this.id, {
+    required this.isOpen,
+    required this.stars,
+    required this.running,
+    required this.onTap,
+  });
+  final MissionId id;
+  final bool isOpen;
+  final Set<int> stars;
+  final SaveInfo? running;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final rules = Mission.of(id).rules;
+    final isScenario = id.part.kind == CampaignKind.scenario;
     // Only worth telling if they are not the same for all.
     final varied =
         {for (final m in id.part.missions) Mission.of(m).rules}.length > 1;
     final tile = ListTile(
-      enabled: open,
-      leading: CircleAvatar(
-        child: open ? Text('${id.number}') : const Icon(Icons.lock),
-      ),
+      enabled: isOpen,
+      leading: isScenario
+          ? null
+          : CircleAvatar(
+              child: isOpen ? Text('${id.number}') : const Icon(Icons.lock),
+            ),
       title: Text(l.missionText(id).name),
-      subtitle: !open
+      subtitle: !isOpen
           ? Text(l.missionLocked)
           : Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (varied) Text(l.rulesShort(Mission.of(id).rules)),
-                if (running != null) Text(l.missionRunning(running.turn)),
-
-                Stars(
-                  results[id]?.stars ?? const {},
-                  all: Mission.of(id).stars,
-                ),
+                if (isScenario)
+                  Text(l.rulesOf(l.rulesTitle(rules)))
+                else if (varied)
+                  Text(l.rulesShort(rules)),
+                if (running case final info?) Text(l.missionRunning(info.turn)),
+                Stars(stars, all: Mission.of(id).stars),
               ],
             ),
-      trailing: open ? const Icon(Icons.chevron_right) : null,
+      trailing: isOpen ? const Icon(Icons.chevron_right) : null,
     );
     return Card(
       clipBehavior: Clip.antiAlias,
       margin: const EdgeInsets.symmetric(vertical: 6),
       child: InkWell(
-        onTap: open ? () => _open(id) : null,
+        onTap: isOpen ? onTap : null,
         child: Column(
           children: [
             SizedBox(
               height: 112,
-              child: open
+              child: isOpen
                   ? MissionScenery(id)
                   // Only a hint of what is to come.
                   : Opacity(
@@ -529,10 +621,7 @@ class _MissionSheetState extends State<MissionSheet> {
             ),
           ),
           const SizedBox(height: 16),
-          Text(
-            l.missionN(widget.id.number, texts.name),
-            style: text.headlineSmall,
-          ),
+          Text(l.missionTitle(widget.id), style: text.headlineSmall),
           const SizedBox(height: 4),
           Text(
             l.rulesOf(l.rulesTitle(Mission.of(widget.id).rules)),
@@ -623,12 +712,18 @@ class GoalBar extends StatelessWidget {
       Sink() => switch (run.id) {
         MissionId.crow => l.goalSink,
         MissionId.orbiting => l.goalSinkGuns,
+        MissionId.nightRaid => l.goalSinkBases,
+        MissionId.carrierDuel => l.goalSinkCarrier,
         _ => l.goalSinkAll,
       },
       Have(:final type, :final count) => l.goalHave(
         l.unitName(type),
         run.haveOf(view),
         count,
+      ),
+      Own(:final count) => l.goalCities(view.ownCities.length, count),
+      Raze(:final city) when run.id == MissionId.petrel => l.goalTake(
+        mission.cities[city]!,
       ),
       Raze(:final city) => l.goalRaze(mission.cities[city]!),
     };

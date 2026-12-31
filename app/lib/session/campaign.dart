@@ -8,25 +8,46 @@ import 'courses.dart';
 import 'guide.dart';
 import 'missions.dart';
 import 'save_store.dart';
+import 'scenarios.dart';
+import 'stories.dart';
 import 'training.dart';
 
 /// A column and a row.
 typedef Field = (int, int);
 
+/// What missions are there for.
+enum CampaignKind {
+  /// One after the other, each opens the next.
+  story,
+
+  /// Each on its own.
+  scenario,
+
+  /// Teach the game: with hints, and open from the begin.
+  course,
+}
+
 /// Missions that belong together.
 enum CampaignPart {
-  /// Teaches the game: with hints, and open from the begin.
-  training(teaches: true),
-  fogWar,
+  training(CampaignKind.course),
+  fogWar(CampaignKind.story),
 
   /// The same for the advanced rules.
-  advanced(teaches: true),
+  advanced(CampaignKind.course),
 
   /// And for the expert rules, with a mission for each option.
-  expert(teaches: true);
+  expert(CampaignKind.course),
 
-  const CampaignPart({this.teaches = false});
-  final bool teaches;
+  /// With the advanced rules, two years after the fog war.
+  highlands(CampaignKind.story),
+
+  /// With the expert rules, another three years later.
+  stormPetrel(CampaignKind.story),
+  scenarios(CampaignKind.scenario);
+
+  const CampaignPart(this.kind);
+  final CampaignKind kind;
+  bool get teaches => kind == CampaignKind.course;
 
   /// Whose rules are played, without options.
   Set<RuleSet> get rules => {
@@ -67,7 +88,25 @@ enum MissionId {
   roadworks(CampaignPart.expert),
   orbiting(CampaignPart.expert),
   fallout(CampaignPart.expert),
-  blackGold(CampaignPart.expert);
+  blackGold(CampaignPart.expert),
+  firstSnow(CampaignPart.highlands),
+  eschenPass(CampaignPart.highlands),
+  nightRaid(CampaignPart.highlands),
+  ironworks(CampaignPart.highlands),
+  lastKeep(CampaignPart.highlands),
+  signal(CampaignPart.stormPetrel),
+  deepWaters(CampaignPart.stormPetrel),
+  northRoad(CampaignPart.stormPetrel),
+  oilRush(CampaignPart.stormPetrel),
+  redSky(CampaignPart.stormPetrel),
+  petrel(CampaignPart.stormPetrel),
+  archipelago(CampaignPart.scenarios),
+  carrierDuel(CampaignPart.scenarios),
+  blockade(CampaignPart.scenarios),
+  cauldron(CampaignPart.scenarios),
+  divided(CampaignPart.scenarios),
+  theWall(CampaignPart.scenarios),
+  gusher(CampaignPart.scenarios);
 
   const MissionId(this.part);
   final CampaignPart part;
@@ -127,7 +166,7 @@ class Ashore extends Goal {
   final int count;
 }
 
-/// Sink all ships with [Tag.target].
+/// Destroy all units with [Tag.target].
 class Sink extends Goal {
   const Sink();
 }
@@ -147,6 +186,12 @@ class Have extends Goal {
 class Raze extends Goal {
   const Raze(this.city);
   final Field city;
+}
+
+/// Own [count] cities, no matter which.
+class Own extends Goal {
+  const Own(this.count);
+  final int count;
 }
 
 /// Something that earns another star if it is true once the goal is reached.
@@ -219,6 +264,7 @@ class Mission {
     this.quality = const {},
     this.specialties = const {},
     this.resources = const [],
+    this.roads = const [],
     this.supply = 0,
     this.sight = Sight.fog,
     this.lessons = const {},
@@ -254,6 +300,9 @@ class Mission {
   /// Where there is oil.
   final List<Field> resources;
 
+  /// Known to both sides.
+  final List<Field> roads;
+
   /// What lies in the cities of the player at the begin.
   final int supply;
   final Sight sight;
@@ -272,6 +321,9 @@ class Mission {
     CampaignPart.fogWar => missions,
     CampaignPart.advanced => advancedCourse,
     CampaignPart.expert => expertCourse,
+    CampaignPart.highlands => highlands,
+    CampaignPart.stormPetrel => stormPetrel,
+    CampaignPart.scenarios => scenarios,
   }[id.number - 1];
 
   int posOf(Field field) => field.$2 * map.first.length + field.$1;
@@ -310,6 +362,7 @@ class Mission {
       terrain: terrain,
       ground: rules.usesGround ? List.unmodifiable(ground) : const [],
       resources: {for (final f in resources) posOf(f)},
+      roads: {for (final f in roads) posOf(f)},
       cities: {
         for (final (pos, c) in cells.indexed)
           if ('*01'.contains(c))
@@ -371,7 +424,7 @@ class Mission {
       Conquer(secret: true) => const <Field>[],
       Conquer(:final cities) => cities,
       Ashore(:final city) || Defend(:final city) || Raze(:final city) => [city],
-      Sink() || Have() => const <Field>[],
+      Sink() || Have() || Own() => const <Field>[],
     };
     for (final field in told) {
       final pos = posOf(field);
@@ -380,12 +433,16 @@ class Mission {
       }
       me.knownCities[pos] = state.cities[pos]!.owner;
     }
+    for (final p in state.players) {
+      p.roads.addAll(state.roads);
+    }
     putInPlay(state);
     // Where the ship was seen last.
     for (final id in tags[Tag.target] ?? const <int>{}) {
       final ship = state.units[id]!;
-      // Whoever does not sail has to be found.
-      if (rules[ship.type].domain != Domain.sea) continue;
+      // Whoever neither sails nor stands there for good has to be found.
+      final stats = rules[ship.type];
+      if (stats.domain != Domain.sea && !stats.isBuilding) continue;
       me.explored[ship.pos] = 1;
       me.sightings[ship.pos] = Sighting(ship.owner, ship.type, state.turn);
     }
@@ -462,6 +519,10 @@ class MissionRun {
         Sink() => _gone(state, Tag.target) ? true : null,
         final Have goal =>
           _have(goal, state.grid, state.unitsOf(0)) >= goal.count ? true : null,
+        Own(:final count) =>
+          state.cities.values.where((c) => c.owner == 0).length >= count
+              ? true
+              : null,
         Raze(:final city) =>
           state.cities[mission.posOf(city)]?.owner != 1 ? true : null,
       };
@@ -549,7 +610,7 @@ class MissionRun {
     Defend(:final city) ||
     Ashore(:final city) ||
     Raze(:final city) => {mission.posOf(city)},
-    Have() || Sink() => const {},
+    Have() || Sink() || Own() => const {},
   };
 }
 
@@ -627,7 +688,9 @@ class Campaign {
   }
 
   static bool isOpen(MissionId id, Map<MissionId, MissionResult> results) {
-    if (id.part.teaches || id.number == 1 || (results[id]?.won ?? false)) {
+    if (id.part.kind != CampaignKind.story ||
+        id.number == 1 ||
+        (results[id]?.won ?? false)) {
       return true;
     }
     final before = MissionId.values[id.index - 1];

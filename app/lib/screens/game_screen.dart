@@ -274,8 +274,14 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
 
   /// Null after the last one, or if it is still locked.
   MissionId? get _nextMission {
-    final next = MissionId.values.elementAtOrNull(_mission!.id.index + 1);
-    return next != null && Campaign.isOpen(next, _results) ? next : null;
+    final id = _mission!.id;
+    final next = MissionId.values.elementAtOrNull(id.index + 1);
+    return next != null &&
+            next.part == id.part &&
+            id.part.kind != CampaignKind.scenario &&
+            Campaign.isOpen(next, _results)
+        ? next
+        : null;
   }
 
   /// The screen that opened this one starts it.

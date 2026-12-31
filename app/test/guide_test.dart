@@ -29,9 +29,9 @@ LocalSession guided({
 );
 
 Future<void> openCampaign(WidgetTester tester, String what) async {
-  await tester.ensureVisible(find.text('Kampagne'));
+  await tester.ensureVisible(find.text('Missionen'));
   await tester.pumpAndSettle();
-  await tester.tap(find.text('Kampagne'));
+  await tester.tap(find.text('Missionen'));
   await tester.pumpAndSettle();
   await tester.scrollUntilVisible(
     find.text(what),

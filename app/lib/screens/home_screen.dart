@@ -92,7 +92,7 @@ class _HomeScreenState extends State<HomeScreen> {
   String _titleOf(SaveInfo info) {
     final l = AppLocalizations.of(context);
     return switch (info.mission) {
-      final id? => l.missionN(id.number, l.missionText(id).name),
+      final id? => l.missionTitle(id),
       null => info.names.join(', '),
     };
   }
@@ -357,7 +357,7 @@ class _CampaignButton extends StatelessWidget {
       return OutlinedButton.icon(
         onPressed: onPressed,
         icon: icon,
-        label: Text(l.campaign),
+        label: Text(l.missions),
         style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
       );
     }
@@ -367,7 +367,7 @@ class _CampaignButton extends StatelessWidget {
         FilledButton.tonalIcon(
           onPressed: onPressed,
           icon: icon,
-          label: Text(l.campaign),
+          label: Text(l.missions),
           style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
         ),
         const SizedBox(height: 4),

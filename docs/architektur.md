@@ -254,9 +254,15 @@ Spieler können sich nur feste Sätze schicken (`Phrase`), freien Text gibt es a
 
 `app/lib/session/career.dart` hält zu jeder beendeten Partie ein `Outcome` fest, unabhängig davon, ob der Spielstand später gelöscht wird. Gezählt wird nur, wer allein am Gerät spielt; Missionen zählen nicht, Aufgeben ist eine Niederlage. Auszeichnungen (`Award`) stehen nirgends, sie werden aus den Partien berechnet. Beendete Spielstände aus der Zeit davor kommen beim Öffnen der Seite dazu.
 
-## Kampagne
+## Missionen
 
-Vier Teile (`CampaignPart`), siehe [kampagne.md](kampagne.md): drei Lehrgänge mit Hinweisen (`teaches`) und *Der Nebelkrieg* mit eigenen Zielen, Fristen und Sternen. Nach welchen Regeln ein Teil gespielt wird, ergibt sich aus seinen Missionen (`CampaignPart.rules`); die Übersicht zeigt es an und filtert danach.
+Siehe [kampagne.md](kampagne.md). Jeder Teil (`CampaignPart`) hat eine Art (`CampaignKind`), und jede Art hat auf der Seite „Missionen“ einen eigenen Bereich:
+
+- `story`: Kampagnen mit einer Geschichte. Eine Mission öffnet die nächste.
+- `scenario`: einzelne Partien, alle von Anfang an offen, ohne „Nächste Mission“ am Ende.
+- `course`: Lehrgänge mit Hinweisen (`teaches`), ohne Frist und Schwierigkeit, alle offen. Wer noch nichts gespielt hat, sieht diesen Bereich zuerst.
+
+Nach welchen Regeln ein Teil gespielt wird, ergibt sich aus seinen Missionen (`CampaignPart.rules`). Der Filter nach Regeln gilt für alle drei Bereiche.
 
 ## Karten teilen
 

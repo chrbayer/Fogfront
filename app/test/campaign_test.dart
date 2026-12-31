@@ -13,6 +13,8 @@ import 'package:empire_app/session/game_session.dart';
 import 'package:empire_app/session/missions.dart';
 import 'package:empire_app/session/save_store.dart';
 import 'package:empire_app/session/courses.dart';
+import 'package:empire_app/session/scenarios.dart';
+import 'package:empire_app/session/stories.dart';
 import 'package:empire_app/session/training.dart';
 import 'package:empire_app/coach.dart';
 import 'package:empire_app/game_controller.dart';
@@ -41,6 +43,9 @@ void main() {
           ...missions,
           ...advancedCourse,
           ...expertCourse,
+          ...highlands,
+          ...stormPetrel,
+          ...scenarios,
         ])
           m.id,
       ], MissionId.values);
@@ -52,18 +57,16 @@ void main() {
         expect(m.map.map((r) => r.length).toSet(), hasLength(1));
         expect(m.names.keys.toSet(), state.cities.keys.toSet());
         for (final u in state.units.values) {
-          final sea = state.rules[u.type].domain == Domain.sea;
+          // Whoever is aboard is where the carrier is.
+          final outer = state.units[u.host] ?? u;
+          final sea = state.rules[outer.type].domain == Domain.sea;
           final onSea = state.terrain[u.pos] == Terrain.sea;
           if (state.cities.containsKey(u.pos)) continue;
-          expect(
-            sea || u.host != null ? onSea : !onSea,
-            isTrue,
-            reason: '${m.id} ${u.type}',
-          );
+          expect(sea ? onSea : !onSea, isTrue, reason: '${m.id} ${u.type}');
         }
         // Eisental is the only one that lies inland on purpose.
         for (final c in state.cities.keys) {
-          if (m.names[c] == 'Eisental') continue;
+          if (m.names[c] == 'Eisental' || m.rules.usesGround) continue;
           expect(
             grid.neighbors(c).any((n) => state.terrain[n] == Terrain.sea),
             isTrue,
@@ -71,7 +74,14 @@ void main() {
           );
         }
         if (m.goal is Sink) {
-          expect(tags[Tag.target], hasLength(m.id == MissionId.crow ? 1 : 2));
+          expect(
+            tags[Tag.target],
+            hasLength(
+              const {MissionId.crow, MissionId.carrierDuel}.contains(m.id)
+                  ? 1
+                  : 2,
+            ),
+          );
         }
         if (m.bonuses.any((b) => b is Keep)) expect(tags[Tag.keep], isNotEmpty);
         if (m.bonuses.any((b) => b is Hunt)) expect(tags[Tag.hunt], isNotEmpty);
@@ -79,7 +89,7 @@ void main() {
           final texts = l.missionText(m.id);
           expect(texts.bonuses, hasLength(m.bonuses.length));
           expect(m.bonuses, hasLength(m.id.part.teaches ? 0 : 2));
-          expect(m.lessons.isEmpty, m.id.part == CampaignPart.fogWar);
+          expect(m.lessons.isEmpty, !m.id.part.teaches);
           if (m.goal case Conquer(:final cities)) {
             for (final c in cities) {
               expect('${texts.goal} ${l.sandvikGoal}', contains(m.cities[c]));
@@ -464,15 +474,89 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.byType(RulesOf), findsNWidgets(CampaignPart.values.length));
+      // Whoever is new sees the courses first.
+      expect(find.byType(RulesOf), findsNWidgets(3));
       expect(find.text('Regeln: Basis, Original'), findsOneWidget);
       await tester.tap(find.widgetWithText(ChoiceChip, 'Original'));
       await tester.pumpAndSettle();
-      expect(find.byType(RulesOf), findsNWidgets(2));
+      expect(find.byType(RulesOf), findsOneWidget);
       await tester.tap(find.widgetWithText(ChoiceChip, 'Experte'));
       await tester.pumpAndSettle();
       expect(find.text('Meisterlehrgang'), findsOneWidget);
       expect(find.byType(RulesOf), findsOneWidget);
+
+      // The filter holds in all areas.
+      await tester.tap(find.text('Kampagnen'));
+      await tester.pumpAndSettle();
+      expect(find.text('Sturmvogel'), findsOneWidget);
+      expect(find.byType(RulesOf), findsOneWidget);
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Basis'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('noch nichts'), findsOneWidget);
+      await tester.tap(find.text('Szenarien'));
+      await tester.pumpAndSettle();
+      expect(find.text('Das Archipel'), findsOneWidget);
+      expect(find.text('Die Mauer'), findsNothing);
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Alle'));
+      await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.lock), findsNothing);
+      expect(
+        find.textContaining('Regeln: '),
+        findsNWidgets(CampaignPart.scenarios.missions.length),
+      );
+    });
+
+    test('stories open one by one, scenarios are all open', () {
+      for (final part in CampaignPart.values) {
+        for (final id in part.missions) {
+          expect(
+            Campaign.isOpen(id, const {}),
+            part.kind != CampaignKind.story || id.number == 1,
+            reason: id.name,
+          );
+        }
+      }
+      // Every set of rules has a scenario, a course and something to play.
+      final played = {
+        for (final id in CampaignPart.scenarios.missions)
+          Mission.of(id).rules.plain,
+      };
+      expect(played, RuleSet.all.toSet());
+    });
+
+    test('any six cities of the archipelago will do', () {
+      final (state, run) = begin(MissionId.archipelago);
+      final cities = state.cities.values.toList();
+      for (final c in cities.take(5)) {
+        c.owner = 0;
+      }
+      run.judge(state);
+      expect(run.won, isNull);
+      cities.last.owner = 0;
+      run.judge(state);
+      expect(run.won, isTrue);
+    });
+
+    test('roads of a mission are there and known', () {
+      for (final id in [MissionId.northRoad, MissionId.theWall]) {
+        final (state, run) = begin(id);
+        final roads = {for (final f in run.mission.roads) run.mission.posOf(f)};
+        expect(roads, isNotEmpty);
+        expect(state.roads, roads);
+        expect(viewFor(state, 0).roads, containsAll(roads));
+      }
+    });
+
+    test('the last city may be taken or destroyed', () {
+      for (final razed in [false, true]) {
+        final (state, run) = begin(MissionId.petrel);
+        final pos = run.mission.posOf((37, 14));
+        razed ? state.cities.remove(pos) : state.cities[pos]!.owner = 0;
+        run.judge(state);
+        expect(run.won, isTrue);
+        // Only a city that still stands earns the star.
+        expect(run.stars.contains(1), !razed);
+      }
     });
   });
 
@@ -521,7 +605,8 @@ void main() {
         await tester.pump(const Duration(seconds: 1));
       }
 
-      await tap(find.text('Kampagne'));
+      await tap(find.text('Missionen'));
+      await tap(find.text('Kampagnen'));
       await find_(find.text('Der Nebelkrieg'));
       await tap(find.text('Der Nebelkrieg'));
       await find_(find.text('Nebel über Sandvik'));

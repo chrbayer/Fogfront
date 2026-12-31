@@ -3335,9 +3335,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get careerCities => 'Cities captured';
 
   @override
-  String get campaign => 'Campaign';
-
-  @override
   String get campaignTitle => 'The Fog War';
 
   @override
@@ -3593,11 +3590,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trainingStart => 'New here? Start here.';
 
   @override
-  String get fogWarShort =>
-      'Six missions with their own goals, for those who know the game';
+  String get fogWarShort => 'Six missions in the war between Halmar and Varn';
 
   @override
-  String get campaignNew => 'New here? The basic training shows you the game.';
+  String get campaignNew => 'New here? The courses show you the game.';
 
   @override
   String get lessonEndMoves =>
@@ -3727,7 +3723,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get manualCampaignText =>
-      '“Campaign” on the start page teaches you the game and tells a story. Every campaign says which rules it is played with, and at the top you can filter by them.\n\nThree campaigns are courses with short exercises and hints: the “Basic Training” for “Basic” and “Original”, the “Advanced Course” for “Advanced” and the “Master Course” for “Expert”, with an exercise for each option. “The Fog War” tells a story in six missions.\n\nEvery mission has a goal, which is shown above the map. A golden frame marks the cities it is about. A tap on the goal shows everything again.\n\nIn the Fog War there is also a time limit, and two further tasks that earn a star each. You choose the difficulty before every mission: it changes the computer and the time limit. Missions do not count in your career.';
+      '“Missions” on the start page has three areas. Everything says which rules it is played with, and at the top you can filter by them.\n\n“Campaigns” tell a story, mission by mission: “The Fog War” with the “Original” rules, “The Highlands” with “Advanced” and “Petrel” with “Expert”. Every mission opens the next one. Whoever fails twice may move on all the same.\n\n“Scenarios” are single games with a special start. All of them are open from the beginning.\n\n“Courses” teach you the game with short exercises and hints: the “Basic Training” for “Basic” and “Original”, the “Advanced Course” for “Advanced” and the “Master Course” for “Expert”, with an exercise for each option.\n\nEvery mission has a goal, which is shown above the map. A golden frame marks the cities it is about. A tap on the goal shows everything again.\n\nIn campaigns and scenarios there is also a time limit, and two further tasks that earn a star each. You choose the difficulty before every mission: it changes the computer and the time limit. Missions do not count in your career.';
 
   @override
   String get passesName => 'Across the Mountains';
@@ -3982,5 +3978,389 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String optionLabel(String options) {
     return 'Option: $options';
+  }
+
+  @override
+  String get firstSnowName => 'First Snow';
+
+  @override
+  String get firstSnowGoal => 'Conquer Eschental and Steinau.';
+
+  @override
+  String get firstSnowBefore =>
+      'There has been peace for two years. Only Marshal Corvin never accepted the surrender of Varn. He holds the highlands of Tarn with his tanks, and now he has taken the coast as well. Three of our tanks stand in Tarnhafen to win back the valley before winter closes the roads.';
+
+  @override
+  String get firstSnowAfter =>
+      'The valley is free again. In Steinau we find crates of winter gear, enough for a whole army. Corvin does not intend to give up in spring.';
+
+  @override
+  String get firstSnowKeep => 'All three tanks from the beginning survive';
+
+  @override
+  String get eschenPassName => 'The Eschen Pass';
+
+  @override
+  String get eschenPassGoal => 'Hold Passheim until the time is up.';
+
+  @override
+  String get eschenPassBefore =>
+      'Only a narrow saddle leads through the mountains, and Passheim lies right in front of it. Corvin is sending everything he has. Our reinforcements are still weeks away. Until then nobody may get through the pass.';
+
+  @override
+  String get eschenPassAfter =>
+      'When the reinforcements arrive, Passheim still stands. On a clear day you can see two airstrips in the highlands from the pass that are on no map.';
+
+  @override
+  String get eschenPassOwns => 'Lindenau is yours in the end as well';
+
+  @override
+  String get eschenPassHunt => 'Destroy both tanks that lead the attack';
+
+  @override
+  String get nightRaidName => 'Night Flight';
+
+  @override
+  String get nightRaidGoal => 'Find and destroy both airbases.';
+
+  @override
+  String get nightRaidBefore =>
+      'Corvin’s bombers attack our ships from two hidden airbases. As long as they fly, no supplies reach Tarn. Five bombers stand ready in Tarnhafen, and a transport is waiting in case it has to be done from the ground.';
+
+  @override
+  String get nightRaidAfter =>
+      'Two fires in the highlands, then the sky is silent. The next morning the first convoy arrives without a shot being fired.';
+
+  @override
+  String get nightRaidKeep =>
+      'The transport and the destroyer from the beginning survive';
+
+  @override
+  String get ironworksName => 'The Works of Eisenthal';
+
+  @override
+  String get ironworksGoal => 'Conquer Eisenthal.';
+
+  @override
+  String get ironworksBefore =>
+      'Corvin’s tanks roll off the line in Eisenthal, day and night. Whoever has the works wins the highlands. Three transports are on their way, one of them with tanks on board.';
+
+  @override
+  String get ironworksAfter =>
+      'The lines have stopped. In a locked office there are plans that nobody can make sense of. Every page bears the same word: Petrel.';
+
+  @override
+  String get ironworksOwns => 'Grauberg is yours in the end as well';
+
+  @override
+  String get lastKeepName => 'Krähenfels';
+
+  @override
+  String get lastKeepGoal => 'Conquer Corvin’s fortress of Krähenfels.';
+
+  @override
+  String get lastKeepBefore =>
+      'Corvin has withdrawn to Krähenfels, behind the highest peaks of Tarn. The direct way is blocked, the detours lead through forest and swamp. He has taken back Eisenthal. Take your time, but not too much.';
+
+  @override
+  String get lastKeepAfter =>
+      'The flag of Halmar flies over Krähenfels. Corvin’s coat is still on its hook, but he is gone. A submarine is missing from the harbour.';
+
+  @override
+  String get lastKeepOwns => 'Tarnhafen and Lindenau are yours in the end';
+
+  @override
+  String get signalName => 'The Signal';
+
+  @override
+  String get signalGoal => 'Conquer the radio station at Funkfels.';
+
+  @override
+  String get signalBefore =>
+      'Three years after Krähenfels, Sandvik picks up a radio message in Corvin’s old cipher. It comes from Funkfels, an island thought to be deserted. Ships would be too slow. Three helicopters are ready for take-off, each can carry an army.';
+
+  @override
+  String get signalAfter =>
+      'The radio operator has burned the books, but not the last page. It says: “Cargo for Petrel under way, two ships, course for Aalborn.”';
+
+  @override
+  String get signalKeep => 'All three helicopters survive';
+
+  @override
+  String get deepWatersName => 'Silent Running';
+
+  @override
+  String get deepWatersGoal => 'Sink both transports.';
+
+  @override
+  String get deepWatersBefore =>
+      'Two transports are carrying parts to Corvin, each escorted by a destroyer. Our three boats already lie off Sandvik. Nobody sees you when you are submerged, but submerged you are slow. Choose the right moment.';
+
+  @override
+  String get deepWatersAfter =>
+      'Crates with gyroscopes and tail fins drift among the wreckage. Nobody fits those to aircraft.';
+
+  @override
+  String get deepWatersKeep => 'All three submarines survive';
+
+  @override
+  String get deepWatersHunt => 'Sink both destroyers as well';
+
+  @override
+  String get northRoadName => 'The Road North';
+
+  @override
+  String get northRoadGoal => 'Conquer Nordlager.';
+
+  @override
+  String get northRoadBefore =>
+      'Corvin’s people have landed on our island and dug in up north. Swamps and mountains lie in between. Two teams of engineers have started a road. Keep building it, and tanks and guns will get through as well.';
+
+  @override
+  String get northRoadAfter =>
+      'Nordlager was a depot, but its tanks are empty. Whatever Corvin is building, it needs more oil than he has.';
+
+  @override
+  String get northRoadKeep => 'Both engineers from the beginning survive';
+
+  @override
+  String get oilRushName => 'Oil for Petrel';
+
+  @override
+  String get oilRushGoal => 'Have four oil fields at the same time.';
+
+  @override
+  String get oilRushBefore =>
+      'There is oil under the desert north-east of Moorby, and Corvin’s engineers are already there. Whoever holds more fields builds faster. Send the engineers ahead, but not on their own.';
+
+  @override
+  String get oilRushAfter =>
+      'The oil now flows to Lindhaven. In a deserted derrick there is a map with a circle drawn on it. The circle reaches as far as Halmar.';
+
+  @override
+  String get oilRushOwns => 'Teerhagen is yours in the end';
+
+  @override
+  String get redSkyName => 'Red Sky';
+
+  @override
+  String get redSkyGoal => 'Conquer Startfeld.';
+
+  @override
+  String get redSkyBefore =>
+      'Last night the first missiles hit Halmar. They come from Startfeld, and this is only the rehearsal. We have five missiles of our own, a satellite and two transports off the coast. Scout, fire and land.';
+
+  @override
+  String get redSkyAfter =>
+      'The ramps of Startfeld are empty. The satellite finds one last, much larger one, in the middle of a city: Sturmfels.';
+
+  @override
+  String get redSkyHunt => 'Destroy both heavy guns on the coast';
+
+  @override
+  String get petrelName => 'Petrel';
+
+  @override
+  String get petrelGoal =>
+      'Take the city of Sturmfels from Corvin, by conquest or by destruction.';
+
+  @override
+  String get petrelBefore =>
+      'Petrel is a nuclear missile, and it stands ready in Sturmfels. We have one too, the only one Halmar ever built. It would end things quickly, for Corvin and for everyone who lives there. The other way leads through two forts. The decision is yours.';
+
+  @override
+  String get petrelAfter =>
+      'Petrel will never fly. Corvin surrenders on the pier, alone, his cap in his hand. Halmar sinks the last of its missiles in the deepest water it can find.';
+
+  @override
+  String get petrelOwns => 'Sturmfels still stands and is yours in the end';
+
+  @override
+  String get archipelagoName => 'The Archipelago';
+
+  @override
+  String get archipelagoGoal => 'Own six cities at the same time.';
+
+  @override
+  String get archipelagoBefore =>
+      'Eleven free cities on seven islands, and nobody has a home. Both sides begin with two full transports and a destroyer. Everything can be seen, all that counts is who is faster.';
+
+  @override
+  String get archipelagoAfter => 'Your flag now flies from island to island.';
+
+  @override
+  String get archipelagoHunt => 'Sink both transports the opponent begins with';
+
+  @override
+  String get carrierDuelName => 'Duel of the Carriers';
+
+  @override
+  String get carrierDuelGoal => 'Find and sink the enemy carrier.';
+
+  @override
+  String get carrierDuelBefore =>
+      'Two carriers, six fighters each, and a lot of empty sea between them. Whoever finds the other first has almost won. Whoever flies too far does not come back.';
+
+  @override
+  String get carrierDuelAfter =>
+      'Only oil still burns on the water. Your fighters return home.';
+
+  @override
+  String get carrierDuelKeep => 'Your carrier survives';
+
+  @override
+  String get blockadeName => 'The Blockade';
+
+  @override
+  String get blockadeGoal => 'Hold Ostkap until the time is up.';
+
+  @override
+  String get blockadeBefore =>
+      'One island, two cities, and enemy ships all around. A battleship is shelling the coast, and the first transports are already on their way. Help is coming, but not soon.';
+
+  @override
+  String get blockadeAfter =>
+      'Smoke on the horizon, and this time the ships are ours. The blockade is broken.';
+
+  @override
+  String get blockadeOwns => 'Leuchtfeld is yours in the end as well';
+
+  @override
+  String get blockadeHunt => 'Sink the battleship';
+
+  @override
+  String get cauldronName => 'The Pocket';
+
+  @override
+  String get cauldronGoal =>
+      'Own Westfeld, Kesselburg, Nordheim and Hochwart at the same time.';
+
+  @override
+  String get cauldronBefore =>
+      'Kesselburg is surrounded. Three ways lead out, and all of them are held by the enemy. Help is coming from the west, but it is weak. Break out before the ring closes, and then strike back.';
+
+  @override
+  String get cauldronAfter =>
+      'The ring is broken. Your tanks now roll where the enemy stood yesterday.';
+
+  @override
+  String get cauldronKeep => 'The three tanks at Kesselburg survive';
+
+  @override
+  String get dividedName => 'Divided Island';
+
+  @override
+  String get dividedGoal => 'Conquer Eichfeld, Buchfeld and Osttor.';
+
+  @override
+  String get dividedBefore =>
+      'A mountain range splits the island into two equal halves. The only ways across are in the north and in the south, and a free city lies on each. Both sides are equally strong.';
+
+  @override
+  String get dividedAfter => 'The island is divided no more.';
+
+  @override
+  String get dividedOwns =>
+      'Nordmark, Südmark and Westtor are yours in the end';
+
+  @override
+  String get theWallName => 'The Wall';
+
+  @override
+  String get theWallGoal => 'Conquer Hinterwall.';
+
+  @override
+  String get theWallBefore =>
+      'Four forts on a chain of hills, and behind them lies Hinterwall. Armies alone will not get you through. You have artillery, engineers and trucks. Pick a spot and shell it until it is ready to fall.';
+
+  @override
+  String get theWallAfter =>
+      'There is a gap in the wall, and nobody will ever close it again.';
+
+  @override
+  String get theWallKeep => 'Both heavy guns from the beginning survive';
+
+  @override
+  String get gusherName => 'Oil Rush';
+
+  @override
+  String get gusherGoal => 'Have four oil fields at the same time.';
+
+  @override
+  String get gusherBefore =>
+      'Ten oil springs, two sides and only one city each. Every oil field gets you ahead, and every one needs guarding. Start drilling early.';
+
+  @override
+  String get gusherAfter =>
+      'Four derricks are pumping, and the rest of the desert will soon be yours as well.';
+
+  @override
+  String get gusherOwns => 'Nordbrunn and Südbrunn are yours in the end';
+
+  @override
+  String get missions => 'Missions';
+
+  @override
+  String get stories => 'Campaigns';
+
+  @override
+  String get scenarios => 'Scenarios';
+
+  @override
+  String get courses => 'Courses';
+
+  @override
+  String scenarioN(String name) {
+    return 'Scenario: $name';
+  }
+
+  @override
+  String get storiesHint => 'Stories in several missions, one after the other';
+
+  @override
+  String get scenariosHint => 'Single games with a special start, in any order';
+
+  @override
+  String get coursesHint => 'Short exercises with hints, in any order';
+
+  @override
+  String get goalSinkBases => 'Find and destroy the airbases';
+
+  @override
+  String get goalSinkCarrier => 'Sink the carrier';
+
+  @override
+  String get highlandsTitle => 'The Highlands';
+
+  @override
+  String get highlandsIntro =>
+      'Two years after the Fog War. Marshal Corvin does not accept the peace and holds the highlands of Tarn with his tanks. You lead the forces of Halmar through valleys, passes and forests, in five missions.';
+
+  @override
+  String get highlandsShort =>
+      'Five missions with tanks and bombers in the mountains';
+
+  @override
+  String get highlandsDone => 'The highlands are free, but Corvin has escaped.';
+
+  @override
+  String get stormPetrelTitle => 'Petrel';
+
+  @override
+  String get stormPetrelIntro =>
+      'For three years nothing was heard of Corvin. Then a radio message turns up, and with it a name: Petrel. Six missions, and each uses different options of the “Expert” rules.';
+
+  @override
+  String get stormPetrelShort => 'Six missions with the options of “Expert”';
+
+  @override
+  String get stormPetrelDone => 'Petrel is history. Thank you for playing!';
+
+  @override
+  String get noneWithRules => 'There is nothing here with these rules yet.';
+
+  @override
+  String goalTake(String city) {
+    return 'Take or destroy $city';
   }
 }

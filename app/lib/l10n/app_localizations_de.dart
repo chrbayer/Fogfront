@@ -3339,9 +3339,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get careerCities => 'Eroberte Städte';
 
   @override
-  String get campaign => 'Kampagne';
-
-  @override
   String get campaignTitle => 'Der Nebelkrieg';
 
   @override
@@ -3597,12 +3594,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get trainingStart => 'Neu hier? Fang hier an.';
 
   @override
-  String get fogWarShort =>
-      'Sechs Missionen mit eigenen Zielen, für alle, die das Spiel kennen';
+  String get fogWarShort => 'Sechs Missionen im Krieg zwischen Halmar und Varn';
 
   @override
-  String get campaignNew =>
-      'Neu hier? Die Grundausbildung zeigt dir das Spiel.';
+  String get campaignNew => 'Neu hier? Die Lehrgänge zeigen dir das Spiel.';
 
   @override
   String get lessonEndMoves =>
@@ -3733,7 +3728,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get manualCampaignText =>
-      '„Kampagne“ auf dem Startbildschirm bringt dir das Spiel bei und erzählt eine Geschichte. Bei jeder Kampagne steht, nach welchen Regeln sie gespielt wird, und oben kannst du danach filtern.\n\nDrei Kampagnen sind Lehrgänge mit kurzen Übungen und Hinweisen: die „Grundausbildung“ für „Basis“ und „Original“, der „Aufbaulehrgang“ für „Erweitert“ und der „Meisterlehrgang“ für „Experte“, mit einer Übung zu jeder Option. „Der Nebelkrieg“ erzählt eine Geschichte in sechs Missionen.\n\nJede Mission hat einen Auftrag, er steht über der Karte. Ein goldener Rahmen zeigt, um welche Städte es geht. Ein Tipp auf den Auftrag zeigt alles noch einmal.\n\nIm Nebelkrieg gibt es außerdem eine Frist und zwei Zusatzaufgaben, die je einen Stern bringen. Die Schwierigkeit wählst du vor jeder Mission: Sie ändert den Computer und die Frist. In der Bilanz zählen Missionen nicht.';
+      '„Missionen“ auf dem Startbildschirm hat drei Bereiche. Überall steht, nach welchen Regeln gespielt wird, und oben kannst du danach filtern.\n\n„Kampagnen“ erzählen eine Geschichte, Mission für Mission: „Der Nebelkrieg“ mit den Regeln „Original“, „Das Hochland“ mit „Erweitert“ und „Sturmvogel“ mit „Experte“. Jede Mission öffnet die nächste. Wer zweimal scheitert, darf trotzdem weiterziehen.\n\n„Szenarien“ sind einzelne Partien mit besonderer Ausgangslage. Sie sind alle von Anfang an offen.\n\n„Lehrgänge“ bringen dir das Spiel mit kurzen Übungen und Hinweisen bei: die „Grundausbildung“ für „Basis“ und „Original“, der „Aufbaulehrgang“ für „Erweitert“ und der „Meisterlehrgang“ für „Experte“, mit einer Übung zu jeder Option.\n\nJede Mission hat einen Auftrag, er steht über der Karte. Ein goldener Rahmen zeigt, um welche Städte es geht. Ein Tipp auf den Auftrag zeigt alles noch einmal.\n\nIn Kampagnen und Szenarien gibt es außerdem eine Frist und zwei Zusatzaufgaben, die je einen Stern bringen. Die Schwierigkeit wählst du vor jeder Mission: Sie ändert den Computer und die Frist. In der Bilanz zählen Missionen nicht.';
 
   @override
   String get passesName => 'Über die Berge';
@@ -3988,5 +3983,395 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String optionLabel(String options) {
     return 'Option: $options';
+  }
+
+  @override
+  String get firstSnowName => 'Der erste Schnee';
+
+  @override
+  String get firstSnowGoal => 'Erobere Eschental und Steinau.';
+
+  @override
+  String get firstSnowBefore =>
+      'Zwei Jahre ist Frieden. Nur Marschall Corvin hat Varns Kapitulation nie anerkannt. Mit seinen Panzern hält er das Hochland von Tarn, und nun hat er auch die Küste besetzt. Drei unserer Panzer stehen in Tarnhafen, um das Tal zurückzuholen, bevor der Winter die Wege schließt.';
+
+  @override
+  String get firstSnowAfter =>
+      'Das Tal ist wieder frei. In Steinau finden wir Kisten voller Winterausrüstung, genug für eine ganze Armee. Corvin hat nicht vor, im Frühjahr aufzugeben.';
+
+  @override
+  String get firstSnowKeep => 'Alle drei Panzer vom Anfang überleben';
+
+  @override
+  String get eschenPassName => 'Der Eschenpass';
+
+  @override
+  String get eschenPassGoal => 'Halte Passheim, bis die Frist abgelaufen ist.';
+
+  @override
+  String get eschenPassBefore =>
+      'Nur ein schmaler Sattel führt durch das Gebirge, und Passheim liegt genau davor. Corvin schickt alles, was er hat. Unsere Verstärkung braucht noch Wochen. Bis dahin darf niemand durch den Pass.';
+
+  @override
+  String get eschenPassAfter =>
+      'Als die Verstärkung eintrifft, steht Passheim noch. Vom Pass aus sieht man bei klarem Wetter zwei Landebahnen im Hochland, die auf keiner Karte stehen.';
+
+  @override
+  String get eschenPassOwns => 'Auch Lindenau gehört am Ende dir';
+
+  @override
+  String get eschenPassHunt =>
+      'Beide Panzer an der Spitze des Angriffs zerstören';
+
+  @override
+  String get nightRaidName => 'Nachtflug';
+
+  @override
+  String get nightRaidGoal => 'Finde und zerstöre beide Fliegerhorste.';
+
+  @override
+  String get nightRaidBefore =>
+      'Von zwei versteckten Fliegerhorsten aus greifen Corvins Bomber unsere Schiffe an. Solange sie fliegen, kommt kein Nachschub nach Tarn. Fünf Bomber stehen in Tarnhafen bereit, und ein Transporter wartet, falls es vom Boden aus sein muss.';
+
+  @override
+  String get nightRaidAfter =>
+      'Zwei Feuer im Hochland, dann ist es still am Himmel. Am nächsten Morgen läuft der erste Geleitzug ein, ohne einen Schuss.';
+
+  @override
+  String get nightRaidKeep => 'Transporter und Zerstörer vom Anfang überleben';
+
+  @override
+  String get ironworksName => 'Die Werke von Eisenthal';
+
+  @override
+  String get ironworksGoal => 'Erobere Eisenthal.';
+
+  @override
+  String get ironworksBefore =>
+      'In Eisenthal laufen Corvins Panzer vom Band, Tag und Nacht. Wer die Werke hat, gewinnt das Hochland. Drei Transporter sind unterwegs, einer davon mit Panzern an Bord.';
+
+  @override
+  String get ironworksAfter =>
+      'Die Bänder stehen still. In einem verschlossenen Büro liegen Pläne, mit denen niemand etwas anfangen kann. Auf jeder Seite steht dasselbe Wort: Sturmvogel.';
+
+  @override
+  String get ironworksOwns => 'Auch Grauberg gehört am Ende dir';
+
+  @override
+  String get lastKeepName => 'Krähenfels';
+
+  @override
+  String get lastKeepGoal => 'Erobere Corvins Festung Krähenfels.';
+
+  @override
+  String get lastKeepBefore =>
+      'Corvin hat sich nach Krähenfels zurückgezogen, hinter die höchsten Gipfel von Tarn. Der direkte Weg ist versperrt, die Umwege führen durch Wald und Sumpf. Eisenthal hat er sich zurückgeholt. Nimm dir Zeit, aber nicht zu viel.';
+
+  @override
+  String get lastKeepAfter =>
+      'Über Krähenfels weht Halmars Fahne. Corvins Mantel hängt noch am Haken, er selbst ist fort. Im Hafen fehlt ein Unterseeboot.';
+
+  @override
+  String get lastKeepOwns => 'Tarnhafen und Lindenau gehören am Ende dir';
+
+  @override
+  String get signalName => 'Das Signal';
+
+  @override
+  String get signalGoal => 'Erobere die Funkstation Funkfels.';
+
+  @override
+  String get signalBefore =>
+      'Drei Jahre nach Krähenfels fängt Sandvik einen Funkspruch auf, verschlüsselt mit Corvins altem Schlüssel. Er kommt von Funkfels, einer Insel, die als verlassen galt. Mit Schiffen wären wir zu langsam. Drei Hubschrauber sind startklar, jeder trägt eine Armee.';
+
+  @override
+  String get signalAfter =>
+      'Der Funker hat die Bücher verbrannt, aber nicht das letzte Blatt. Darauf steht: „Ladung für Sturmvogel unterwegs, zwei Schiffe, Kurs Aalborn.“';
+
+  @override
+  String get signalKeep => 'Alle drei Hubschrauber überleben';
+
+  @override
+  String get deepWatersName => 'Stille Fahrt';
+
+  @override
+  String get deepWatersGoal => 'Versenke beide Transporter.';
+
+  @override
+  String get deepWatersBefore =>
+      'Zwei Transporter bringen Bauteile zu Corvin, jeder mit einem Zerstörer als Geleit. Unsere drei Boote liegen schon vor Sandvik. Getaucht sieht euch niemand, aber getaucht seid ihr langsam. Wähle den richtigen Augenblick.';
+
+  @override
+  String get deepWatersAfter =>
+      'Zwischen den Trümmern treiben Kisten mit Kreiseln und Leitwerken. So etwas baut man nicht in Flugzeuge ein.';
+
+  @override
+  String get deepWatersKeep => 'Alle drei U-Boote überleben';
+
+  @override
+  String get deepWatersHunt => 'Auch beide Zerstörer versenken';
+
+  @override
+  String get northRoadName => 'Die Straße nach Norden';
+
+  @override
+  String get northRoadGoal => 'Erobere Nordlager.';
+
+  @override
+  String get northRoadBefore =>
+      'Corvins Leute sind auf unserer Insel gelandet und haben sich im Norden verschanzt. Dazwischen liegen Sumpf und Gebirge. Zwei Pioniertrupps haben mit einer Straße begonnen. Baut sie weiter, dann kommen auch Panzer und Geschütze durch.';
+
+  @override
+  String get northRoadAfter =>
+      'Nordlager war ein Vorratslager, aber die Tanks sind leer. Was immer Corvin baut, es braucht mehr Öl, als er hat.';
+
+  @override
+  String get northRoadKeep => 'Beide Pioniere vom Anfang überleben';
+
+  @override
+  String get oilRushName => 'Öl für Sturmvogel';
+
+  @override
+  String get oilRushGoal => 'Bringe es auf vier Ölfelder zugleich.';
+
+  @override
+  String get oilRushBefore =>
+      'Nordöstlich von Moorby liegt Öl unter der Wüste, und Corvins Pioniere sind auch schon da. Wer mehr Felder besetzt, baut schneller. Schick die Pioniere voraus, aber nicht allein.';
+
+  @override
+  String get oilRushAfter =>
+      'Das Öl fließt jetzt nach Lindhaven. In einem verlassenen Bohrturm hängt eine Karte mit einem Kreis darum. Der Kreis reicht bis Halmar.';
+
+  @override
+  String get oilRushOwns => 'Teerhagen gehört am Ende dir';
+
+  @override
+  String get redSkyName => 'Roter Himmel';
+
+  @override
+  String get redSkyGoal => 'Erobere Startfeld.';
+
+  @override
+  String get redSkyBefore =>
+      'In der Nacht sind die ersten Raketen auf Halmar gefallen. Sie kommen von Startfeld, und das ist erst die Probe. Fünf eigene Raketen haben wir, einen Satelliten und zwei Transporter vor der Küste. Klär auf, schieß und lande.';
+
+  @override
+  String get redSkyAfter =>
+      'Die Rampen von Startfeld sind leer. Der Satellit findet eine letzte, viel größere, mitten in einer Stadt: Sturmfels.';
+
+  @override
+  String get redSkyHunt => 'Beide schweren Geschütze an der Küste zerstören';
+
+  @override
+  String get petrelName => 'Sturmvogel';
+
+  @override
+  String get petrelGoal =>
+      'Nimm Corvin die Stadt Sturmfels, durch Eroberung oder durch Zerstörung.';
+
+  @override
+  String get petrelBefore =>
+      'Sturmvogel ist eine Atomrakete, und sie steht in Sturmfels bereit. Auch wir haben eine, die einzige, die Halmar je gebaut hat. Mit ihr wäre es schnell vorbei, für Corvin und für alle, die dort leben. Der andere Weg führt durch zwei Festungen. Du entscheidest.';
+
+  @override
+  String get petrelAfter =>
+      'Sturmvogel wird nie fliegen. Corvin ergibt sich auf der Mole, allein, die Mütze in der Hand. Halmar versenkt seine letzten Raketen im tiefsten Wasser, das es finden kann.';
+
+  @override
+  String get petrelOwns => 'Sturmfels steht noch und gehört am Ende dir';
+
+  @override
+  String get archipelagoName => 'Das Archipel';
+
+  @override
+  String get archipelagoGoal => 'Besitze sechs Städte zugleich.';
+
+  @override
+  String get archipelagoBefore =>
+      'Elf freie Städte auf sieben Inseln, und niemand hat eine Heimat. Beide Seiten beginnen mit zwei vollen Transportern und einem Zerstörer. Alles ist zu sehen, es zählt nur, wer schneller ist.';
+
+  @override
+  String get archipelagoAfter => 'Von Insel zu Insel weht jetzt deine Fahne.';
+
+  @override
+  String get archipelagoHunt =>
+      'Beide Transporter versenken, mit denen der Gegner beginnt';
+
+  @override
+  String get carrierDuelName => 'Duell der Träger';
+
+  @override
+  String get carrierDuelGoal => 'Finde und versenke den feindlichen Träger.';
+
+  @override
+  String get carrierDuelBefore =>
+      'Zwei Träger, je sechs Jäger, und dazwischen viel leeres Meer. Wer den anderen zuerst findet, hat fast schon gewonnen. Wer zu weit fliegt, kommt nicht zurück.';
+
+  @override
+  String get carrierDuelAfter =>
+      'Auf dem Wasser brennt nur noch Öl. Deine Jäger kehren heim.';
+
+  @override
+  String get carrierDuelKeep => 'Dein Träger überlebt';
+
+  @override
+  String get blockadeName => 'Die Blockade';
+
+  @override
+  String get blockadeGoal => 'Halte Ostkap, bis die Frist abgelaufen ist.';
+
+  @override
+  String get blockadeBefore =>
+      'Eine Insel, zwei Städte, und ringsum feindliche Schiffe. Ein Schlachtschiff beschießt die Küste, und die ersten Transporter sind schon unterwegs. Hilfe kommt, aber nicht bald.';
+
+  @override
+  String get blockadeAfter =>
+      'Rauch am Horizont, diesmal sind es die eigenen Schiffe. Die Blockade ist gebrochen.';
+
+  @override
+  String get blockadeOwns => 'Auch Leuchtfeld gehört am Ende dir';
+
+  @override
+  String get blockadeHunt => 'Das Schlachtschiff versenken';
+
+  @override
+  String get cauldronName => 'Der Kessel';
+
+  @override
+  String get cauldronGoal =>
+      'Besitze Westfeld, Kesselburg, Nordheim und Hochwart zugleich.';
+
+  @override
+  String get cauldronBefore =>
+      'Kesselburg ist eingeschlossen. Drei Wege führen hinaus, und alle sind besetzt. Von Westen rückt Hilfe an, doch sie ist schwach. Brich aus, bevor sich der Ring schließt, und schlag dann zurück.';
+
+  @override
+  String get cauldronAfter =>
+      'Der Ring ist gesprengt. Wo gestern noch der Gegner stand, rollen jetzt deine Panzer.';
+
+  @override
+  String get cauldronKeep => 'Die drei Panzer in Kesselburg überleben';
+
+  @override
+  String get dividedName => 'Geteilte Insel';
+
+  @override
+  String get dividedGoal => 'Erobere Eichfeld, Buchfeld und Osttor.';
+
+  @override
+  String get dividedBefore =>
+      'Ein Gebirge teilt die Insel in zwei gleiche Hälften. Wege hinüber gibt es nur im Norden und im Süden, und an beiden liegt eine freie Stadt. Beide Seiten sind gleich stark.';
+
+  @override
+  String get dividedAfter => 'Die Insel ist nicht mehr geteilt.';
+
+  @override
+  String get dividedOwns => 'Nordmark, Südmark und Westtor gehören am Ende dir';
+
+  @override
+  String get theWallName => 'Die Mauer';
+
+  @override
+  String get theWallGoal => 'Erobere Hinterwall.';
+
+  @override
+  String get theWallBefore =>
+      'Vier Festungen auf einer Hügelkette, dahinter liegt Hinterwall. Mit Armeen allein kommst du nicht durch. Du hast Artillerie, Pioniere und Lastwagen. Such dir eine Stelle aus und schieß sie sturmreif.';
+
+  @override
+  String get theWallAfter =>
+      'In der Mauer klafft ein Loch, und niemand wird es wieder schließen.';
+
+  @override
+  String get theWallKeep => 'Beide schweren Geschütze vom Anfang überleben';
+
+  @override
+  String get gusherName => 'Ölrausch';
+
+  @override
+  String get gusherGoal => 'Bringe es auf vier Ölfelder zugleich.';
+
+  @override
+  String get gusherBefore =>
+      'Zehn Ölquellen, zwei Seiten und je eine einzige Stadt. Jedes Ölfeld bringt dich voran, und jedes will bewacht sein. Fang früh mit dem Bohren an.';
+
+  @override
+  String get gusherAfter =>
+      'Vier Türme pumpen, und der Rest der Wüste gehört auch bald dir.';
+
+  @override
+  String get gusherOwns => 'Nordbrunn und Südbrunn gehören am Ende dir';
+
+  @override
+  String get missions => 'Missionen';
+
+  @override
+  String get stories => 'Kampagnen';
+
+  @override
+  String get scenarios => 'Szenarien';
+
+  @override
+  String get courses => 'Lehrgänge';
+
+  @override
+  String scenarioN(String name) {
+    return 'Szenario: $name';
+  }
+
+  @override
+  String get storiesHint =>
+      'Geschichten in mehreren Missionen, eine nach der anderen';
+
+  @override
+  String get scenariosHint =>
+      'Einzelne Partien mit besonderer Ausgangslage, in beliebiger Reihenfolge';
+
+  @override
+  String get coursesHint =>
+      'Kurze Übungen mit Hinweisen, in beliebiger Reihenfolge';
+
+  @override
+  String get goalSinkBases => 'Fliegerhorste finden und zerstören';
+
+  @override
+  String get goalSinkCarrier => 'Träger versenken';
+
+  @override
+  String get highlandsTitle => 'Das Hochland';
+
+  @override
+  String get highlandsIntro =>
+      'Zwei Jahre nach dem Nebelkrieg. Marschall Corvin erkennt den Frieden nicht an und hält mit seinen Panzern das Hochland von Tarn. Du führst Halmars Truppen durch Täler, Pässe und Wälder, fünf Missionen lang.';
+
+  @override
+  String get highlandsShort =>
+      'Fünf Missionen mit Panzern und Bombern im Gebirge';
+
+  @override
+  String get highlandsDone =>
+      'Das Hochland ist frei, aber Corvin ist entkommen.';
+
+  @override
+  String get stormPetrelTitle => 'Sturmvogel';
+
+  @override
+  String get stormPetrelIntro =>
+      'Drei Jahre lang war es still um Corvin. Dann taucht ein Funkspruch auf und mit ihm ein Name: Sturmvogel. Sechs Missionen, und in jeder gelten andere Optionen der Regeln „Experte“.';
+
+  @override
+  String get stormPetrelShort =>
+      'Sechs Missionen mit den Optionen von „Experte“';
+
+  @override
+  String get stormPetrelDone =>
+      'Sturmvogel ist Geschichte. Danke fürs Spielen!';
+
+  @override
+  String get noneWithRules => 'Mit diesen Regeln gibt es hier noch nichts.';
+
+  @override
+  String goalTake(String city) {
+    return '$city einnehmen oder zerstören';
   }
 }

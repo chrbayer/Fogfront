@@ -523,7 +523,138 @@ extension GameTexts on AppLocalizations {
       after: blackGoldAfter,
       bonuses: const [],
     ),
+    MissionId.firstSnow => (
+      name: firstSnowName,
+      goal: firstSnowGoal,
+      before: firstSnowBefore,
+      after: firstSnowAfter,
+      bonuses: [bonusWithin(_within(id)), firstSnowKeep],
+    ),
+    MissionId.eschenPass => (
+      name: eschenPassName,
+      goal: eschenPassGoal,
+      before: eschenPassBefore,
+      after: eschenPassAfter,
+      bonuses: [eschenPassOwns, eschenPassHunt],
+    ),
+    MissionId.nightRaid => (
+      name: nightRaidName,
+      goal: nightRaidGoal,
+      before: nightRaidBefore,
+      after: nightRaidAfter,
+      bonuses: [bonusWithin(_within(id)), nightRaidKeep],
+    ),
+    MissionId.ironworks => (
+      name: ironworksName,
+      goal: ironworksGoal,
+      before: ironworksBefore,
+      after: ironworksAfter,
+      bonuses: [bonusWithin(_within(id)), ironworksOwns],
+    ),
+    MissionId.lastKeep => (
+      name: lastKeepName,
+      goal: lastKeepGoal,
+      before: lastKeepBefore,
+      after: lastKeepAfter,
+      bonuses: [bonusWithin(_within(id)), lastKeepOwns],
+    ),
+    MissionId.signal => (
+      name: signalName,
+      goal: signalGoal,
+      before: signalBefore,
+      after: signalAfter,
+      bonuses: [bonusWithin(_within(id)), signalKeep],
+    ),
+    MissionId.deepWaters => (
+      name: deepWatersName,
+      goal: deepWatersGoal,
+      before: deepWatersBefore,
+      after: deepWatersAfter,
+      bonuses: [deepWatersKeep, deepWatersHunt],
+    ),
+    MissionId.northRoad => (
+      name: northRoadName,
+      goal: northRoadGoal,
+      before: northRoadBefore,
+      after: northRoadAfter,
+      bonuses: [bonusWithin(_within(id)), northRoadKeep],
+    ),
+    MissionId.oilRush => (
+      name: oilRushName,
+      goal: oilRushGoal,
+      before: oilRushBefore,
+      after: oilRushAfter,
+      bonuses: [bonusWithin(_within(id)), oilRushOwns],
+    ),
+    MissionId.redSky => (
+      name: redSkyName,
+      goal: redSkyGoal,
+      before: redSkyBefore,
+      after: redSkyAfter,
+      bonuses: [bonusWithin(_within(id)), redSkyHunt],
+    ),
+    MissionId.petrel => (
+      name: petrelName,
+      goal: petrelGoal,
+      before: petrelBefore,
+      after: petrelAfter,
+      bonuses: [petrelOwns, bonusWithin(_within(id))],
+    ),
+    MissionId.archipelago => (
+      name: archipelagoName,
+      goal: archipelagoGoal,
+      before: archipelagoBefore,
+      after: archipelagoAfter,
+      bonuses: [bonusWithin(_within(id)), archipelagoHunt],
+    ),
+    MissionId.carrierDuel => (
+      name: carrierDuelName,
+      goal: carrierDuelGoal,
+      before: carrierDuelBefore,
+      after: carrierDuelAfter,
+      bonuses: [carrierDuelKeep, bonusWithin(_within(id))],
+    ),
+    MissionId.blockade => (
+      name: blockadeName,
+      goal: blockadeGoal,
+      before: blockadeBefore,
+      after: blockadeAfter,
+      bonuses: [blockadeOwns, blockadeHunt],
+    ),
+    MissionId.cauldron => (
+      name: cauldronName,
+      goal: cauldronGoal,
+      before: cauldronBefore,
+      after: cauldronAfter,
+      bonuses: [bonusWithin(_within(id)), cauldronKeep],
+    ),
+    MissionId.divided => (
+      name: dividedName,
+      goal: dividedGoal,
+      before: dividedBefore,
+      after: dividedAfter,
+      bonuses: [bonusWithin(_within(id)), dividedOwns],
+    ),
+    MissionId.theWall => (
+      name: theWallName,
+      goal: theWallGoal,
+      before: theWallBefore,
+      after: theWallAfter,
+      bonuses: [bonusWithin(_within(id)), theWallKeep],
+    ),
+    MissionId.gusher => (
+      name: gusherName,
+      goal: gusherGoal,
+      before: gusherBefore,
+      after: gusherAfter,
+      bonuses: [bonusWithin(_within(id)), gusherOwns],
+    ),
   };
+
+  /// With its number, or as a scenario of its own.
+  String missionTitle(MissionId id) => id.part.kind == CampaignKind.scenario
+      ? scenarioN(missionText(id).name)
+      : missionN(id.number, missionText(id).name);
 
   int _within(MissionId id) =>
       Mission.of(id).bonuses.whereType<Within>().single.turns;
@@ -557,6 +688,27 @@ extension GameTexts on AppLocalizations {
       hint: courseHint,
       short: expertShort,
       done: expertDone,
+    ),
+    CampaignPart.highlands => (
+      name: highlandsTitle,
+      intro: highlandsIntro,
+      hint: campaignHint,
+      short: highlandsShort,
+      done: highlandsDone,
+    ),
+    CampaignPart.stormPetrel => (
+      name: stormPetrelTitle,
+      intro: stormPetrelIntro,
+      hint: campaignHint,
+      short: stormPetrelShort,
+      done: stormPetrelDone,
+    ),
+    CampaignPart.scenarios => (
+      name: scenarios,
+      intro: scenariosHint,
+      hint: scenariosHint,
+      short: scenariosHint,
+      done: scenariosHint,
     ),
   };
 

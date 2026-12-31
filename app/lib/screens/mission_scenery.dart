@@ -8,6 +8,8 @@ import '../map/glyphs.dart';
 import '../session/campaign.dart';
 import '../theme.dart';
 
+part 'story_scenery.dart';
+
 /// The place of a mission, painted like the title.
 class MissionScenery extends StatelessWidget {
   const MissionScenery(this.id, {super.key});
@@ -78,6 +80,24 @@ class _Scene {
     MissionId.orbiting => _orbiting(),
     MissionId.fallout => _fallout(),
     MissionId.blackGold => _blackGold(),
+    MissionId.firstSnow => _firstSnow(),
+    MissionId.eschenPass => _eschenPass(),
+    MissionId.nightRaid => _nightRaid(),
+    MissionId.ironworks => _ironworks(),
+    MissionId.lastKeep => _lastKeep(),
+    MissionId.signal => _signal(),
+    MissionId.deepWaters => _deepWaters(),
+    MissionId.northRoad => _northRoad(),
+    MissionId.oilRush => _oilRush(),
+    MissionId.redSky => _redSky(),
+    MissionId.petrel => _petrel(),
+    MissionId.archipelago => _archipelago(),
+    MissionId.carrierDuel => _carrierDuel(),
+    MissionId.blockade => _blockade(),
+    MissionId.cauldron => _cauldron(),
+    MissionId.divided => _divided(),
+    MissionId.theWall => _theWall(),
+    MissionId.gusher => _gusher(),
   };
 
   // ----------------------------------------------------------- The training
@@ -1405,6 +1425,10 @@ class _ChartPainter extends CustomPainter {
     CampaignPart.fogWar => _war,
     CampaignPart.advanced => _advanced,
     CampaignPart.expert => _expert,
+    CampaignPart.highlands => _highlands,
+    CampaignPart.stormPetrel => _petrel,
+    // Each on its own map.
+    CampaignPart.scenarios => const [],
   };
 
   /// Drawn like a plan, not like an old chart.
@@ -1416,7 +1440,32 @@ class _ChartPainter extends CustomPainter {
     CampaignPart.fogWar => (const Color(0xFFE9D9B0), const Color(0xFFC9BE84)),
     CampaignPart.advanced => (const Color(0xFF1F4A45), const Color(0xFF39706A)),
     CampaignPart.expert => (const Color(0xFF3A3350), const Color(0xFF5D5480)),
+    CampaignPart.highlands => (
+      const Color(0xFFDDE0D2),
+      const Color(0xFFA9B79A),
+    ),
+    CampaignPart.stormPetrel || CampaignPart.scenarios => (
+      const Color(0xFFD9CDB8),
+      const Color(0xFFB59C80),
+    ),
   };
+
+  static const _highlands = [
+    Offset(0.26, 0.66),
+    Offset(0.42, 0.34),
+    Offset(0.54, 0.7),
+    Offset(0.7, 0.42),
+    Offset(0.86, 0.68),
+  ];
+
+  static const _petrel = [
+    Offset(0.24, 0.72),
+    Offset(0.36, 0.44),
+    Offset(0.5, 0.74),
+    Offset(0.6, 0.36),
+    Offset(0.75, 0.68),
+    Offset(0.88, 0.32),
+  ];
 
   static const _advanced = [
     Offset(0.13, 0.62),
@@ -1492,6 +1541,10 @@ class _ChartPainter extends CustomPainter {
         0.09,
         0.07,
       ],
+      // One large country.
+      CampaignPart.highlands => const [0.15, 0.15, 0.16, 0.16, 0.15],
+      CampaignPart.stormPetrel => const [0.08, 0.05, 0.12, 0.09, 0.1, 0.13],
+      CampaignPart.scenarios => const <double>[],
     };
     for (final (i, s) in sizes.indexed) {
       _island(canvas, size, _places[i] + const Offset(0.015, 0.02), s, i + 2);

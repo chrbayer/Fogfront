@@ -198,3 +198,47 @@ Seit 0.53.0, gebaut wie die Grundausbildung: Hinweise, ein Stern je Übung, alle
 - Ziele an Land werden anders als Schiffe zu Beginn nicht gezeigt, man muss sie finden.
 
 Je zwölf Partien auf zwei Stufen, wie bei der Grundausbildung. Wo der Computer das Thema nicht von selbst angeht, bekam er feste Anweisungen: beim Bauen, Tauchen, Fliegen, für Raketen und Straße. In den Übungen 5, 7 und 8 kannte er den Ort der Ziele. Nicht gewonnen hat er einzelne Partien in „Über die Berge“, „Bomber im Anflug“, „Alles zusammen“ und „Eingegraben“, höchstens zwei von zwölf.
+
+# Kampagne „Das Hochland“
+
+Fünf Missionen im Regelsatz *Erweitert*, seit 0.54.0. Zwei Jahre nach dem Nebelkrieg erkennt Marschall Corvin den Frieden nicht an und hält mit seinen Panzern das Hochland von Tarn. Es gelten dieselben Grundsätze wie im Nebelkrieg.
+
+| Mission | Ziel | Frist | Zusatzaufgaben | Gewonnen | Züge des Computers |
+|---|---|---|---|---|---|
+| 1. Der erste Schnee | Eschental und Steinau erobern | 30 | 16 Züge; alle drei Panzer überleben | 8 | 8 bis 15 |
+| 2. Der Eschenpass | Passheim halten | 20 | Lindenau halten; beide Panzer an der Spitze zerstören | 9 | bis zum Ende |
+| 3. Nachtflug | zwei versteckte Fliegerhorste zerstören | 26 | 12 Züge; Transporter und Zerstörer überleben | 12 | 4 bis 6 |
+| 4. Die Werke von Eisenthal | Eisenthal erobern | 36 | 18 Züge; Grauberg | 12 | 5 bis 12 |
+| 5. Krähenfels | Krähenfels erobern | 70 | 50 Züge; Tarnhafen und Lindenau halten | 11 | 10 bis 23 |
+
+# Kampagne „Sturmvogel“
+
+Sechs Missionen im Regelsatz *Experte*, seit 0.54.0. Drei Jahre später taucht Corvin wieder auf, mit einer geheimen Waffe. Jede Mission nutzt andere Optionen.
+
+| Mission | Optionen | Ziel | Frist | Zusatzaufgaben | Gewonnen | Züge des Computers |
+|---|---|---|---|---|---|---|
+| 1. Das Signal | Luftlandung | Funkfels erobern | 26 | 12 Züge; alle drei Hubschrauber überleben | 11 | 9 bis 26 |
+| 2. Stille Fahrt | Tiefsee | zwei Transporter versenken | 28 | alle drei U-Boote überleben; beide Zerstörer versenken | 8 | 4 bis 18 |
+| 3. Die Straße nach Norden | Bauen | Nordlager erobern | 44 | 26 Züge; beide Pioniere überleben | 12 | 10 bis 35 |
+| 4. Öl für Sturmvogel | Bauen, Wirtschaft | vier Ölfelder | 50 | 34 Züge; Teerhagen | 7 | 31 bis 51 |
+| 5. Roter Himmel | Raketen | Startfeld erobern | 36 | 20 Züge; beide schweren Geschütze zerstören | 12 | 11 bis 12 |
+| 6. Sturmvogel | Luftlandung, Bauen, Raketen, Atomwaffen | Sturmfels einnehmen oder zerstören | 66 | Sturmfels steht noch; 44 Züge | 6 | 15 bis 50 |
+
+# Szenarien
+
+Sieben einzelne Partien mit besonderer Ausgangslage, seit 0.54.0. Alle sind von Anfang an offen, mit Frist, Schwierigkeit und drei Sternen wie in den Kampagnen.
+
+| Szenario | Regeln | Ausgangslage und Ziel | Frist | Zusatzaufgaben | Gewonnen | Züge des Computers |
+|---|---|---|---|---|---|---|
+| Das Archipel | Basis | niemand hat eine Stadt; sechs von elf besitzen | 44 | 26 Züge; beide Transporter des Gegners versenken | 8 | 13 bis 30 |
+| Duell der Träger | Original | zwei Träger auf leerem Meer; den anderen versenken | 30 | eigener Träger überlebt; 14 Züge | 11 | 7 bis 10 |
+| Die Blockade | Original | umzingelte Insel; Ostkap halten | 28 | Leuchtfeld halten; Schlachtschiff versenken | 5 | bis zum Ende |
+| Der Kessel | Erweitert | eingeschlossene Stadt; ausbrechen und vier Städte besitzen | 32 | 16 Züge; die drei Panzer überleben | 10 | 5 bis 19 |
+| Geteilte Insel | Erweitert | zwei gleiche Hälften, dazwischen Gebirge; die andere erobern | 60 | 40 Züge; die eigenen drei Städte halten | 8 | 14 bis 54 |
+| Die Mauer | Experte, Bauen | vier Festungen auf einer Hügelkette; Hinterwall erobern | 40 | 24 Züge; beide schweren Geschütze überleben | 6 | 14 bis 15 |
+| Ölrausch | Experte, Bauen, Wirtschaft | je eine Stadt, zehn Ölquellen; vier Ölfelder | 60 | 44 Züge; Nordbrunn und Südbrunn | 8 | 32 bis 49 |
+
+- „Gewonnen“ zählt je zwölf Partien auf *Normal*. Ein Computer vertrat den Menschen und ging auf kürzestem Weg auf das Ziel los, dessen Ort er immer kannte. Beim Halten einer Stadt spielte er wie sonst. Ein Computer ohne Kenntnis des Ziels gewinnt deutlich seltener, „Das Signal“ und „Duell der Träger“ nie.
+- Den Stern für „alle drei Panzer überleben“ in den Missionen „Der erste Schnee“ und „Der Kessel“ hat der Computer nie geholt, ebenso den für Grauberg. Menschen haben das noch nicht erprobt.
+- Neues Ziel: `Own` (so viele Städte besitzen, gleich welche). Straßen, die es schon gibt, stehen in `Mission.roads`.
+- Die Karten stehen in `app/lib/session/stories.dart` und `scenarios.dart`, die Bilder in `app/lib/screens/story_scenery.dart`.

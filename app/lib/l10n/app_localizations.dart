@@ -5243,12 +5243,6 @@ abstract class AppLocalizations {
   /// **'Cities captured'**
   String get careerCities;
 
-  /// No description provided for @campaign.
-  ///
-  /// In en, this message translates to:
-  /// **'Campaign'**
-  String get campaign;
-
   /// No description provided for @campaignTitle.
   ///
   /// In en, this message translates to:
@@ -5666,13 +5660,13 @@ abstract class AppLocalizations {
   /// No description provided for @fogWarShort.
   ///
   /// In en, this message translates to:
-  /// **'Six missions with their own goals, for those who know the game'**
+  /// **'Six missions in the war between Halmar and Varn'**
   String get fogWarShort;
 
   /// No description provided for @campaignNew.
   ///
   /// In en, this message translates to:
-  /// **'New here? The basic training shows you the game.'**
+  /// **'New here? The courses show you the game.'**
   String get campaignNew;
 
   /// No description provided for @lessonEndMoves.
@@ -5888,7 +5882,7 @@ abstract class AppLocalizations {
   /// No description provided for @manualCampaignText.
   ///
   /// In en, this message translates to:
-  /// **'“Campaign” on the start page teaches you the game and tells a story. Every campaign says which rules it is played with, and at the top you can filter by them.\n\nThree campaigns are courses with short exercises and hints: the “Basic Training” for “Basic” and “Original”, the “Advanced Course” for “Advanced” and the “Master Course” for “Expert”, with an exercise for each option. “The Fog War” tells a story in six missions.\n\nEvery mission has a goal, which is shown above the map. A golden frame marks the cities it is about. A tap on the goal shows everything again.\n\nIn the Fog War there is also a time limit, and two further tasks that earn a star each. You choose the difficulty before every mission: it changes the computer and the time limit. Missions do not count in your career.'**
+  /// **'“Missions” on the start page has three areas. Everything says which rules it is played with, and at the top you can filter by them.\n\n“Campaigns” tell a story, mission by mission: “The Fog War” with the “Original” rules, “The Highlands” with “Advanced” and “Petrel” with “Expert”. Every mission opens the next one. Whoever fails twice may move on all the same.\n\n“Scenarios” are single games with a special start. All of them are open from the beginning.\n\n“Courses” teach you the game with short exercises and hints: the “Basic Training” for “Basic” and “Original”, the “Advanced Course” for “Advanced” and the “Master Course” for “Expert”, with an exercise for each option.\n\nEvery mission has a goal, which is shown above the map. A golden frame marks the cities it is about. A tap on the goal shows everything again.\n\nIn campaigns and scenarios there is also a time limit, and two further tasks that earn a star each. You choose the difficulty before every mission: it changes the computer and the time limit. Missions do not count in your career.'**
   String get manualCampaignText;
 
   /// No description provided for @passesName.
@@ -6316,6 +6310,684 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Option: {options}'**
   String optionLabel(String options);
+
+  /// No description provided for @firstSnowName.
+  ///
+  /// In en, this message translates to:
+  /// **'First Snow'**
+  String get firstSnowName;
+
+  /// No description provided for @firstSnowGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Conquer Eschental and Steinau.'**
+  String get firstSnowGoal;
+
+  /// No description provided for @firstSnowBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'There has been peace for two years. Only Marshal Corvin never accepted the surrender of Varn. He holds the highlands of Tarn with his tanks, and now he has taken the coast as well. Three of our tanks stand in Tarnhafen to win back the valley before winter closes the roads.'**
+  String get firstSnowBefore;
+
+  /// No description provided for @firstSnowAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'The valley is free again. In Steinau we find crates of winter gear, enough for a whole army. Corvin does not intend to give up in spring.'**
+  String get firstSnowAfter;
+
+  /// No description provided for @firstSnowKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'All three tanks from the beginning survive'**
+  String get firstSnowKeep;
+
+  /// No description provided for @eschenPassName.
+  ///
+  /// In en, this message translates to:
+  /// **'The Eschen Pass'**
+  String get eschenPassName;
+
+  /// No description provided for @eschenPassGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold Passheim until the time is up.'**
+  String get eschenPassGoal;
+
+  /// No description provided for @eschenPassBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Only a narrow saddle leads through the mountains, and Passheim lies right in front of it. Corvin is sending everything he has. Our reinforcements are still weeks away. Until then nobody may get through the pass.'**
+  String get eschenPassBefore;
+
+  /// No description provided for @eschenPassAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'When the reinforcements arrive, Passheim still stands. On a clear day you can see two airstrips in the highlands from the pass that are on no map.'**
+  String get eschenPassAfter;
+
+  /// No description provided for @eschenPassOwns.
+  ///
+  /// In en, this message translates to:
+  /// **'Lindenau is yours in the end as well'**
+  String get eschenPassOwns;
+
+  /// No description provided for @eschenPassHunt.
+  ///
+  /// In en, this message translates to:
+  /// **'Destroy both tanks that lead the attack'**
+  String get eschenPassHunt;
+
+  /// No description provided for @nightRaidName.
+  ///
+  /// In en, this message translates to:
+  /// **'Night Flight'**
+  String get nightRaidName;
+
+  /// No description provided for @nightRaidGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Find and destroy both airbases.'**
+  String get nightRaidGoal;
+
+  /// No description provided for @nightRaidBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Corvin’s bombers attack our ships from two hidden airbases. As long as they fly, no supplies reach Tarn. Five bombers stand ready in Tarnhafen, and a transport is waiting in case it has to be done from the ground.'**
+  String get nightRaidBefore;
+
+  /// No description provided for @nightRaidAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Two fires in the highlands, then the sky is silent. The next morning the first convoy arrives without a shot being fired.'**
+  String get nightRaidAfter;
+
+  /// No description provided for @nightRaidKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'The transport and the destroyer from the beginning survive'**
+  String get nightRaidKeep;
+
+  /// No description provided for @ironworksName.
+  ///
+  /// In en, this message translates to:
+  /// **'The Works of Eisenthal'**
+  String get ironworksName;
+
+  /// No description provided for @ironworksGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Conquer Eisenthal.'**
+  String get ironworksGoal;
+
+  /// No description provided for @ironworksBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Corvin’s tanks roll off the line in Eisenthal, day and night. Whoever has the works wins the highlands. Three transports are on their way, one of them with tanks on board.'**
+  String get ironworksBefore;
+
+  /// No description provided for @ironworksAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'The lines have stopped. In a locked office there are plans that nobody can make sense of. Every page bears the same word: Petrel.'**
+  String get ironworksAfter;
+
+  /// No description provided for @ironworksOwns.
+  ///
+  /// In en, this message translates to:
+  /// **'Grauberg is yours in the end as well'**
+  String get ironworksOwns;
+
+  /// No description provided for @lastKeepName.
+  ///
+  /// In en, this message translates to:
+  /// **'Krähenfels'**
+  String get lastKeepName;
+
+  /// No description provided for @lastKeepGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Conquer Corvin’s fortress of Krähenfels.'**
+  String get lastKeepGoal;
+
+  /// No description provided for @lastKeepBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Corvin has withdrawn to Krähenfels, behind the highest peaks of Tarn. The direct way is blocked, the detours lead through forest and swamp. He has taken back Eisenthal. Take your time, but not too much.'**
+  String get lastKeepBefore;
+
+  /// No description provided for @lastKeepAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'The flag of Halmar flies over Krähenfels. Corvin’s coat is still on its hook, but he is gone. A submarine is missing from the harbour.'**
+  String get lastKeepAfter;
+
+  /// No description provided for @lastKeepOwns.
+  ///
+  /// In en, this message translates to:
+  /// **'Tarnhafen and Lindenau are yours in the end'**
+  String get lastKeepOwns;
+
+  /// No description provided for @signalName.
+  ///
+  /// In en, this message translates to:
+  /// **'The Signal'**
+  String get signalName;
+
+  /// No description provided for @signalGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Conquer the radio station at Funkfels.'**
+  String get signalGoal;
+
+  /// No description provided for @signalBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Three years after Krähenfels, Sandvik picks up a radio message in Corvin’s old cipher. It comes from Funkfels, an island thought to be deserted. Ships would be too slow. Three helicopters are ready for take-off, each can carry an army.'**
+  String get signalBefore;
+
+  /// No description provided for @signalAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'The radio operator has burned the books, but not the last page. It says: “Cargo for Petrel under way, two ships, course for Aalborn.”'**
+  String get signalAfter;
+
+  /// No description provided for @signalKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'All three helicopters survive'**
+  String get signalKeep;
+
+  /// No description provided for @deepWatersName.
+  ///
+  /// In en, this message translates to:
+  /// **'Silent Running'**
+  String get deepWatersName;
+
+  /// No description provided for @deepWatersGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Sink both transports.'**
+  String get deepWatersGoal;
+
+  /// No description provided for @deepWatersBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Two transports are carrying parts to Corvin, each escorted by a destroyer. Our three boats already lie off Sandvik. Nobody sees you when you are submerged, but submerged you are slow. Choose the right moment.'**
+  String get deepWatersBefore;
+
+  /// No description provided for @deepWatersAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Crates with gyroscopes and tail fins drift among the wreckage. Nobody fits those to aircraft.'**
+  String get deepWatersAfter;
+
+  /// No description provided for @deepWatersKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'All three submarines survive'**
+  String get deepWatersKeep;
+
+  /// No description provided for @deepWatersHunt.
+  ///
+  /// In en, this message translates to:
+  /// **'Sink both destroyers as well'**
+  String get deepWatersHunt;
+
+  /// No description provided for @northRoadName.
+  ///
+  /// In en, this message translates to:
+  /// **'The Road North'**
+  String get northRoadName;
+
+  /// No description provided for @northRoadGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Conquer Nordlager.'**
+  String get northRoadGoal;
+
+  /// No description provided for @northRoadBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Corvin’s people have landed on our island and dug in up north. Swamps and mountains lie in between. Two teams of engineers have started a road. Keep building it, and tanks and guns will get through as well.'**
+  String get northRoadBefore;
+
+  /// No description provided for @northRoadAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Nordlager was a depot, but its tanks are empty. Whatever Corvin is building, it needs more oil than he has.'**
+  String get northRoadAfter;
+
+  /// No description provided for @northRoadKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Both engineers from the beginning survive'**
+  String get northRoadKeep;
+
+  /// No description provided for @oilRushName.
+  ///
+  /// In en, this message translates to:
+  /// **'Oil for Petrel'**
+  String get oilRushName;
+
+  /// No description provided for @oilRushGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Have four oil fields at the same time.'**
+  String get oilRushGoal;
+
+  /// No description provided for @oilRushBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'There is oil under the desert north-east of Moorby, and Corvin’s engineers are already there. Whoever holds more fields builds faster. Send the engineers ahead, but not on their own.'**
+  String get oilRushBefore;
+
+  /// No description provided for @oilRushAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'The oil now flows to Lindhaven. In a deserted derrick there is a map with a circle drawn on it. The circle reaches as far as Halmar.'**
+  String get oilRushAfter;
+
+  /// No description provided for @oilRushOwns.
+  ///
+  /// In en, this message translates to:
+  /// **'Teerhagen is yours in the end'**
+  String get oilRushOwns;
+
+  /// No description provided for @redSkyName.
+  ///
+  /// In en, this message translates to:
+  /// **'Red Sky'**
+  String get redSkyName;
+
+  /// No description provided for @redSkyGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Conquer Startfeld.'**
+  String get redSkyGoal;
+
+  /// No description provided for @redSkyBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Last night the first missiles hit Halmar. They come from Startfeld, and this is only the rehearsal. We have five missiles of our own, a satellite and two transports off the coast. Scout, fire and land.'**
+  String get redSkyBefore;
+
+  /// No description provided for @redSkyAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'The ramps of Startfeld are empty. The satellite finds one last, much larger one, in the middle of a city: Sturmfels.'**
+  String get redSkyAfter;
+
+  /// No description provided for @redSkyHunt.
+  ///
+  /// In en, this message translates to:
+  /// **'Destroy both heavy guns on the coast'**
+  String get redSkyHunt;
+
+  /// No description provided for @petrelName.
+  ///
+  /// In en, this message translates to:
+  /// **'Petrel'**
+  String get petrelName;
+
+  /// No description provided for @petrelGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Take the city of Sturmfels from Corvin, by conquest or by destruction.'**
+  String get petrelGoal;
+
+  /// No description provided for @petrelBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Petrel is a nuclear missile, and it stands ready in Sturmfels. We have one too, the only one Halmar ever built. It would end things quickly, for Corvin and for everyone who lives there. The other way leads through two forts. The decision is yours.'**
+  String get petrelBefore;
+
+  /// No description provided for @petrelAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Petrel will never fly. Corvin surrenders on the pier, alone, his cap in his hand. Halmar sinks the last of its missiles in the deepest water it can find.'**
+  String get petrelAfter;
+
+  /// No description provided for @petrelOwns.
+  ///
+  /// In en, this message translates to:
+  /// **'Sturmfels still stands and is yours in the end'**
+  String get petrelOwns;
+
+  /// No description provided for @archipelagoName.
+  ///
+  /// In en, this message translates to:
+  /// **'The Archipelago'**
+  String get archipelagoName;
+
+  /// No description provided for @archipelagoGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Own six cities at the same time.'**
+  String get archipelagoGoal;
+
+  /// No description provided for @archipelagoBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Eleven free cities on seven islands, and nobody has a home. Both sides begin with two full transports and a destroyer. Everything can be seen, all that counts is who is faster.'**
+  String get archipelagoBefore;
+
+  /// No description provided for @archipelagoAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Your flag now flies from island to island.'**
+  String get archipelagoAfter;
+
+  /// No description provided for @archipelagoHunt.
+  ///
+  /// In en, this message translates to:
+  /// **'Sink both transports the opponent begins with'**
+  String get archipelagoHunt;
+
+  /// No description provided for @carrierDuelName.
+  ///
+  /// In en, this message translates to:
+  /// **'Duel of the Carriers'**
+  String get carrierDuelName;
+
+  /// No description provided for @carrierDuelGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Find and sink the enemy carrier.'**
+  String get carrierDuelGoal;
+
+  /// No description provided for @carrierDuelBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Two carriers, six fighters each, and a lot of empty sea between them. Whoever finds the other first has almost won. Whoever flies too far does not come back.'**
+  String get carrierDuelBefore;
+
+  /// No description provided for @carrierDuelAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Only oil still burns on the water. Your fighters return home.'**
+  String get carrierDuelAfter;
+
+  /// No description provided for @carrierDuelKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Your carrier survives'**
+  String get carrierDuelKeep;
+
+  /// No description provided for @blockadeName.
+  ///
+  /// In en, this message translates to:
+  /// **'The Blockade'**
+  String get blockadeName;
+
+  /// No description provided for @blockadeGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold Ostkap until the time is up.'**
+  String get blockadeGoal;
+
+  /// No description provided for @blockadeBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'One island, two cities, and enemy ships all around. A battleship is shelling the coast, and the first transports are already on their way. Help is coming, but not soon.'**
+  String get blockadeBefore;
+
+  /// No description provided for @blockadeAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Smoke on the horizon, and this time the ships are ours. The blockade is broken.'**
+  String get blockadeAfter;
+
+  /// No description provided for @blockadeOwns.
+  ///
+  /// In en, this message translates to:
+  /// **'Leuchtfeld is yours in the end as well'**
+  String get blockadeOwns;
+
+  /// No description provided for @blockadeHunt.
+  ///
+  /// In en, this message translates to:
+  /// **'Sink the battleship'**
+  String get blockadeHunt;
+
+  /// No description provided for @cauldronName.
+  ///
+  /// In en, this message translates to:
+  /// **'The Pocket'**
+  String get cauldronName;
+
+  /// No description provided for @cauldronGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Own Westfeld, Kesselburg, Nordheim and Hochwart at the same time.'**
+  String get cauldronGoal;
+
+  /// No description provided for @cauldronBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Kesselburg is surrounded. Three ways lead out, and all of them are held by the enemy. Help is coming from the west, but it is weak. Break out before the ring closes, and then strike back.'**
+  String get cauldronBefore;
+
+  /// No description provided for @cauldronAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'The ring is broken. Your tanks now roll where the enemy stood yesterday.'**
+  String get cauldronAfter;
+
+  /// No description provided for @cauldronKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'The three tanks at Kesselburg survive'**
+  String get cauldronKeep;
+
+  /// No description provided for @dividedName.
+  ///
+  /// In en, this message translates to:
+  /// **'Divided Island'**
+  String get dividedName;
+
+  /// No description provided for @dividedGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Conquer Eichfeld, Buchfeld and Osttor.'**
+  String get dividedGoal;
+
+  /// No description provided for @dividedBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'A mountain range splits the island into two equal halves. The only ways across are in the north and in the south, and a free city lies on each. Both sides are equally strong.'**
+  String get dividedBefore;
+
+  /// No description provided for @dividedAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'The island is divided no more.'**
+  String get dividedAfter;
+
+  /// No description provided for @dividedOwns.
+  ///
+  /// In en, this message translates to:
+  /// **'Nordmark, Südmark and Westtor are yours in the end'**
+  String get dividedOwns;
+
+  /// No description provided for @theWallName.
+  ///
+  /// In en, this message translates to:
+  /// **'The Wall'**
+  String get theWallName;
+
+  /// No description provided for @theWallGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Conquer Hinterwall.'**
+  String get theWallGoal;
+
+  /// No description provided for @theWallBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Four forts on a chain of hills, and behind them lies Hinterwall. Armies alone will not get you through. You have artillery, engineers and trucks. Pick a spot and shell it until it is ready to fall.'**
+  String get theWallBefore;
+
+  /// No description provided for @theWallAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'There is a gap in the wall, and nobody will ever close it again.'**
+  String get theWallAfter;
+
+  /// No description provided for @theWallKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Both heavy guns from the beginning survive'**
+  String get theWallKeep;
+
+  /// No description provided for @gusherName.
+  ///
+  /// In en, this message translates to:
+  /// **'Oil Rush'**
+  String get gusherName;
+
+  /// No description provided for @gusherGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Have four oil fields at the same time.'**
+  String get gusherGoal;
+
+  /// No description provided for @gusherBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Ten oil springs, two sides and only one city each. Every oil field gets you ahead, and every one needs guarding. Start drilling early.'**
+  String get gusherBefore;
+
+  /// No description provided for @gusherAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Four derricks are pumping, and the rest of the desert will soon be yours as well.'**
+  String get gusherAfter;
+
+  /// No description provided for @gusherOwns.
+  ///
+  /// In en, this message translates to:
+  /// **'Nordbrunn and Südbrunn are yours in the end'**
+  String get gusherOwns;
+
+  /// No description provided for @missions.
+  ///
+  /// In en, this message translates to:
+  /// **'Missions'**
+  String get missions;
+
+  /// No description provided for @stories.
+  ///
+  /// In en, this message translates to:
+  /// **'Campaigns'**
+  String get stories;
+
+  /// No description provided for @scenarios.
+  ///
+  /// In en, this message translates to:
+  /// **'Scenarios'**
+  String get scenarios;
+
+  /// No description provided for @courses.
+  ///
+  /// In en, this message translates to:
+  /// **'Courses'**
+  String get courses;
+
+  /// No description provided for @scenarioN.
+  ///
+  /// In en, this message translates to:
+  /// **'Scenario: {name}'**
+  String scenarioN(String name);
+
+  /// No description provided for @storiesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Stories in several missions, one after the other'**
+  String get storiesHint;
+
+  /// No description provided for @scenariosHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Single games with a special start, in any order'**
+  String get scenariosHint;
+
+  /// No description provided for @coursesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Short exercises with hints, in any order'**
+  String get coursesHint;
+
+  /// No description provided for @goalSinkBases.
+  ///
+  /// In en, this message translates to:
+  /// **'Find and destroy the airbases'**
+  String get goalSinkBases;
+
+  /// No description provided for @goalSinkCarrier.
+  ///
+  /// In en, this message translates to:
+  /// **'Sink the carrier'**
+  String get goalSinkCarrier;
+
+  /// No description provided for @highlandsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The Highlands'**
+  String get highlandsTitle;
+
+  /// No description provided for @highlandsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Two years after the Fog War. Marshal Corvin does not accept the peace and holds the highlands of Tarn with his tanks. You lead the forces of Halmar through valleys, passes and forests, in five missions.'**
+  String get highlandsIntro;
+
+  /// No description provided for @highlandsShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Five missions with tanks and bombers in the mountains'**
+  String get highlandsShort;
+
+  /// No description provided for @highlandsDone.
+  ///
+  /// In en, this message translates to:
+  /// **'The highlands are free, but Corvin has escaped.'**
+  String get highlandsDone;
+
+  /// No description provided for @stormPetrelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Petrel'**
+  String get stormPetrelTitle;
+
+  /// No description provided for @stormPetrelIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'For three years nothing was heard of Corvin. Then a radio message turns up, and with it a name: Petrel. Six missions, and each uses different options of the “Expert” rules.'**
+  String get stormPetrelIntro;
+
+  /// No description provided for @stormPetrelShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Six missions with the options of “Expert”'**
+  String get stormPetrelShort;
+
+  /// No description provided for @stormPetrelDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Petrel is history. Thank you for playing!'**
+  String get stormPetrelDone;
+
+  /// No description provided for @noneWithRules.
+  ///
+  /// In en, this message translates to:
+  /// **'There is nothing here with these rules yet.'**
+  String get noneWithRules;
+
+  /// No description provided for @goalTake.
+  ///
+  /// In en, this message translates to:
+  /// **'Take or destroy {city}'**
+  String goalTake(String city);
 }
 
 class _AppLocalizationsDelegate

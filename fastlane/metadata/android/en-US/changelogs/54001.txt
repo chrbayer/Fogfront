@@ -1,0 +1,4 @@
+• New campaign “The Highlands”: five missions with the Advanced rules
+• New campaign “Petrel”: six missions with the Expert rules, each with different options
+• New: seven scenarios with a special start, for each stage of the rules
+• “Campaign” is now called “Missions” and has three areas: campaigns, scenarios and courses

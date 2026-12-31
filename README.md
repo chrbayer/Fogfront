@@ -8,7 +8,7 @@ A turn-based strategy game in the tradition of *Empire*, the classic about explo
 
 - **Alone** against the computer, in several strengths
 - **Hotseat** for two to four players on one device
-- **Campaigns** for one player: three courses that teach the game in short exercises, one for each stage of the rules, and *The Fog War* with six missions.
+- **Missions** for one player: three campaigns with a story (*The Fog War*, *The Highlands*, *Petrel*), seven single scenarios with a special start, and three courses that teach the game in short exercises. There are some for each stage of the rules.
 - **Online**, live or one turn at a time with a time limit of your choice. No account needed: a code, link or QR code is enough. Games can also be open to everyone.
 - **Four sets of rules**, from *Basic* for a first game to *Expert* with artillery, roads, supplies and satellites. The manual is part of the app.
 - In English and German, without advertising or tracking
