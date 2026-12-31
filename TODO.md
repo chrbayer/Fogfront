@@ -15,7 +15,7 @@ Stand: 31. Dezember 2026, Ergebnis der Durchsicht von Oberfläche und Bedienung.
 - [x] „Weiterspielen“ ganz oben auf der Startseite
 - [x] „Noch einmal“ nach dem Spielende, auf Wunsch auf derselben Karte
 
-## 0.49.0 – fertig, noch nicht veröffentlicht
+## 0.49.0 – veröffentlicht
 
 - [x] Gruppen befehligen: mehrere Einheiten per Rahmen oder in der Liste
       auswählen, dann gemeinsam Ziel, Wache oder Erkunden
