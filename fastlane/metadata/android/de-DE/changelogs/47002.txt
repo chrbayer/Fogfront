@@ -1,0 +1,1 @@
+Halte ein leeres Feld gedrückt, um dort eine Sammelfläche anzulegen. Halte ein Feld in einer Sammelfläche gedrückt, um sie zu verwalten. Neu dort: „Alle auf Wache“.

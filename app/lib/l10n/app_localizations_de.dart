@@ -480,7 +480,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get helpMapText =>
-      'Verschiebe die Karte mit einem Finger, zoome mit zweien.\n\nDie Übersichtskarte unten rechts zeigt die ganze Karte. Tippe oder ziehe darauf, um den Ausschnitt zu verschieben.\n\nHalte eine Stadt oder Einheit gedrückt, um sie zu öffnen.\n\nHelle Felder erreicht die gewählte Einheit noch in diesem Zug.\n\nBlasse Einheiten sind nicht mehr in Sicht. Kam eine nur vorbei, zeigen Punkte ihren Weg bis dorthin, wo du sie zuletzt gesehen hast. Im Bericht steht sie als „Vorbeigekommen“, und ein Tipp darauf führt zu dieser Stelle. Nach deinem Zug verschwindet sie wieder.';
+      'Verschiebe die Karte mit einem Finger, zoome mit zweien.\n\nDie Übersichtskarte unten rechts zeigt die ganze Karte. Tippe oder ziehe darauf, um den Ausschnitt zu verschieben.\n\nHalte eine Stadt oder Einheit gedrückt, um sie zu öffnen. Hältst du ein leeres Feld gedrückt, legst du dort eine Sammelfläche an. In einer Sammelfläche öffnest du so ihre Verwaltung.\n\nHelle Felder erreicht die gewählte Einheit noch in diesem Zug.\n\nBlasse Einheiten sind nicht mehr in Sicht. Kam eine nur vorbei, zeigen Punkte ihren Weg bis dorthin, wo du sie zuletzt gesehen hast. Im Bericht steht sie als „Vorbeigekommen“, und ein Tipp darauf führt zu dieser Stelle. Nach deinem Zug verschwindet sie wieder.';
 
   @override
   String get helpOrders => 'Ziehen und Befehle';
@@ -1498,7 +1498,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get manualCitiesText =>
-      'Jede Stadt baut immer nur eine Art von Einheit, eine nach der anderen. Tippe auf die Stadt, um das zu ändern.\n\nWechselst du mitten im Bau, beginnt das Neue von vorn. Kehrst du gleich zum Alten zurück, ist dessen Fortschritt noch da.\n\nSchiffe bauen nur Städte an der Küste. Dort werden beschädigte Schiffe auch repariert: 1 Trefferpunkt pro Zug, solange sie sich nicht bewegen.\n\nEin Sammelpunkt schickt neue Einheiten einer Stadt von selbst auf ein bestimmtes Feld.\n\nMit Sammelflächen geht das für alle Städte zugleich. Du legst sie im Menü unter „Sammelflächen“ an, auch mehrere auf verschiedenen Kontinenten. Jede neue Einheit geht zur nächsten Fläche, die sie erreichen kann und die noch Platz hat, und wartet dort auf Wache. Armeen nutzen die Landfelder, Schiffe das Wasser. Flugzeuge bleiben in der Stadt. Ist nirgends Platz, fragt die Einheit wie sonst nach einem Befehl.\n\nTippe auf ein leeres Feld einer Sammelfläche, um zu sehen, wer da ist. „Losschicken“ gibt allen zusammen ein Ziel, „Wecken“ lässt sie nacheinander nach Befehlen fragen. Auf Wunsch meldet sich die Fläche, sobald genug Einheiten da sind.\n\nIn jeder Stadt kannst du einstellen, dass neue Einheiten dort bleiben. Ein eigener Sammelpunkt der Stadt geht vor.\n\nIn einer Stadt ist Platz für beliebig viele Einheiten. Sie helfen aber nicht bei der Verteidigung, und fällt die Stadt, sind sie verloren.\n\nDas Städtesymbol oben öffnet die Liste aller Städte. Dort kannst du auch mehrere auf einmal umstellen.';
+      'Jede Stadt baut immer nur eine Art von Einheit, eine nach der anderen. Tippe auf die Stadt, um das zu ändern.\n\nWechselst du mitten im Bau, beginnt das Neue von vorn. Kehrst du gleich zum Alten zurück, ist dessen Fortschritt noch da.\n\nSchiffe bauen nur Städte an der Küste. Dort werden beschädigte Schiffe auch repariert: 1 Trefferpunkt pro Zug, solange sie sich nicht bewegen.\n\nEin Sammelpunkt schickt neue Einheiten einer Stadt von selbst auf ein bestimmtes Feld.\n\nMit Sammelflächen geht das für alle Städte zugleich. Halte ein leeres Feld gedrückt, um dort eine anzulegen, oder nimm im Menü „Sammelflächen“. Es gehen auch mehrere auf verschiedenen Kontinenten. Jede neue Einheit geht zur nächsten Fläche, die sie erreichen kann und die noch Platz hat, und wartet dort auf Wache. Armeen nutzen die Landfelder, Schiffe das Wasser. Flugzeuge bleiben in der Stadt. Ist nirgends Platz, fragt die Einheit wie sonst nach einem Befehl.\n\nHalte ein Feld der Sammelfläche gedrückt, um zu sehen, wer da ist, und um sie zu ändern. „Losschicken“ gibt allen zusammen ein Ziel, „Wecken“ lässt sie nacheinander nach Befehlen fragen, „Alle auf Wache“ macht das Gegenteil. Auf Wunsch meldet sich die Fläche, sobald genug Einheiten da sind.\n\nIn jeder Stadt kannst du einstellen, dass neue Einheiten dort bleiben. Ein eigener Sammelpunkt der Stadt geht vor.\n\nIn einer Stadt ist Platz für beliebig viele Einheiten. Sie helfen aber nicht bei der Verteidigung, und fällt die Stadt, sind sie verloren.\n\nDas Städtesymbol oben öffnet die Liste aller Städte. Dort kannst du auch mehrere auf einmal umstellen.';
 
   @override
   String get manualRepeat =>
@@ -3042,4 +3042,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get save => 'Speichern';
+
+  @override
+  String get areaGuard => 'Alle auf Wache';
 }

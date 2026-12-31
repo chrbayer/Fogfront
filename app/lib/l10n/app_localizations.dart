@@ -830,7 +830,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpMapText.
   ///
   /// In en, this message translates to:
-  /// **'Drag to move the map, pinch to zoom.\n\nThe overview in the lower right corner shows the whole map. Tap or drag on it to move the view.\n\nTouch and hold a city or unit to open it.\n\nBright fields are within reach of the selected unit this turn.\n\nFaint units are out of sight. If one only passed by, dots show its way to where you saw it last. The report lists it as “Passed by”, and a tap on that leads to the place. After your turn it disappears again.'**
+  /// **'Drag to move the map, pinch to zoom.\n\nThe overview in the lower right corner shows the whole map. Tap or drag on it to move the view.\n\nTouch and hold a city or unit to open it. Hold an empty field to add a rally area there. Within a rally area, this lets you manage it.\n\nBright fields are within reach of the selected unit this turn.\n\nFaint units are out of sight. If one only passed by, dots show its way to where you saw it last. The report lists it as “Passed by”, and a tap on that leads to the place. After your turn it disappears again.'**
   String get helpMapText;
 
   /// No description provided for @helpOrders.
@@ -2462,7 +2462,7 @@ abstract class AppLocalizations {
   /// No description provided for @manualCitiesText.
   ///
   /// In en, this message translates to:
-  /// **'Every city builds only one type of unit, one after another. Tap the city to change that.\n\nIf you switch halfway, the new one begins from the start. If you return to the old one right away, its progress is still there.\n\nOnly cities on the coast build ships. Damaged ships are repaired there as well: 1 hit point per turn as long as they do not move.\n\nA rally point sends the new units of a city to one field by themselves.\n\nRally areas do this for all cities at once. You add them in the menu under “Rally areas”, even several on different continents. Every new unit goes to the nearest area that it can reach and that has room, and stands guard there. Armies use the land, ships the water. Aircraft stay in the city. If there is no room anywhere, the unit asks for an order as usual.\n\nTap an empty field of a rally area to see who is there. “Send off” gives all of them a target together, “Wake” lets them ask for orders one after another. If you like, the area tells you once enough units are there.\n\nIn every city you can choose that new units stay there. A rally point of the city itself comes first.\n\nA city has room for any number of units. They do not help to defend it though, and are lost if it falls.\n\nThe city sign at the top opens the list of all cities. There you can also change several at once.'**
+  /// **'Every city builds only one type of unit, one after another. Tap the city to change that.\n\nIf you switch halfway, the new one begins from the start. If you return to the old one right away, its progress is still there.\n\nOnly cities on the coast build ships. Damaged ships are repaired there as well: 1 hit point per turn as long as they do not move.\n\nA rally point sends the new units of a city to one field by themselves.\n\nRally areas do this for all cities at once. Touch and hold an empty field to add one there, or use “Rally areas” in the menu. There can be several on different continents. Every new unit goes to the nearest area that it can reach and that has room, and stands guard there. Armies use the land, ships the water. Aircraft stay in the city. If there is no room anywhere, the unit asks for an order as usual.\n\nTouch and hold a field of the rally area to see who is there and to change it. “Send off” gives all of them a target together, “Wake” lets them ask for orders one after another, “All on guard” does the opposite. If you like, the area tells you once enough units are there.\n\nIn every city you can choose that new units stay there. A rally point of the city itself comes first.\n\nA city has room for any number of units. They do not help to defend it though, and are lost if it falls.\n\nThe city sign at the top opens the list of all cities. There you can also change several at once.'**
   String get manualCitiesText;
 
   /// No description provided for @manualRepeat.
@@ -4828,6 +4828,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Save'**
   String get save;
+
+  /// No description provided for @areaGuard.
+  ///
+  /// In en, this message translates to:
+  /// **'All on guard'**
+  String get areaGuard;
 }
 
 class _AppLocalizationsDelegate

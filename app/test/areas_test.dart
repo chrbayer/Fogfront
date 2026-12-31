@@ -190,6 +190,53 @@ void main() {
     expect(s.view.areas, hasLength(1));
   });
 
+  test('a long press marks an area, or manages the one there', () async {
+    final (s, c) = await start();
+    final opened = <int>[], looked = <int>[], cities = <int>[];
+    c
+      ..onOpenArea = opened.add
+      ..onInspect = looked.add
+      ..onOpenCity = cities.add;
+    final army = s.view.units.values.first.id;
+    c
+      ..select(army)
+      ..hold(_at(5, 10));
+    expect((c.mode, c.areaDraft?.center), (TapMode.area, _at(5, 10)));
+    expect((c.selected, looked.single), (null, _at(5, 10)));
+    // Another one moves it, and the unit is active again afterwards.
+    c.hold(_at(5, 11));
+    expect(c.areaDraft?.center, _at(5, 11));
+    c.cancelMode();
+    expect((c.selected?.id, c.areaDraft), (army, null));
+    c.hold(_at(4, 4));
+    expect((c.mode, c.selected?.pos), (TapMode.normal, _at(4, 4)));
+    c.hold(_city);
+    expect(cities, [_city]);
+    c
+      ..select(army)
+      ..hold(_at(4, 5));
+    await c.go();
+    expect((s.view.areas.single.center, c.selected?.id), (_at(4, 5), army));
+    // Units there do not get in the way, cities do.
+    c.hold(_at(4, 4));
+    expect(opened, [0]);
+    c.hold(_city);
+    expect(cities, [_city, _city]);
+  });
+
+  test('all there are put on guard, those passing by are not', () async {
+    final (s, c) = await start();
+    await c.send(SetArea(center: _at(4, 5), radius: 1));
+    final area = s.view.areas.single;
+    final passing = s.view.units.values.firstWhere((u) => u.pos == _at(5, 4));
+    await c.send(SetOrder(passing.id, GoTo(_at(4, 12))));
+    final units = c.gatheredIn(area);
+    expect(units.map((u) => u.pos), {_at(3, 4), _at(4, 4)});
+    await c.guard(units);
+    expect(c.gatheredIn(area).map((u) => u.order), everyElement(isA<Sentry>()));
+    expect(s.view.units[passing.id]!.order, isA<GoTo>());
+  });
+
   for (final (size, scale) in [
     (const Size(320, 568), 1.6),
     (const Size(400, 860), 1.0),
@@ -267,6 +314,10 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Sammelfläche A'), findsOneWidget);
       expect(find.text('2 × Armee'), findsOneWidget);
+      expect(find.text('Wecken'), findsNothing);
+      await press(find.text('Alle auf Wache'));
+      expect(find.text('Wecken'), findsOneWidget);
+      expect(find.text('Alle auf Wache'), findsNothing);
       await shot('area');
       await press(find.text('Losschicken'));
       expect(find.textContaining('Ziel für 2 Einheiten'), findsOneWidget);

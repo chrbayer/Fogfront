@@ -1,0 +1,1 @@
+Touch and hold an empty field to add a rally area there. Touch and hold a field within a rally area to manage it. New there: “All on guard”.

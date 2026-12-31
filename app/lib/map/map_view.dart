@@ -198,7 +198,7 @@ class _MapViewState extends State<MapView>
           },
           onLongPressStart: (d) {
             final pos = _camera.posAt(d.localPosition);
-            if (pos != null) widget.controller.open(pos);
+            if (pos != null) widget.controller.hold(pos);
           },
           child: RepaintBoundary(
             child: CustomPaint(

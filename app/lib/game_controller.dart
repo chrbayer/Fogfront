@@ -228,6 +228,9 @@ class GameController extends ChangeNotifier {
   RallyArea? areaDraft;
   static const _newArea = -1;
 
+  /// The unit that was active before, and whether the player was led to it.
+  (int, bool)? _before;
+
   /// The units that are being sent off together.
   List<int> _group = const [];
 
@@ -388,6 +391,7 @@ class GameController extends ChangeNotifier {
   void _reset() {
     _advance?.cancel();
     _settle?.cancel();
+    _before = null;
     _selected = null;
     _skipped.clear();
     _visited.clear();
@@ -446,6 +450,7 @@ class GameController extends ChangeNotifier {
   /// Makes [unit] the active one. [led] tells that the player was led to it
   /// and did not choose it.
   void select(int? unit, {bool focus = false, bool led = false}) {
+    _before = null;
     _led = led;
     _advance?.cancel();
     _settle?.cancel();
@@ -1101,15 +1106,23 @@ class GameController extends ChangeNotifier {
     airRoutesShown = false;
     supplyRoutesShown = false;
     _forgetPlans();
+    _goBack();
     notifyListeners();
+  }
+
+  /// Marking an area is only an interruption for the active unit.
+  void _goBack() {
+    if (_before case (final id, final led)) select(id, led: led);
   }
 
   // ------------------------------------------------------------- Rally areas
 
-  /// Units that wait in [area], troops or [ships] only if wanted.
+  /// Units that wait in [area], troops or [ships] only if wanted. Those who
+  /// only pass through or work there are left alone.
   List<Unit> gatheredIn(RallyArea area, {bool? ships}) => [
     for (final u in view.routes.gatheredIn(area))
-      if (view.routes.canGather(u.type) &&
+      if ((u.order == null || u.order is Sentry) &&
+          view.routes.canGather(u.type) &&
           (ships == null || ships == (view.rules[u.type].domain == Domain.sea)))
         u,
   ];
@@ -1148,7 +1161,9 @@ class GameController extends ChangeNotifier {
 
   /// Lets the player mark a rally area, or change [area].
   void chooseArea([RallyArea? area]) {
+    final before = _selected == null ? null : (_selected!, _led);
     select(null);
+    _before = before;
     mode = TapMode.area;
     if (area != null) {
       onFocus?.call(area.center);
@@ -1187,6 +1202,15 @@ class GameController extends ChangeNotifier {
         calls: told < 1 ? null : told,
       ),
     );
+  }
+
+  /// Puts all of [units] on guard.
+  Future<void> guard(List<Unit> units) async {
+    for (final u in units) {
+      if (u.order == null && !await send(SetOrder(u.id, const Sentry()))) {
+        return;
+      }
+    }
   }
 
   /// Lets [units] ask for orders one after another.
@@ -1420,6 +1444,7 @@ class GameController extends ChangeNotifier {
         ),
       );
       _forgetPlans();
+      _goBack();
       notifyListeners();
       if (done) onAreaSet?.call();
       return;
@@ -1481,6 +1506,26 @@ class GameController extends ChangeNotifier {
     for (final u in view.units.values)
       if (u.pos == pos && u.flight != null) u,
   ];
+
+  /// A long press: manages the rally area there, or marks a new one if there is
+  /// nothing else to open.
+  void hold(int pos) {
+    if (session.locked) return;
+    final foreign = view.contacts.contains(pos) || view.sky.containsKey(pos);
+    if (!view.isMyTurn || view.knownCities.containsKey(pos) || foreign) {
+      return open(pos);
+    }
+    if (mode == TapMode.area) return adjustArea(center: pos);
+    final area = view.areas.where((a) => a.covers(view.grid, pos)).firstOrNull;
+    if (area != null && onOpenArea != null) return onOpenArea!(area.id);
+    if (_unitsAt(pos).isNotEmpty || view.areas.length >= RallyArea.most) {
+      return open(pos);
+    }
+    // What is known about the field is still told.
+    onInspect?.call(pos);
+    chooseArea();
+    adjustArea(center: pos);
+  }
 
   /// Opens whatever is on a field, regardless of the selection.
   void open(int pos) {

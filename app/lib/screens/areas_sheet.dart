@@ -100,10 +100,16 @@ class AreasSheet extends StatelessWidget {
                       leave(() => controller.chooseGroupTarget(units)),
                   child: Text(l.areaSend),
                 ),
-                OutlinedButton(
-                  onPressed: () => leave(() => controller.wake(units)),
-                  child: Text(l.areaWake),
-                ),
+                if (units.any((u) => u.order != null))
+                  OutlinedButton(
+                    onPressed: () => leave(() => controller.wake(units)),
+                    child: Text(l.areaWake),
+                  ),
+                if (units.any((u) => u.order == null))
+                  OutlinedButton(
+                    onPressed: () => controller.guard(units),
+                    child: Text(l.areaGuard),
+                  ),
               ],
             ),
         ],
