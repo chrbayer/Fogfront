@@ -24,6 +24,9 @@ class _UnitListState extends State<UnitList> {
   /// The units chosen for a common order, null while a tap selects one.
   Set<int>? _chosen;
 
+  /// The groups that show their units one by one.
+  final Set<String> _unfolded = {};
+
   PlayerView? _view;
   final Map<int, PlannedRoute?> _plans = {};
 
@@ -96,7 +99,10 @@ class _UnitListState extends State<UnitList> {
           (l.unitsResting, resting),
           (l.onBoard, aboard),
         ])
-          if (units.isNotEmpty) ...['$title (${units.length})', ...units],
+          if (units.isNotEmpty) ...[
+            '$title (${units.length})',
+            ..._grouped(l, view, title, units),
+          ],
       ];
       final text = Theme.of(context).textTheme;
       // What cannot take a common order is left out, just as who is hidden.
@@ -173,6 +179,11 @@ class _UnitListState extends State<UnitList> {
                 itemBuilder: (context, i) => switch (items[i]) {
                   final Widget part => part,
                   final Unit u => _row(l, view, u, chosen),
+                  final _Group g => _groupRow(l, g, chosen),
+                  (final Unit u, inGroup: true) => Padding(
+                    padding: const EdgeInsetsDirectional.only(start: 24),
+                    child: _row(l, view, u, chosen),
+                  ),
                   final title => Padding(
                     padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
                     child: Text('$title', style: text.titleSmall),
@@ -211,7 +222,95 @@ class _UnitListState extends State<UnitList> {
     },
   );
 
-  Widget _row(AppLocalizations l, PlayerView view, Unit u, List<Unit>? chosen) {
+  /// [units] with those put together that would all read the same.
+  List<Object> _grouped(
+    AppLocalizations l,
+    PlayerView view,
+    String section,
+    List<Unit> units,
+  ) {
+    final groups = <(String, String), List<Unit>>{};
+    for (final u in units) {
+      groups.putIfAbsent(_textOf(l, view, u), () => []).add(u);
+    }
+    return [
+      for (final MapEntry(key: (title, details), value: same) in groups.entries)
+        if (same.length == 1)
+          same.single
+        else ...[
+          _Group(
+            '$section|$title|$details',
+            l.severalUnits(same.length, title),
+            details,
+            same,
+          ),
+          if (_unfolded.contains('$section|$title|$details'))
+            for (final u in same) (u, inGroup: true),
+        ],
+    ];
+  }
+
+  Widget _groupRow(AppLocalizations l, _Group group, List<Unit>? chosen) {
+    final open = _unfolded.contains(group.key);
+    void fold() => setState(
+      () => open ? _unfolded.remove(group.key) : _unfolded.add(group.key),
+    );
+    final badge = UnitBadge(
+      group.units.first.type,
+      colorOf(group.units.first.owner),
+    );
+    final arrow = Icon(open ? Icons.expand_less : Icons.expand_more);
+    if (chosen == null) {
+      return Semantics(
+        expanded: open,
+        child: ListTile(
+          leading: badge,
+          title: Text(group.title),
+          subtitle: Text(group.details),
+          trailing: arrow,
+          selected: group.units.any(
+            (u) => u.id == widget.controller.selected?.id,
+          ),
+          onTap: fold,
+        ),
+      );
+    }
+    final able = group.units.where(widget.controller.canPick).toList();
+    final count = able.where(chosen.contains).length;
+    void choose() => setState(
+      () => count == able.length
+          ? _chosen!.removeAll(able.map((u) => u.id))
+          : _chosen!.addAll(able.map((u) => u.id)),
+    );
+    return ListTile(
+      leading: Checkbox(
+        tristate: true,
+        value: count == 0
+            ? false
+            : count == able.length
+            ? true
+            : null,
+        onChanged: able.isEmpty ? null : (_) => choose(),
+      ),
+      title: Text(group.title),
+      subtitle: Text(group.details),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          IconButton(
+            icon: arrow,
+            tooltip: open ? l.showLess : l.showEach,
+            onPressed: fold,
+          ),
+          badge,
+        ],
+      ),
+      onTap: able.isEmpty ? null : choose,
+    );
+  }
+
+  /// What a row says about [u]: the unit with its place, and what it is doing.
+  (String, String) _textOf(AppLocalizations l, PlayerView view, Unit u) {
     final stats = view.rules[u.type];
     final plan = _plans[u.id];
     final arrival = plan == null ? null : l.arrival(plan);
@@ -230,13 +329,21 @@ class _UnitListState extends State<UnitList> {
             ? l.guestsOf(widget.controller.cargoOf(u).length)
             : l.cargoOf(cargo, view.rules.capacity(u.type, u.hp)),
     ];
-    final title = Text([l.unitName(u.type), ?l.place(view, u.pos)].join(' '));
+    return (
+      [l.unitName(u.type), ?l.place(view, u.pos)].join(' '),
+      details.join(' · '),
+    );
+  }
+
+  Widget _row(AppLocalizations l, PlayerView view, Unit u, List<Unit>? chosen) {
+    final (name, details) = _textOf(l, view, u);
+    final title = Text(name);
     if (chosen != null) {
       return CheckboxListTile(
         controlAffinity: ListTileControlAffinity.leading,
         secondary: UnitBadge(u.type, colorOf(u.owner)),
         title: title,
-        subtitle: Text(details.join(' · ')),
+        subtitle: Text(details),
         value: chosen.contains(u),
         onChanged: !widget.controller.canPick(u)
             ? null
@@ -248,7 +355,7 @@ class _UnitListState extends State<UnitList> {
     return ListTile(
       leading: UnitBadge(u.type, colorOf(u.owner)),
       title: title,
-      subtitle: Text(details.join(' · ')),
+      subtitle: Text(details),
       selected: u.id == widget.controller.selected?.id,
       onTap: () {
         Navigator.pop(context);
@@ -256,4 +363,11 @@ class _UnitListState extends State<UnitList> {
       },
     );
   }
+}
+
+/// Units that one row stands for.
+class _Group {
+  const _Group(this.key, this.title, this.details, this.units);
+  final String key, title, details;
+  final List<Unit> units;
 }

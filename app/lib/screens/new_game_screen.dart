@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:empire_core/empire_core.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -8,6 +10,7 @@ import '../session/new_session.dart';
 import '../session/workshop.dart';
 import 'draft_view.dart';
 import '../map/glyphs.dart';
+import '../settings.dart';
 import 'dialogs.dart';
 import 'efficiency_form.dart';
 import 'manual_screen.dart';
@@ -58,12 +61,63 @@ class _NewGameScreenState extends State<NewGameScreen> {
   @override
   void initState() {
     super.initState();
+    if (widget.map == null && widget.own == null) _recall();
     if (widget.map case final map?) _use(map);
     if (widget.own case final own?) {
       _players = own.players;
       _map = _map.copyWith(rules: own.rules);
     }
   }
+
+  /// Most want the same again, perhaps with one change.
+  void _recall() {
+    final text = settings.lastGame;
+    if (text == null || text.isEmpty) return;
+    try {
+      final j = jsonDecode(text) as Map<String, dynamic>;
+      final map = MapOptions.fromJson(j['map'] as Map<String, dynamic>);
+      final seats = [
+        for (final s in (j['seats'] as List).cast<Map<String, dynamic>>())
+          (
+            name: s['name'] as String,
+            who: Opponent.values.byName(s['who'] as String),
+            efficiency: Efficiency.fromJson(
+              s['efficiency'] as Map<String, dynamic>,
+            ),
+          ),
+      ];
+      final players = j['players'] as int;
+      if (players < 2 ||
+          players > GameState.maxPlayers ||
+          seats.length != GameState.maxPlayers ||
+          seats.any((s) => !s.efficiency.isValid)) {
+        return;
+      }
+      _map = map;
+      _players = players;
+      for (final (i, s) in seats.indexed) {
+        _names[i].text = s.name;
+        _opponents[i] = s.who;
+        _efficiencies[i] = s.efficiency;
+      }
+    } on Object catch (e) {
+      // From another version: then it begins as the first time.
+      debugPrint('Last game not readable: $e');
+    }
+  }
+
+  void _keep() => settings.lastGame = jsonEncode({
+    'map': _map.toJson(),
+    'players': _players,
+    'seats': [
+      for (var i = 0; i < GameState.maxPlayers; i++)
+        {
+          'name': _names[i].text.trim(),
+          'who': _opponents[i].name,
+          'efficiency': _efficiencies[i].toJson(),
+        },
+    ],
+  });
 
   void _use(GameConfig map) {
     _shared = map;
@@ -149,6 +203,8 @@ class _NewGameScreenState extends State<NewGameScreen> {
       setState(() => _busy = false);
       return showMessage(context, l.mapFailed);
     }
+    // The map of somebody else says nothing about the next game.
+    if (_shared == null && widget.own == null) _keep();
     if (widget.onStart case final start?) {
       setState(() => _busy = false);
       return start(session);
@@ -265,6 +321,7 @@ class _NewGameScreenState extends State<NewGameScreen> {
                 FormHeading(l.players),
                 if (_shared == null && widget.own == null)
                   SegmentedButton<int>(
+                    showSelectedIcon: false,
                     segments: const [
                       ButtonSegment(value: 2, label: Text('2')),
                       ButtonSegment(value: 3, label: Text('3')),

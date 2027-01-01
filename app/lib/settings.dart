@@ -71,6 +71,17 @@ class Settings extends ChangeNotifier {
     unawaited(_storage?.write(_captured, type ?? '').catchError((_) {}));
   }
 
+  static const _lastGame = 'settings.newGame';
+
+  /// What the form for a new game said last, as text.
+  String? get lastGame => _game;
+  String? _game;
+
+  set lastGame(String? text) {
+    _game = text;
+    unawaited(_storage?.write(_lastGame, text ?? '').catchError((_) {}));
+  }
+
   bool operator [](Setting s) => _values[s] ?? s.initially;
 
   /// Where the slider stands, up to 1.
@@ -95,6 +106,7 @@ class Settings extends ChangeNotifier {
       }
       final build = await storage.read(_captured);
       if (build != null) _build = build.isEmpty ? null : build;
+      _game = await storage.read(_lastGame);
       for (final v in Volume.values) {
         final value = double.tryParse(await storage.read(v._key) ?? '');
         if (value != null) _volumes[v] = value.clamp(Volume.min, 1);

@@ -2,6 +2,7 @@ import 'package:empire_app/main.dart';
 import 'package:empire_app/map/overview.dart';
 import 'package:empire_app/online/create_screen.dart';
 import 'package:empire_app/online/online_store.dart';
+import 'package:empire_app/screens/rules_form.dart';
 import 'package:empire_app/session/game_session.dart';
 import 'package:empire_app/session/guide.dart';
 import 'package:empire_app/session/save_store.dart';
@@ -87,6 +88,47 @@ void main() {
     await t.tap(find.text('Lizenzen'));
     await t.pumpAndSettle();
     expect(find.byType(LicensePage), findsOne);
+  });
+
+  testWidgets('what was chosen last is read again', (t) async {
+    addTearDown(() => settings.lastGame = null);
+    Future<void> form(String? last) async {
+      settings.lastGame = last;
+      await t.pumpWidget(const SizedBox());
+      await open(t, size: const Size(412, 2400));
+      await t.tap(find.text('Neues Spiel'));
+      await t.pumpAndSettle();
+    }
+
+    RuleSet rules() => t.widget<RulesChoice>(find.byType(RulesChoice)).value;
+    await form(null);
+    expect(rules(), RuleSet.standard);
+    await t.enterText(find.byType(TextField).first, 'Cleo');
+    await t.tap(find.text('Basis'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('3'));
+    await t.pumpAndSettle();
+    await t.ensureVisible(find.text('Spiel starten'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Spiel starten'));
+    // The map is rolled aside.
+    for (var i = 0; i < 100 && settings.lastGame == null; i++) {
+      await t.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await t.pump(const Duration(milliseconds: 100));
+    }
+    final text = settings.lastGame!;
+    await form(text);
+    expect(rules(), RuleSet.basic);
+    expect(find.text('Cleo'), findsOne);
+    expect(find.byType(TextField), findsNWidgets(3));
+    // Nonsense changes nothing.
+    for (final bad in ['{', '{}', text.replaceAll('basic', 'other')]) {
+      await form(bad);
+      expect(rules(), RuleSet.standard);
+      expect(find.byType(TextField), findsNWidgets(2));
+    }
   });
 
   testWidgets('the overview fits after the device was turned', (t) async {

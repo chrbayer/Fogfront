@@ -52,6 +52,11 @@ TextStyle display(TextStyle? base, {FontWeight weight = FontWeight.w500}) =>
       fontVariations: [FontVariation.weight(weight.value.toDouble())],
     );
 
+/// Symbols in a crowded bar stand closer together on small phones, so that the
+/// title keeps some room.
+VisualDensity? barDensity(BuildContext context) =>
+    MediaQuery.sizeOf(context).width < 400 ? VisualDensity.compact : null;
+
 ThemeData appTheme(Brightness brightness) {
   final dark = brightness == Brightness.dark;
   final seeded = ColorScheme.fromSeed(

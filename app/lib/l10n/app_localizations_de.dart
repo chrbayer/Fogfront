@@ -487,7 +487,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get helpOrdersText =>
-      'Tippe auf ein Feld neben der Einheit, um zu ziehen oder anzugreifen.\n\nTippe auf ein entferntes Feld, um den Weg zu sehen, und noch einmal oder auf „Los“, um loszugehen. „Abbrechen“ verwirft den Plan, danach kannst du eine andere Einheit antippen. Genauso planst du Patrouillen, Straßen und Sammelpunkte.\n\nDas Kreuz neben der Einheit oder ein Tipp auf sie selbst wählt sie ab. Sie wartet weiter, und du kannst in Ruhe Städte und andere Einheiten antippen. Hast du eine Einheit selbst ausgewählt, springt die App nach ihrem Befehl nicht zur nächsten.\n\nStehen in einer Stadt oder auf einem Schiff eigene Einheiten, kannst du sie nach dem ersten Tipp unten direkt auswählen.\n\nIst die Karte stark verkleinert, fragt die App auch vor einem Schritt auf das Nachbarfeld nach.\n\nDas Kästchen-Symbol rechts neben den Befehlen zeigt alle auf einmal.\n\n„Nächste“ führt reihum zu allen Einheiten ohne Befehl und danach zu Städten, die nichts bauen. Wartet nur noch die aktive Einheit, wählt der Knopf sie ab und beim nächsten Mal wieder aus.\n\nMehreren Einheiten gibst du mit „Mehrere wählen“ gemeinsam einen Befehl: Tippe sie an oder ziehe einen Rahmen um sie. Der Rahmen nimmt nur, wer ohne Befehl ist oder auf Wache steht. „Losschicken“ gibt allen zusammen ein Ziel, und jede bekommt dort ihr eigenes Feld. In der Einheitenliste geht das mit „Mehrere“ genauso.\n\nDie Medaille oben öffnet die Liste aller Einheiten. Ein Tipp wählt eine aus, auch wenn sie gerade einen Befehl ausführt.\n\n„Vorspulen“ beendet den Zug und führt Dauerbefehle weiter aus, bis etwas passiert oder eine Einheit einen Befehl braucht. Kannst du in dem Zug nichts mehr ausrichten, zum Beispiel weil eine Armee angekommen ist und keine Bewegung mehr hat, bist du erst im nächsten wieder dran, dann mit voller Bewegung.\n\n„Zur Sammelfläche“ schickt eine Einheit zu den anderen, sobald du eine Sammelfläche angelegt hast.\n\n„Heimkehren“ schickt Schiffe zur nächsten eigenen Stadt. „Auf Ladung warten“ lässt ein Schiff Einheiten ohne Befehl aufnehmen, die neben ihm stehen, bis es voll ist.\n\n„Erkunden“ schickt eine Einheit selbst auf die Suche. Erkunden mehrere Einheiten, teilen sie sich auf und suchen in verschiedenen Richtungen.';
+      'Tippe auf ein Feld neben der Einheit, um zu ziehen oder anzugreifen.\n\nTippe auf ein entferntes Feld, um den Weg zu sehen, und noch einmal oder auf „Los“, um loszugehen. „Abbrechen“ verwirft den Plan, danach kannst du eine andere Einheit antippen. Genauso planst du Patrouillen, Straßen und Sammelpunkte.\n\nDas Kreuz neben der Einheit oder ein Tipp auf sie selbst wählt sie ab. Sie wartet weiter, und du kannst in Ruhe Städte und andere Einheiten antippen. Hast du eine Einheit selbst ausgewählt, springt die App nach ihrem Befehl nicht zur nächsten.\n\nStehen in einer Stadt oder auf einem Schiff eigene Einheiten, kannst du sie nach dem ersten Tipp unten direkt auswählen.\n\nIst die Karte stark verkleinert, fragt die App auch vor einem Schritt auf das Nachbarfeld nach.\n\nDas Kästchen-Symbol rechts neben den Befehlen zeigt alle auf einmal.\n\n„Nächste“ führt reihum zu allen Einheiten ohne Befehl und danach zu Städten, die nichts bauen. Wartet nur noch die aktive Einheit, wählt der Knopf sie ab und beim nächsten Mal wieder aus.\n\nMehreren Einheiten gibst du mit „Mehrere wählen“ gemeinsam einen Befehl: Tippe sie an oder ziehe einen Rahmen um sie. Der Rahmen nimmt nur, wer ohne Befehl ist oder auf Wache steht. „Losschicken“ gibt allen zusammen ein Ziel, und jede bekommt dort ihr eigenes Feld. In der Einheitenliste geht das mit „Mehrere“ genauso.\n\nDer Helm oben öffnet die Liste aller Einheiten. Ein Tipp wählt eine aus, auch wenn sie gerade einen Befehl ausführt. Gleiche Einheiten am selben Ort stehen in einer Zeile, ein Tipp klappt sie auf.\n\nIn den Einstellungen der Partie legst du fest, ob Transporter von selbst be- und entladen.\n\n„Vorspulen“ beendet den Zug und führt Dauerbefehle weiter aus, bis etwas passiert oder eine Einheit einen Befehl braucht. Kannst du in dem Zug nichts mehr ausrichten, zum Beispiel weil eine Armee angekommen ist und keine Bewegung mehr hat, bist du erst im nächsten wieder dran, dann mit voller Bewegung.\n\n„Zur Sammelfläche“ schickt eine Einheit zu den anderen, sobald du eine Sammelfläche angelegt hast.\n\n„Heimkehren“ schickt Schiffe zur nächsten eigenen Stadt. „Auf Ladung warten“ lässt ein Schiff Einheiten ohne Befehl aufnehmen, die neben ihm stehen, bis es voll ist.\n\n„Erkunden“ schickt eine Einheit selbst auf die Suche. Erkunden mehrere Einheiten, teilen sie sich auf und suchen in verschiedenen Richtungen.';
 
   @override
   String get helpShips => 'Schiffe';
@@ -570,7 +570,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get lessonUnits =>
-      'Deine Truppe wächst. Die Medaille oben öffnet eine Liste aller Einheiten und zeigt, was jede gerade tut.';
+      'Deine Truppe wächst. Der Helm oben öffnet eine Liste aller Einheiten und zeigt, was jede gerade tut.';
 
   @override
   String seenInTurn(String unit, String name, int n) {
@@ -1519,7 +1519,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get manualOthersText =>
-      'An einem Gerät: Stell bei „Neues Spiel“ mehrere Spieler auf „Mensch“. Vor jedem Wechsel ist die Karte verdeckt, bis der Nächste seinen Zug beginnt.\n\nOnline: Wer eine Partie erstellt, bekommt einen Code zum Weitergeben. Die anderen tippen ihn ein oder scannen das Bild dazu. Eine Anmeldung gibt es nicht.\n\nMit „Für alle sichtbar“ steht deine Partie unter „Offene Partien“, ohne Namen, und jeder kann beitreten. Für jeden freien Platz legst du fest, ob er für alle ist oder nur für Eingeladene. So trefft ihr euch auch auf dem öffentlichen Server: Wer deinen Code, Link oder das Bild hat, bekommt seinen Platz. Sind alle Plätze besetzt, geht es los. Partien, auf die sieben Tage lang niemand mehr kommt, verschwinden von selbst.\n\nDie Android-App meldet sich, wenn jemand deiner Partie beitritt, wenn sie beginnt und wenn du am Zug bist.\n\nGleiche Karte, getrennt gespielt: „Karte für Freunde würfeln“ unter „Neues Spiel“ gibt dir einen Code. Wer ihn unter „Karte von Freunden“ eingibt oder scannt, spielt auf genau derselben Karte. Auch nach dem Ende lässt sich die Karte teilen, während der Partie nicht: Sonst könnte man sie vorher ansehen.\n\nJeder kann sofort ziehen, sobald er dran ist. Mit einer Frist endet ein versäumter Zug von selbst. Nach drei versäumten Zügen übernimmt der Computer, bis der Spieler zurückkommt.\n\nUnter „Nachrichten“ könnt ihr euch kurze Sätze schicken.';
+      'An einem Gerät: Stell bei „Neues Spiel“ mehrere Spieler auf „Mensch“. Vor jedem Wechsel ist die Karte verdeckt, bis der Nächste seinen Zug beginnt.\n\nOnline geht es über „Online spielen“ auf dem Startbildschirm: Wer eine Partie erstellt, bekommt einen Code zum Weitergeben. Die anderen tippen ihn ein oder scannen das Bild dazu. Eine Anmeldung gibt es nicht.\n\nMit „Für alle sichtbar“ steht deine Partie unter „Offene Partien“, ohne Namen, und jeder kann beitreten. Für jeden freien Platz legst du fest, ob er für alle ist oder nur für Eingeladene. So trefft ihr euch auch auf dem öffentlichen Server: Wer deinen Code, Link oder das Bild hat, bekommt seinen Platz. Sind alle Plätze besetzt, geht es los. Partien, auf die sieben Tage lang niemand mehr kommt, verschwinden von selbst. Wartet eine Partie auf deinen Zug, steht sie auf dem Startbildschirm ganz oben.\n\nDie Android-App meldet sich, wenn jemand deiner Partie beitritt, wenn sie beginnt und wenn du am Zug bist.\n\nGleiche Karte, getrennt gespielt: „Karte für Freunde würfeln“ unter „Neues Spiel“ gibt dir einen Code. Wer ihn unter „Karte von Freunden“ eingibt oder scannt, spielt auf genau derselben Karte. Auch nach dem Ende lässt sich die Karte teilen, während der Partie nicht: Sonst könnte man sie vorher ansehen.\n\nJeder kann sofort ziehen, sobald er dran ist. Mit einer Frist endet ein versäumter Zug von selbst. Nach drei versäumten Zügen übernimmt der Computer, bis der Spieler zurückkommt.\n\nUnter „Nachrichten“ könnt ihr euch kurze Sätze schicken.';
 
   @override
   String get manualAfter => 'Aufgeben und Rückblick';
@@ -5283,4 +5283,44 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get srvBlocked =>
       'Dieser Inhalt wurde gemeldet und ist gesperrt, bis der Betreiber ihn geprüft hat.';
+
+  @override
+  String get createOnlineHint =>
+      'Du bekommst einen Code, einen Link und einen QR-Code zum Einladen.';
+
+  @override
+  String get wayOpenGames =>
+      'Ohne Einladung mitspielen, auf dem öffentlichen Server';
+
+  @override
+  String get joinOnlineHint => 'Mit dem Code oder Link, den du bekommen hast';
+
+  @override
+  String get scanHint => 'Einladungen und Karten von Freunden';
+
+  @override
+  String get settingsMap => 'Karte';
+
+  @override
+  String get settingsTurns => 'Züge';
+
+  @override
+  String get settingsSound => 'Klang';
+
+  @override
+  String get settingsApp => 'Über die App';
+
+  @override
+  String get autoCargoHint => 'Gilt nur für diese Partie';
+
+  @override
+  String severalUnits(int count, String unit) {
+    return '$count × $unit';
+  }
+
+  @override
+  String get showEach => 'Einzeln zeigen';
+
+  @override
+  String get showLess => 'Zusammenfassen';
 }

@@ -5,21 +5,23 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
 import '../screens/dialogs.dart';
-import '../screens/play.dart';
 import '../texts.dart';
-import 'create_screen.dart';
-import 'join_screen.dart';
-import 'link_screen.dart';
 import 'online_game_screen.dart';
+import 'online_screen.dart';
 import 'online_store.dart';
-import 'open_games_screen.dart';
-import 'scanner.dart';
 import 'turn_alerts.dart';
 
-/// The part of the start page about online games.
+/// The start page from the online games that wait for the player down to the
+/// other online games, with [menu] in between.
 class OnlineGames extends StatefulWidget {
-  const OnlineGames({super.key, required this.store, this.onReturn});
+  const OnlineGames({
+    super.key,
+    required this.store,
+    this.menu = const [],
+    this.onReturn,
+  });
   final OnlineStore store;
+  final List<Widget> menu;
 
   /// Called when the player comes back from one of the pages behind this.
   final VoidCallback? onReturn;
@@ -50,6 +52,20 @@ class _OnlineGamesState extends State<OnlineGames> {
     );
     widget.store.addListener(_refresh);
     _refresh();
+  }
+
+  bool _wasCurrent = true;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Pages above replace each other, so waiting for the first is not enough.
+    final isCurrent = ModalRoute.isCurrentOf(context) ?? true;
+    if (isCurrent && !_wasCurrent) {
+      widget.onReturn?.call();
+      _refresh();
+    }
+    _wasCurrent = isCurrent;
   }
 
   @override
@@ -103,30 +119,6 @@ class _OnlineGamesState extends State<OnlineGames> {
       context,
       MaterialPageRoute<void>(builder: (_) => screen),
     );
-    widget.onReturn?.call();
-    if (mounted) await _refresh();
-  }
-
-  Future<void> _scan() async {
-    final text = await scanText(context);
-    if (text == null || !mounted) return;
-    if (mapRoute(text, widget.store.saves) case final route?) {
-      await Navigator.push(context, route);
-      return widget.onReturn?.call();
-    }
-    if (workRoute(text, widget.store) case final route?) {
-      await Navigator.push(context, route);
-      return widget.onReturn?.call();
-    }
-    final link = GameLink.parse(text);
-    if (link == null) {
-      return showMessage(context, AppLocalizations.of(context).scanInvalid);
-    }
-    await _show(
-      link.ticket != null && link.server != null
-          ? TicketScreen(link: link, store: widget.store)
-          : JoinScreen(link: link, store: widget.store, atOnce: true),
-    );
   }
 
   Future<void> _remove(OnlineTicket ticket) async {
@@ -173,49 +165,33 @@ class _OnlineGamesState extends State<OnlineGames> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final style = OutlinedButton.styleFrom(
-      minimumSize: const Size.fromHeight(48),
-    );
+    final waiting = [
+      for (final t in _tickets)
+        if (_infos[t.ticket]?.isMyTurn ?? false) t,
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        OutlinedButton.icon(
-          onPressed: () => _show(CreateScreen(store: widget.store)),
-          icon: const Icon(Icons.public),
-          label: Text(l.createOnline),
-          style: style,
-        ),
-        const SizedBox(height: 12),
-        OutlinedButton.icon(
-          onPressed: () => _show(OpenGamesScreen(store: widget.store)),
-          icon: const Icon(Icons.groups_outlined),
-          label: Text(l.openGames),
-          style: style,
-        ),
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            Expanded(
-              child: OutlinedButton.icon(
-                onPressed: () => _show(JoinScreen(store: widget.store)),
-                icon: const Icon(Icons.login),
-                label: Text(l.joinOnline),
-                style: style,
-              ),
-            ),
-            if (canScan) ...[
-              const SizedBox(width: 8),
-              IconButton.outlined(
-                onPressed: _scan,
-                icon: const Icon(Icons.qr_code_scanner),
-                tooltip: l.scan,
-                constraints: const BoxConstraints.tightFor(
-                  width: 48,
-                  height: 48,
-                ),
-              ),
+        // Whoever keeps others waiting sees it first.
+        AnimatedSize(
+          duration: const Duration(milliseconds: 200),
+          alignment: Alignment.topCenter,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final t in waiting) _card(l, t),
+              if (waiting.isNotEmpty) const SizedBox(height: 12),
             ],
-          ],
+          ),
+        ),
+        ...widget.menu,
+        OutlinedButton.icon(
+          onPressed: () => _show(OnlineScreen(store: widget.store)),
+          icon: const Icon(Icons.public),
+          label: Text(l.playOnline),
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size.fromHeight(48),
+          ),
         ),
         if (_tickets.isNotEmpty) ...[
           const SizedBox(height: 32),
@@ -235,29 +211,34 @@ class _OnlineGamesState extends State<OnlineGames> {
         if (widget.store.alerts case final alerts? when _tickets.isNotEmpty)
           _AlertSwitch(alerts),
         for (final t in _tickets)
-          Card(
-            color: (_infos[t.ticket]?.isMyTurn ?? false)
-                ? theme.colorScheme.primaryContainer
-                : null,
-            child: ListTile(
-              title: Text(
-                [
-                  for (final s in _infos[t.ticket]?.seats ?? const <SeatInfo>[])
-                    s.kind.isFree ? l.seatOpen : s.name,
-                  if (_infos[t.ticket] == null) ...t.names,
-                ].join(', '),
-              ),
-              subtitle: Text(_status(l, t)),
-              onTap: () =>
-                  _show(OnlineGameScreen(ticket: t, store: widget.store)),
-              trailing: IconButton(
-                icon: const Icon(Icons.delete_outline),
-                tooltip: l.removeGame,
-                onPressed: () => _remove(t),
-              ),
-            ),
-          ),
+          if (!waiting.contains(t)) _card(l, t),
       ],
+    );
+  }
+
+  Widget _card(AppLocalizations l, OnlineTicket t) {
+    final info = _infos[t.ticket];
+    final mine = info?.isMyTurn ?? false;
+    return Card(
+      key: ValueKey(t.ticket),
+      color: mine ? Theme.of(context).colorScheme.primaryContainer : null,
+      child: ListTile(
+        leading: mine ? const Icon(Icons.play_arrow) : null,
+        title: Text(
+          [
+            for (final s in info?.seats ?? const <SeatInfo>[])
+              s.kind.isFree ? l.seatOpen : s.name,
+            if (info == null) ...t.names,
+          ].join(', '),
+        ),
+        subtitle: Text(_status(l, t)),
+        onTap: () => _show(OnlineGameScreen(ticket: t, store: widget.store)),
+        trailing: IconButton(
+          icon: const Icon(Icons.delete_outline),
+          tooltip: l.removeGame,
+          onPressed: () => _remove(t),
+        ),
+      ),
     );
   }
 }

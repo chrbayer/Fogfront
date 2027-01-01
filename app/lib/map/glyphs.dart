@@ -845,6 +845,34 @@ class UnitBadge extends StatelessWidget {
   );
 }
 
+/// Stands for all units, in the colour of other icons.
+class UnitsIcon extends StatelessWidget {
+  const UnitsIcon({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = IconTheme.of(context);
+    return CustomPaint(
+      size: Size.square(theme.size ?? 24),
+      painter: _GlyphPainter(UnitType.army, theme.color ?? Colors.black),
+    );
+  }
+}
+
+class _GlyphPainter extends CustomPainter {
+  const _GlyphPainter(this.type, this.color);
+  final UnitType type;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) =>
+      paintGlyph(canvas, type, Offset.zero & size, color);
+
+  @override
+  bool shouldRepaint(_GlyphPainter old) =>
+      old.type != type || old.color != color;
+}
+
 class _BadgePainter extends CustomPainter {
   const _BadgePainter(this.type, this.color, this.player);
   final UnitType type;

@@ -745,18 +745,19 @@ class _NewWorkScreenState extends State<NewWorkScreen> {
                     ),
                     FormHeading(l.mapSize),
                     SegmentedButton<MapSize>(
+                      showSelectedIcon: false,
                       segments: [
                         ButtonSegment(
                           value: MapSize.small,
-                          label: Text(l.sizeSmall),
+                          label: OneLine(l.sizeSmall),
                         ),
                         ButtonSegment(
                           value: MapSize.medium,
-                          label: Text(l.sizeMedium),
+                          label: OneLine(l.sizeMedium),
                         ),
                         ButtonSegment(
                           value: MapSize.large,
-                          label: Text(l.sizeLarge),
+                          label: OneLine(l.sizeLarge),
                         ),
                       ],
                       selected: {_map.size},
@@ -773,10 +774,11 @@ class _NewWorkScreenState extends State<NewWorkScreen> {
                   if (_origin == _Origin.rolled) ...[
                     FormHeading(l.landShare),
                     SegmentedButton<int>(
+                      showSelectedIcon: false,
                       segments: [
-                        ButtonSegment(value: 25, label: Text(l.landLow)),
-                        ButtonSegment(value: 35, label: Text(l.landMedium)),
-                        ButtonSegment(value: 50, label: Text(l.landHigh)),
+                        ButtonSegment(value: 25, label: OneLine(l.landLow)),
+                        ButtonSegment(value: 35, label: OneLine(l.landMedium)),
+                        ButtonSegment(value: 50, label: OneLine(l.landHigh)),
                       ],
                       selected: {_map.land},
                       onSelectionChanged: (s) =>
@@ -785,6 +787,7 @@ class _NewWorkScreenState extends State<NewWorkScreen> {
                     if (_kind == WorkKind.map) ...[
                       FormHeading(l.players),
                       SegmentedButton<int>(
+                        showSelectedIcon: false,
                         segments: const [
                           ButtonSegment(value: 2, label: Text('2')),
                           ButtonSegment(value: 3, label: Text('3')),

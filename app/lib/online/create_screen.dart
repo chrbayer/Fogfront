@@ -233,6 +233,7 @@ class _CreateScreenState extends State<CreateScreen> {
         FormHeading(l.players),
         if (_played == null)
           SegmentedButton<int>(
+            showSelectedIcon: false,
             segments: const [
               ButtonSegment(value: 2, label: Text('2')),
               ButtonSegment(value: 3, label: Text('3')),

@@ -1,5 +1,7 @@
+import 'package:empire_core/empire_core.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../game_controller.dart';
 import '../l10n/app_localizations.dart';
 import '../settings.dart';
 import '../sound/sounds.dart';
@@ -8,18 +10,22 @@ import '../version.dart';
 
 /// What the player likes to see and hear on this device.
 class SettingsSheet extends StatelessWidget {
-  const SettingsSheet({super.key});
+  const SettingsSheet({super.key, this.game});
 
-  static Future<void> open(BuildContext context) => showModalBottomSheet<void>(
-    context: context,
-    isScrollControlled: true,
-    showDragHandle: true,
-    constraints: BoxConstraints(
-      maxWidth: 640,
-      maxHeight: MediaQuery.sizeOf(context).height * 0.8,
-    ),
-    builder: (_) => const SettingsSheet(),
-  );
+  /// The game that is open, for what is settled there and not on the device.
+  final GameController? game;
+
+  static Future<void> open(BuildContext context, {GameController? game}) =>
+      showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        showDragHandle: true,
+        constraints: BoxConstraints(
+          maxWidth: 640,
+          maxHeight: MediaQuery.sizeOf(context).height * 0.8,
+        ),
+        builder: (_) => SettingsSheet(game: game),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -29,6 +35,13 @@ class SettingsSheet extends StatelessWidget {
       subtitle: hint == null ? null : Text(hint),
       value: settings[s],
       onChanged: (_) => settings.toggle(s),
+    );
+    Widget heading(String title) => Padding(
+      padding: const EdgeInsets.fromLTRB(16, 20, 16, 4),
+      child: Semantics(
+        header: true,
+        child: Text(title, style: Theme.of(context).textTheme.titleMedium),
+      ),
     );
     Widget volume(Volume v, {required bool on}) => Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -46,7 +59,7 @@ class SettingsSheet extends StatelessWidget {
     );
     return SafeArea(
       child: ListenableBuilder(
-        listenable: Listenable.merge([settings, sounds]),
+        listenable: Listenable.merge([settings, sounds, ?game]),
         builder: (context, _) => ListView(
           shrinkWrap: true,
           children: [
@@ -56,13 +69,24 @@ class SettingsSheet extends StatelessWidget {
                 style: Theme.of(context).textTheme.headlineSmall,
               ),
             ),
+            heading(l.settingsMap),
             option(Setting.overview, l.showOverview, l.showOverviewHint),
             option(Setting.cityNames, l.showCityNames),
             option(Setting.liveMap, l.liveMap, l.liveMapHint),
+            option(Setting.signs, l.showSigns, l.showSignsHint),
+            heading(l.settingsTurns),
             option(Setting.reach, l.showReach, l.showReachHint),
             option(Setting.odds, l.showOdds),
             option(Setting.enemyMoves, l.showEnemyMoves, l.showEnemyMovesHint),
-            option(Setting.signs, l.showSigns, l.showSignsHint),
+            if (game case final game?
+                when !game.session.locked && game.view.isMyTurn)
+              SwitchListTile(
+                title: Text(l.autoCargo),
+                subtitle: Text(l.autoCargoHint),
+                value: game.view.autoCargo,
+                onChanged: (on) => game.send(SetAutoCargo(on)),
+              ),
+            heading(l.settingsSound),
             SwitchListTile(
               title: Text(l.sound),
               value: sounds.on,
@@ -83,6 +107,7 @@ class SettingsSheet extends StatelessWidget {
             ],
             if (canVibrate)
               option(Setting.vibration, l.vibration, l.vibrationHint),
+            heading(l.settingsApp),
             ListTile(
               title: Text(l.licenses),
               subtitle: Text(l.licensesHint),

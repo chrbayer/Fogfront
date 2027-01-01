@@ -202,6 +202,81 @@ void main() {
       await _close(tester);
     });
 
+    testWidgets('equal units share a row that unfolds', (tester) async {
+      final (game, add) = _world();
+      final armies = [for (var x = 1; x < 4; x++) add(0, UnitType.army, x, 4)];
+      // Somewhere else, or doing something else, it is not the same.
+      final map = await _open(
+        tester,
+        _session(game),
+        size: const Size(400, 1400),
+      );
+      final c = map.controller;
+      final units = c.view.units.values.toList();
+      expect(units, hasLength(greaterThanOrEqualTo(3)));
+      await tester.tap(find.byTooltip('Einheiten'));
+      await tester.pumpAndSettle();
+      final group = find.textContaining('3 × Armee');
+      expect(group, findsOneWidget);
+      final one = find.textContaining(RegExp('^Armee'));
+      final before = one.evaluate().length;
+      await tester.tap(group);
+      await tester.pumpAndSettle();
+      expect(one, findsNWidgets(before + 3));
+      await tester.tap(one.last);
+      await tester.pumpAndSettle();
+      expect(armies.map((u) => u.id), contains(c.selected?.id));
+
+      // Chosen together, or without one of them.
+      await tester.tap(find.byTooltip('Einheiten'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Mehrere'));
+      await tester.pumpAndSettle();
+      final box = find.descendant(
+        of: find.ancestor(of: group, matching: find.byType(ListTile)),
+        matching: find.byType(Checkbox),
+      );
+      await tester.ensureVisible(group);
+      await tester.pumpAndSettle();
+      await tester.tap(group);
+      await tester.pumpAndSettle();
+      expect(tester.widget<Checkbox>(box).value, isTrue);
+      await tester.tap(find.byTooltip('Einzeln zeigen'));
+      await tester.pumpAndSettle();
+      await tester.tap(one.last);
+      await tester.pumpAndSettle();
+      expect(tester.widget<Checkbox>(box).value, isNull);
+      await tester.tap(find.byTooltip('Zusammenfassen'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Auf der Karte'));
+      await tester.pumpAndSettle();
+      expect(c.picked, hasLength(2));
+      await _close(tester);
+    });
+
+    testWidgets('transports load by themselves, or not', (tester) async {
+      final (game, add) = _world();
+      add(0, UnitType.army, 1, 4);
+      final map = await _open(tester, _session(game));
+      final before = map.controller.view.autoCargo;
+      await tester.tap(find.byType(PopupMenuButton<VoidCallback>));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Transporter automatisch'), findsNothing);
+      await tester.tap(find.text('Einstellungen'));
+      await tester.pumpAndSettle();
+      final option = find.textContaining('Transporter automatisch');
+      await tester.scrollUntilVisible(
+        option,
+        100,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(option);
+      await tester.pumpAndSettle();
+      expect(map.controller.view.autoCargo, !before);
+      await _close(tester);
+    });
+
     for (final (size, scale) in const [
       (Size(360, 640), 1.0),
       (Size(360, 640), 1.6),

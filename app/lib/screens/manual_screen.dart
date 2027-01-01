@@ -6,6 +6,7 @@ import '../l10n/app_localizations.dart';
 import '../map/figure.dart';
 import '../sound/music.dart';
 import '../texts.dart';
+import '../map/glyphs.dart';
 import '../theme.dart';
 import 'rules_form.dart';
 import 'unit_details.dart';
@@ -304,7 +305,7 @@ class _ManualScreenState extends State<ManualScreen> {
     return ExpansionTile(
       key: ValueKey(l.units),
       initiallyExpanded: widget.unit != null && _rules.has(widget.unit!),
-      leading: const Icon(Icons.military_tech_outlined),
+      leading: const UnitsIcon(),
       title: Text(l.units),
       childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
       expandedCrossAxisAlignment: CrossAxisAlignment.stretch,

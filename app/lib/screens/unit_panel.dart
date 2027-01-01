@@ -706,30 +706,10 @@ class _Actions extends StatelessWidget {
           l.waitForCargo,
           () => controller.order(const Loading()),
         ),
-      if (controller.canGoHome)
-        action(
-          Icons.home_outlined,
-          l.goHome,
-          () => controller.order(const GoHome()),
-        ),
+      // From here on, what is needed every day comes before what is rare. Only
+      // engineers begin with their trade.
       if (controller.canBuildRoads)
         action(Icons.construction, l.build, () => _build(context)),
-      if (controller.canSettle)
-        action(Icons.connecting_airports, l.buildAirbase, () async {
-          final sure = await confirm(
-            context,
-            title: l.buildAirbase,
-            text: l.buildAirbaseQuestion,
-            action: l.buildAirbase,
-          );
-          if (sure) await controller.settle();
-        }),
-      if (controller.canDigIn)
-        action(
-          Icons.fort_outlined,
-          l.digIn,
-          () => controller.order(const DigIn()),
-        ),
       if (unit.order is! Sentry && !unit.isDugIn && !stats.isBuilding)
         action(
           Icons.shield_outlined,
@@ -745,8 +725,34 @@ class _Actions extends StatelessWidget {
           l.explore,
           () => controller.order(const Explore()),
         ),
+      if (controller.canGoHome)
+        action(
+          Icons.home_outlined,
+          l.goHome,
+          () => controller.order(const GoHome()),
+        ),
       if (controller.canGather)
         action(Icons.select_all, l.orderGather, controller.gather),
+      if (controller.canPatrol)
+        action(Icons.sync_alt, l.patrol, controller.choosePatrol),
+      if (controller.canEscort)
+        action(Icons.group_outlined, l.escort, controller.chooseEscorted),
+      if (controller.canDigIn)
+        action(
+          Icons.fort_outlined,
+          l.digIn,
+          () => controller.order(const DigIn()),
+        ),
+      if (controller.canSettle)
+        action(Icons.connecting_airports, l.buildAirbase, () async {
+          final sure = await confirm(
+            context,
+            title: l.buildAirbase,
+            text: l.buildAirbaseQuestion,
+            action: l.buildAirbase,
+          );
+          if (sure) await controller.settle();
+        }),
       if (controller.canRaze)
         action(Icons.remove_road, l.razeRoad, () async {
           final sure = await confirm(
@@ -767,10 +773,6 @@ class _Actions extends StatelessWidget {
           );
           if (sure) await controller.changeDepth(UnitType.army);
         }),
-      if (controller.canPatrol)
-        action(Icons.sync_alt, l.patrol, controller.choosePatrol),
-      if (controller.canEscort)
-        action(Icons.group_outlined, l.escort, controller.chooseEscorted),
       if (controller.canPick(unit) &&
           controller.view.units.values.where(controller.canPick).length > 1)
         action(

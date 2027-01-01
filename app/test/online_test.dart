@@ -209,6 +209,14 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  /// From the start page to all ways into an online game.
+  Future<void> ways(WidgetTester tester) async {
+    await tester.ensureVisible(find.text('Online spielen'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Online spielen'));
+    await tester.pumpAndSettle();
+  }
+
   GameState map() => newGame(
     const GameConfig(
       seed: 0,
@@ -270,6 +278,7 @@ void main() {
 
     Navigator.of(tester.element(find.text('E-Mail: anna@example.org'))).pop();
     await tester.pumpAndSettle();
+    await ways(tester);
     await tester.ensureVisible(find.text('Online-Partie erstellen'));
     await tester.tap(find.text('Online-Partie erstellen'));
     await tester.pumpAndSettle();
@@ -280,6 +289,7 @@ void main() {
 
   online('a game is created and starts with the last player', (tester) async {
     await open(tester);
+    await ways(tester);
     await tester.tap(find.text('Online-Partie erstellen'));
     await tester.pumpAndSettle();
     // Whoever changes nothing plays on the public server.
@@ -374,6 +384,7 @@ void main() {
         await wait(tester);
       }
 
+      await ways(tester);
       await tap('Offene Partien');
       expect(find.textContaining('60 × 40 Felder'), findsOneWidget);
       expect(
@@ -447,6 +458,7 @@ void main() {
         OwnWork(WorkKind.map, drafts: [Draft(width: 20, height: 12)]),
       );
       await open(tester, size: size, textScale: scale);
+      await ways(tester);
       await tester.ensureVisible(find.text('Online-Partie erstellen'));
       await tester.tap(find.text('Online-Partie erstellen'));
       await tester.pumpAndSettle();
@@ -533,6 +545,7 @@ void main() {
       },
       _ => {'ok': true},
     };
+    await ways(tester);
     await tester.ensureVisible(find.text('Offene Partien'));
     await tester.tap(find.text('Offene Partien'));
     await tester.pumpAndSettle();
@@ -560,6 +573,7 @@ void main() {
     tester,
   ) async {
     await open(tester);
+    await ways(tester);
     await tester.tap(find.text('Online-Partie erstellen'));
     await tester.pumpAndSettle();
     await tester.enterText(find.widgetWithText(TextField, 'Dein Name'), 'Anna');
@@ -609,6 +623,7 @@ void main() {
 
   online('each free seat is for everybody or for friends', (tester) async {
     await open(tester);
+    await ways(tester);
     await tester.tap(find.text('Online-Partie erstellen'));
     await tester.pumpAndSettle();
     await tester.enterText(find.widgetWithText(TextField, 'Dein Name'), 'Anna');
@@ -693,6 +708,7 @@ void main() {
 
   online('a pasted link is enough to join', (tester) async {
     await open(tester);
+    await ways(tester);
     await tester.tap(find.text('Online-Partie beitreten'));
     await tester.pumpAndSettle();
     await tester.enterText(find.widgetWithText(TextField, 'Dein Name'), 'Ben');
@@ -725,6 +741,7 @@ void main() {
     online('joins at once if the name is known', (tester) async {
       await store.remember(Uri.parse('http://other/'), 'Ben');
       await open(tester);
+      await ways(tester);
       scans(tester, () async => 'http://desk:8090/#/join/ABC234');
       await tester.tap(find.byIcon(Icons.qr_code_scanner));
       await wait(tester);
@@ -733,11 +750,20 @@ void main() {
       expect(body, containsPair('name', 'Ben'));
       expect(connection.server, Uri.parse('http://desk:8090/'));
       expect(await store.tickets(), hasLength(1));
+      // The way back leads to the start page, where the game is listed.
+      answer = (_) => {
+        'games': [null],
+      };
+      await tester.state<NavigatorState>(find.byType(Navigator)).maybePop();
+      await tester.pumpAndSettle();
+      expect(find.text('Neues Spiel'), findsOneWidget);
+      expect(find.text('Offene Partien'), findsNothing);
       await tester.pumpWidget(const SizedBox());
     });
 
     online('asks for the name the first time', (tester) async {
       await open(tester);
+      await ways(tester);
       scans(tester, () async => 'http://desk:8090/#/join/ABC234');
       await tester.tap(find.byIcon(Icons.qr_code_scanner));
       await tester.pumpAndSettle();
@@ -761,6 +787,7 @@ void main() {
 
     online('asks before a seat moves to this device', (tester) async {
       await open(tester);
+      await ways(tester);
       scans(tester, () async => 'http://desk/#/ticket/${'t' * 32}');
       for (final fromForm in [false, true]) {
         if (fromForm) {
@@ -779,6 +806,7 @@ void main() {
 
     online('explains why nothing happens', (tester) async {
       await open(tester);
+      await ways(tester);
       scans(tester, () async => 'https://example.org/');
       await tester.tap(find.byIcon(Icons.qr_code_scanner));
       await tester.pumpAndSettle();
@@ -966,6 +994,22 @@ void main() {
     await tester.tap(find.text('Link kopieren'));
     await tester.pumpAndSettle();
     expect(copied, 'http://desk/#/ticket/${'t' * 32}');
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  online('a game that waits for the player comes first', (tester) async {
+    await store.add(OnlineTicket(Uri.parse('http://desk/'), 'a' * 32));
+    await store.add(OnlineTicket(Uri.parse('http://desk/'), 'b' * 32));
+    connection = FakeConnection(Uri.parse('http://desk/'), 'b' * 32)
+      ..state = map();
+    answer = (_) => {
+      'games': [null, connection.info.toJson()],
+    };
+    await open(tester);
+    double y(String text) => tester.getTopLeft(find.textContaining(text)).dy;
+    expect(y('Du bist dran'), lessThan(y('Neues Spiel')));
+    expect(y('Nicht mehr auf dem Server'), greaterThan(y('Online spielen')));
+    expect(find.byTooltip('Aus der Liste entfernen'), findsNWidgets(2));
     await tester.pumpWidget(const SizedBox());
   });
 

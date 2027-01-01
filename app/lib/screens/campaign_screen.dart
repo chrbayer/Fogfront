@@ -257,19 +257,9 @@ class _CampaignsScreenState extends State<CampaignsScreen> with Missions {
           key: PageStorageKey(kind),
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
           children: [
-            Wrap(
-              spacing: 8,
-              children: [
-                for (final rules in [null, ...RuleSet.all])
-                  ChoiceChip(
-                    label: Text(
-                      rules == null ? l.allCampaigns : l.rulesName(rules),
-                    ),
-                    showCheckmark: false,
-                    selected: _rules == rules,
-                    onSelected: (_) => setState(() => _rules = rules),
-                  ),
-              ],
+            _RulesFilter(
+              _rules,
+              onChanged: (rules) => setState(() => _rules = rules),
             ),
             const SizedBox(height: 8),
             Text(switch (kind) {
@@ -839,6 +829,59 @@ class GoalBar extends StatelessWidget {
             onPressed: () => Navigator.pop(context),
             child: Text(l.close),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// One row, so that more of the missions is on screen.
+class _RulesFilter extends StatefulWidget {
+  const _RulesFilter(this.rules, {required this.onChanged});
+  final RuleSet? rules;
+  final ValueChanged<RuleSet?> onChanged;
+
+  @override
+  State<_RulesFilter> createState() => _RulesFilterState();
+}
+
+class _RulesFilterState extends State<_RulesFilter> {
+  final _selected = GlobalKey();
+
+  @override
+  void initState() {
+    super.initState();
+    // Chosen in another area, it must not hide beyond the edge.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_selected.currentContext case final chip?) {
+        Scrollable.of(chip).position
+            .ensureVisible(chip.findRenderObject()!, alignment: 0.5);
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      clipBehavior: Clip.none,
+      child: Row(
+        spacing: 6,
+        children: [
+          for (final rules in [null, ...RuleSet.all])
+            KeyedSubtree(
+              key: rules == widget.rules ? _selected : null,
+              child: ChoiceChip(
+                label: Text(
+                  rules == null ? l.allCampaigns : l.rulesName(rules),
+                ),
+                labelPadding: const EdgeInsets.symmetric(horizontal: 4),
+                showCheckmark: false,
+                selected: rules == widget.rules,
+                onSelected: (_) => widget.onChanged(rules),
+              ),
+            ),
         ],
       ),
     );

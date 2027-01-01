@@ -85,9 +85,13 @@ void main() {
         ),
       );
       await t.pumpAndSettle();
-      await t.tap(
-        find.text(online ? 'Online-Partie erstellen' : 'Neues Spiel'),
-      );
+      for (final page
+          in online
+              ? ['Online spielen', 'Online-Partie erstellen']
+              : ['Neues Spiel']) {
+        await t.tap(find.text(page));
+        await t.pumpAndSettle();
+      }
       await t.pumpAndSettle();
       Efficiency second() =>
           t.widget<EfficiencyForm>(find.byType(EfficiencyForm)).values[1];

@@ -276,8 +276,14 @@ void main() {
     final icon = find.byTooltip('Anleitung');
     await look(icon);
     await look(find.text('Anleitung'));
+    await tester.tap(find.text('Neues Spiel'));
+    await tester.pumpAndSettle();
+    await look(icon);
+    await back(tester);
+    await tester.tap(find.text('Online spielen'));
+    await tester.pumpAndSettle();
+    await look(icon);
     for (final page in [
-      'Neues Spiel',
       'Online-Partie erstellen',
       'Offene Partien',
       'Online-Partie beitreten',
@@ -287,6 +293,7 @@ void main() {
       await look(icon);
       await back(tester);
     }
+    await back(tester);
     // Before a turn, during it and after the game.
     await tester.ensureVisible(find.text('Anna, Ben'));
     await tester.pumpAndSettle();

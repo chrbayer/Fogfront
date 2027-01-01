@@ -174,6 +174,15 @@ class MapCamera extends ChangeNotifier {
     moveTo(_center + before - toMap(focal));
   }
 
+  /// As small as possible without any emptiness beside the map, unless the
+  /// fields would become larger than usual.
+  void fill() {
+    _tile = math
+        .max(_size.width / grid.width, _size.height / grid.height)
+        .clamp(_minTile, 44);
+    moveTo(_center);
+  }
+
   /// Whether a field is comfortably visible without moving the map, or would
   /// be with the map at [center].
   bool shows(int pos, {Offset? center}) {

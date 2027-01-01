@@ -486,7 +486,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpOrdersText =>
-      'Tap a field next to the unit to move or attack.\n\nTap a field further away to see the route, tap it again or tap “Go” to set off. “Cancel” drops the plan, then you can tap another unit. Patrols, roads and rally points are planned the same way.\n\nThe cross next to the unit or a tap on the unit itself deselects it. It goes on waiting, and you can tap cities and other units at your leisure. If you selected a unit yourself, the app does not move on to the next one after its order.\n\nIf there are units of yours in a city or on a ship, you can select them below after the first tap.\n\nIf the map is zoomed out far, the app also asks before a step to the next field.\n\nThe grid symbol to the right of the orders shows all of them at once.\n\n“Next” leads in turn to all units without an order, then to cities that build nothing. If only the active unit is still waiting, the button deselects it and selects it again the next time.\n\n“Choose several” gives several units an order together: tap them or draw a frame around them. The frame only takes those without an order or on guard. “Send off” gives all of them a target together, and each gets its own field there. In the list of units, “Several” does the same.\n\nThe medal at the top opens the list of all units. Tap one to select it, even while it carries out an order.\n\n“Fast forward” ends the turn and keeps carrying out standing orders until something happens or a unit needs an order. If there is nothing left to do in that turn, for example because an army has arrived and has no moves left, you are asked in the next one, with all your moves.\n\n“To rally area” sends a unit to the others once you have added a rally area.\n\n“Go home” sends ships to your nearest city. “Wait for cargo” lets a ship take aboard units without orders next to it until it is full.\n\n“Explore” sends a unit searching on its own. If several units explore, they spread out and search in different directions.';
+      'Tap a field next to the unit to move or attack.\n\nTap a field further away to see the route, tap it again or tap “Go” to set off. “Cancel” drops the plan, then you can tap another unit. Patrols, roads and rally points are planned the same way.\n\nThe cross next to the unit or a tap on the unit itself deselects it. It goes on waiting, and you can tap cities and other units at your leisure. If you selected a unit yourself, the app does not move on to the next one after its order.\n\nIf there are units of yours in a city or on a ship, you can select them below after the first tap.\n\nIf the map is zoomed out far, the app also asks before a step to the next field.\n\nThe grid symbol to the right of the orders shows all of them at once.\n\n“Next” leads in turn to all units without an order, then to cities that build nothing. If only the active unit is still waiting, the button deselects it and selects it again the next time.\n\n“Choose several” gives several units an order together: tap them or draw a frame around them. The frame only takes those without an order or on guard. “Send off” gives all of them a target together, and each gets its own field there. In the list of units, “Several” does the same.\n\nThe helmet at the top opens the list of all units. Tap one to select it, even while it carries out an order. Equal units at the same place share one row, a tap unfolds it.\n\nThe settings of the game decide whether transports load and unload by themselves.\n\n“Fast forward” ends the turn and keeps carrying out standing orders until something happens or a unit needs an order. If there is nothing left to do in that turn, for example because an army has arrived and has no moves left, you are asked in the next one, with all your moves.\n\n“To rally area” sends a unit to the others once you have added a rally area.\n\n“Go home” sends ships to your nearest city. “Wait for cargo” lets a ship take aboard units without orders next to it until it is full.\n\n“Explore” sends a unit searching on its own. If several units explore, they spread out and search in different directions.';
 
   @override
   String get helpShips => 'Ships';
@@ -569,7 +569,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lessonUnits =>
-      'Your forces are growing. The medal at the top opens a list of all units and what each is doing.';
+      'Your forces are growing. The helmet at the top opens a list of all units and what each is doing.';
 
   @override
   String seenInTurn(String unit, String name, int n) {
@@ -1514,7 +1514,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get manualOthersText =>
-      'On one device: set several players to “Human” when you create a new game. The map is hidden before every change until the next player begins their turn.\n\nOnline: whoever creates a game gets a code to pass on. The others type it in or scan the picture. There are no accounts.\n\nWith “Visible to everyone”, your game is listed under “Open games”, without names, and anyone can join. For each free seat you decide whether it is for everyone or only for invited friends. That way you can also meet on the public server: whoever has your code, link or picture gets their seat. The game starts once all seats are taken. Games nobody comes to for seven days disappear by themselves.\n\nThe Android app tells you when somebody joins your game, when it starts and when it is your turn.\n\nThe same map, played separately: “Roll a map for friends” under “New game” gives you a code. Whoever enters or scans it under “Map from friends” plays on exactly the same map. The map can also be shared after the end, but not during the game: otherwise one could look at it beforehand.\n\nEverybody can move as soon as it is their turn. With a time limit, a missed turn ends by itself. After three missed turns the computer takes over until the player returns.\n\nUnder “Messages” you can send each other short phrases.';
+      'On one device: set several players to “Human” when you create a new game. The map is hidden before every change until the next player begins their turn.\n\nOnline, use “Play online” on the start page: whoever creates a game gets a code to pass on. The others type it in or scan the picture. There are no accounts.\n\nWith “Visible to everyone”, your game is listed under “Open games”, without names, and anyone can join. For each free seat you decide whether it is for everyone or only for invited friends. That way you can also meet on the public server: whoever has your code, link or picture gets their seat. The game starts once all seats are taken. Games nobody comes to for seven days disappear by themselves. A game that waits for your turn is at the very top of the start page.\n\nThe Android app tells you when somebody joins your game, when it starts and when it is your turn.\n\nThe same map, played separately: “Roll a map for friends” under “New game” gives you a code. Whoever enters or scans it under “Map from friends” plays on exactly the same map. The map can also be shared after the end, but not during the game: otherwise one could look at it beforehand.\n\nEverybody can move as soon as it is their turn. With a time limit, a missed turn ends by itself. After three missed turns the computer takes over until the player returns.\n\nUnder “Messages” you can send each other short phrases.';
 
   @override
   String get manualAfter => 'Giving up and looking back';
@@ -5269,4 +5269,43 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get srvBlocked =>
       'This content was reported and is blocked until the operator has checked it.';
+
+  @override
+  String get createOnlineHint =>
+      'You get a code, a link and a QR code to invite others.';
+
+  @override
+  String get wayOpenGames => 'Join without an invitation, on the public server';
+
+  @override
+  String get joinOnlineHint => 'With the code or link you were given';
+
+  @override
+  String get scanHint => 'Invitations and maps from friends';
+
+  @override
+  String get settingsMap => 'Map';
+
+  @override
+  String get settingsTurns => 'Turns';
+
+  @override
+  String get settingsSound => 'Sound';
+
+  @override
+  String get settingsApp => 'About the app';
+
+  @override
+  String get autoCargoHint => 'Only for this game';
+
+  @override
+  String severalUnits(int count, String unit) {
+    return '$count × $unit';
+  }
+
+  @override
+  String get showEach => 'Show each';
+
+  @override
+  String get showLess => 'Show as one';
 }

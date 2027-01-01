@@ -1,0 +1,7 @@
+• Wartet eine Online-Partie auf dich, steht sie jetzt ganz oben
+• „Online spielen“ führt zum Erstellen, Suchen und Beitreten
+• „Neues Spiel“ merkt sich deine letzte Auswahl
+• Häufige Befehle stehen vorn
+• Gleiche Einheiten am selben Ort teilen sich eine Zeile
+• Einstellungen mit Überschriften
+• Der Karteneditor beginnt mit einem größeren Ausschnitt

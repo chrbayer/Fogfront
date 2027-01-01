@@ -454,29 +454,44 @@ class _EditorScreenState extends State<EditorScreen> {
         autofocus: true,
         child: Scaffold(
           appBar: AppBar(
-            title: Text(name),
+            // Small phones leave little room: then it takes two lines.
+            title: Text(
+              name,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              textScaler: MediaQuery.textScalerOf(context)
+                  .clamp(maxScaleFactor: 1.2),
+              style: MediaQuery.sizeOf(context).width < 500
+                  ? display(Theme.of(context).textTheme.titleSmall)
+                        .copyWith(height: 1.15, color: paper)
+                  : null,
+            ),
             titleSpacing: 0,
             actions: [
               IconButton(
                 icon: const Icon(Icons.undo),
                 tooltip: l.undo,
+                visualDensity: barDensity(context),
                 disabledColor: paper.withValues(alpha: 0.35),
                 onPressed: _before.isEmpty ? null : _undo,
               ),
               IconButton(
                 icon: const Icon(Icons.redo),
                 tooltip: l.redo,
+                visualDensity: barDensity(context),
                 disabledColor: paper.withValues(alpha: 0.35),
                 onPressed: _after.isEmpty ? null : _redo,
               ),
               IconButton(
                 icon: const Icon(Icons.play_arrow),
                 tooltip: l.tryOut,
+                visualDensity: barDensity(context),
                 onPressed: _try,
               ),
               IconButton(
                 icon: const Icon(Icons.tune),
                 tooltip: _isMap ? l.mapSettings : l.missionSettings,
+                visualDensity: barDensity(context),
                 onPressed: _settings,
               ),
               PopupMenuButton<VoidCallback>(
@@ -512,9 +527,9 @@ class _EditorScreenState extends State<EditorScreen> {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (!mounted) return;
           _camera.resized();
-          // First all there is; only who draws from nothing begins close by.
+          // The map fills the screen; who draws from nothing begins close by.
           if (isFirst && _draft.cells.any((c) => c != Draft.sea)) {
-            _camera.zoom(0.01, _camera.size.center(Offset.zero));
+            _camera.fill();
           }
         });
       }

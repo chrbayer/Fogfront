@@ -643,7 +643,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     ];
   }
 
-  void _openSettings() => SettingsSheet.open(context);
+  void _openSettings() => SettingsSheet.open(context, game: _controller);
 
   void _openPlayers() => _sheet((_) => PlayersSheet(session: _online!));
 
@@ -1471,27 +1471,26 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
         ],
       ),
       actions: [
-        // Close together, so the title keeps its room on small phones.
         IconButton(
-          icon: const Icon(Icons.military_tech),
+          icon: const UnitsIcon(),
           tooltip: l.units,
-          visualDensity: VisualDensity.compact,
+          visualDensity: barDensity(context),
           onPressed: _openUnits,
         ),
         IconButton(
-          visualDensity: VisualDensity.compact,
+          visualDensity: barDensity(context),
           icon: const Icon(Icons.location_city),
           tooltip: l.cities,
           onPressed: _openCities,
         ),
         IconButton(
-          visualDensity: VisualDensity.compact,
+          visualDensity: barDensity(context),
           icon: const Icon(Icons.select_all),
           tooltip: l.areas,
           onPressed: _openAreas,
         ),
         IconButton(
-          visualDensity: VisualDensity.compact,
+          visualDensity: barDensity(context),
           icon: const Icon(Icons.article_outlined),
           tooltip: l.report,
           onPressed: _openReport,
@@ -1514,12 +1513,6 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                 child: Text(l.hints),
               ),
             PopupMenuItem(value: _openSettings, child: Text(l.settings)),
-            if (view.isMyTurn)
-              CheckedPopupMenuItem(
-                value: () => _controller.send(SetAutoCargo(!view.autoCargo)),
-                checked: view.autoCargo,
-                child: Text(l.autoCargo),
-              ),
             if (view.isMyTurn)
               PopupMenuItem(value: _resign, child: Text(l.resign)),
           ],

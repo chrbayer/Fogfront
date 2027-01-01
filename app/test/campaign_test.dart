@@ -477,30 +477,40 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      Future<void> chip(String rules) async {
+        final chip = find.widgetWithText(ChoiceChip, rules);
+        await tester.ensureVisible(chip);
+        await tester.tap(chip);
+      }
+
       // Whoever is new sees the courses first.
       expect(find.byType(RulesOf), findsNWidgets(3));
       expect(find.text('Regeln: Basis, Original'), findsOneWidget);
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Original'));
+      await chip('Original');
       await tester.pumpAndSettle();
       expect(find.byType(RulesOf), findsOneWidget);
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Experte'));
+      await chip('Experte');
       await tester.pumpAndSettle();
       expect(find.text('Meisterlehrgang'), findsOneWidget);
       expect(find.byType(RulesOf), findsOneWidget);
 
-      // The filter holds in all areas.
+      // The filter holds in all areas, and can be seen there.
       await tester.tap(find.text('Kampagnen'));
       await tester.pumpAndSettle();
+      expect(
+        tester.getRect(find.widgetWithText(ChoiceChip, 'Experte')).right,
+        lessThanOrEqualTo(400),
+      );
       expect(find.text('Sturmvogel'), findsOneWidget);
       expect(find.byType(RulesOf), findsOneWidget);
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Basis'));
+      await chip('Basis');
       await tester.pumpAndSettle();
       expect(find.textContaining('noch nichts'), findsOneWidget);
       await tester.tap(find.text('Szenarien'));
       await tester.pumpAndSettle();
       expect(find.text('Das Archipel'), findsOneWidget);
       expect(find.text('Die Mauer'), findsNothing);
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Alle'));
+      await chip('Alle');
       await tester.pumpAndSettle();
       expect(find.byIcon(Icons.lock), findsNothing);
       expect(

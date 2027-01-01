@@ -1,0 +1,7 @@
+• An online game that waits for you is now at the very top
+• “Play online” leads to creating, finding and joining games
+• “New game” remembers your last choice
+• Common orders come first
+• Equal units at the same place share one row
+• Settings with headings
+• The map editor begins closer to the map

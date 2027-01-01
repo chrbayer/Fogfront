@@ -23,6 +23,23 @@ class MapOptions {
     this.rules = RuleSet.standard,
   });
 
+  /// What [toJson] wrote. Throws for anything else.
+  factory MapOptions.fromJson(Map<String, dynamic> j) => MapOptions(
+    size: MapSize.values.byName(j['size'] as String),
+    land: j['land'] as int,
+    skipIdle: j['skipIdle'] as bool,
+    sight: Sight.values.byName(j['sight'] as String),
+    rules: RuleSet.byId(j['rules'] as String),
+  );
+
+  Map<String, dynamic> toJson() => {
+    'size': size.name,
+    'land': land,
+    'skipIdle': skipIdle,
+    'sight': sight.name,
+    'rules': rules.id,
+  };
+
   final MapSize size;
   final int land;
   final bool skipIdle;
@@ -60,6 +77,16 @@ class FormHeading extends StatelessWidget {
   );
 }
 
+/// A single word that rather shrinks than breaks.
+class OneLine extends StatelessWidget {
+  const OneLine(this.text, {super.key});
+  final String text;
+
+  @override
+  Widget build(BuildContext context) =>
+      FittedBox(fit: BoxFit.scaleDown, child: Text(text, maxLines: 1));
+}
+
 class MapForm extends StatelessWidget {
   const MapForm({super.key, required this.options, required this.onChanged});
 
@@ -74,20 +101,22 @@ class MapForm extends StatelessWidget {
       children: [
         FormHeading(l.mapSize),
         SegmentedButton<MapSize>(
+          showSelectedIcon: false,
           segments: [
-            ButtonSegment(value: MapSize.small, label: Text(l.sizeSmall)),
-            ButtonSegment(value: MapSize.medium, label: Text(l.sizeMedium)),
-            ButtonSegment(value: MapSize.large, label: Text(l.sizeLarge)),
+            ButtonSegment(value: MapSize.small, label: OneLine(l.sizeSmall)),
+            ButtonSegment(value: MapSize.medium, label: OneLine(l.sizeMedium)),
+            ButtonSegment(value: MapSize.large, label: OneLine(l.sizeLarge)),
           ],
           selected: {options.size},
           onSelectionChanged: (s) => onChanged(options.copyWith(size: s.first)),
         ),
         FormHeading(l.landShare),
         SegmentedButton<int>(
+          showSelectedIcon: false,
           segments: [
-            ButtonSegment(value: 25, label: Text(l.landLow)),
-            ButtonSegment(value: 35, label: Text(l.landMedium)),
-            ButtonSegment(value: 50, label: Text(l.landHigh)),
+            ButtonSegment(value: 25, label: OneLine(l.landLow)),
+            ButtonSegment(value: 35, label: OneLine(l.landMedium)),
+            ButtonSegment(value: 50, label: OneLine(l.landHigh)),
           ],
           selected: {options.land},
           onSelectionChanged: (s) => onChanged(options.copyWith(land: s.first)),

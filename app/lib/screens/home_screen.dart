@@ -223,60 +223,60 @@ class _HomeScreenState extends State<HomeScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      if (last != null) ...[
-                        FilledButton.icon(
-                          onPressed: () => _load(last),
-                          icon: const Icon(Icons.play_arrow),
-                          label: Column(
-                            children: [
-                              Text(l.resumeGame),
-                              Text(
-                                '${_titleOf(last)} · '
-                                '${l.turnN(last.turn)}',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: text.bodySmall?.copyWith(
-                                  color: Theme.of(context)
-                                      .colorScheme
-                                      .onPrimary,
-                                ),
-                              ),
-                            ],
-                          ),
-                          style: FilledButton.styleFrom(
-                            minimumSize: const Size.fromHeight(64),
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        OutlinedButton.icon(
-                          onPressed: _newGame,
-                          icon: const Icon(Icons.add),
-                          label: Text(l.newGame),
-                          style: OutlinedButton.styleFrom(
-                            minimumSize: const Size.fromHeight(48),
-                          ),
-                        ),
-                      ] else
-                        FilledButton.icon(
-                          onPressed: _newGame,
-                          icon: const Icon(Icons.add),
-                          label: Text(l.newGame),
-                          style: FilledButton.styleFrom(
-                            minimumSize: const Size.fromHeight(56),
-                          ),
-                        ),
-                      const SizedBox(height: 12),
-                      _CampaignButton(
-                        onPressed: _campaign,
-                        isNew: saves != null && saves.isEmpty && !_hasStars,
-                      ),
-                      const SizedBox(height: 12),
                       OnlineGames(
-                        // Keeps its state when the entry above goes.
-                        key: const ValueKey('online'),
                         store: widget.online,
                         // One of them may have been taken home.
                         onReturn: _refresh,
+                        menu: [
+                          if (last != null) ...[
+                            FilledButton.icon(
+                              onPressed: () => _load(last),
+                              icon: const Icon(Icons.play_arrow),
+                              label: Column(
+                                children: [
+                                  Text(l.resumeGame),
+                                  Text(
+                                    '${_titleOf(last)} · '
+                                    '${l.turnN(last.turn)}',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: text.bodySmall?.copyWith(
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .onPrimary,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              style: FilledButton.styleFrom(
+                                minimumSize: const Size.fromHeight(64),
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            OutlinedButton.icon(
+                              onPressed: _newGame,
+                              icon: const Icon(Icons.add),
+                              label: Text(l.newGame),
+                              style: OutlinedButton.styleFrom(
+                                minimumSize: const Size.fromHeight(48),
+                              ),
+                            ),
+                          ] else
+                            FilledButton.icon(
+                              onPressed: _newGame,
+                              icon: const Icon(Icons.add),
+                              label: Text(l.newGame),
+                              style: FilledButton.styleFrom(
+                                minimumSize: const Size.fromHeight(56),
+                              ),
+                            ),
+                          const SizedBox(height: 12),
+                          _CampaignButton(
+                            onPressed: _campaign,
+                            isNew: saves != null && saves.isEmpty && !_hasStars,
+                          ),
+                          const SizedBox(height: 12),
+                        ],
                       ),
                       const SizedBox(height: 16),
                       AwardStrip(_awards, onTap: _career),
