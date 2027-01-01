@@ -1184,9 +1184,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Bei Kämpfen, Verlusten und wenn dein Zug beginnt';
 
   @override
-  String get backUp => 'Partien sichern';
-
-  @override
   String get restore => 'Sicherung einlesen';
 
   @override
@@ -3108,9 +3105,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get rivalHuman => 'Mensch';
-
-  @override
-  String get awards => 'Auszeichnungen';
 
   @override
   String get awardFirstCity => 'Erste Eroberung';

@@ -1919,12 +1919,6 @@ abstract class AppLocalizations {
   /// **'For fights, losses and when your turn begins'**
   String get vibrationHint;
 
-  /// No description provided for @backUp.
-  ///
-  /// In en, this message translates to:
-  /// **'Back up games'**
-  String get backUp;
-
   /// No description provided for @restore.
   ///
   /// In en, this message translates to:
@@ -4864,12 +4858,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Human'**
   String get rivalHuman;
-
-  /// No description provided for @awards.
-  ///
-  /// In en, this message translates to:
-  /// **'Awards'**
-  String get awards;
 
   /// No description provided for @awardFirstCity.
   ///

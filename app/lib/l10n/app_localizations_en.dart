@@ -1181,9 +1181,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get vibrationHint => 'For fights, losses and when your turn begins';
 
   @override
-  String get backUp => 'Back up games';
-
-  @override
   String get restore => 'Restore backup';
 
   @override
@@ -3104,9 +3101,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rivalHuman => 'Human';
-
-  @override
-  String get awards => 'Awards';
 
   @override
   String get awardFirstCity => 'First conquest';

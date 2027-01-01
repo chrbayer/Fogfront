@@ -1,0 +1,6 @@
+• „Teilen“ gibt Einladungen und Karten an andere Apps weiter
+• Benachrichtigungen lassen sich auch in den Einstellungen schalten und gehen nach einem Update gleich weiter
+• Die Android-Tastenleiste passt zur Seite
+• Die Lizenzseite nennt alle verwendeten Bibliotheken
+• Auszeichnungen heißen jetzt Erfolge
+• Vieles im Inneren teilt sich Fogfront jetzt mit einem zweiten Spiel

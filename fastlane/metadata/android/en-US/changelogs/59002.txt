@@ -1,0 +1,5 @@
+• “Share” passes invitations and maps on to other apps
+• Notifications can also be switched in the settings and go on right after an update
+• The Android navigation bar fits the page
+• The license page names all libraries used
+• Much of the inside is now shared with a second game
