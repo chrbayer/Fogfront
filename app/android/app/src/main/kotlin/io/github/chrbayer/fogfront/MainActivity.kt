@@ -1,5 +1,6 @@
 package io.github.chrbayer.fogfront
 
+import android.app.job.JobScheduler
 import android.content.Intent
 import android.os.Bundle
 import android.os.PowerManager
@@ -12,6 +13,8 @@ class MainActivity : FlutterActivity() {
         // Android brings back an app it had ended with the link it was once opened with.
         if (savedInstanceState != null) intent = Intent(this, MainActivity::class.java)
         super.onCreate(savedInstanceState)
+        // The regular check of versions up to 0.58.1, whose class is gone.
+        getSystemService(JobScheduler::class.java).cancel(1)
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {

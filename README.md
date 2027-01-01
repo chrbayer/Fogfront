@@ -39,10 +39,13 @@ Needs the Flutter version in `.flutter-version`. The Dart packages are still cal
 | `packages/empire_core` | rules, game state, map generator |
 | `packages/empire_ai` | computer players |
 | `packages/empire_protocol` | messages between app and server |
+| `frame` | what our games have in common, a [repository of its own](https://github.com/chrbayer/rundenspiel-geruest) as a submodule |
 | `server` | server for online games |
 | `tool` | makes the sounds and icons |
 
 ```sh
+git clone --recurse-submodules https://github.com/chrbayer/Fogfront.git
+cd Fogfront
 flutter pub get                       # in the main folder, for all packages
 (cd packages/empire_core && dart test)
 (cd app && flutter test)

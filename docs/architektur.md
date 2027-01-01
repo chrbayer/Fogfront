@@ -27,6 +27,14 @@ docs/
 `empire_core` hängt von nichts ab. `empire_ai` und `empire_protocol` kennen nur
 `empire_core`. App und Server kennen einander nicht.
 
+### Das gemeinsame Gerüst
+
+Was Fogfront und Weltraumschlacht gemeinsam haben, liegt in `frame`, einem eigenen Repository als Submodul; was darin steckt, steht in `frame/README.md`. Hier bleibt, was nur Fogfront braucht: Regeln, Karten, Computergegner, Missionen, Statistik, Rückblick, Karteneditor, Bilder und Spieltexte. Die App holt alles über `app/lib/frame.dart`, damit an einer Stelle steht, welche Namen Fogfront selbst belegt.
+
+Schlüssel und Formate der gespeicherten Daten gibt Fogfront vor, das Gerüst ändert sie nicht. `app/test/old_data_test.dart` prüft mit Daten und einer Sicherung aus 0.58.1, dass alles lesbar bleibt; die Dateien in `app/test/data` werden nie neu erzeugt.
+
+Die App fragt den Server im Hintergrund mit `news`, was neu ist. Server bis 0.58.1 kennen das nicht, dann bleiben Benachrichtigungen aus. Deshalb wird der Server immer vor der App erneuert.
+
 ## Regelkern
 
 ```
@@ -156,7 +164,7 @@ Reines Dart (`server/`), ein Prozess, eine SQLite-Datei. Betrieb: [server.md](se
 
 ## Beitreten mit der Kamera
 
-Nur in der Android-App (`scanner.dart`, `Scanner.kt`): Sie liest den QR-Code aus der Lobby mit ZXing auf dem Gerät selbst, ohne Google-Dienste. Ist der Name schon bekannt, tritt man sofort bei. Ein Code für einen vergebenen Platz (Ticket) fragt vorher nach. Ohne die App öffnet derselbe Code mit jeder Kamera die Web-Version.
+Nur in der Android-App (Paket `turn_frame_scanner` im Gerüst): Sie liest den QR-Code aus der Lobby mit ZXing auf dem Gerät selbst, ohne Google-Dienste. Ist der Name schon bekannt, tritt man sofort bei. Ein Code für einen vergebenen Platz (Ticket) fragt vorher nach. Ohne die App öffnet derselbe Code mit jeder Kamera die Web-Version.
 
 ## Regelsätze
 
@@ -246,13 +254,13 @@ Online geht das ebenso, sobald kein anderer Mensch mehr mitspielt: Die App holt 
 
 Spieler können sich nur feste Sätze schicken (`Phrase`), freien Text gibt es absichtlich nicht. Der Server hebt die letzten 20 auf. Wer nicht da ist, liest sie im Bericht des nächsten Zuges.
 
-## Partien sichern
+## Spiele sichern
 
-`app/lib/session/backup.dart` schreibt alle gespeicherten Spiele und die Tickets der Online-Partien in eine JSON-Datei. Beim Einlesen geht nichts verloren: Von demselben Spiel bleibt der neuere Stand, vorhandene Tickets bleiben. Die Bilanz ist auch dabei. Auf Android wählt man den Ort über das System (`Files.kt`), sonst über `file_selector`.
+`app/lib/session/backup.dart` schreibt alle gespeicherten Spiele und die Tickets der Online-Partien in eine JSON-Datei. Beim Einlesen geht nichts verloren: Von demselben Spiel bleibt der neuere Stand, vorhandene Tickets bleiben. Die Bilanz ist auch dabei. Datei, Warnung und Meldungen kommen aus dem Gerüst.
 
-## Bilanz und Auszeichnungen
+## Bilanz und Erfolge
 
-`app/lib/session/career.dart` hält zu jeder beendeten Partie ein `Outcome` fest, unabhängig davon, ob der Spielstand später gelöscht wird. Gezählt wird nur, wer allein am Gerät spielt; Missionen zählen nicht, Aufgeben ist eine Niederlage. Auszeichnungen (`Award`) stehen nirgends, sie werden aus den Partien und den Sternen der mitgelieferten Missionen berechnet. Eigene Missionen bringen keine, sie könnten beliebig leicht sein. Beendete Spielstände aus der Zeit davor kommen beim Öffnen der Seite dazu. Auf dem Startbildschirm zeigt `AwardStrip` alle Orden, die erreichten in Gold.
+`app/lib/session/career.dart` hält zu jeder beendeten Partie ein `Outcome` fest, unabhängig davon, ob der Spielstand später gelöscht wird. Gezählt wird nur, wer allein am Gerät spielt; Missionen zählen nicht, Aufgeben ist eine Niederlage. Erfolge (`Award`) stehen nirgends, sie werden aus den Partien und den Sternen der mitgelieferten Missionen berechnet. Eigene Missionen bringen keine, sie könnten beliebig leicht sein. Beendete Spielstände aus der Zeit davor kommen beim Öffnen der Seite dazu. Auf dem Startbildschirm zeigt `AwardStrip` alle Orden, die erreichten in Gold.
 
 ## Missionen
 
@@ -312,13 +320,13 @@ Derselbe Code muss immer dieselbe Karte ergeben. Ein Test hält das fest; wer ih
 
 ## Benachrichtigungen
 
-Nur auf Android, und dort ganz in Kotlin (`Alerts.kt`), damit im Hintergrund keine Flutter-Umgebung starten muss. Dart übergibt nur die Liste der Tickets und die Wünsche des Spielers (`turn_alerts.dart`).
+Nur auf Android, und dort ganz in Kotlin (`Alerts.kt` im Gerüst), damit im Hintergrund keine Flutter-Umgebung starten muss. Dart übergibt nur die Liste der Tickets und die Wünsche des Spielers (`TurnAlerts`).
 
 - **Regelmäßig:** Android ruft etwa alle 15 Minuten den Status aller Partien ab, bei ruhendem Handy seltener.
 - **Sofort:** Ist eine UnifiedPush-App wie ntfy installiert, bekommt der Server deren Adresse (`/api/notify`) und schickt ein Wecksignal: bei Zugbeginn, an den Ersteller, wenn jemand beitritt, und an alle, wenn die Partie beginnt. Es ist immer gleich und enthält nichts; die App fragt danach selbst beim Server nach. Der Push-Dienst erfährt so nichts über die Partie.
 - Ausstehende Signale merkt sich der Server in der Datenbank (`tickets.wake`), zusammen mit der Änderung, um die es geht. Nach einem Neustart holt er sie nach, bei Fehlern versucht er es bis zu fünfmal.
 - Was neu ist, erkennt die App selbst: Sie merkt sich, wie viele Leute in einer wartenden Partie waren.
-- Der Server verbindet sich nur mit öffentlichen Adressen, weil Spieler die Adresse frei wählen (`push.dart`). Für einen Dienst im eigenen Netz gibt es `FOGFRONT_LOCAL_PUSH`.
+- Der Server verbindet sich nur mit öffentlichen Adressen, weil Spieler die Adresse frei wählen (`Waker` im Gerüst). Für einen Dienst im eigenen Netz gibt es `FOGFRONT_LOCAL_PUSH`.
 - Je Zug gibt es höchstens einen Hinweis, und keinen, solange die App offen ist oder der Zug schon gesehen wurde.
 
 ## Bekannte Grenzen
@@ -396,11 +404,11 @@ Alles außer der Titelmusik ist selbst gemacht, damit eine Veröffentlichung auf
   das Ergebnis dem, der es erzeugt hat; die Herkunft steht in der App unter
   „Lizenzen“. `tool/art/make_music.sh` macht aus dem Original in
   `tool/art/music`, einer nahtlosen Schleife, die Dateien in
-  `app/assets/music`: Ogg, dazu MP3 für Windows und ältere Safari-Versionen. `app/lib/sound/music.dart`
+  `app/assets/music`: Ogg, dazu MP3 für Windows und ältere Safari-Versionen. `Music` aus dem Gerüst
   spielt sie überall, wo keine Karte offen ist, in der Anleitung halb so laut.
   Partie und Karteneditor blenden sie aus (`enterMap`)
   und schweigt, wenn auf Android schon eine andere App Musik spielt. Auf
-  Android übernimmt das `Music.kt` mit `AudioTrack`, denn `MediaPlayer`
+  Android übernimmt das `Music.kt` im Gerüst mit `AudioTrack`, denn `MediaPlayer`
   (`audioplayers`) macht bei jeder Wiederholung eine hörbare Pause.
 - **Landschaft:** `tool/art/make_ambience.py` berechnet Wellen, Dünung der Tiefsee, Wind mit Vögeln,
   Wald, Gebirge, Wüste, Fluss, Sumpf, Hafen, Baustelle und ein dumpfes Rauschen

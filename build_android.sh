@@ -51,6 +51,10 @@ if $github; then
   [[ "$(git -C "$root" rev-parse HEAD)" == "$commit" ]] || fail "HEAD is not $tag."
   git -C "$root" ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null \
     || fail "$tag is not on GitHub yet: git push origin $tag"
+  # Nobody else could build it otherwise, and F-Droid neither.
+  git -C "$root/frame" fetch -q origin
+  [[ -n "$(git -C "$root/frame" branch -r --contains HEAD)" ]] \
+    || fail "The commit of the shared frame in frame/ is not on GitHub yet."
 elif [[ "$have" != "$want" ]]; then
   echo "WARNING: Flutter $have is installed, .flutter-version says $want." >&2
 fi

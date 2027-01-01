@@ -18,13 +18,14 @@ Datei und Kennwort **an zwei getrennten Orten sichern**. Ohne sie gibt es keine 
 1. **Version** in `app/pubspec.yaml` und `app/lib/version.dart` anheben. Der Code hinter dem `+` ist `Major * 10000 + Minor * 100 + Patch`: `0.39.0+3900`.
 2. **Änderungstexte** in `fastlane/metadata/android/<Sprache>/changelogs/`: je Sprache drei Dateien mit gleichem Inhalt, `<Code>1.txt`, `<Code>2.txt` und `<Code>3.txt`, höchstens 500 Zeichen. Bei sichtbaren Änderungen auch die Bilder erneuern.
 3. **Prüfen**: `flutter analyze` und `flutter test` in `app`, `dart test` in den Paketen und in `server`. Die Tests prüfen auch Code und Änderungstexte.
-4. **Committen, taggen, hochladen**:
+4. **Gerüst**: Der Stand in `frame` muss auf GitHub liegen, sonst bricht `build_android.sh --github` ab. In der Bauanleitung für F-Droid braucht jeder Eintrag ab der ersten Version mit Gerüst `submodules: true`.
+5. **Committen, taggen, hochladen**:
    ```bash
    git tag -a v0.39.0 -m "Fogfront 0.39.0"
    git push origin main v0.39.0
    ```
-   Danach bis zum Ende von Schritt 5 nichts mehr committen.
-5. **Bauen und veröffentlichen**, im eigenen Terminal:
+   Danach bis zum Ende von Schritt 6 nichts mehr committen.
+6. **Bauen und veröffentlichen**, im eigenen Terminal:
    ```bash
    cd ~/Empire
    export FOGFRONT_KEYSTORE_PATH=~/keys/fogfront-release.jks
@@ -32,8 +33,8 @@ Datei und Kennwort **an zwei getrennten Orten sichern**. Ohne sie gibt es keine 
    ./build_android.sh --github
    ```
    Das Skript prüft vorher Schlüssel, Flutter-Version, Arbeitsbaum und Tag. Es ersetzt nie eine veröffentlichte Datei. Ist etwas schiefgegangen, eine neue Version machen.
-6. **Linux und Windows** baut GitHub danach von selbst und hängt beide an das Release (`.github/workflows/desktop.yml`). Nachsehen mit `gh run list`. Zur Probe ohne Release: `gh workflow run desktop.yml`; die Dateien und je ein Bild des gestarteten Spiels liegen dann beim Lauf. Für ein Release, dem Dateien fehlen: `gh workflow run desktop.yml -f tag=v0.58.1`; vorhandene ersetzt der Lauf nie.
-7. **Server**: `server/build_docker.sh --push`, siehe [docs/server.md](docs/server.md).
+7. **Linux und Windows** baut GitHub danach von selbst und hängt beide an das Release (`.github/workflows/desktop.yml`). Nachsehen mit `gh run list`. Zur Probe ohne Release: `gh workflow run desktop.yml`; die Dateien und je ein Bild des gestarteten Spiels liegen dann beim Lauf. Für ein Release, dem Dateien fehlen: `gh workflow run desktop.yml -f tag=v0.58.1`; vorhandene ersetzt der Lauf nie.
+8. **Server** (bei neuen Anfragen der App vor Schritt 6): `server/build_docker.sh --push`, siehe [docs/server.md](docs/server.md).
 
 F-Droid findet die neue Version nach einigen Tagen selbst über den Tag.
 
