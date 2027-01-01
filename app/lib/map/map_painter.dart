@@ -197,6 +197,7 @@ class MapPainter extends CustomPainter {
     final after = flash.isAnimating
         ? flash.value > 0.4
         : identical(struck, controller.replayed);
+    final sieges = <int, int>{};
     for (final e in view.knownCities.entries) {
       if (!onScreen(e.key)) continue;
       final owner = controller.ownerOf(e.key, struck: after);
@@ -212,7 +213,10 @@ class MapPainter extends CustomPainter {
         counts.add(() => paintCapital(canvas, rectOf(e.key)));
       }
       if (t < 20) continue;
-      if (own != null && own.production == null) {
+      final siege = view.siegeLeft(e.key);
+      if (siege != null) {
+        sieges[e.key] = siege;
+      } else if (own != null && own.production == null) {
         _badge(
           canvas,
           rectOf(e.key).topLeft,
@@ -520,8 +524,28 @@ class MapPainter extends CustomPainter {
     for (final draw in [...names, ...counts]) {
       draw();
     }
+    for (final capital in controller.rings) {
+      final ring = view.ringAround(capital);
+      for (final pos in {...ring.places, ...ring.relief}) {
+        if (!onScreen(pos)) continue;
+        paintRingField(
+          canvas,
+          rectOf(pos),
+          isOpen: ring.open.contains(pos) || ring.relief.contains(pos),
+        );
+      }
+    }
 
     if (selected != null) _chances(canvas, rectOf, selected);
+    // Above everything else, as time runs out.
+    for (final MapEntry(key: pos, value: turns) in sieges.entries) {
+      _badge(
+        canvas,
+        rectOf(pos).topLeft,
+        '$turns',
+        turns == 0 ? const Color(0xFFC62828) : const Color(0xFFB25A00),
+      );
+    }
     if (controller.replayed
         case Shelled(
           :final pos,

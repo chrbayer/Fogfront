@@ -78,6 +78,8 @@ void main() {
         // Eisental is the only one that lies inland on purpose.
         for (final c in state.cities.keys) {
           if (m.names[c] == 'Eisental' || m.rules.usesGround) continue;
+          // So that it can be cut off on all sides.
+          if (m.id == MissionId.encircle && m.names[c] == 'Rotburg') continue;
           expect(
             grid.neighbors(c).any((n) => state.terrain[n] == Terrain.sea),
             isTrue,
@@ -90,6 +92,7 @@ void main() {
             hasLength(switch (m.id) {
               MissionId.crow || MissionId.carrierDuel => 1,
               MissionId.lookout => 3,
+              MissionId.besieged => 5,
               _ => 2,
             }),
           );
@@ -314,6 +317,8 @@ void main() {
         (MissionId.fog, Lesson.fighter),
         (MissionId.depths, Lesson.submarine),
         (MissionId.capitals, Lesson.capital),
+        (MissionId.encircle, Lesson.encircle),
+        (MissionId.besieged, Lesson.besieged),
         (MissionId.carrier, Lesson.carrier),
       ]) {
         final session = start(id);
@@ -347,7 +352,7 @@ void main() {
       for (final id in CampaignPart.training.missions) {
         expect(Campaign.isOpen(id, const {}), isTrue);
       }
-      expect(starsOf(CampaignPart.training, const {}), (0, 8));
+      expect(starsOf(CampaignPart.training, const {}), (0, 10));
       expect(starsOf(CampaignPart.fogWar, const {}), (0, 18));
     });
 
@@ -391,6 +396,12 @@ void main() {
       expect(CampaignPart.expert.rules, {RuleSet.expert});
       // Taught early, as the original rules can have it too.
       expect(MissionId.capitals.mission.rules.options, {RuleOption.capital});
+      for (final id in [MissionId.encircle, MissionId.besieged]) {
+        expect(id.mission.rules.options, {
+          RuleOption.capital,
+          RuleOption.siege,
+        });
+      }
       // What needs another option comes with it.
       expect([
         for (final m in expertCourse) ?m.rules.options.lastOrNull,

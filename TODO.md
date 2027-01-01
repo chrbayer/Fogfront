@@ -7,18 +7,6 @@ Hier steht nur, was noch offen ist. Was in welcher Version dazukam, steht in den
 - [ ] Karte der Woche: alle auf derselben Karte, mit Vergleich der Züge.
       Zurückgestellt: erst, wenn es ohne wöchentliche Handarbeit geht
 
-### Belagerung einer Hauptstadt
-
-Große Schlachten auf der offenen Karte sollen mehr Gewicht bekommen, mit den Regeln von Fogfront und ohne Wechsel in ein anderes Spiel. Gedacht als Option.
-
-Entwurf mit Regeln und Messung: [docs/belagerung.md](docs/belagerung.md). Kurz: Mauern schützen die versorgte Hauptstadt. Wer sie mit mindestens drei Einheiten einschließt, hungert sie in drei Zügen aus.
-
-- [ ] Entscheiden, ob sie so eingebaut wird
-- [ ] 1. Regel, Siegchancen und Tests im Kern
-- [ ] 2. Computer: Ring schließen und aufbrechen, danach noch einmal messen
-- [ ] 3. Anzeige, Meldungen, Anleitung
-- [ ] 4. Übung in der Grundausbildung
-
 ## Eigenes Spiel: „Gefecht“ (Arbeitstitel)
 
 Kurze Schlachten auf kleinen, gespiegelten Karten, mit Nachschub, Schaden und Gegenschlag. **Kommt nicht in Fogfront:** Die Testversion an Land spielt sich gut, fühlt sich aber nach einem anderen Spiel an. Es einzubauen würde beide verwässern. Deshalb auch keine gemischten Kampagnen und keine Gefechte auf der offenen Karte.

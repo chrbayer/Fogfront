@@ -9,11 +9,19 @@ import 'package:empire_protocol/empire_protocol.dart';
 abstract final class MapCode {
   static const _version = 1;
 
-  /// The same with more options.
-  static const _wideVersion = 2;
+  /// The same with more options, and with all there are now.
+  static const _wideVersion = 2, _widerVersion = 3;
 
   /// The options in the codes of the first version.
   static final _firstOptions = RuleOption.values.take(6).toList();
+
+  /// Which options a version knows, in this order.
+  static List<RuleOption>? _optionsOf(int version) => switch (version) {
+    _version => _firstOptions,
+    _wideVersion => RuleOption.values.take(9).toList(),
+    _widerVersion => RuleOption.values.take(10).toList(),
+    _ => null,
+  };
 
   /// Five bits per character.
   static const _digits = codeAlphabet;
@@ -22,9 +30,12 @@ abstract final class MapCode {
   static final _plain = RuleSet.all;
 
   static String write(GameConfig config) {
-    final isWide = !_firstOptions.toSet().containsAll(config.rules.options);
+    // The oldest one that is enough, so that older apps understand it.
+    final version = [_version, _wideVersion, _widerVersion].firstWhere(
+      (v) => _optionsOf(v)!.toSet().containsAll(config.rules.options),
+    );
     final bits = _Bits()
-      ..add(isWide ? _wideVersion : _version, 4)
+      ..add(version, 4)
       ..add(config.seed ~/ 0x10000, 15)
       ..add(config.seed % 0x10000, 16)
       ..add(config.players - 2, 2)
@@ -34,7 +45,7 @@ abstract final class MapCode {
       ..add(_plain.indexOf(config.rules.plain), 2)
       ..add(config.sight.index, 2)
       ..add(config.skipIdle ? 1 : 0, 1);
-    for (final o in isWide ? RuleOption.values : _firstOptions) {
+    for (final o in _optionsOf(version)!) {
       bits.add(config.rules.options.contains(o) ? 1 : 0, 1);
     }
     bits.add(config.cities == null ? 0 : 1, 1);
@@ -75,7 +86,8 @@ abstract final class MapCode {
     try {
       final bits = _Bits.of(values);
       final version = bits.take(4);
-      if (version != _version && version != _wideVersion) return null;
+      final known = _optionsOf(version);
+      if (known == null) return null;
       final seed = bits.take(15) * 0x10000 + bits.take(16);
       final players = bits.take(2) + 2;
       final width = bits.take(7), height = bits.take(7);
@@ -84,7 +96,7 @@ abstract final class MapCode {
       final sight = Sight.values[bits.take(2)];
       final skipIdle = bits.take(1) == 1;
       final options = {
-        for (final o in version == _version ? _firstOptions : RuleOption.values)
+        for (final o in known)
           if (bits.take(1) == 1) o,
       };
       final cities = bits.take(1) == 1 ? bits.take(8) : null;

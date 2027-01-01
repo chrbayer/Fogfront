@@ -648,7 +648,7 @@ void main() {
         expect(rules.canDigIn(UnitType.army), isTrue);
         expect(rules.canAbandon(UnitType.tank), isTrue);
       }
-      expect(ids, hasLength(36 * 8));
+      expect(ids, hasLength(36 * 12));
       expect(RuleSet.advanced.isExpert, isFalse);
       expect(RuleSet.advanced.plain, same(RuleSet.advanced));
     });

@@ -3428,7 +3428,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get trainingIntro =>
-      'Ein Jahr vor dem Krieg. Du bist neu an der Marineschule von Lindhaven. Acht kurze Übungen zeigen dir Schritt für Schritt, wie Fogfront gespielt wird.';
+      'Ein Jahr vor dem Krieg. Du bist neu an der Marineschule von Lindhaven. Zehn kurze Übungen zeigen dir Schritt für Schritt, wie Fogfront gespielt wird.';
 
   @override
   String get trainingHint =>
@@ -3438,7 +3438,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get trainingDone => 'Ausbildung bestanden. Der Nebelkrieg wartet.';
 
   @override
-  String get trainingShort => 'Das Spiel lernen, in acht kurzen Übungen';
+  String get trainingShort => 'Das Spiel lernen, in zehn kurzen Übungen';
 
   @override
   String get trainingStart => 'Neu hier? Fang hier an.';
@@ -3594,7 +3594,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get manualCampaignText =>
-      '„Missionen“ auf dem Startbildschirm hat vier Bereiche. Überall steht, nach welchen Regeln gespielt wird, und oben kannst du danach filtern.\n\n„Übungen“ bringen dir das Spiel mit kurzen Aufgaben und Hinweisen bei, in drei Lehrgängen: die „Grundausbildung“ für „Basis“ und „Original“, der „Aufbaulehrgang“ für „Erweitert“ und der „Meisterlehrgang“ für „Experte“. Zu jeder Option gibt es eine Übung, die für die „Hauptstadt“ schon in der Grundausbildung.\n\n„Kampagnen“ erzählen eine Geschichte, Mission für Mission: „Der Nebelkrieg“ mit den Regeln „Original“, „Das Hochland“ mit „Erweitert“ und „Sturmvogel“ mit „Experte“. Jede Mission öffnet die nächste. Wer zweimal scheitert, darf trotzdem weiterziehen.\n\n„Szenarien“ sind einzelne Partien mit besonderer Ausgangslage. Sie sind alle von Anfang an offen.\n\nUnter „Eigene“ stehen Karten, Szenarien und Kampagnen, die du selbst gemacht hast. Dazu gibt es ein eigenes Kapitel.\n\nJede Mission hat einen Auftrag, er steht über der Karte. Ein goldener Rahmen zeigt, um welche Städte es geht. Ein Tipp auf den Auftrag zeigt alles noch einmal.\n\nIn Kampagnen und Szenarien gibt es außerdem eine Frist und zwei Zusatzaufgaben, die je einen Stern bringen. Die Schwierigkeit wählst du vor jeder Mission: Sie ändert den Computer und die Frist. In der Bilanz zählen Missionen nicht, aber es gibt eigene Auszeichnungen dafür.';
+      '„Missionen“ auf dem Startbildschirm hat vier Bereiche. Überall steht, nach welchen Regeln gespielt wird, und oben kannst du danach filtern.\n\n„Übungen“ bringen dir das Spiel mit kurzen Aufgaben und Hinweisen bei, in drei Lehrgängen: die „Grundausbildung“ für „Basis“ und „Original“, der „Aufbaulehrgang“ für „Erweitert“ und der „Meisterlehrgang“ für „Experte“. Zu jeder Option gibt es eine Übung, die für „Hauptstadt“ und „Belagerung“ schon in der Grundausbildung.\n\n„Kampagnen“ erzählen eine Geschichte, Mission für Mission: „Der Nebelkrieg“ mit den Regeln „Original“, „Das Hochland“ mit „Erweitert“ und „Sturmvogel“ mit „Experte“. Jede Mission öffnet die nächste. Wer zweimal scheitert, darf trotzdem weiterziehen.\n\n„Szenarien“ sind einzelne Partien mit besonderer Ausgangslage. Sie sind alle von Anfang an offen.\n\nUnter „Eigene“ stehen Karten, Szenarien und Kampagnen, die du selbst gemacht hast. Dazu gibt es ein eigenes Kapitel.\n\nJede Mission hat einen Auftrag, er steht über der Karte. Ein goldener Rahmen zeigt, um welche Städte es geht. Ein Tipp auf den Auftrag zeigt alles noch einmal.\n\nIn Kampagnen und Szenarien gibt es außerdem eine Frist und zwei Zusatzaufgaben, die je einen Stern bringen. Die Schwierigkeit wählst du vor jeder Mission: Sie ändert den Computer und die Frist. In der Bilanz zählen Missionen nicht, aber es gibt eigene Auszeichnungen dafür.';
 
   @override
   String get passesName => 'Über die Berge';
@@ -3840,7 +3840,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get expertIntro =>
-      'Der letzte Lehrgang. Drei Übungen zeigen Artillerie, Gräben und Lastwagen, die für alle Partien nach den Regeln „Experte“ gelten. Danach kommen die Optionen an die Reihe. Nur die Hauptstadt fehlt, die gehört schon zur Grundausbildung.';
+      'Der letzte Lehrgang. Drei Übungen zeigen Artillerie, Gräben und Lastwagen, die für alle Partien nach den Regeln „Experte“ gelten. Danach kommen die Optionen an die Reihe. Nur Hauptstadt und Belagerung fehlen, die gehören schon zur Grundausbildung.';
 
   @override
   String get expertShort =>
@@ -5266,4 +5266,137 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get editorCapitalHint =>
       'Eine je Spieler. Ohne Angabe wählt das Spiel die beste Stadt';
+
+  @override
+  String get optionSiege => 'Belagerung';
+
+  @override
+  String get optionSiegeHint =>
+      'Mauern schützen die Hauptstadt. Erst wer sie drei Züge lang einschließt, hat leichtes Spiel';
+
+  @override
+  String get manualSiegeText =>
+      'Mauern schützen jede Hauptstadt: Wer sie angreift, gewinnt jede Runde nur mit 25 % statt 50 %. Das gilt gegen die Besatzung und beim Erobern. Besser schließt du sie ein.\n\nJede deiner Landeinheiten direkt neben der Hauptstadt sperrt ihr Feld und die Felder daneben, die auch an die Stadt grenzen. Es müssen mindestens drei sein, an einer schmalen Landzunge so viele, wie es Landfelder gibt. Links im Bild stehen sie ringsum, und die Stadt ist belagert. Rechts stehen sie alle auf einer Seite, und drei Felder bleiben offen. Ein rotes Kreuz heißt gesperrt, ein grüner Ring offen. Du siehst die Zeichen, wenn du die Hauptstadt antippst oder eine Einheit in der Nähe auswählst.\n\nEine belagerte Hauptstadt baut nichts mehr. Die Zahl an der Stadt sagt, wie viele Züge die Vorräte noch reichen. Bei 0 helfen die Mauern nicht mehr: Angreifer gewinnen jede Runde mit 67 %, und die Stadt verliert jeden weiteren Zug eine Truppe.';
+
+  @override
+  String get manualSiegeBreakText =>
+      'Wird deine eigene Hauptstadt belagert, genügt ein einziges offenes Feld am Ende deines Zuges. Dann ist sie wieder versorgt, und die Zählung beginnt von vorn. Dafür gibt es drei Wege:\n\n• Besiege einen der Belagerer, am besten von außen und aus der Stadt zugleich.\n• Schick eine Truppe aus der Stadt auf ein freies Feld daneben. Sie hält es offen, steht dort aber ohne Mauern.\n• Liegt die Stadt am Meer, bring ein Schiff direkt vor sie. U-Boote zählen nicht.';
+
+  @override
+  String get siegeWalls =>
+      'Mauern schützen sie. Belagert ist sie, wenn sie ringsum eingeschlossen ist.';
+
+  @override
+  String siegeOpen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Felder',
+      one: '1 Feld',
+    );
+    return 'Noch $_temp0 offen.';
+  }
+
+  @override
+  String siegeMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'fehlen noch $count Einheiten',
+      one: 'fehlt noch 1 Einheit',
+    );
+    return 'Kein Feld mehr offen, aber für den Ring $_temp0.';
+  }
+
+  @override
+  String get siegeHarbor =>
+      'An Land eingeschlossen, aber ein Schiff versorgt sie.';
+
+  @override
+  String siegeClosed(int turns) {
+    String _temp0 = intl.Intl.pluralLogic(
+      turns,
+      locale: localeName,
+      other: '$turns Züge',
+      one: '1 Zug',
+    );
+    return 'Belagert. Die Vorräte reichen noch $_temp0.';
+  }
+
+  @override
+  String get siegeStarving =>
+      'Ausgehungert: Die Mauern helfen nicht mehr, und jeden Zug geht eine Truppe verloren.';
+
+  @override
+  String get siegeIsland =>
+      'Ringsum ist kein Land. Sie hat keine Mauern und lässt sich nicht belagern.';
+
+  @override
+  String evSiegeBegun(String city) {
+    return '$city ist belagert';
+  }
+
+  @override
+  String evSiegeStarving(String city) {
+    return '$city: Die Vorräte sind zu Ende';
+  }
+
+  @override
+  String evSiegeBroken(String city) {
+    return '$city ist nicht mehr belagert';
+  }
+
+  @override
+  String evLostStarved(String unit) {
+    return '$unit in der belagerten Hauptstadt verhungert';
+  }
+
+  @override
+  String get lessonEncircle =>
+      'Mauern schützen Rotburg, ein Angriff gelingt selten. Stell mindestens drei Armeen rings um die Stadt, sodass kein grüner Ring mehr zu sehen ist. Weitere Armeen machen den Ring fester.';
+
+  @override
+  String get lessonStorm =>
+      'Die Vorräte sind zu Ende, und die Mauern helfen nicht mehr. Jetzt greif an, mit einer Armee nach der anderen.';
+
+  @override
+  String get lessonBesieged =>
+      'Deine Hauptstadt ist eingeschlossen. Die Zahl zeigt, wie viele Züge die Vorräte noch reichen. Schlag einen der Belagerer oder stell eine Armee aus der Stadt auf ein freies Feld daneben, dann beginnt die Zählung von vorn.';
+
+  @override
+  String get lessonHarbor =>
+      'Auch ein Schiff versorgt die Stadt. Fahr mit deinem Zerstörer auf ein Meerfeld direkt neben ihr und lass ihn dort liegen.';
+
+  @override
+  String get encircleName => 'Der Ring';
+
+  @override
+  String get encircleGoal =>
+      'Schließ die rote Hauptstadt Rotburg ein und erobere sie.';
+
+  @override
+  String get encircleBefore =>
+      'Rotburg hat dicke Mauern und vier Armeen dahinter. Wer jetzt stürmt, verliert viel. Aber die Stadt liegt frei in der Ebene, und ohne Nachschub hält sie nur drei Züge durch.';
+
+  @override
+  String get encircleAfter =>
+      'Geduld hat dir viele Armeen erspart. In eigenen Partien schaltest du „Belagerung“ bei den Regeln ein, zusammen mit „Hauptstadt“.';
+
+  @override
+  String get besiegedName => 'Entsatz für Lindhaven';
+
+  @override
+  String get besiegedGoal =>
+      'Besiege die fünf Armeen, die deine Hauptstadt belagern.';
+
+  @override
+  String get besiegedBefore =>
+      'Diesmal trifft es dich: Rote Armeen stehen rings um Lindhaven, und die Vorräte reichen nicht lange. Von Westen kommen sechs Armeen zu Hilfe, von Süden ein Zerstörer.';
+
+  @override
+  String get besiegedAfter =>
+      'Lindhaven ist frei. Ein einziges offenes Feld genügt, und die Stadt hält wieder durch.';
+
+  @override
+  String get goalSinkBesiegers => 'Belagerer besiegen';
 }

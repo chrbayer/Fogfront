@@ -55,7 +55,12 @@ class Strategy {
     this.citiesPerNuke = 0,
     this.capitalGuard = 0,
     this.capitalPull = 0,
+    this.sieges = false,
   });
+
+  /// Cuts a capital off instead of storming it at once, and breaks the siege of
+  /// the own one. Only matters in rules with sieges.
+  final bool sieges;
 
   /// Troops that stay in the own capital, if there is one.
   final int capitalGuard;
@@ -200,10 +205,12 @@ class Strategy {
     tankShare: 3,
     gunShare: 1,
     capitalGuard: 2,
+    sieges: true,
     capitalPull: 6,
   );
   static const hard = Strategy(
     capitalGuard: 3,
+    sieges: true,
     capitalPull: 12,
     fleet: [UnitType.cruiser],
     explorers: 4,

@@ -5402,7 +5402,7 @@ abstract class AppLocalizations {
   /// No description provided for @trainingIntro.
   ///
   /// In en, this message translates to:
-  /// **'One year before the war. You are new at the naval school of Lindhaven. Eight short exercises show you step by step how Fogfront is played.'**
+  /// **'One year before the war. You are new at the naval school of Lindhaven. Ten short exercises show you step by step how Fogfront is played.'**
   String get trainingIntro;
 
   /// No description provided for @trainingHint.
@@ -5420,7 +5420,7 @@ abstract class AppLocalizations {
   /// No description provided for @trainingShort.
   ///
   /// In en, this message translates to:
-  /// **'Learn the game in eight short exercises'**
+  /// **'Learn the game in ten short exercises'**
   String get trainingShort;
 
   /// No description provided for @trainingStart.
@@ -5678,7 +5678,7 @@ abstract class AppLocalizations {
   /// No description provided for @manualCampaignText.
   ///
   /// In en, this message translates to:
-  /// **'“Missions” on the start page has four areas. Everything says which rules it is played with, and at the top you can filter by them.\n\n“Exercises” teach you the game with short tasks and hints, in three courses: the “Basic Training” for “Basic” and “Original”, the “Advanced Course” for “Advanced” and the “Master Course” for “Expert”. There is an exercise for each option, the one for “Capital” already in the Basic Training.\n\n“Campaigns” tell a story, mission by mission: “The Fog War” with the “Original” rules, “The Highlands” with “Advanced” and “Petrel” with “Expert”. Every mission opens the next one. Whoever fails twice may move on all the same.\n\n“Scenarios” are single games with a special start. All of them are open from the beginning.\n\nEvery mission has a goal, which is shown above the map. A golden frame marks the cities it is about. A tap on the goal shows everything again.\n\nIn campaigns and scenarios there is also a time limit, and two further tasks that earn a star each. You choose the difficulty before every mission: it changes the computer and the time limit. Missions do not count in your career, but they have awards of their own.\n\n“My own” holds maps, scenarios and campaigns you made yourself. They have a chapter of their own.'**
+  /// **'“Missions” on the start page has four areas. Everything says which rules it is played with, and at the top you can filter by them.\n\n“Exercises” teach you the game with short tasks and hints, in three courses: the “Basic Training” for “Basic” and “Original”, the “Advanced Course” for “Advanced” and the “Master Course” for “Expert”. There is an exercise for each option, those for “Capital” and “Siege” already in the Basic Training.\n\n“Campaigns” tell a story, mission by mission: “The Fog War” with the “Original” rules, “The Highlands” with “Advanced” and “Petrel” with “Expert”. Every mission opens the next one. Whoever fails twice may move on all the same.\n\n“Scenarios” are single games with a special start. All of them are open from the beginning.\n\nEvery mission has a goal, which is shown above the map. A golden frame marks the cities it is about. A tap on the goal shows everything again.\n\nIn campaigns and scenarios there is also a time limit, and two further tasks that earn a star each. You choose the difficulty before every mission: it changes the computer and the time limit. Missions do not count in your career, but they have awards of their own.\n\n“My own” holds maps, scenarios and campaigns you made yourself. They have a chapter of their own.'**
   String get manualCampaignText;
 
   /// No description provided for @passesName.
@@ -6098,7 +6098,7 @@ abstract class AppLocalizations {
   /// No description provided for @expertIntro.
   ///
   /// In en, this message translates to:
-  /// **'The last course. Three exercises show artillery, trenches and trucks, which are part of every game with the Expert rules. Then the options have their turn. Only the capital is missing, it is part of the basic training.'**
+  /// **'The last course. Three exercises show artillery, trenches and trucks, which are part of every game with the Expert rules. Then the options have their turn. Only capital and siege are missing, they are part of the basic training.'**
   String get expertIntro;
 
   /// No description provided for @expertShort.
@@ -8536,6 +8536,174 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'One per player. If none is set, the game picks the best city'**
   String get editorCapitalHint;
+
+  /// No description provided for @optionSiege.
+  ///
+  /// In en, this message translates to:
+  /// **'Siege'**
+  String get optionSiege;
+
+  /// No description provided for @optionSiegeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Walls protect the capital. Only whoever cuts it off for three turns has an easy time'**
+  String get optionSiegeHint;
+
+  /// No description provided for @manualSiegeText.
+  ///
+  /// In en, this message translates to:
+  /// **'Walls protect every capital: whoever attacks it wins each round with only 25% instead of 50%. This goes for its garrison as well as for taking the city. You had better cut it off.\n\nEach of your land units right next to the capital blocks its own field and those beside it that also touch the city. It takes at least three of them, or on a narrow spit as many as there are land fields. On the left of the picture they stand all around, and the city is under siege. On the right they are all on one side, and three fields stay open. A red cross means blocked, a green ring open. You see these signs when you tap the capital or select a unit close to it.\n\nA besieged capital builds nothing. The number at the city tells how many turns its supplies will last. At 0 the walls no longer help: attackers win each round with 67%, and every further turn the city loses one of its troops.'**
+  String get manualSiegeText;
+
+  /// No description provided for @manualSiegeBreakText.
+  ///
+  /// In en, this message translates to:
+  /// **'If your own capital is under siege, a single open field at the end of your turn is enough. It is supplied again, and the count starts anew. There are three ways:\n\n• Beat one of the besiegers, best from outside and from within the city at once.\n• Send troops from the city to a free field next to it. They keep it open, but have no walls out there.\n• If the city is on the coast, bring a ship right in front of it. Submarines do not count.'**
+  String get manualSiegeBreakText;
+
+  /// No description provided for @siegeWalls.
+  ///
+  /// In en, this message translates to:
+  /// **'Walls protect it. It is under siege once it is cut off on all sides.'**
+  String get siegeWalls;
+
+  /// No description provided for @siegeOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 field} other{{count} fields}} still open.'**
+  String siegeOpen(int count);
+
+  /// No description provided for @siegeMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'No field is open, but the ring needs {count, plural, =1{1 more unit} other{{count} more units}}.'**
+  String siegeMissing(int count);
+
+  /// No description provided for @siegeHarbor.
+  ///
+  /// In en, this message translates to:
+  /// **'Cut off on land, but supplied by a ship.'**
+  String get siegeHarbor;
+
+  /// No description provided for @siegeClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Under siege. Supplies will last {turns, plural, =1{1 more turn} other{{turns} more turns}}.'**
+  String siegeClosed(int turns);
+
+  /// No description provided for @siegeStarving.
+  ///
+  /// In en, this message translates to:
+  /// **'Starving: the walls no longer help, and every turn one of the troops is lost.'**
+  String get siegeStarving;
+
+  /// No description provided for @siegeIsland.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no land around it. It has no walls and cannot be besieged.'**
+  String get siegeIsland;
+
+  /// No description provided for @evSiegeBegun.
+  ///
+  /// In en, this message translates to:
+  /// **'{city} is under siege'**
+  String evSiegeBegun(String city);
+
+  /// No description provided for @evSiegeStarving.
+  ///
+  /// In en, this message translates to:
+  /// **'{city} has run out of supplies'**
+  String evSiegeStarving(String city);
+
+  /// No description provided for @evSiegeBroken.
+  ///
+  /// In en, this message translates to:
+  /// **'The siege of {city} is over'**
+  String evSiegeBroken(String city);
+
+  /// No description provided for @evLostStarved.
+  ///
+  /// In en, this message translates to:
+  /// **'{unit} starved in the besieged capital'**
+  String evLostStarved(String unit);
+
+  /// No description provided for @lessonEncircle.
+  ///
+  /// In en, this message translates to:
+  /// **'Walls protect Rotburg, attacks rarely succeed. Put at least three armies all around the city, until there is no green ring left. More armies make the ring stronger.'**
+  String get lessonEncircle;
+
+  /// No description provided for @lessonStorm.
+  ///
+  /// In en, this message translates to:
+  /// **'The supplies are gone, and the walls no longer help. Attack now, one army after the other.'**
+  String get lessonStorm;
+
+  /// No description provided for @lessonBesieged.
+  ///
+  /// In en, this message translates to:
+  /// **'Your capital is cut off. The number tells how many turns its supplies will last. Beat one of the besiegers, or put an army from the city on a free field next to it, and the count starts anew.'**
+  String get lessonBesieged;
+
+  /// No description provided for @lessonHarbor.
+  ///
+  /// In en, this message translates to:
+  /// **'A ship can supply the city as well. Take your destroyer to a sea field right next to it and leave it there.'**
+  String get lessonHarbor;
+
+  /// No description provided for @encircleName.
+  ///
+  /// In en, this message translates to:
+  /// **'The Ring'**
+  String get encircleName;
+
+  /// No description provided for @encircleGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Cut off the red capital, Rotburg, and capture it.'**
+  String get encircleGoal;
+
+  /// No description provided for @encircleBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotburg has thick walls and four armies behind them. Storming it now would cost you dearly. But the city lies open on the plain, and without supplies it only holds out for three turns.'**
+  String get encircleBefore;
+
+  /// No description provided for @encircleAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Patience has saved you many armies. In your own games, switch on “Siege” in the rules, together with “Capital”.'**
+  String get encircleAfter;
+
+  /// No description provided for @besiegedName.
+  ///
+  /// In en, this message translates to:
+  /// **'Relief for Lindhaven'**
+  String get besiegedName;
+
+  /// No description provided for @besiegedGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Beat the five armies that besiege your capital.'**
+  String get besiegedGoal;
+
+  /// No description provided for @besiegedBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'This time it is your turn: red armies stand all around Lindhaven, and its supplies will not last long. Six armies are coming to help from the west, and a destroyer from the south.'**
+  String get besiegedBefore;
+
+  /// No description provided for @besiegedAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Lindhaven is free. A single open field is enough, and the city can hold out again.'**
+  String get besiegedAfter;
+
+  /// No description provided for @goalSinkBesiegers.
+  ///
+  /// In en, this message translates to:
+  /// **'Beat the besiegers'**
+  String get goalSinkBesiegers;
 }
 
 class _AppLocalizationsDelegate

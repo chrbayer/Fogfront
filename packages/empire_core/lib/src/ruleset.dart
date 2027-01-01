@@ -271,7 +271,10 @@ enum RuleOption {
   highGround({}),
 
   /// Troops in the woods are only seen from next to them.
-  woodland({});
+  woodland({}),
+
+  /// Walls protect a capital until it has been cut off for a while.
+  siege({}, needs: capital, early: true);
 
   const RuleOption(this.units, {this.needs, this.early = false});
 
@@ -372,6 +375,28 @@ class RuleSet {
   bool get hasEconomy => options.contains(RuleOption.economy);
 
   bool get hasCapitals => options.contains(RuleOption.capital);
+  bool get hasSieges => options.contains(RuleOption.siege);
+
+  /// Whether [type] helps to cut off a capital.
+  bool besieges(UnitType type) =>
+      this[type].domain == Domain.land && !this[type].isBuilding;
+
+  /// Whether [type] keeps a field next to its capital open, on [terrain].
+  /// Submarines bring nothing, and nobody could see them do it.
+  bool relieves(UnitType type, Terrain terrain) =>
+      !this[type].isBuilding &&
+      !this[type].stealth &&
+      this[type].domain == (terrain == Terrain.land ? Domain.land : Domain.sea);
+
+  /// Turns without supplies until a capital starves.
+  static const siegeTurns = 3;
+
+  /// Troops it takes to cut off a capital, if there is land for as many.
+  static const besiegers = 3;
+
+  /// How the chances of whoever attacks a capital change, in percent points.
+  /// [encircled] are the turns it has been cut off.
+  static int siegeShift(int encircled) => encircled < siegeTurns ? -25 : 17;
   bool get seesFromHills => options.contains(RuleOption.highGround);
   bool get hidesInWoods => options.contains(RuleOption.woodland);
 
@@ -764,13 +789,16 @@ class RuleSet {
   }
 
   // Only the efficiency of the attacker counts against a city.
-  int captureChanceFor(int combat) =>
-      _weigh(captureChance, combat, Efficiency.normal);
+  /// [shift] comes from [siegeShift].
+  int captureChanceFor(int combat, {int shift = 0}) =>
+      _shifted(_weigh(captureChance, combat, Efficiency.normal), shift);
 
   /// Chance from 0 to 1 that [type] with [hp] takes a city. It goes on until
   /// it has hit once or is destroyed.
-  double winCityChance(UnitType type, int hp, int combat) {
-    final miss = 1 - captureChanceFor(strength(type, hp, combat)) / 100;
+  /// [shift] comes from [siegeShift].
+  double winCityChance(UnitType type, int hp, int combat, {int shift = 0}) {
+    final miss =
+        1 - captureChanceFor(strength(type, hp, combat), shift: shift) / 100;
     var lost = 1.0;
     for (var i = 0; i < hp; i++) {
       lost *= miss;
@@ -785,6 +813,8 @@ class RuleSet {
   static RuleSet byId(String id) => switch (id) {
     _standardCapitalId => _standardCapital,
     _advancedCapitalId => _advancedCapital,
+    _standardSiegeId => _standardSiege,
+    _advancedSiegeId => _advancedSiege,
     'standard-2' || 'standard-1' => standard,
     'basic-1' => basic,
     'advanced-1' || 'advanced-0' => advanced,
@@ -870,11 +900,21 @@ class RuleSet {
 
   static const _standardCapitalId = 'standard-2+capital';
   static const _advancedCapitalId = 'advanced-1+capital';
-  static final _standardCapital = standard._withCapitals(_standardCapitalId);
-  static final _advancedCapital = advanced._withCapitals(_advancedCapitalId);
+  static const _standardSiegeId = '$_standardCapitalId+siege';
+  static const _advancedSiegeId = '$_advancedCapitalId+siege';
+  static final _standardCapital = standard._withEarly(_standardCapitalId);
+  static final _advancedCapital = advanced._withEarly(_advancedCapitalId);
+  static final _standardSiege = standard._withEarly(
+    _standardSiegeId,
+    hasSieges: true,
+  );
+  static final _advancedSiege = advanced._withEarly(
+    _advancedSiegeId,
+    hasSieges: true,
+  );
 
   /// Only for rules that have nothing else to choose from.
-  RuleSet _withCapitals(String id) => RuleSet(
+  RuleSet _withEarly(String id, {bool hasSieges = false}) => RuleSet(
     id: id,
     units: units,
     citySight: citySight,
@@ -891,7 +931,10 @@ class RuleSet {
     clumsyHitChance: clumsyHitChance,
     citiesDiffer: citiesDiffer,
     damageWeakens: damageWeakens,
-    options: const {RuleOption.capital},
+    options: Set.unmodifiable({
+      RuleOption.capital,
+      if (hasSieges) RuleOption.siege,
+    }),
   );
 
   /// The options that can be added to these rules.
@@ -905,7 +948,10 @@ class RuleSet {
     if (isExpert) return expertWith(wanted);
     final base = plain;
     if (!wanted.contains(RuleOption.capital) || base == basic) return base;
-    return base == standard ? _standardCapital : _advancedCapital;
+    final hasSieges = wanted.contains(RuleOption.siege);
+    return base == standard
+        ? (hasSieges ? _standardSiege : _standardCapital)
+        : (hasSieges ? _advancedSiege : _advancedCapital);
   }
 
   /// Whether all options can be added.
@@ -914,9 +960,9 @@ class RuleSet {
   /// The rule set without its options.
   RuleSet get plain => isExpert
       ? expert
-      : identical(this, _standardCapital)
+      : identical(this, _standardCapital) || identical(this, _standardSiege)
       ? standard
-      : identical(this, _advancedCapital)
+      : identical(this, _advancedCapital) || identical(this, _advancedSiege)
       ? advanced
       : this;
 

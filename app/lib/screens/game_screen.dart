@@ -503,6 +503,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   }
 
   void _inspect(int pos) {
+    _controller.showRing(pos);
     if (_about(pos) case final text?) _hint(text);
   }
 
@@ -573,8 +574,10 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
 
   // ------------------------------------------------------------------ Sheets
 
-  void _openCity(int city) =>
-      _sheet((_) => CitySheet(controller: _controller, city: city));
+  void _openCity(int city) {
+    _controller.showRing(city);
+    _sheet((_) => CitySheet(controller: _controller, city: city));
+  }
 
   /// Next to the map if there is room, so that it stays in sight.
   Future<void> _sheet(WidgetBuilder builder) =>

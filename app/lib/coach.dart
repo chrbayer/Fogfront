@@ -143,6 +143,26 @@ class Coach extends ChangeNotifier {
     };
   }
 
+  /// The capital of somebody else for which [test] is true.
+  int? _enemyCapital(bool Function(int pos) test) {
+    final view = _session.view;
+    return !view.rules.hasSieges
+        ? null
+        : view.capitals.entries
+              .where((c) => c.value != view.player && test(c.key))
+              .firstOrNull
+              ?.key;
+  }
+
+  /// The own capital if [test] is true for what is around it.
+  int? _ownCapital(bool Function(SiegeRing ring) test) {
+    final view = _session.view;
+    final pos = view.ownCapital;
+    return view.rules.hasSieges && pos != null && test(view.ringAround(pos))
+        ? pos
+        : null;
+  }
+
   /// Whether [l] helps right now, and the place it is about.
   (bool, int?) _moment(Lesson l) {
     final view = _session.view;
@@ -182,6 +202,28 @@ class Coach extends ChangeNotifier {
               .where((c) => c.value == view.player)
               .firstOrNull
               ?.key,
+        );
+      case Lesson.encircle:
+        return at(
+          _enemyCapital(
+            (pos) =>
+                !view.ringAround(pos).isClosed &&
+                (view.sieges[pos] ?? 0) < RuleSet.siegeTurns,
+          ),
+        );
+      case Lesson.storm:
+        return at(
+          _enemyCapital((pos) => (view.sieges[pos] ?? 0) >= RuleSet.siegeTurns),
+        );
+      case Lesson.besieged:
+        return at(_ownCapital((ring) => ring.isClosed));
+      case Lesson.harbor:
+        return at(
+          _ownCapital(
+            (ring) =>
+                ring.isClosed &&
+                units.any((u) => rules.relieves(u.type, Terrain.sea)),
+          ),
         );
       case Lesson.garrison:
         // Once somebody is close enough to attack soon.

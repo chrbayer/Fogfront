@@ -146,7 +146,7 @@ In Mission 4 ist der Kampf leicht, die Suche ist die Aufgabe; der sture Angreife
 
 # Kampagne „Grundausbildung“
 
-Acht kurze Übungen, seit 0.52.0, die siebte seit 0.60.0. Sie ersetzen die geführten Spiele für *Basis* und *Original*. Keine Frist, keine Schwierigkeit, ein Stern je Übung, alle von Anfang an offen. Die Karten stehen in `app/lib/session/training.dart`.
+Zehn kurze Übungen, seit 0.52.0, die siebte seit 0.60.0, die achte und neunte danach. Sie ersetzen die geführten Spiele für *Basis* und *Original*. Keine Frist, keine Schwierigkeit, ein Stern je Übung, alle von Anfang an offen. Die Karten stehen in `app/lib/session/training.dart`.
 
 | Übung | Regeln | Ziel | Hinweise | Züge des Computers |
 |---|---|---|---|---|
@@ -157,13 +157,15 @@ Acht kurze Übungen, seit 0.52.0, die siebte seit 0.60.0. Sie ersetzen die gefü
 | 5. Im Nebel | Original | das versteckte Nebelby finden und erobern | Nebel, Erkunden, Jäger | 16 bis 55 |
 | 6. Unter Wasser | Original | zwei Transporter versenken | U-Boote, Zerstörer | 4 |
 | 7. Zwei Hauptstädte | Original mit Hauptstadt | die Hauptstadt Rotburg erobern | Hauptstadt halten, Besatzung schlagen | 12 bis 27 |
-| 8. Der Träger | Original | Rotburg erobern | Träger | 11 bis 18 |
+| 8. Der Ring | Original mit Hauptstadt und Belagerung | die Hauptstadt Rotburg einschließen und erobern | einschließen, stürmen, wenn die Vorräte enden | 10 bis 22 |
+| 9. Entsatz für Lindhaven | Original mit Hauptstadt und Belagerung | fünf Belagerer besiegen | Ring aufbrechen, Schiff in den Hafen | 5 bis 43 |
+| 10. Der Träger | Original | Rotburg erobern | Träger | 11 bis 18 |
 
 - Die Hinweise wählt der `Coach` aus (`Lesson`). `Mission.lessons` lässt nur die zu, um die es gerade geht.
 - In den ersten drei Übungen tut der Gegner nichts (`Mission.isAlone`). Es muss ihn geben, sonst wäre die Partie sofort gewonnen.
 - Ein Ziel mit `secret` wird erst gezeigt, wenn es gefunden ist.
 
-Die Zugzahlen stammen aus je zwölf Partien, in denen ein starker Computer den Menschen vertrat. In Übung 6 kannte er den Ort der Schiffe. Verloren hat er einmal in Übung 4 und einmal in Übung 6; Übung 8 war dreimal nach 80 Zügen noch offen. In Übung 7 gewann *Normal* alle zwölf Partien (eine erst in Zug 65), *Schwer* neun. Züge ohne Aufgaben werden übersprungen.
+Die Zugzahlen stammen aus je zwölf Partien, in denen ein starker Computer den Menschen vertrat. In Übung 6 kannte er den Ort der Schiffe. Verloren hat er einmal in Übung 4 und einmal in Übung 6; Übung 10 war dreimal nach 80 Zügen noch offen. In Übung 7 gewann *Normal* alle zwölf Partien (eine erst in Zug 65), *Schwer* neun. In Übung 8 und 9 gewann *Schwer* je elf von zwölf Partien; eine ging in Übung 8 verloren, eine war in Übung 9 nach 80 Zügen offen. Wer in Übung 9 die Belagerung nicht beachtet (*Leicht*), verliert acht von zwölf. In Übung 8 führt auch Stürmen zum Ziel (*Leicht*, neun von zwölf). Züge ohne Aufgaben werden übersprungen.
 
 # Die Lehrgänge für *Erweitert* und *Experte*
 

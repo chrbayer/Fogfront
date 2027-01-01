@@ -67,6 +67,8 @@ class _Scene {
     MissionId.fog => _inFog(),
     MissionId.depths => _depths(),
     MissionId.capitals => _capitals(),
+    MissionId.encircle => _encircle(),
+    MissionId.besieged => _besieged(),
     MissionId.carrier => _carrier(),
     MissionId.sandvik => _sandvik(),
     MissionId.brennholm => _brennholm(),
@@ -333,6 +335,70 @@ class _Scene {
     ]) {
       _ship(UnitType.army, x, y, s, const Color(0xFF12202C));
     }
+  }
+
+  /// Campfires all around a walled city at night.
+  void _encircle() {
+    _sky(const [Color(0xFF101C33), Color(0xFF3B3A5C), Color(0xFF9A6A63)], 0.72);
+    _stars(0.4);
+    _hills(const Color(0xFF2B2E45), 0.74, 0.2, seed: 9);
+    _ground(const Color(0xFF27382F), 0.72);
+    _houses(0, 0.62, 13, const Color(0xFF4A2424), const Color(0xFFFFD98A));
+    _tower(at(-0.02, 0.64), 0.38, const Color(0xFF4A2424));
+    _rampart(0, 0.78, 0.62, const Color(0xFF6B4A44));
+    for (final (x, y, s) in const [
+      (-0.95, 0.8, 0.17),
+      (-0.52, 0.92, 0.21),
+      (0.02, 0.96, 0.22),
+      (0.55, 0.92, 0.21),
+      (0.97, 0.8, 0.17),
+    ]) {
+      _light(at(x + 0.13, y), 0.018, const Color(0xFFFFB25C), 0.3);
+      _ship(UnitType.army, x, y, s, const Color(0xFF0C141B));
+    }
+  }
+
+  /// Help comes over the hill and from the sea.
+  void _besieged() {
+    _sky(const [Color(0xFF3B6E8F), Color(0xFFD9A77B), Color(0xFFFFE7B8)], 0.66);
+    _clouds();
+    _light(at(-0.9, 0.52), 0.11, const Color(0xFFFFF4D6), 0.7);
+    _sea(const [Color(0xFFE2B98A), Color(0xFF3C7188), Color(0xFF15394E)], 0.66);
+    _ship(UnitType.destroyer, 0.95, 0.76, 0.3, const Color(0xFF1F3F5C));
+    _ground(const Color(0xFF45644A), 0.86);
+    canvas.drawOval(
+      Rect.fromCenter(center: at(0.1, 0.9), width: h * 1.3, height: h * 0.5),
+      Paint()..color = const Color(0xFF55704F),
+    );
+    _houses(0.1, 0.68, 11, const Color(0xFF1F3F5C), const Color(0xFFFFE2A6));
+    _tower(at(0.08, 0.7), 0.38, const Color(0xFF1F3F5C));
+    _rampart(0.1, 0.8, 0.56, const Color(0xFF7C8A8C));
+    for (final (x, y, s) in const [(-0.28, 0.94, 0.19), (0.12, 0.97, 0.19)]) {
+      _ship(UnitType.army, x, y, s, const Color(0xFF5C2020));
+    }
+    _flag(at(-1.02, 0.84), 0.36);
+    for (final (x, y, s) in const [(-0.84, 0.9, 0.2), (-0.62, 0.93, 0.2)]) {
+      _ship(UnitType.army, x, y, s, const Color(0xFF16324A));
+    }
+  }
+
+  /// A wall with battlements in front of a city.
+  void _rampart(double x, double y, double width, Color color) {
+    final foot = at(x, y), w = h * width, high = h * 0.11;
+    final wall = Path()
+      ..addRect(Rect.fromLTWH(foot.dx - w / 2, foot.dy - high, w, high));
+    const count = 9;
+    for (var i = 0; i < count; i++) {
+      wall.addRect(
+        Rect.fromLTWH(
+          foot.dx - w / 2 + w * i / count,
+          foot.dy - high * 1.35,
+          w / count * 0.55,
+          high * 0.4,
+        ),
+      );
+    }
+    canvas.drawPath(wall, Paint()..color = color);
   }
 
   /// Fighters take off towards the evening sun.
@@ -1620,14 +1686,16 @@ class _ChartPainter extends CustomPainter {
   ];
 
   static const _exercises = [
-    Offset(0.1, 0.7),
-    Offset(0.18, 0.3),
-    Offset(0.33, 0.52),
-    Offset(0.44, 0.22),
-    Offset(0.5, 0.74),
-    Offset(0.64, 0.42),
-    Offset(0.74, 0.76),
-    Offset(0.89, 0.56),
+    Offset(0.08, 0.72),
+    Offset(0.13, 0.28),
+    Offset(0.26, 0.54),
+    Offset(0.36, 0.2),
+    Offset(0.4, 0.78),
+    Offset(0.5, 0.46),
+    Offset(0.62, 0.2),
+    Offset(0.66, 0.76),
+    Offset(0.79, 0.42),
+    Offset(0.91, 0.74),
   ];
 
   static const _war = [
@@ -1661,14 +1729,16 @@ class _ChartPainter extends CustomPainter {
     }
     final sizes = switch (part) {
       CampaignPart.training => const [
-        0.09,
-        0.09,
+        0.08,
         0.08,
         0.07,
-        0.09,
-        0.05,
+        0.06,
         0.08,
-        0.09,
+        0.05,
+        0.07,
+        0.07,
+        0.07,
+        0.08,
       ],
       CampaignPart.fogWar => const [0.1, 0.12, 0.07, 0.06, 0.13, 0.16],
       CampaignPart.advanced => const [0.12, 0.1, 0.11, 0.1, 0.13],

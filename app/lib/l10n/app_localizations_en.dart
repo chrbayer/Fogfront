@@ -3425,7 +3425,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trainingIntro =>
-      'One year before the war. You are new at the naval school of Lindhaven. Eight short exercises show you step by step how Fogfront is played.';
+      'One year before the war. You are new at the naval school of Lindhaven. Ten short exercises show you step by step how Fogfront is played.';
 
   @override
   String get trainingHint =>
@@ -3435,7 +3435,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trainingDone => 'Training passed. The Fog War is waiting.';
 
   @override
-  String get trainingShort => 'Learn the game in eight short exercises';
+  String get trainingShort => 'Learn the game in ten short exercises';
 
   @override
   String get trainingStart => 'New here? Start here.';
@@ -3590,7 +3590,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get manualCampaignText =>
-      '“Missions” on the start page has four areas. Everything says which rules it is played with, and at the top you can filter by them.\n\n“Exercises” teach you the game with short tasks and hints, in three courses: the “Basic Training” for “Basic” and “Original”, the “Advanced Course” for “Advanced” and the “Master Course” for “Expert”. There is an exercise for each option, the one for “Capital” already in the Basic Training.\n\n“Campaigns” tell a story, mission by mission: “The Fog War” with the “Original” rules, “The Highlands” with “Advanced” and “Petrel” with “Expert”. Every mission opens the next one. Whoever fails twice may move on all the same.\n\n“Scenarios” are single games with a special start. All of them are open from the beginning.\n\nEvery mission has a goal, which is shown above the map. A golden frame marks the cities it is about. A tap on the goal shows everything again.\n\nIn campaigns and scenarios there is also a time limit, and two further tasks that earn a star each. You choose the difficulty before every mission: it changes the computer and the time limit. Missions do not count in your career, but they have awards of their own.\n\n“My own” holds maps, scenarios and campaigns you made yourself. They have a chapter of their own.';
+      '“Missions” on the start page has four areas. Everything says which rules it is played with, and at the top you can filter by them.\n\n“Exercises” teach you the game with short tasks and hints, in three courses: the “Basic Training” for “Basic” and “Original”, the “Advanced Course” for “Advanced” and the “Master Course” for “Expert”. There is an exercise for each option, those for “Capital” and “Siege” already in the Basic Training.\n\n“Campaigns” tell a story, mission by mission: “The Fog War” with the “Original” rules, “The Highlands” with “Advanced” and “Petrel” with “Expert”. Every mission opens the next one. Whoever fails twice may move on all the same.\n\n“Scenarios” are single games with a special start. All of them are open from the beginning.\n\nEvery mission has a goal, which is shown above the map. A golden frame marks the cities it is about. A tap on the goal shows everything again.\n\nIn campaigns and scenarios there is also a time limit, and two further tasks that earn a star each. You choose the difficulty before every mission: it changes the computer and the time limit. Missions do not count in your career, but they have awards of their own.\n\n“My own” holds maps, scenarios and campaigns you made yourself. They have a chapter of their own.';
 
   @override
   String get passesName => 'Across the Mountains';
@@ -3836,7 +3836,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get expertIntro =>
-      'The last course. Three exercises show artillery, trenches and trucks, which are part of every game with the Expert rules. Then the options have their turn. Only the capital is missing, it is part of the basic training.';
+      'The last course. Three exercises show artillery, trenches and trucks, which are part of every game with the Expert rules. Then the options have their turn. Only capital and siege are missing, they are part of the basic training.';
 
   @override
   String get expertShort =>
@@ -5254,4 +5254,135 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get editorCapitalHint =>
       'One per player. If none is set, the game picks the best city';
+
+  @override
+  String get optionSiege => 'Siege';
+
+  @override
+  String get optionSiegeHint =>
+      'Walls protect the capital. Only whoever cuts it off for three turns has an easy time';
+
+  @override
+  String get manualSiegeText =>
+      'Walls protect every capital: whoever attacks it wins each round with only 25% instead of 50%. This goes for its garrison as well as for taking the city. You had better cut it off.\n\nEach of your land units right next to the capital blocks its own field and those beside it that also touch the city. It takes at least three of them, or on a narrow spit as many as there are land fields. On the left of the picture they stand all around, and the city is under siege. On the right they are all on one side, and three fields stay open. A red cross means blocked, a green ring open. You see these signs when you tap the capital or select a unit close to it.\n\nA besieged capital builds nothing. The number at the city tells how many turns its supplies will last. At 0 the walls no longer help: attackers win each round with 67%, and every further turn the city loses one of its troops.';
+
+  @override
+  String get manualSiegeBreakText =>
+      'If your own capital is under siege, a single open field at the end of your turn is enough. It is supplied again, and the count starts anew. There are three ways:\n\n• Beat one of the besiegers, best from outside and from within the city at once.\n• Send troops from the city to a free field next to it. They keep it open, but have no walls out there.\n• If the city is on the coast, bring a ship right in front of it. Submarines do not count.';
+
+  @override
+  String get siegeWalls =>
+      'Walls protect it. It is under siege once it is cut off on all sides.';
+
+  @override
+  String siegeOpen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fields',
+      one: '1 field',
+    );
+    return '$_temp0 still open.';
+  }
+
+  @override
+  String siegeMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count more units',
+      one: '1 more unit',
+    );
+    return 'No field is open, but the ring needs $_temp0.';
+  }
+
+  @override
+  String get siegeHarbor => 'Cut off on land, but supplied by a ship.';
+
+  @override
+  String siegeClosed(int turns) {
+    String _temp0 = intl.Intl.pluralLogic(
+      turns,
+      locale: localeName,
+      other: '$turns more turns',
+      one: '1 more turn',
+    );
+    return 'Under siege. Supplies will last $_temp0.';
+  }
+
+  @override
+  String get siegeStarving =>
+      'Starving: the walls no longer help, and every turn one of the troops is lost.';
+
+  @override
+  String get siegeIsland =>
+      'There is no land around it. It has no walls and cannot be besieged.';
+
+  @override
+  String evSiegeBegun(String city) {
+    return '$city is under siege';
+  }
+
+  @override
+  String evSiegeStarving(String city) {
+    return '$city has run out of supplies';
+  }
+
+  @override
+  String evSiegeBroken(String city) {
+    return 'The siege of $city is over';
+  }
+
+  @override
+  String evLostStarved(String unit) {
+    return '$unit starved in the besieged capital';
+  }
+
+  @override
+  String get lessonEncircle =>
+      'Walls protect Rotburg, attacks rarely succeed. Put at least three armies all around the city, until there is no green ring left. More armies make the ring stronger.';
+
+  @override
+  String get lessonStorm =>
+      'The supplies are gone, and the walls no longer help. Attack now, one army after the other.';
+
+  @override
+  String get lessonBesieged =>
+      'Your capital is cut off. The number tells how many turns its supplies will last. Beat one of the besiegers, or put an army from the city on a free field next to it, and the count starts anew.';
+
+  @override
+  String get lessonHarbor =>
+      'A ship can supply the city as well. Take your destroyer to a sea field right next to it and leave it there.';
+
+  @override
+  String get encircleName => 'The Ring';
+
+  @override
+  String get encircleGoal =>
+      'Cut off the red capital, Rotburg, and capture it.';
+
+  @override
+  String get encircleBefore =>
+      'Rotburg has thick walls and four armies behind them. Storming it now would cost you dearly. But the city lies open on the plain, and without supplies it only holds out for three turns.';
+
+  @override
+  String get encircleAfter =>
+      'Patience has saved you many armies. In your own games, switch on “Siege” in the rules, together with “Capital”.';
+
+  @override
+  String get besiegedName => 'Relief for Lindhaven';
+
+  @override
+  String get besiegedGoal => 'Beat the five armies that besiege your capital.';
+
+  @override
+  String get besiegedBefore =>
+      'This time it is your turn: red armies stand all around Lindhaven, and its supplies will not last long. Six armies are coming to help from the west, and a destroyer from the south.';
+
+  @override
+  String get besiegedAfter =>
+      'Lindhaven is free. A single open field is enough, and the city can hold out again.';
+
+  @override
+  String get goalSinkBesiegers => 'Beat the besiegers';
 }

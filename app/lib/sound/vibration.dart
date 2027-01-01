@@ -55,6 +55,10 @@ Vibration? vibrationFor(List<GameEvent> events, int player) {
         } else if (e.attackerOwner == player) {
           result = Vibration.fight;
         }
+      case SiegeChanged(:final owner, :final stage):
+        if (owner == player && stage != SiegeStage.broken) {
+          result = Vibration.fight;
+        }
       case UnitLost(:final reason) when reason != LossReason.disbanded:
         return Vibration.loss;
       default:

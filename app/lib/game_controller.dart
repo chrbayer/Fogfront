@@ -285,6 +285,31 @@ class GameController extends ChangeNotifier {
   /// The city whose rally point is drawn on the map.
   int? rallyShown;
 
+  /// The capital that was tapped last, to show what is around it.
+  int? ringShown;
+
+  void showRing(int pos) {
+    ringShown = view.rules.hasSieges && view.capitals.containsKey(pos)
+        ? pos
+        : null;
+    notifyListeners();
+  }
+
+  /// The capitals around which the map tells open fields from blocked ones:
+  /// those of others with a selected unit close by, besieged ones, and the one
+  /// that was tapped.
+  Iterable<int> get rings => !view.rules.hasSieges
+      ? const []
+      : view.capitals.keys.where(
+          (pos) =>
+              pos == ringShown ||
+              view.siegeLeft(pos) != null ||
+              selected != null &&
+                  view.capitals[pos] != view.player &&
+                  view.rules[selected!.type].domain != Domain.air &&
+                  view.grid.distance(selected!.pos, pos) <= 2,
+        );
+
   /// Whether all air routes are drawn on the map.
   bool airRoutesShown = false;
 
@@ -454,6 +479,7 @@ class GameController extends ChangeNotifier {
     _seenCities.clear();
     _landing.clear();
     rallyShown = null;
+    ringShown = null;
     airRoutesShown = false;
     supplyRoutesShown = false;
     _forgetPlans();
@@ -514,6 +540,7 @@ class GameController extends ChangeNotifier {
     _settle?.cancel();
     _selected = unit;
     rallyShown = null;
+    ringShown = null;
     airRoutesShown = false;
     supplyRoutesShown = false;
     _forgetPlans();

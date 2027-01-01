@@ -5,6 +5,7 @@ import 'odds.dart';
 import 'record.dart';
 import 'route.dart';
 import 'ruleset.dart';
+import 'siege.dart';
 import 'state.dart';
 import 'work.dart';
 
@@ -34,6 +35,7 @@ class PlayerView {
     this.record,
     required this.surrenderOffers,
     required this.capitals,
+    required this.sieges,
     required this.roads,
     required this.mines,
     this.sky = const {},
@@ -116,6 +118,62 @@ class PlayerView {
   /// The known capitals and whose they are, in rules with capitals.
   final Map<int, int> capitals;
 
+  int? get ownCapital => [
+    for (final c in capitals.entries)
+      if (c.value == player) c.key,
+  ].firstOrNull;
+
+  /// Turns that capitals have been cut off, as far as it can be seen.
+  final Map<int, int> sieges;
+
+  /// What is around the capital at [pos] and who holds it, as far as known.
+  /// [without] leaves out an own unit, as if it had gone.
+  SiegeRing ringAround(int pos, {int? without}) {
+    final owner = capitals[pos];
+    final mine = owner == player;
+    bool isOwn(int p, bool Function(UnitType) fits) => units.values.any(
+      (u) =>
+          u.pos == p &&
+          u.host == null &&
+          u.flight == null &&
+          u.id != without &&
+          fits(u.type),
+    );
+    bool isOther(int p, bool Function(Sighting) fits) =>
+        contacts.contains(p) && fits(sightings[p]!);
+    bool relieves(int p, UnitType type) =>
+        rules.relieves(type, terrain[p] ?? Terrain.land);
+    return SiegeRing(
+      grid,
+      pos,
+      isPlace: (p) =>
+          terrain[p] == Terrain.land &&
+          rules.moveCost(UnitType.army, groundAt(p)) != null,
+      hasBesieger: (p) =>
+          !mine && isOwn(p, rules.besieges) ||
+          isOther(p, (e) => e.owner != owner && rules.besieges(e.type)),
+      hasRelief: (p) =>
+          owner != null && knownCities[p] == owner ||
+          (mine
+              ? isOwn(p, (type) => relieves(p, type))
+              : isOther(p, (e) => e.owner == owner && relieves(p, e.type))),
+    );
+  }
+
+  /// Turns until the capital at [pos] starves, null if it is not cut off.
+  int? siegeLeft(int pos) {
+    if (!rules.hasSieges || capitals[pos] == null) return null;
+    final turns = sieges[pos] ?? 0;
+    if (turns == 0 && !ringAround(pos).isClosed) return null;
+    return turns < RuleSet.siegeTurns ? RuleSet.siegeTurns - turns : 0;
+  }
+
+  /// What a siege does to the chances of whoever attacks the city at [pos].
+  int siegeShift(int pos) =>
+      rules.hasSieges && capitals[pos] != null && ringAround(pos).isPossible
+      ? RuleSet.siegeShift(sieges[pos] ?? 0)
+      : 0;
+
   /// Chance from 0 to 1 that [unit] wins if it attacks the field [pos] next to
   /// it. Null if there is nothing it could attack.
   ///
@@ -142,7 +200,12 @@ class PlayerView {
       final owner = knownCities[pos];
       if (owner == player) return null;
       if (stats.capturesCities) {
-        return rules.winCityChance(unit.type, unit.hp, efficiency.combat);
+        return rules.winCityChance(
+          unit.type,
+          unit.hp,
+          efficiency.combat,
+          shift: siegeShift(pos),
+        );
       }
       return stats.bombsCities && owner != null
           ? rules.bombChanceFor(efficiency.combat) / 100
@@ -493,6 +556,10 @@ class PlayerView {
         for (final c in j['capitals'] as List? ?? const [])
           (c as List)[0] as int: c[1] as int,
       },
+      sieges: {
+        for (final c in j['sieges'] as List? ?? const [])
+          (c as List)[0] as int: c[1] as int,
+      },
       resources: {...(j['resources'] as List? ?? const []).cast<int>()},
       deliveries: [
         for (final d in (j['deliveries'] as List? ?? const []))
@@ -561,6 +628,10 @@ class PlayerView {
       'capitals': [
         for (final c in capitals.entries) [c.key, c.value],
       ],
+    if (sieges.isNotEmpty)
+      'sieges': [
+        for (final c in sieges.entries) [c.key, c.value],
+      ],
   };
 
   bool isCoastal(int pos) =>
@@ -619,6 +690,14 @@ PlayerView viewFor(GameState state, int player) {
       for (final (i, p) in state.players.indexed)
         if (p.capital case final pos? when me.knownCities.containsKey(pos))
           pos: i,
+    },
+    sieges: {
+      for (final p in state.players)
+        if (p.capital case final pos?
+            when state.cities[pos]!.encircled > 0 &&
+                (p == me || vision[pos] != 0) &&
+                me.knownCities.containsKey(pos))
+          pos: state.cities[pos]!.encircled,
     },
     surrenderOffers: {
       for (final (i, p) in state.players.indexed)

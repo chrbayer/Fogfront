@@ -1,6 +1,6 @@
 # Belagerung einer Hauptstadt
 
-Entwurf für eine Option, noch nicht eingebaut. Die Zahlen stammen aus einem Prototyp, Computer gegen Computer.
+Option seit dem 1. Januar 2027, noch in keiner Veröffentlichung. Entworfen [A] und vom Nutzer freigegeben.
 
 ## Warum
 
@@ -17,7 +17,14 @@ Die Option *Belagerung* braucht die Option *Hauptstadt* und gilt wie sie ab *Ori
 3. **Hafen.** Meerfelder sperrt niemand. Sie zählen aber nur als offen, wenn dort ein Schiff des Verteidigers liegt. Es versorgt die Stadt, bis es versenkt wird oder wegfährt.
 4. **Belagert** ist die Stadt, wenn kein Feld mehr offen ist. Gezählt wird zu Beginn des Zuges ihres Besitzers. Der Bau ruht.
 5. **Nach drei Zügen** sind die Vorräte zu Ende. Angreifer gewinnen jede Runde mit 67 %, und ab dem vierten Zug verliert die Stadt jeden Zug eine Truppe.
-6. **Befreit** ist die Stadt, sobald ein Feld wieder offen ist. Dann ist sie sofort wieder versorgt, und die Zählung beginnt von vorn.
+6. **Befreit** ist die Stadt, sobald ein Feld wieder offen ist. Geprüft wird am Anfang und am Ende des Zuges ihres Besitzers. Ein Belagerer, der beim Sturm fällt, macht die Mauern also nicht sofort wieder stark. Dann beginnt die Zählung von vorn.
+
+Genauer, im Kern festgelegt:
+
+- Festungen und andere Bauwerke sperren nichts und halten nichts offen. U-Boote bringen keinen Nachschub.
+- Gesperrt werden kann nur Land, auf dem eine Armee stehen kann, ein Gipfel zählt nicht mit. Eine eigene Stadt direkt daneben ist immer ein offenes Feld.
+- Eine Hauptstadt ganz ohne Land ringsum lässt sich nicht belagern und hat deshalb auch keine Mauern.
+- Beide Seiten hören, wenn der Ring sich schließt, wenn er bricht und wenn die Vorräte zu Ende sind, andere nur, wenn sie die Stadt sehen.
 
 ```
  x A x      A  Einheit des Angreifers
@@ -40,24 +47,23 @@ Armeen, die der Angreifer im Mittel verliert, um eine Hauptstadt zu nehmen (gere
 
 Wer es eilig hat, kann weiter stürmen, zahlt aber mehr als das Doppelte. Wer Zeit hat, belagert und muss seinen Ring halten.
 
+Panzer als Besatzung halten doppelt so viel aus. Drei Panzer kosten beim Sturm auf die Mauern rund 22 Armeen, nach der Belagerung gut 4. Mit Mauern lohnt sich gegen sie also fast nur die Belagerung (gerechnet, Armeen gegen Panzer mit gleicher Trefferchance).
+
 ## Messung
 
-*Schwer* gegen *Schwer*, Karte 44 × 32 mit 35 % Land. Der Computer schließt im Prototyp den Ring, wartet drei Züge und stürmt dann. Mit zehn Einheiten in der Nähe stürmt er sofort.
+*Schwer* gegen *Schwer*, Karte 44 × 32 mit 35 % Land, das fertige Spiel. Der Angreifer schließt den Ring, wartet drei Züge und stürmt dann; mit zehn Einheiten in der Nähe stürmt er sofort. Der Verteidiger greift den Belagerer an, dessen Verlust den Ring öffnet, stellt sonst eine Truppe auf ein freies Feld oder holt ein Schiff.
 
-Ende der Partie im Median:
+| Regeln | Partien | Ende im Median, nur Hauptstadt | mit Belagerung | nach 500 Zügen offen | Belagerungen | davon drei Züge gehalten | davon erobert |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Original | 60 | 185 | 221 | 4 | 140 | 60 | 55 |
+| Original, 4 Spieler | 40 | 195 | 283 | 6 | 218 | 111 | 108 |
+| Erweitert | 53 | 191 | 260 | 7 | 102 | 47 | 46 |
+| Experte | 30 | 201 | 280 | 5 | 39 | 26 | 24 |
 
-| Regeln | Partien je Spalte | nur Hauptstadt | mit Belagerung | Belagerungen ab 3 Zügen | davon gelungen |
-|---|---:|---:|---:|---:|---:|
-| Original | 60 | 185 | 201 | 72 | 82 % |
-| Original, 60 × 40 | 30 | 227 | 242 | 27 | 96 % |
-| Original, 4 Spieler | 40 | 195 | 242 | 140 | 82 % |
-| Erweitert | 60 | 191 | 219 | 73 | 78 % |
-| Experte | 30 | 201 | 246 | 36 | 78 % |
-
-- Zu Belagerungen kommt es von selbst, etwa einmal je Partie, zu viert öfter.
-- Die Partien werden länger: zu zweit in *Original* um 7 bis 9 %, in *Erweitert* um 15 %, in *Experte* und zu viert um gut 20 %. Bei 30 bis 60 Partien sind das grobe Werte.
-- Gemessen wurde die Tabelle ohne die Mindestzahl von drei Einheiten. Mit ihr ändert sich nichts Wesentliches (*Original*, 60 Partien: Ende im Median Zug 201, 82 % gelungen), auch nicht mit vier.
-- Belagern gegen sofortiges Stürmen, beide nach den neuen Regeln: 52 % ± 3 (215 Partien), mit der Mindestzahl 51 % ± 5 (120 Partien). Der Computer hat also noch keinen klaren Vorteil davon.
+- Gut die Hälfte aller Ringe bricht vorher. Hält einer drei Züge, fällt die Stadt fast immer.
+- **Die Partien werden deutlich länger**, zu zweit in *Original* um etwa 20 %, sonst um 35 bis 45 %. Im Prototyp, in dem sich niemand gezielt wehrte, waren es 7 bis 25 %. Ob der Computer ab 5, 7 oder 10 Einheiten stürmt und wann er ausbricht, ändert daran nichts. Die Option ist deshalb anfangs aus.
+- Belagern gegen sofortiges Stürmen: 43 % auf 34 Karten und 50 % auf 34 anderen (je 68 Partien, ± 6). Für den Computer ist beides etwa gleich gut.
+- *Leicht* stürmt wie bisher.
 
 Verworfen:
 
@@ -67,23 +73,16 @@ Verworfen:
 
 ## Offen
 
-- **Der Verteidiger am Computer** greift den Ring nur an, wenn es sich gerade ergibt. Er sollte ihn gezielt an der schwächsten Stelle aufbrechen und ein Schiff in den Hafen schicken. Dann gelingen weniger Belagerungen, und die Partien werden eher noch länger.
-- **Schiffe, Artillerie und Bomber** wirken wie heute. Ob Beschuss die Vorräte verkürzen soll, zeigt erst das Spielen.
-- **Panzer** als Besatzung sind mit Mauern sehr stark. Das ist noch nicht einzeln gemessen.
-- **Halbinseln:** Hat die Hauptstadt nur ein oder zwei Landfelder, genügen ein oder zwei Einheiten für den Ring. Alle Hauptstädte lagen im Versuch an der Küste, deshalb ist das wichtig.
-- ***Leicht*** sollte nicht belagern, sondern stürmen wie bisher.
+- **Schiffe, Artillerie und Bomber** wirken wie ohne die Option. Ob Beschuss die Vorräte verkürzen soll, zeigt erst das Spielen.
+- **Halbinseln:** Hat die Hauptstadt nur ein oder zwei Landfelder, genügen ein oder zwei Einheiten für den Ring. Dafür liegt sie fast immer am Meer, und ein Schiff hilft.
 
 ## Auf dem Bildschirm
 
-- Tippt man eine Hauptstadt an oder steht eine Einheit daneben, zeigen die Felder ringsum, was gesperrt und was offen ist.
-- Eine belagerte Hauptstadt trägt ein Zeichen mit den Zügen, die noch bleiben: 3, 2, 1, dann „ausgehungert“.
-- Beide Seiten bekommen eine Meldung, wenn der Ring sich schließt, wenn er bricht und wenn die Vorräte zu Ende sind.
-- Die Siegchancen vor dem Angriff rechnen die Mauern schon mit ein.
-- Eine Übung in der Grundausbildung zeigt beides: eine Hauptstadt einschließen und die eigene befreien.
+- Rotes Kreuz: gesperrt. Grüner Ring: offen. Zu sehen rund um eine fremde Hauptstadt, wenn eine Einheit in der Nähe ausgewählt ist, um jede belagerte und um die zuletzt angetippte (`GameController.rings`).
+- Die Zahl an der Stadt sind die Züge, die die Vorräte noch reichen: 3, 2, 1, dann 0.
+- Antippen sagt in Worten, was noch fehlt (`siegeInfo`).
+- Die Siegchancen vor dem Angriff rechnen die Mauern mit ein.
 
-## Umsetzung in Schritten
+## Im Code
 
-1. Regel, gespeicherter Stand, Siegchancen und Tests im Kern; neue Protokollversion
-2. Computer: Ring schließen, Ring aufbrechen, danach noch einmal messen
-3. Anzeige, Meldungen, Anleitung auf Deutsch und Englisch
-4. Übung, Änderungstexte
+`siege.dart` im Kern (`SiegeRing`) rechnet den Ring für Spiel, Sicht, Computer und App gleich. `City.encircled` zählt die Züge, `_checkSiege` und `_siegeShift` in `engine.dart` wenden sie an, `PlayerView.sieges` und `ringAround` zeigen, was der Spieler weiß. Protokoll 26, Kartencodes mit der Option haben Version 3.

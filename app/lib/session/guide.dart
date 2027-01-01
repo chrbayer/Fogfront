@@ -8,6 +8,14 @@ enum Lesson {
   failed,
   capital,
   garrison,
+
+  /// A capital is to be cut off, and attacked once it starves.
+  encircle,
+  storm,
+
+  /// The own one is, and who keeps it supplied.
+  besieged,
+  harbor,
   land,
   fighter,
   scout,

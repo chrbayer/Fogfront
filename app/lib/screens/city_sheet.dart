@@ -60,6 +60,7 @@ class CitySheet extends StatelessWidget {
           children: [
             Text(cityName(city), style: theme.textTheme.headlineSmall),
             if (view.capitals.containsKey(city)) Text(l.capitalYours),
+            if (l.siegeInfo(view, city) case final siege?) Text(siege),
             if (view.rules.citiesDiffer) Text(l.cityQuality(c).join(' · ')),
             if (units.isNotEmpty) ...[
               const SizedBox(height: 12),

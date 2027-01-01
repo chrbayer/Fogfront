@@ -44,9 +44,10 @@ Dieses Dokument beschreibt den Satz, der in der App **Original** heißt. Daneben
 - *Atomwaffen* (seit 0.34.0): Atomraketen und Ödland. Braucht *Raketen* und ist anfangs aus.
 - *Wirtschaft* (seit 0.35.0): Rohstoffe, Ölfelder, Nachschub und Schrott. Braucht *Bauen*.
 
-Seit 0.60.0 gibt es drei Optionen, die keine neuen Einheiten bringen [A]:
+Optionen, die keine neuen Einheiten bringen [A], alle seit 0.60.0, nur die *Belagerung* ist neuer:
 
 - *Hauptstadt* (auch in *Original* und *Erweitert*): Wer die Stadt verliert, in der er begonnen hat, scheidet sofort aus. Seine übrigen Städte werden frei. Wo fremde Hauptstädte liegen, weiß man erst, wenn man sie entdeckt hat. Nur hier verteidigt die Besatzung: Armeen, Panzer und Pioniere darin müssen einzeln besiegt werden, die stärkste Einheit zuerst, und der Sieger bleibt draußen. Auch eine Atomrakete auf die Hauptstadt beendet die Partie für ihren Besitzer. Auf eigenen Karten wird sie im Editor gewählt, sonst gilt die beste und dann die sicherste Stadt.
+- *Belagerung* (auch in *Original* und *Erweitert*, braucht *Hauptstadt*): Mauern schützen die Hauptstadt, Angreifer gewinnen jede Runde mit 25 %. Wer sie mit mindestens drei Einheiten ringsum einschließt, hungert sie in drei Zügen aus; danach sind es 67 %. Genau in [belagerung.md](belagerung.md).
 - *Weitblick*: Landeinheiten sehen von Hügeln und Gebirge ein Feld weiter, nicht aber an Bord.
 - *Versteck im Wald*: Landeinheiten im Wald sieht nur, wer direkt daneben ist, Bauwerke ausgenommen. Ohne Wirkung, wenn alles sichtbar ist.
 

@@ -838,4 +838,127 @@ void main() {
     }
     expect(offers, greaterThan(4));
   });
+
+  group('in a siege,', () {
+    /// Player 0 is the computer, whose units are at [own].
+    GameState siege(
+      List<String> map, {
+      required (int, int) capital,
+      required (int, int) other,
+      List<(int, int)> own = const [],
+      List<(int, int)> foes = const [],
+      (int, int)? ship,
+      int seed = 1,
+    }) => StartMap(
+      width: map.first.length,
+      height: map.length,
+      cells: map.join().split(''),
+      rules: RuleSet.standard.withOptions(const {
+        RuleOption.capital,
+        RuleOption.siege,
+      }),
+      sight: Sight.all,
+      capitals: {
+        for (final (x, y) in [capital, other]) y * map.first.length + x,
+      },
+      units: [
+        for (final (x, y) in own)
+          StartUnit(0, UnitType.army, y * map.first.length + x),
+        for (final (x, y) in foes)
+          StartUnit(1, UnitType.army, y * map.first.length + x),
+        if (ship case (final x, final y)?)
+          StartUnit(0, UnitType.destroyer, y * map.first.length + x),
+      ],
+    ).place(seed);
+
+    /// A turn of player 0, with whatever it attacked.
+    (GameState, int) play(GameState s, ComputerLevel level) {
+      var fights = 0;
+      final turn = ComputerTurn(
+        s,
+        level,
+        onApplied: (step) => fights += step
+            .eventsFor(0)
+            .where((e) => e is Combat || e is CityAttacked)
+            .length,
+      );
+      while (!turn.isOver) {
+        turn.step();
+      }
+      return (turn.state, fights);
+    }
+
+    const plain = [
+      '############',
+      '############',
+      '0#######1###',
+      '############',
+      '############',
+    ];
+
+    test('it surrounds a capital first, unless it is easy', () {
+      GameState begin([int seed = 1]) => siege(
+        seed: seed,
+        plain,
+        capital: (0, 2),
+        other: (8, 2),
+        own: [(0, 2), (0, 2), (0, 2), (7, 1), (7, 2), (7, 3), (6, 2), (6, 1)],
+        foes: [(8, 2), (8, 2)],
+      );
+      for (final level in [ComputerLevel.normal, ComputerLevel.hard]) {
+        var s = begin();
+        for (var i = 0; i < 4; i++) {
+          final (next, fights) = play(s, level);
+          expect(fights, 0);
+          // The others wait.
+          s = (applyCommand(next, 1, const EndTurn()) as Applied).state;
+        }
+        expect(s.ringAround(s.players[1].capital!).isClosed, isTrue);
+      }
+      var stormed = 0;
+      for (var seed = 1; seed <= 5; seed++) {
+        stormed += play(begin(seed), ComputerLevel.easy).$2;
+      }
+      expect(stormed, greaterThan(0));
+    });
+
+    test('it breaks the ring around its own', () {
+      var broken = 0;
+      for (var seed = 1; seed <= 20; seed++) {
+        final s = siege(
+          plain,
+          capital: (0, 2),
+          other: (8, 2),
+          own: [(0, 2), (0, 2), (0, 2), (4, 2)],
+          foes: [(0, 1), (1, 2), (0, 3), (8, 2)],
+          seed: seed,
+        );
+        final capital = s.players[0].capital!;
+        expect(s.ringAround(capital).isClosed, isTrue);
+        final (after, fights) = play(s, ComputerLevel.hard);
+        expect(fights, greaterThan(0));
+        if (!after.ringAround(capital).isClosed) broken++;
+      }
+      // Three attempts, each as good as a coin.
+      expect(broken, greaterThan(12));
+    });
+
+    test('it sends a ship to a harbour that is cut off', () {
+      final s = siege(
+        const [
+          '............',
+          '............',
+          '..0#####1###',
+          '..##########',
+          '............',
+        ],
+        capital: (2, 2),
+        other: (8, 2),
+        foes: [(3, 2), (3, 3), (2, 3), (8, 2)],
+        ship: (4, 0),
+      );
+      final (after, _) = play(s, ComputerLevel.hard);
+      expect(after.ringAround(2 * 12 + 2).relief, isNotEmpty);
+    });
+  });
 }

@@ -28,6 +28,12 @@ class ComputerPlayer {
 
   final Strategy _s;
 
+  /// Troops next to a capital with which it is stormed at once.
+  static const _stormWith = 10;
+
+  /// Steps from which units come to help the own capital.
+  static const _reliefRange = 10;
+
   /// More commands than any unit needs; guards against endless loops.
   static const _maxPerUnit = 12;
 
@@ -83,7 +89,10 @@ class ComputerPlayer {
           ((u) => _isLift(u.type), _lift),
           ((u) => _w.isTroop(u.type) && u.host != null, _cargo),
           ((u) => u.type == UnitType.carrier, _carrier),
-          ((u) => _isWarship(u.type), _warship),
+          (
+            (u) => _isWarship(u.type),
+            (u) => _supplyCapital(u, otherwise: () => _warship(u)),
+          ),
           ((u) => _isAircraft(u.type) && !_isLift(u.type), _fighter),
           ((u) => _rules[u.type].domain == Domain.orbit, _orbital),
         ]) {
@@ -546,6 +555,8 @@ class ComputerPlayer {
   Command? _army(Unit u) {
     // Leaving a trench in front of the enemy would be foolish.
     if (u.isDugIn && _w.near[u.pos].any(_v.contacts.contains)) return null;
+    if (_keepsOpen(u)) return null;
+    if (_breakSiege(u) case final command?) return command;
     if (_atHome.contains(u.id)) {
       final capital = _w.capital!;
       if (u.pos == capital) return null;
@@ -621,6 +632,7 @@ class ComputerPlayer {
       return _s.digsIn && _v.canDigIn(u) ? SetOrder(u.id, const DigIn()) : null;
     }
     _claims[u.id] = goal;
+    if (_w.isEnemyCapital(goal) && _waitsAt(goal)) return _encircle(u, goal);
     return _move(u, _w.stepTo(u, (pos) => pos == goal));
   }
 
@@ -645,10 +657,153 @@ class ComputerPlayer {
   }
 
   /// Attacks something worthwhile next to an army.
+  /// Whether the capital at [pos] is to be cut off before anybody attacks it.
+  bool _waitsAt(int pos) =>
+      _s.sieges &&
+      _rules.hasSieges &&
+      _w.isEnemyCapital(pos) &&
+      (_v.sieges[pos] ?? 0) < RuleSet.siegeTurns &&
+      _v.ringAround(pos).isPossible &&
+      _v.units.values
+              .where(
+                (u) =>
+                    u.host == null &&
+                    _w.isTroop(u.type) &&
+                    _grid.distance(u.pos, pos) <= 2,
+              )
+              .length <
+          _stormWith;
+
+  /// Takes a place around [capital] that is still needed.
+  Command? _encircle(Unit u, int capital) {
+    final steps = _grid.distance(u.pos, capital);
+    final ring = _v.ringAround(capital);
+    // Whoever came out of the city to keep a field open has to go first.
+    for (final n in _grid.neighbors(u.pos)) {
+      if (ring.open.contains(n) &&
+          _v.contacts.contains(n) &&
+          _v.attackChance(u, n) != null) {
+        return MoveUnit(u.id, n);
+      }
+    }
+    if (steps == 1) {
+      final without = _v.ringAround(capital, without: u.id);
+      if (without.open.length > ring.open.length ||
+          without.missing > ring.missing) {
+        return null;
+      }
+    }
+    bool isFree(int p) =>
+        !_w.occupied.contains(p) &&
+        !_v.contacts.contains(p) &&
+        !_v.knownCities.containsKey(p);
+    final wanted = (ring.open.isEmpty ? ring.places : ring.open)
+        .where(isFree)
+        .toSet();
+    if (!ring.isClosedOnLand && wanted.isNotEmpty) {
+      return _move(u, _w.stepTo(u, wanted.contains));
+    }
+    // The others wait behind them, to take the place of whoever falls.
+    if (steps <= 2) return null;
+    return _move(
+      u,
+      _w.stepTo(u, (p) => isFree(p) && _grid.distance(p, capital) <= 2),
+    );
+  }
+
+  /// The own capital if nothing gets to it on land.
+  int? get _besieged {
+    final capital = _w.capital;
+    return capital != null &&
+            _s.sieges &&
+            _rules.hasSieges &&
+            _v.ringAround(capital).isClosedOnLand
+        ? capital
+        : null;
+  }
+
+  /// Whether the own capital would be cut off if [u] left.
+  bool _keepsOpen(Unit u) {
+    final capital = _w.capital;
+    return capital != null &&
+        _s.sieges &&
+        _rules.hasSieges &&
+        _grid.distance(u.pos, capital) == 1 &&
+        !_v.ringAround(capital).isClosed &&
+        _v.ringAround(capital, without: u.id).isClosed;
+  }
+
+  /// Everybody near the own capital goes for the besieger whose loss opens the
+  /// ring, all for the same one. If that is hopeless, one of those inside or
+  /// outside takes a field next to it, which keeps that one open.
+  Command? _breakSiege(Unit u) {
+    final capital = _besieged;
+    if (capital == null || _grid.distance(u.pos, capital) > _reliefRange) {
+      return null;
+    }
+    final ring = _v.ringAround(capital);
+    bool opens(int b) =>
+        ring.besiegers.length <= ring.needed ||
+        ring.places.any(
+          (p) =>
+              _grid.distance(p, b) <= 1 &&
+              ring.besiegers.every((o) => o == b || _grid.distance(p, o) > 1),
+        );
+    double chance(int pos) => _v.attackChance(u, pos) ?? 0;
+    final weak = ring.besiegers.where(opens).toList();
+    final targets = weak.isEmpty ? ring.besiegers.toList() : weak;
+    final near = [
+      for (final b in targets)
+        if (_grid.distance(u.pos, b) == 1 && chance(b) >= .5) b,
+    ];
+    if (near.isNotEmpty) {
+      near.sort((a, b) {
+        final better = chance(b).compareTo(chance(a));
+        return better != 0 ? better : a - b;
+      });
+      return MoveUnit(u.id, near.first);
+    }
+    final free = ring.places.where(
+      (p) =>
+          !_v.contacts.contains(p) &&
+          !_w.occupied.contains(p) &&
+          !_v.knownCities.containsKey(p),
+    );
+    return _move(
+      u,
+      _w.stepTo(u, free.isEmpty ? targets.contains : free.contains),
+    );
+  }
+
+  /// A ship in front of the capital keeps it supplied.
+  Command? _supplyCapital(Unit u, {required Command? Function() otherwise}) {
+    final capital = _besieged;
+    if (capital == null ||
+        !_rules.relieves(u.type, Terrain.sea) ||
+        _grid.distance(u.pos, capital) > _reliefRange) {
+      return otherwise();
+    }
+    final there = _v.ringAround(capital).relief;
+    if (there.length == 1 && there.single == u.pos) return null;
+    if (there.isNotEmpty) return otherwise();
+    final step = _w.stepTo(
+      u,
+      (p) =>
+          _grid.distance(p, capital) == 1 &&
+          _v.terrain[p] == Terrain.sea &&
+          !_w.occupied.contains(p) &&
+          !_v.contacts.contains(p),
+    );
+    return step == null ? otherwise() : _move(u, step);
+  }
+
   Command? _strike(Unit u) {
     int? enemy;
     for (final n in _w.near[u.pos]) {
-      if (_w.isForeignCity(n)) return MoveUnit(u.id, n);
+      if (_w.isForeignCity(n)) {
+        if (_waitsAt(n)) continue;
+        return MoveUnit(u.id, n);
+      }
       if (!_v.contacts.contains(n)) continue;
       final chance = _v.attackChance(u, n);
       if (chance == null) continue;

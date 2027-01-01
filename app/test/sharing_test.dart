@@ -121,6 +121,11 @@ void main() {
         seed: 7,
         rules: RuleSet.standard.withOptions(const {RuleOption.capital}),
       ),
+      for (final r in [RuleSet.standard, RuleSet.advanced, RuleSet.expert])
+        GameConfig(
+          seed: 7,
+          rules: r.withOptions(const {RuleOption.capital, RuleOption.siege}),
+        ),
       GameConfig(
         seed: 7,
         rules: RuleSet.expertWith(const {
@@ -130,6 +135,23 @@ void main() {
         }),
       ),
     ];
+
+    test('codes of older versions stay what they are', () {
+      for (final (code, rules) in [
+        ('CAAA-AAHD-2WJ4-JAD6', RuleSet.standard),
+        (
+          'EAAA-AAHD-2WJ8-J2SH-D',
+          RuleSet.expertWith(const {
+            RuleOption.nukes,
+            RuleOption.missiles,
+            RuleOption.woodland,
+          }),
+        ),
+      ]) {
+        expect(MapCode.read(code)?.rules, same(rules));
+        expect(MapCode.write(GameConfig(seed: 7, rules: rules)), code);
+      }
+    });
 
     test('holds everything the game begins with', () {
       for (final c in configs) {

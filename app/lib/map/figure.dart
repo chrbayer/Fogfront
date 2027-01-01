@@ -62,6 +62,8 @@ class MapFigure extends StatefulWidget {
     this.roads = const [],
     this.mines = const [],
     this.capitals = const [],
+    this.open = const [],
+    this.blocked = const [],
     this.resources = const [],
     this.usesGround = false,
   });
@@ -73,6 +75,10 @@ class MapFigure extends StatefulWidget {
   final List<(int, int)> roads;
   final List<(int, int)> mines;
   final List<(int, int)> capitals;
+
+  /// Around a besieged capital.
+  final List<(int, int)> open;
+  final List<(int, int)> blocked;
 
   /// Where oil fields can be built.
   final List<(int, int)> resources;
@@ -171,6 +177,8 @@ class _MapFigureState extends State<MapFigure> {
                 _art,
                 widget.marks,
                 widget.capitals,
+                widget.open,
+                widget.blocked,
                 MediaQuery.devicePixelRatioOf(context),
               ),
             ),
@@ -187,6 +195,8 @@ class _FigurePainter extends CustomPainter {
     this.art,
     this.marks,
     this.capitals,
+    this.open,
+    this.blocked,
     this.pixelRatio,
   );
 
@@ -194,6 +204,8 @@ class _FigurePainter extends CustomPainter {
   final TerrainArt art;
   final List<Mark> marks;
   final List<(int, int)> capitals;
+  final List<(int, int)> open;
+  final List<(int, int)> blocked;
   final double pixelRatio;
 
   @override
@@ -251,6 +263,15 @@ class _FigurePainter extends CustomPainter {
         player: m.player,
       );
       if (m.dugIn) paintTrench(canvas, field(m.x, m.y).deflate(t * 0.12));
+    }
+    for (final (fields, isOpen) in [(open, true), (blocked, false)]) {
+      for (final (x, y) in fields) {
+        paintRingField(
+          canvas,
+          field(x.toDouble(), y.toDouble()),
+          isOpen: isOpen,
+        );
+      }
     }
     for (final m in marks) {
       switch (m) {

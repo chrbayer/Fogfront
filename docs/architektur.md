@@ -228,7 +228,7 @@ Nur in *Experte*. Optionen (`RuleOption`) sind Teil der Kennung, zum Beispiel `e
 - Zerstörte Städte verschwinden aus `cities`. `GameState.ruins` merkt sich ihren Platz in der Reihenfolge, damit der Rückblick (`allCities`) weiter stimmt; dort steht `Frame.gone` als Besitzer.
 - `GameState.ground` wird durch Ödland als ganze Liste ersetzt, nie verändert: Ansichten teilen sie sich.
 - `RuleOption.early` gilt auch in *Original* und *Erweitert* (`standard-2+capital`). `possible` nennt, was ein Satz zulässt, `withOptions` baut ihn. `fullExpert` enthält nur die Optionen mit Einheiten.
-- Die Hauptstadt steht in `PlayerState.capital`, sichtbar über `PlayerView.capitals`. Kartencodes haben mit einer der neuen Optionen Version 2, sonst bleiben sie gleich.
+- Die Hauptstadt steht in `PlayerState.capital`, sichtbar über `PlayerView.capitals`. Kartencodes haben mit einer der Optionen aus 0.60.0 Version 2, mit der Belagerung Version 3, sonst bleiben sie gleich. Eine Version kennt immer genau dieselben Optionen (`MapCode._optionsOf`), eine neue Option braucht also eine neue.
 - `RuleOption.needs` nennt die Option, die eine andere voraussetzt. `expertWith` lässt sonst weg, was nicht geht, `byId` lehnt ab.
 - Gezeichnet wird über allem anderen und versetzt (`paintInSky`, `skyRect`). Ein zweiter Tipp auf ein Feld wählt die andere Ebene.
 

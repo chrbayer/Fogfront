@@ -2318,10 +2318,10 @@
   },
   "missionLostGaveUp": "You have called off the mission.",
   "trainingTitle": "Basic Training",
-  "trainingIntro": "One year before the war. You are new at the naval school of Lindhaven. Eight short exercises show you step by step how Fogfront is played.",
+  "trainingIntro": "One year before the war. You are new at the naval school of Lindhaven. Ten short exercises show you step by step how Fogfront is played.",
   "trainingHint": "Hints appear as soon as they help. There is no time limit, and you can play every exercise as often as you like and in any order.",
   "trainingDone": "Training passed. The Fog War is waiting.",
-  "trainingShort": "Learn the game in eight short exercises",
+  "trainingShort": "Learn the game in ten short exercises",
   "trainingStart": "New here? Start here.",
   "fogWarShort": "Six missions in the war between Halmar and Varn",
   "lessonEndMoves": "All armies are done for this turn. Tap “End turn”, then they can move on.",
@@ -2381,7 +2381,7 @@
     }
   },
   "careerHint": "Counts finished games you played alone on this device, including online ones. Missions have their own awards and do not count otherwise, nor do games on your own maps or with several people on one device. Giving up counts as a defeat. Everything stays on this device and is part of the backup.",
-  "manualCampaignText": "“Missions” on the start page has four areas. Everything says which rules it is played with, and at the top you can filter by them.\n\n“Exercises” teach you the game with short tasks and hints, in three courses: the “Basic Training” for “Basic” and “Original”, the “Advanced Course” for “Advanced” and the “Master Course” for “Expert”. There is an exercise for each option, the one for “Capital” already in the Basic Training.\n\n“Campaigns” tell a story, mission by mission: “The Fog War” with the “Original” rules, “The Highlands” with “Advanced” and “Petrel” with “Expert”. Every mission opens the next one. Whoever fails twice may move on all the same.\n\n“Scenarios” are single games with a special start. All of them are open from the beginning.\n\nEvery mission has a goal, which is shown above the map. A golden frame marks the cities it is about. A tap on the goal shows everything again.\n\nIn campaigns and scenarios there is also a time limit, and two further tasks that earn a star each. You choose the difficulty before every mission: it changes the computer and the time limit. Missions do not count in your career, but they have awards of their own.\n\n“My own” holds maps, scenarios and campaigns you made yourself. They have a chapter of their own.",
+  "manualCampaignText": "“Missions” on the start page has four areas. Everything says which rules it is played with, and at the top you can filter by them.\n\n“Exercises” teach you the game with short tasks and hints, in three courses: the “Basic Training” for “Basic” and “Original”, the “Advanced Course” for “Advanced” and the “Master Course” for “Expert”. There is an exercise for each option, those for “Capital” and “Siege” already in the Basic Training.\n\n“Campaigns” tell a story, mission by mission: “The Fog War” with the “Original” rules, “The Highlands” with “Advanced” and “Petrel” with “Expert”. Every mission opens the next one. Whoever fails twice may move on all the same.\n\n“Scenarios” are single games with a special start. All of them are open from the beginning.\n\nEvery mission has a goal, which is shown above the map. A golden frame marks the cities it is about. A tap on the goal shows everything again.\n\nIn campaigns and scenarios there is also a time limit, and two further tasks that earn a star each. You choose the difficulty before every mission: it changes the computer and the time limit. Missions do not count in your career, but they have awards of their own.\n\n“My own” holds maps, scenarios and campaigns you made yourself. They have a chapter of their own.",
   "passesName": "Across the Mountains",
   "passesGoal": "Capture Bergrot beyond the mountains.",
   "passesBefore": "Peaks block the direct way. Armies can cross the mountains in the middle, tanks have to go around in the north.",
@@ -2451,7 +2451,7 @@
   "undergrowthBefore": "On the open plain, anti-aircraft guns keep watch, and heavy artillery fires at whatever they report. In the north, a broad forest leads almost up to Waldrot. There your armies are only seen from close by, but so are those of the enemy.",
   "undergrowthAfter": "Waldrot only noticed you when it was too late. The guns were pointing the wrong way.",
   "expertTitle": "Master Course",
-  "expertIntro": "The last course. Three exercises show artillery, trenches and trucks, which are part of every game with the Expert rules. Then the options have their turn. Only the capital is missing, it is part of the basic training.",
+  "expertIntro": "The last course. Three exercises show artillery, trenches and trucks, which are part of every game with the Expert rules. Then the options have their turn. Only capital and siege are missing, they are part of the basic training.",
   "expertShort": "Artillery, trenches and trucks, and an exercise for each option",
   "expertDone": "There is nothing more anyone here could teach you.",
   "courseHint": "Hints appear as soon as they help. You can play every exercise as often as you like and in any order.",
@@ -3187,5 +3187,82 @@
   "groundWideView": "Troops see one field further from here.",
   "groundHides": "Troops here are only seen from right next to them.",
   "eliminatedCapital": "Your capital has fallen.",
-  "editorCapitalHint": "One per player. If none is set, the game picks the best city"
+  "editorCapitalHint": "One per player. If none is set, the game picks the best city",
+  "optionSiege": "Siege",
+  "optionSiegeHint": "Walls protect the capital. Only whoever cuts it off for three turns has an easy time",
+  "manualSiegeText": "Walls protect every capital: whoever attacks it wins each round with only 25% instead of 50%. This goes for its garrison as well as for taking the city. You had better cut it off.\n\nEach of your land units right next to the capital blocks its own field and those beside it that also touch the city. It takes at least three of them, or on a narrow spit as many as there are land fields. On the left of the picture they stand all around, and the city is under siege. On the right they are all on one side, and three fields stay open. A red cross means blocked, a green ring open. You see these signs when you tap the capital or select a unit close to it.\n\nA besieged capital builds nothing. The number at the city tells how many turns its supplies will last. At 0 the walls no longer help: attackers win each round with 67%, and every further turn the city loses one of its troops.",
+  "manualSiegeBreakText": "If your own capital is under siege, a single open field at the end of your turn is enough. It is supplied again, and the count starts anew. There are three ways:\n\n• Beat one of the besiegers, best from outside and from within the city at once.\n• Send troops from the city to a free field next to it. They keep it open, but have no walls out there.\n• If the city is on the coast, bring a ship right in front of it. Submarines do not count.",
+  "siegeWalls": "Walls protect it. It is under siege once it is cut off on all sides.",
+  "siegeOpen": "{count, plural, =1{1 field} other{{count} fields}} still open.",
+  "@siegeOpen": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "siegeMissing": "No field is open, but the ring needs {count, plural, =1{1 more unit} other{{count} more units}}.",
+  "@siegeMissing": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "siegeHarbor": "Cut off on land, but supplied by a ship.",
+  "siegeClosed": "Under siege. Supplies will last {turns, plural, =1{1 more turn} other{{turns} more turns}}.",
+  "@siegeClosed": {
+    "placeholders": {
+      "turns": {
+        "type": "int"
+      }
+    }
+  },
+  "siegeStarving": "Starving: the walls no longer help, and every turn one of the troops is lost.",
+  "siegeIsland": "There is no land around it. It has no walls and cannot be besieged.",
+  "evSiegeBegun": "{city} is under siege",
+  "@evSiegeBegun": {
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "evSiegeStarving": "{city} has run out of supplies",
+  "@evSiegeStarving": {
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "evSiegeBroken": "The siege of {city} is over",
+  "@evSiegeBroken": {
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "evLostStarved": "{unit} starved in the besieged capital",
+  "@evLostStarved": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "lessonEncircle": "Walls protect Rotburg, attacks rarely succeed. Put at least three armies all around the city, until there is no green ring left. More armies make the ring stronger.",
+  "lessonStorm": "The supplies are gone, and the walls no longer help. Attack now, one army after the other.",
+  "lessonBesieged": "Your capital is cut off. The number tells how many turns its supplies will last. Beat one of the besiegers, or put an army from the city on a free field next to it, and the count starts anew.",
+  "lessonHarbor": "A ship can supply the city as well. Take your destroyer to a sea field right next to it and leave it there.",
+  "encircleName": "The Ring",
+  "encircleGoal": "Cut off the red capital, Rotburg, and capture it.",
+  "encircleBefore": "Rotburg has thick walls and four armies behind them. Storming it now would cost you dearly. But the city lies open on the plain, and without supplies it only holds out for three turns.",
+  "encircleAfter": "Patience has saved you many armies. In your own games, switch on “Siege” in the rules, together with “Capital”.",
+  "besiegedName": "Relief for Lindhaven",
+  "besiegedGoal": "Beat the five armies that besiege your capital.",
+  "besiegedBefore": "This time it is your turn: red armies stand all around Lindhaven, and its supplies will not last long. Six armies are coming to help from the west, and a destroyer from the south.",
+  "besiegedAfter": "Lindhaven is free. A single open field is enough, and the city can hold out again.",
+  "goalSinkBesiegers": "Beat the besiegers"
 }

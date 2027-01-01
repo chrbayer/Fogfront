@@ -34,8 +34,11 @@ void main() {
     test('can be added to all but the basic rules', () {
       for (final r in [RuleSet.standard, RuleSet.advanced]) {
         final rules = r.withOptions({...RuleOption.values});
-        expect(r.possible, [RuleOption.capital]);
-        expect(rules.options, option);
+        expect(r.possible, [RuleOption.capital, RuleOption.siege]);
+        expect(rules.options, {RuleOption.capital, RuleOption.siege});
+        expect(r.withOptions(option).options, option);
+        expect(r.withOptions(option).plain, same(r));
+        expect(r.withOptions(const {RuleOption.siege}), same(r));
         expect(rules.plain, same(r));
         expect(RuleSet.byId(rules.id), same(rules));
         expect(rules.withOptions(const {}), same(r));

@@ -228,6 +228,21 @@ extension GameTexts on AppLocalizations {
         )
       : oilfieldPumps(rules[UnitType.supply].buildTime - field.pumped);
 
+  /// How the siege of the capital at [pos] stands. Null without that rule.
+  String? siegeInfo(PlayerView view, int pos) {
+    if (!view.rules.hasSieges || view.capitals[pos] == null) return null;
+    final ring = view.ringAround(pos);
+    if (!ring.isPossible) return siegeIsland;
+    return switch (view.siegeLeft(pos)) {
+      0 => siegeStarving,
+      final turns? => siegeClosed(turns),
+      null when ring.isClosedOnLand => siegeHarbor,
+      null when ring.besiegers.isEmpty => siegeWalls,
+      null when ring.open.isNotEmpty => siegeOpen(ring.open.length),
+      null => siegeMissing(ring.missing),
+    };
+  }
+
   /// What is known about the foreign city at [pos].
   String cityInfo(PlayerView view, int pos, List<String> names) {
     final owner = view.knownCities[pos];
@@ -237,6 +252,7 @@ extension GameTexts on AppLocalizations {
       '$name: ${cityOf(names[owner])}',
       if (view.capitals[pos] == owner)
         owner == view.player ? capitalYours : capitalTheirs,
+      ?siegeInfo(view, pos),
       if (view.scouted[pos] case final report?)
         scouted(switch (report.production) {
           null => nothing,
@@ -283,6 +299,10 @@ extension GameTexts on AppLocalizations {
     Lesson.failed => lessonFailed,
     Lesson.capital => lessonCapital,
     Lesson.garrison => lessonGarrison,
+    Lesson.encircle => lessonEncircle,
+    Lesson.storm => lessonStorm,
+    Lesson.besieged => lessonBesieged,
+    Lesson.harbor => lessonHarbor,
     Lesson.lookout => lessonLookout,
     Lesson.cover => lessonCover,
     Lesson.land => lessonLand,
@@ -410,6 +430,20 @@ extension GameTexts on AppLocalizations {
       goal: undergrowthGoal,
       before: undergrowthBefore,
       after: undergrowthAfter,
+      bonuses: const [],
+    ),
+    MissionId.encircle => (
+      name: encircleName,
+      goal: encircleGoal,
+      before: encircleBefore,
+      after: encircleAfter,
+      bonuses: const [],
+    ),
+    MissionId.besieged => (
+      name: besiegedName,
+      goal: besiegedGoal,
+      before: besiegedBefore,
+      after: besiegedAfter,
       bonuses: const [],
     ),
     MissionId.carrier => (
@@ -833,6 +867,7 @@ extension GameTexts on AppLocalizations {
     RuleOption.capital => optionCapital,
     RuleOption.highGround => optionHighGround,
     RuleOption.woodland => optionWoodland,
+    RuleOption.siege => optionSiege,
   };
 
   String optionHint(RuleOption option) => switch (option) {
@@ -845,6 +880,7 @@ extension GameTexts on AppLocalizations {
     RuleOption.capital => optionCapitalHint,
     RuleOption.highGround => optionHighGroundHint,
     RuleOption.woodland => optionWoodlandHint,
+    RuleOption.siege => optionSiegeHint,
   };
 
   String rulesHint(RuleSet rules) => switch (rules.plain) {
@@ -1081,6 +1117,13 @@ extension GameTexts on AppLocalizations {
         ].join(' · ');
       case SuppliesLost(:final city, :final amount):
         return evSuppliesLost(amount, cityName(city));
+      case SiegeChanged(:final city, :final stage):
+        final name = cityName(city);
+        return switch (stage) {
+          SiegeStage.begun => evSiegeBegun(name),
+          SiegeStage.starving => evSiegeStarving(name),
+          SiegeStage.broken => evSiegeBroken(name),
+        };
       case CityRecovered(:final city, :final efficiency):
         return evRecovered(cityName(city), efficiency);
       case UnitBuilt(:final city, :final type):
@@ -1094,6 +1137,7 @@ extension GameTexts on AppLocalizations {
           LossReason.shipDamaged => evLostOverboard(unit),
           LossReason.lostInCity => evLostCity(unit, cityName(pos)),
           LossReason.nuked => evLostNuked(unit),
+          LossReason.starved => evLostStarved(unit),
           LossReason.disbanded => null,
         };
       case OrderHalted(:final reason):
@@ -1151,6 +1195,7 @@ int? positionOf(GameEvent event) => switch (event) {
   CityAttacked(:final city) => city,
   UnitBuilt(:final city) => city,
   CityRecovered(:final city) => city,
+  SiegeChanged(:final city) => city,
   SuppliesLost(:final city) => city,
   UnitLost(:final pos) => pos,
   OrderHalted(:final pos) => pos,

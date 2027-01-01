@@ -323,6 +323,32 @@ class _ManualScreenState extends State<ManualScreen> {
           ),
         ],
       ),
+      RuleOption.siege => (
+        Icons.fort_outlined,
+        [
+          (
+            const MapFigure(
+              ['########', '##1###1#', '########'],
+              capitals: [(2, 1), (6, 1)],
+              marks: [
+                UnitMark(2, 0, UnitType.army),
+                UnitMark(1, 2, UnitType.army),
+                UnitMark(3, 2, UnitType.army),
+                UnitMark(5, 0, UnitType.army),
+                UnitMark(5, 1, UnitType.army),
+                UnitMark(5, 2, UnitType.army),
+              ],
+              blocked: [
+                (1, 0), (2, 0), (3, 0), (1, 1), (3, 1), //
+                (1, 2), (2, 2), (3, 2), (5, 0), (6, 0), //
+                (5, 1), (5, 2), (6, 2),
+              ],
+              open: [(7, 0), (7, 1), (7, 2)],
+            ),
+            [l.manualSiegeText, l.manualSiegeBreakText],
+          ),
+        ],
+      ),
     };
     final open = option == widget.option || option.units.contains(widget.unit);
     final theme = Theme.of(context).textTheme;

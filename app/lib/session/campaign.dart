@@ -76,6 +76,8 @@ enum MissionId implements MissionRef {
   fog(CampaignPart.training),
   depths(CampaignPart.training),
   capitals(CampaignPart.training),
+  encircle(CampaignPart.training),
+  besieged(CampaignPart.training),
   carrier(CampaignPart.training),
   sandvik(CampaignPart.fogWar),
   brennholm(CampaignPart.fogWar),

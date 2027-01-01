@@ -673,6 +673,31 @@ void paintCapital(Canvas canvas, Rect field) {
     ..drawPath(star, Paint()..color = const Color(0xFFFFD166));
 }
 
+/// Whether supplies get through a field next to a capital: a green ring, or a
+/// red cross, so that nobody has to tell the colours apart.
+void paintRingField(Canvas canvas, Rect field, {required bool isOpen}) {
+  final w = field.width;
+  final area = Rect.fromCircle(
+    center: field.topRight + Offset(-w * 0.2, w * 0.2),
+    radius: w * 0.12,
+  );
+  final color = isOpen ? const Color(0xFF7CE38B) : const Color(0xFFFF6B5E);
+  for (final (c, width) in [(Colors.black87, w * 0.13), (color, w * 0.065)]) {
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = math.max(1, width)
+      ..color = c;
+    if (isOpen) {
+      canvas.drawCircle(area.center, area.width / 2, paint);
+    } else {
+      canvas
+        ..drawLine(area.topLeft, area.bottomRight, paint)
+        ..drawLine(area.topRight, area.bottomLeft, paint);
+    }
+  }
+}
+
 void paintCity(
   Canvas canvas,
   Color color,

@@ -493,7 +493,7 @@ void main() {
 
   testWidgets('a game can begin with a known map', (tester) async {
     tester.view
-      ..physicalSize = const Size(320, 2800)
+      ..physicalSize = const Size(320, 3400)
       ..devicePixelRatio = 1;
     tester.platformDispatcher.textScaleFactorTestValue = 1.3;
     addTearDown(tester.view.reset);

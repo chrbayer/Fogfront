@@ -260,3 +260,5 @@ Mit der Option, Ende der Partie im Median (dieselben Karten):
 Mit und ohne Verteidigung durch die Besatzung (Original, 44 x 32, je 60 Partien): Ende im Median Zug 185 und 168, der Sieger hatte in 8 und 13 % der Partien weniger Städte. Gewählt ist die Fassung mit Besatzung, sonst ließe sich eine Hauptstadt nicht verteidigen.
 
 Ein Überfall lohnt sich für die KI nicht: Wer keine Wache hält und alles auf die Hauptstadt wirft, gewinnt 49 % ± 5 (120 Partien). Die KI hält 3 Armeen in der Hauptstadt (*Normal* 2, *Leicht* 1) und geht für eine fremde 12 Schritte weiter (*Normal* 6).
+
+Mit der Option *Belagerung* darüber: [belagerung.md](belagerung.md).

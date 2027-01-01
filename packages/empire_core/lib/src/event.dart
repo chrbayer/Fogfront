@@ -73,6 +73,11 @@ sealed class GameEvent {
         hurried: number('hurried'),
       ),
       'suppliesLost' => SuppliesLost(number('city'), number('amount')),
+      'siege' => SiegeChanged(
+        number('city'),
+        number('owner'),
+        SiegeStage.values.byName(j['stage'] as String),
+      ),
       'recovered' => CityRecovered(number('city'), number('efficiency')),
       'built' => UnitBuilt(number('unit'), type('type'), number('city')),
       'lost' => UnitLost(
@@ -258,6 +263,32 @@ class Shelled extends GameEvent {
   };
 }
 
+enum SiegeStage {
+  /// Nothing gets into the capital any more.
+  begun,
+
+  /// Its walls no longer help, and its troops begin to die.
+  starving,
+
+  /// It is supplied again.
+  broken,
+}
+
+/// The siege of a capital has begun, went on or is over.
+class SiegeChanged extends GameEvent {
+  const SiegeChanged(this.city, this.owner, this.stage);
+  final int city;
+  final int owner;
+  final SiegeStage stage;
+  @override
+  Map<String, dynamic> toJson() => {
+    'event': 'siege',
+    'city': city,
+    'owner': owner,
+    'stage': stage.name,
+  };
+}
+
 /// A city of the player has rested long enough to be asked for again.
 class CityRecovered extends GameEvent {
   const CityRecovered(this.city, this.efficiency);
@@ -387,6 +418,9 @@ enum LossReason {
 
   /// Wiped out by a nuclear missile.
   nuked,
+
+  /// There was nothing left to eat in a besieged capital.
+  starved,
 }
 
 /// An own unit was lost other than in direct combat.

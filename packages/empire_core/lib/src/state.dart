@@ -9,6 +9,7 @@ import 'record.dart';
 import 'order.dart';
 import 'rng.dart';
 import 'ruleset.dart';
+import 'siege.dart';
 import 'work.dart';
 
 class Unit {
@@ -207,6 +208,7 @@ class City {
     this.scrap = 0,
     this.saves = false,
     this.supplyRoute,
+    this.encircled = 0,
   });
 
   City.fromJson(Map<String, dynamic> j)
@@ -246,7 +248,8 @@ class City {
       supply = j['supply'] as int? ?? 0,
       scrap = j['scrap'] as int? ?? 0,
       saves = j['saves'] as bool? ?? false,
-      supplyRoute = j['supplyTo'] as int?;
+      supplyRoute = j['supplyTo'] as int?,
+      encircled = j['encircled'] as int? ?? 0;
 
   final int pos;
 
@@ -295,6 +298,9 @@ class City {
 
   /// The own city all supplies are sent on to.
   int? supplyRoute;
+
+  /// Turns it has been cut off, in rules with sieges. Only ever for capitals.
+  int encircled;
 
   /// Whether it waits for a decision.
   bool get isIdle => production == null && !resting;
@@ -351,6 +357,7 @@ class City {
     scrap: scrap,
     saves: saves,
     supplyRoute: supplyRoute,
+    encircled: encircled,
   );
 
   Map<String, dynamic> toJson() => {
@@ -377,6 +384,7 @@ class City {
     if (scrap > 0) 'scrap': scrap,
     if (saves) 'saves': true,
     'supplyTo': ?supplyRoute,
+    if (encircled > 0) 'encircled': encircled,
   };
 }
 
@@ -977,6 +985,25 @@ class GameState {
   /// Whoever is above a field in orbit or on the way down.
   Unit? skyAt(int pos) =>
       units.values.where((u) => u.pos == pos && u.flight != null).firstOrNull;
+
+  /// What is around the capital at [pos], and who holds it.
+  SiegeRing ringAround(int pos) {
+    final owner = cities[pos]!.owner;
+    return SiegeRing(
+      grid,
+      pos,
+      isPlace: (p) =>
+          terrain[p] == Terrain.land &&
+          rules.moveCost(UnitType.army, groundAt(p)) != null,
+      hasBesieger: (p) =>
+          unitsAt(p).any((u) => u.owner != owner && rules.besieges(u.type)),
+      hasRelief: (p) =>
+          cities[p]?.owner == owner && cities.containsKey(p) ||
+          unitsAt(
+            p,
+          ).any((u) => u.owner == owner && rules.relieves(u.type, terrain[p])),
+    );
+  }
 
   Iterable<Unit> cargoOf(Unit host) =>
       units.values.where((u) => u.host == host.id);

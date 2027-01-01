@@ -405,6 +405,7 @@ class _Engine {
           ..untilEvent = untilEvent
           ..news = false;
         _finishTurn(player);
+        _checkSiege(player, begins: false);
         // Losing the last units already passes the turn on.
         if (s.winner == null && s.currentPlayer == player) _nextPlayer();
       case AnswerSurrender(:final accept):
@@ -1190,7 +1191,7 @@ class _Engine {
       rules[u.type].capturesCities &&
           (rules[s.units[u.host]?.type ?? u.type].shields);
 
-  void _attackUnit(Unit att, Unit target) {
+  void _attackUnit(Unit att, Unit target, {int shift = 0}) {
     final def = rules.canAttack(att.type, target.type)
         ? _defenderOf(target)
         : target;
@@ -1220,7 +1221,7 @@ class _Engine {
       defense: _combat(def),
       ground: s.groundAt(def.pos),
       dugIn: _isCovered(def),
-      shift: rules.readinessShift(att.readiness, def.readiness),
+      shift: shift + rules.readinessShift(att.readiness, def.readiness),
     );
     final attHp = att.hp, defHp = def.hp;
     while (att.hp > 0 && def.hp > 0) {
@@ -1292,14 +1293,19 @@ class _Engine {
       _reject(Violation.cannotAttack);
     }
     if (stats.capturesCities) {
-      if (_guardOf(city) case final guard?) return _attackUnit(att, guard);
+      if (_guardOf(city) case final guard?) {
+        return _attackUnit(att, guard, shift: _siegeShift(city));
+      }
     }
     att.movesLeft--;
     var result = CityAttackResult.repelled;
     if (stats.capturesCities) {
       final whole = att.hp == stats.hp;
       // Damage only counts from the next battle on.
-      final chance = rules.captureChanceFor(_combat(att));
+      final chance = rules.captureChanceFor(
+        _combat(att),
+        shift: _siegeShift(city),
+      );
       var won = false;
       while (!won && att.hp > 0) {
         won = s.rng.chance(chance);
@@ -1322,7 +1328,8 @@ class _Engine {
           ..supplyRoute = null
           ..former = null
           ..drain = 100
-          ..resting = false;
+          ..resting = false
+          ..encircled = 0;
         if (rules.citiesDiffer) {
           _damage(city, 100 - RuleSet.capturedCity);
         }
@@ -2024,7 +2031,49 @@ class _Engine {
     } while (_playedAlone(s.currentPlayer));
   }
 
+  /// Whether the capital of [player] is cut off when their turn [begins] or
+  /// ends. So they always have a turn to break the siege, and the others one
+  /// to take up their places.
+  void _checkSiege(int player, {required bool begins}) {
+    final city = s.cities[s.players[player].capital];
+    if (!rules.hasSieges || city == null || city.owner != player) return;
+    final was = city.encircled;
+    if (!s.ringAround(city.pos).isClosed) {
+      if (was == 0) return;
+      city.encircled = 0;
+      return _tellSiege(city, SiegeStage.broken);
+    }
+    if (!begins) return;
+    city.encircled++;
+    if (was == 0) _tellSiege(city, SiegeStage.begun);
+    if (city.encircled == RuleSet.siegeTurns) {
+      _tellSiege(city, SiegeStage.starving);
+    }
+    if (city.encircled > RuleSet.siegeTurns) {
+      if (_guardOf(city) case final guard?) _lose(guard, LossReason.starved);
+    }
+  }
+
+  void _tellSiege(City city, SiegeStage stage) {
+    final event = SiegeChanged(city.pos, city.owner!, stage);
+    for (var p = 0; p < s.players.length; p++) {
+      if (p == city.owner || s.sees(p, city.pos, near: true)) _tell(p, event);
+    }
+  }
+
+  /// What a siege does to the chances of whoever attacks [city].
+  int _siegeShift(City city) {
+    final owner = city.owner;
+    return rules.hasSieges &&
+            owner != null &&
+            s.players[owner].capital == city.pos &&
+            s.ringAround(city.pos).isPossible
+        ? RuleSet.siegeShift(city.encircled)
+        : 0;
+  }
+
   void _beginTurn(int player) {
+    _checkSiege(player, begins: true);
     for (final u in s.units.values) {
       if (u.owner != player && rules[u.type].firesBack) {
         // Whoever moved or fired in the own turn is not ready.
@@ -2063,7 +2112,9 @@ class _Engine {
       final spent = rules.hasEconomy ? _relieve(player, fields) : 0;
       final drain = _drain(player, relief: fields + spent);
       for (final c in s.cities.values) {
-        if (c.owner == player) _produce(c, player, drain);
+        if (c.owner == player && c.encircled == 0) {
+          _produce(c, player, drain);
+        }
       }
       if (rules.hasEconomy) {
         final hurried = _hurry(player);
@@ -2235,6 +2286,7 @@ class _Engine {
       final type = c.production;
       if (type == null ||
           rules[type].goods ||
+          c.encircled > 0 ||
           c.saves ||
           c.supplyRoute != null ||
           c.supply == 0) {
@@ -2320,7 +2372,8 @@ class _Engine {
         ..supplyRoute = null
         ..former = null
         ..drain = 100
-        ..resting = false;
+        ..resting = false
+        ..encircled = 0;
     }
     for (final p in s.players) {
       p.scouted.removeWhere((pos, _) => p.knownCities[pos] == player);
