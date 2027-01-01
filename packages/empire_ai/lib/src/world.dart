@@ -36,15 +36,20 @@ class Landmass {
   /// Whether enemies have cities here or were seen on land.
   bool isContested = false;
 
+  /// Troops that guard the own capital here.
+  int guards = 0;
+
+  /// Whether the capital of an enemy is here.
+  bool hasCapital = false;
+
   /// Those among them that count twice.
   int tanks = 0;
 
   /// Armies that have something to do here.
-  int get need =>
-      foreignCities * perCity + (unexplored ? explorers : 0) + enemies;
+  int get need => _wanted + (unexplored ? explorers : 0) + guards;
+  int get _wanted => (foreignCities + (hasCapital ? 1 : 0)) * perCity + enemies;
   bool get wantsArmies =>
-      foreignCities * perCity + enemies > attackers + tanks ||
-      (unexplored && armies.length < 2);
+      _wanted > attackers + tanks || (unexplored && armies.length < 2);
 }
 
 /// What a computer player concludes from its view.
@@ -94,6 +99,26 @@ class World {
   bool isUnknown(int pos) => view.terrain[pos] == null;
   bool isForeignCity(int pos) =>
       view.knownCities.containsKey(pos) && !view.ownCities.containsKey(pos);
+  bool isEnemyCapital(int pos) =>
+      _strategy.capitalPull > 0 &&
+      view.capitals.containsKey(pos) &&
+      isForeignCity(pos);
+
+  /// The own capital, if it is worth guarding.
+  late final int? capital = _strategy.capitalGuard == 0
+      ? null
+      : view.capitals.entries
+            .where((c) => c.value == view.player)
+            .map((c) => c.key)
+            .firstOrNull;
+
+  /// Few at first, when every army is needed to find cities.
+  late final int guards = capital == null
+      ? 0
+      : [
+          _strategy.capitalGuard,
+          view.ownCities.length ~/ 2,
+        ].reduce((a, b) => a < b ? a : b);
   bool bordersUnknown(int pos) => near[pos].any(isUnknown);
 
   bool isAttacker(Unit army) {
@@ -116,6 +141,7 @@ class World {
         if (isForeignCity(pos)) {
           land.foreignCities++;
           if (view.knownCities[pos] != null) land.isContested = true;
+          if (isEnemyCapital(pos)) land.hasCapital = true;
         } else if (!land.unexplored && isWalkable(pos) && bordersUnknown(pos)) {
           land.unexplored = true;
         }
@@ -135,6 +161,7 @@ class World {
         }
       }
     }
+    if (capital case final pos?) landAt(pos)!.guards = guards;
     final total = view.units.values.where((u) => isTroop(u.type));
     // Whoever has plenty attacks with more.
     final perCity = 3 + total.length ~/ 25;

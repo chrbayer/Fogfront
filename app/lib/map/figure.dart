@@ -61,6 +61,7 @@ class MapFigure extends StatefulWidget {
     this.label,
     this.roads = const [],
     this.mines = const [],
+    this.capitals = const [],
     this.resources = const [],
     this.usesGround = false,
   });
@@ -71,6 +72,7 @@ class MapFigure extends StatefulWidget {
   /// Fields with roads and mines, as column and row.
   final List<(int, int)> roads;
   final List<(int, int)> mines;
+  final List<(int, int)> capitals;
 
   /// Where oil fields can be built.
   final List<(int, int)> resources;
@@ -168,6 +170,7 @@ class _MapFigureState extends State<MapFigure> {
                 _view,
                 _art,
                 widget.marks,
+                widget.capitals,
                 MediaQuery.devicePixelRatioOf(context),
               ),
             ),
@@ -179,11 +182,18 @@ class _MapFigureState extends State<MapFigure> {
 }
 
 class _FigurePainter extends CustomPainter {
-  _FigurePainter(this.view, this.art, this.marks, this.pixelRatio);
+  _FigurePainter(
+    this.view,
+    this.art,
+    this.marks,
+    this.capitals,
+    this.pixelRatio,
+  );
 
   final PlayerView view;
   final TerrainArt art;
   final List<Mark> marks;
+  final List<(int, int)> capitals;
   final double pixelRatio;
 
   @override
@@ -207,6 +217,9 @@ class _FigurePainter extends CustomPainter {
         field(grid.x(pos).toDouble(), grid.y(pos).toDouble()),
         player: owner,
       );
+    }
+    for (final (x, y) in capitals) {
+      paintCapital(canvas, field(x.toDouble(), y.toDouble()));
     }
     for (final pos in view.resources) {
       paintResource(

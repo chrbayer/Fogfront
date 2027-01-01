@@ -265,10 +265,15 @@ void main() {
   });
 
   test('computers play with every choice of options', () {
-    for (var i = 0; i < 1 << RuleOption.values.length; i++) {
+    final bringUnits = RuleOption.values.where((o) => o.units.isNotEmpty);
+    final others = RuleOption.values.where((o) => o.units.isEmpty);
+    for (var i = 0; i < 1 << bringUnits.length; i++) {
       final wanted = {
-        for (final o in RuleOption.values)
-          if (i & 1 << o.index != 0) o,
+        for (final (n, o) in bringUnits.indexed)
+          if (i & 1 << n != 0) o,
+        // All choices of these come along in turn.
+        for (final (n, o) in others.indexed)
+          if ((i + i ~/ 8) & 1 << n != 0) o,
       };
       final rules = RuleSet.expertWith(wanted);
       // Nothing new if something is missing that it needs.

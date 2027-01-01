@@ -79,6 +79,7 @@ class Draft {
     draft
       ..resources.addAll(fields(j['resources']))
       ..roads.addAll(fields(j['roads']))
+      ..capitals.addAll(fields(j['capitals']))
       ..supply = _within(j['supply'], 0, maxSupply)
       ..level = ComputerLevel.values.byName(j['level'] as String)
       ..rounds = j['rounds'] == null ? null : _within(j['rounds'], 1, maxRounds)
@@ -169,6 +170,7 @@ class Draft {
         for (final c in state.cities.values)
           if (c.efficiency != RuleSet.fullCity) at(c.pos): c.efficiency,
       })
+      ..capitals.addAll([for (final p in state.players) ?p.capital].map(at))
       ..specialties.addAll({
         for (final c in state.cities.values) at(c.pos): ?c.specialty,
       });
@@ -204,6 +206,9 @@ class Draft {
   final Map<Field, UnitType> specialties = {};
   final Set<Field> resources = {};
   final Set<Field> roads = {};
+
+  /// One for a player at most. Only matters in rules with capitals.
+  final Set<Field> capitals = {};
   final List<Setup> units = [];
   RuleSet rules;
   Sight sight;
@@ -299,6 +304,7 @@ class Draft {
       quality.remove(f);
       specialties.remove(f);
     }
+    if (cells[posOf(f)] != letter) capitals.remove(f);
     cells[posOf(f)] = letter;
   }
 
@@ -338,6 +344,13 @@ class Draft {
     quality.removeWhere((f, _) => !isCity(f));
     specialties.removeWhere(
       (f, type) => !isCity(f) || !rules.buildable.contains(type),
+    );
+    final owners = <int>{};
+    capitals.removeWhere(
+      (f) => switch (isCity(f) ? ownerOf(f) : null) {
+        null => true,
+        final owner => !owners.add(owner),
+      },
     );
     if (!rules.hasEconomy) supply = 0;
     goal = switch (goal) {
@@ -420,6 +433,7 @@ class Draft {
     moveAll(specialties);
     moveSet(resources);
     moveSet(roads);
+    moveSet(capitals);
     final kept = [
       for (final u in units)
         if (stays(u.field)) u.movedTo(move(u.field)),
@@ -488,6 +502,7 @@ class Draft {
     specialties: specialties,
     resources: [...resources],
     roads: [...roads],
+    capitals: [...capitals],
     supply: supply,
     sight: sight,
     isAlone: isAlone,
@@ -517,6 +532,7 @@ class Draft {
       roads: d.roads.map(d.posOf).toSet(),
       units: [for (final u in d.units) u.at(d.posOf(u.field))],
       supply: d.supply,
+      capitals: d.capitals.map(d.posOf).toSet(),
     );
   }
 
@@ -643,6 +659,7 @@ class Draft {
       ],
       'resources': resources.map(of).toList(),
       'roads': roads.map(of).toList(),
+      if (capitals.isNotEmpty) 'capitals': capitals.map(of).toList(),
       'units': [
         for (final u in units)
           {

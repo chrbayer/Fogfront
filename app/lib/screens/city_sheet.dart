@@ -59,6 +59,7 @@ class CitySheet extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
           children: [
             Text(cityName(city), style: theme.textTheme.headlineSmall),
+            if (view.capitals.containsKey(city)) Text(l.capitalYours),
             if (view.rules.citiesDiffer) Text(l.cityQuality(c).join(' · ')),
             if (units.isNotEmpty) ...[
               const SizedBox(height: 12),

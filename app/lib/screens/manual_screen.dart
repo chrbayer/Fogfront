@@ -107,7 +107,7 @@ class _ManualScreenState extends State<ManualScreen> {
 
   /// Everything an option adds, whether it is switched on or not.
   Widget _option(AppLocalizations l, RuleOption option) {
-    final rules = RuleSet.expertWith({option, ?option.needs});
+    final rules = _rules.withOptions({option, ?option.needs});
     final (icon, parts) = switch (option) {
       RuleOption.airborne => (
         Icons.paragliding,
@@ -270,6 +270,59 @@ class _ManualScreenState extends State<ManualScreen> {
           ),
         ],
       ),
+      RuleOption.capital => (
+        Icons.stars,
+        [
+          (
+            const MapFigure(
+              ['0##..##*', '##...###', '*#..##1#'],
+              capitals: [(0, 0), (6, 2)],
+              marks: [
+                UnitMark(1, 0, UnitType.army),
+                UnitMark(3, 1, UnitType.transport),
+                UnitMark(5, 1, UnitType.army),
+                ArrowMark(3, 1, 5, 1, dashed: true),
+                ArrowMark(5, 1, 6, 2),
+              ],
+            ),
+            [l.manualCapitalText],
+          ),
+        ],
+      ),
+      RuleOption.highGround => (
+        Icons.visibility_outlined,
+        [
+          (
+            const MapFigure(
+              ['#####f##', '##h#####', '#f####m#'],
+              usesGround: true,
+              marks: [
+                UnitMark(2, 1, UnitType.army),
+                UnitMark(4, 1, UnitType.army, player: 1),
+                ArrowMark(2, 1, 4, 1, dashed: true),
+              ],
+            ),
+            [l.manualHighGroundText],
+          ),
+        ],
+      ),
+      RuleOption.woodland => (
+        Icons.forest_outlined,
+        [
+          (
+            const MapFigure(
+              ['##f##f##', '#fff####', '0#ff###1'],
+              usesGround: true,
+              marks: [
+                UnitMark(3, 1, UnitType.army),
+                UnitMark(5, 1, UnitType.tank, player: 1),
+                ArrowMark(5, 1, 4, 1, dashed: true),
+              ],
+            ),
+            [l.manualWoodlandText],
+          ),
+        ],
+      ),
     };
     final open = option == widget.option || option.units.contains(widget.unit);
     final theme = Theme.of(context).textTheme;
@@ -293,7 +346,7 @@ class _ManualScreenState extends State<ManualScreen> {
             Text(texts.join('\n\n')),
             const SizedBox(height: 16),
           ],
-          Text(l.units, style: theme.titleMedium),
+          if (option.units.isNotEmpty) Text(l.units, style: theme.titleMedium),
           for (final type in rules.types)
             if (option.units.contains(type)) _unit(type, rules),
         ],
@@ -551,7 +604,7 @@ class _ManualScreenState extends State<ManualScreen> {
           if (title == l.helpOrders && _rules.usesGround)
             _GroundChapter(_rules),
         ],
-        if (_rules.isExpert) ...[
+        if (_rules.possible.isNotEmpty) ...[
           ListTile(
             title: Text(
               l.manualOptions,
@@ -559,7 +612,7 @@ class _ManualScreenState extends State<ManualScreen> {
             ),
             subtitle: Text(l.manualOptionsHint),
           ),
-          for (final o in RuleOption.values) _option(l, o),
+          for (final o in _rules.possible) _option(l, o),
         ],
       ],
     );

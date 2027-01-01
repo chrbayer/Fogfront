@@ -117,6 +117,18 @@ void main() {
         sight: Sight.map,
       ),
       for (final r in RuleSet.all) GameConfig(seed: 65536, rules: r),
+      GameConfig(
+        seed: 7,
+        rules: RuleSet.standard.withOptions(const {RuleOption.capital}),
+      ),
+      GameConfig(
+        seed: 7,
+        rules: RuleSet.expertWith(const {
+          RuleOption.nukes,
+          RuleOption.missiles,
+          RuleOption.woodland,
+        }),
+      ),
     ];
 
     test('holds everything the game begins with', () {
@@ -260,7 +272,7 @@ void main() {
           return null;
         },
       );
-      await start(tester);
+      await start(tester, size: const Size(400, 1300));
       await tap(tester, find.text('Neues Spiel'));
       await tap(tester, find.text('Klein'));
       await tester.ensureVisible(find.text('Karte für Freunde würfeln'));

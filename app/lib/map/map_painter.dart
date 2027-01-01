@@ -208,6 +208,9 @@ class MapPainter extends CustomPainter {
         player: owner,
         size: own == null ? CitySize.normal : CitySize.of(own.efficiency),
       );
+      if (view.capitals.containsKey(e.key)) {
+        counts.add(() => paintCapital(canvas, rectOf(e.key)));
+      }
       if (t < 20) continue;
       if (own != null && own.production == null) {
         _badge(

@@ -53,7 +53,15 @@ class Strategy {
     this.citiesPerSatellite = 0,
     this.citiesPerMissile = 0,
     this.citiesPerNuke = 0,
+    this.capitalGuard = 0,
+    this.capitalPull = 0,
   });
+
+  /// Troops that stay in the own capital, if there is one.
+  final int capitalGuard;
+
+  /// Steps that armies go further to take a capital.
+  final int capitalPull;
 
   /// Lets units idle now and then.
   final bool hesitates;
@@ -183,9 +191,20 @@ class Strategy {
   /// The same for nuclear ones.
   final int citiesPerNuke;
 
-  static const easy = Strategy(hesitates: true, warships: false);
-  static const normal = Strategy(tankShare: 3, gunShare: 1);
+  static const easy = Strategy(
+    hesitates: true,
+    warships: false,
+    capitalGuard: 1,
+  );
+  static const normal = Strategy(
+    tankShare: 3,
+    gunShare: 1,
+    capitalGuard: 2,
+    capitalPull: 6,
+  );
   static const hard = Strategy(
+    capitalGuard: 3,
+    capitalPull: 12,
     fleet: [UnitType.cruiser],
     explorers: 4,
     landGain: 4,

@@ -382,7 +382,7 @@ void main() {
       // What needs another option comes with it.
       expect([
         for (final m in expertCourse) ?m.rules.options.lastOrNull,
-      ], RuleOption.values);
+      ], RuleOption.values.where((o) => o.units.isNotEmpty));
     });
 
     test('put ground, workshops and oil in their places', () {

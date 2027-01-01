@@ -9,6 +9,12 @@ import 'package:empire_protocol/empire_protocol.dart';
 abstract final class MapCode {
   static const _version = 1;
 
+  /// The same with more options.
+  static const _wideVersion = 2;
+
+  /// The options in the codes of the first version.
+  static final _firstOptions = RuleOption.values.take(6).toList();
+
   /// Five bits per character.
   static const _digits = codeAlphabet;
   static const _group = 4;
@@ -16,8 +22,9 @@ abstract final class MapCode {
   static final _plain = RuleSet.all;
 
   static String write(GameConfig config) {
+    final isWide = !_firstOptions.toSet().containsAll(config.rules.options);
     final bits = _Bits()
-      ..add(_version, 4)
+      ..add(isWide ? _wideVersion : _version, 4)
       ..add(config.seed ~/ 0x10000, 15)
       ..add(config.seed % 0x10000, 16)
       ..add(config.players - 2, 2)
@@ -27,7 +34,7 @@ abstract final class MapCode {
       ..add(_plain.indexOf(config.rules.plain), 2)
       ..add(config.sight.index, 2)
       ..add(config.skipIdle ? 1 : 0, 1);
-    for (final o in RuleOption.values) {
+    for (final o in isWide ? RuleOption.values : _firstOptions) {
       bits.add(config.rules.options.contains(o) ? 1 : 0, 1);
     }
     bits.add(config.cities == null ? 0 : 1, 1);
@@ -67,7 +74,8 @@ abstract final class MapCode {
     if (sum[0] != expected[0] || sum[1] != expected[1]) return null;
     try {
       final bits = _Bits.of(values);
-      if (bits.take(4) != _version) return null;
+      final version = bits.take(4);
+      if (version != _version && version != _wideVersion) return null;
       final seed = bits.take(15) * 0x10000 + bits.take(16);
       final players = bits.take(2) + 2;
       final width = bits.take(7), height = bits.take(7);
@@ -76,7 +84,7 @@ abstract final class MapCode {
       final sight = Sight.values[bits.take(2)];
       final skipIdle = bits.take(1) == 1;
       final options = {
-        for (final o in RuleOption.values)
+        for (final o in version == _version ? _firstOptions : RuleOption.values)
           if (bits.take(1) == 1) o,
       };
       final cities = bits.take(1) == 1 ? bits.take(8) : null;
@@ -99,7 +107,7 @@ abstract final class MapCode {
         height: height,
         landPercent: land,
         cities: cities,
-        rules: plain.isExpert ? RuleSet.expertWith(options) : plain,
+        rules: plain.withOptions(options),
         sight: sight,
         skipIdle: skipIdle,
         efficiencies: efficiencies,

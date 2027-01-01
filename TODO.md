@@ -17,7 +17,7 @@ Eine eigene, fünfte Spielart für kurze Partien auf kleinen Karten. Sie kommt n
 - **Fernwaffen:** fahren oder schießen, nicht beides; kein Schuss direkt daneben, kein Gegenschlag
 - **Besetzen:** nur Fußtruppen, bei voller Stärke zwei Züge; die Truppe bleibt erhalten
 - **Sieg:** das Hauptquartier erobern oder alle Einheiten vernichten
-- **Außerdem:** Heilen in Gebäuden gegen Geld, Angeschlagene zusammenlegen, im Wald verstecken, weite Sicht von Bergen
+- **Außerdem:** Heilen in Gebäuden gegen Geld, Angeschlagene zusammenlegen; Versteck im Wald und weite Sicht von Anhöhen gibt es schon als Optionen für *Experte*
 - **Neu:** Panzerabwehr zu Fuß, Spähwagen, schwerer Panzer, Kampfhubschrauber; Kaserne, Flugplatz, Hauptquartier
 - **Nicht dabei:** Munition und Treibstoff am Boden
 

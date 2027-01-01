@@ -44,6 +44,12 @@ Dieses Dokument beschreibt den Satz, der in der App **Original** heißt. Daneben
 - *Atomwaffen* (seit 0.34.0): Atomraketen und Ödland. Braucht *Raketen* und ist anfangs aus.
 - *Wirtschaft* (seit 0.35.0): Rohstoffe, Ölfelder, Nachschub und Schrott. Braucht *Bauen*.
 
+Seit 0.60.0 gibt es drei Optionen, die keine neuen Einheiten bringen [A]:
+
+- *Hauptstadt* (auch in *Original* und *Erweitert*): Wer die Stadt verliert, in der er begonnen hat, scheidet sofort aus. Seine übrigen Städte werden frei. Wo fremde Hauptstädte liegen, weiß man erst, wenn man sie entdeckt hat. Nur hier verteidigt die Besatzung: Armeen, Panzer und Pioniere darin müssen einzeln besiegt werden, die stärkste Einheit zuerst, und der Sieger bleibt draußen. Auch eine Atomrakete auf die Hauptstadt beendet die Partie für ihren Besitzer. Auf eigenen Karten wird sie im Editor gewählt, sonst gilt die beste und dann die sicherste Stadt.
+- *Weitblick*: Landeinheiten sehen von Hügeln und Gebirge ein Feld weiter, nicht aber an Bord.
+- *Versteck im Wald*: Landeinheiten im Wald sieht nur, wer direkt daneben ist, Bauwerke ausgenommen. Ohne Wirkung, wenn alles sichtbar ist.
+
 Partien von vor 0.33.0 behalten *Luftlandung*, *Tiefsee* und *Bauen*. Mit allen Optionen gelten die Regeln von *Erweitert*, dazu:
 
 - **Fernkampf:** Beschossen wird ein Feld, nicht eine Einheit, also auch jemand, den man nicht sieht. Niemand schießt zurück. Die Salve geht weiter, solange jeder Schuss trifft. Wer feuert, darf in diesem Zug weder gezogen sein noch gefeuert haben und muss im Freien stehen. [H] Danach ist der Zug der Einheit vorbei. Wer ein leeres Feld beschießt oder jemanden verfehlt, den er nicht sieht, erfährt keinen Unterschied. U-Boote sind sicher. Schiffe beschießen Landeinheiten auch aus der Ferne mit dem Vorteil aus dem Nahkampf. [A]
@@ -263,7 +269,7 @@ Der Vorschlag mit allen Sätzen und Etappen steht in [erweiterungen.md](erweiter
 Weitere Kandidaten:
 
 - Schiffsliste mit Namen, Ort und Schaden, Befehle für Gruppen (Amiga-Version)
-- weitere Siegbedingungen (Hauptstadt, Prozentsatz der Städte)
+- weitere Siegbedingungen (Prozentsatz der Städte)
 - Geländearten mit Kampf- und Bewegungseffekten
 - Bomber, Artillerie
 - mehr als 4 Spieler

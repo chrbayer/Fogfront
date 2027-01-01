@@ -158,6 +158,19 @@ class _FieldSheetState extends State<FieldSheet> {
           ),
         ),
       ],
+      if (d.rules.hasCapitals && d.ownerOf(_field) != null)
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          secondary: const Icon(Icons.stars),
+          title: Text(l.optionCapital),
+          subtitle: Text(l.editorCapitalHint),
+          value: d.capitals.contains(_field),
+          onChanged: (on) => _change(() {
+            final owner = d.ownerOf(_field);
+            d.capitals.removeWhere((f) => d.ownerOf(f) == owner);
+            if (on) d.capitals.add(_field);
+          }),
+        ),
       if (!_isMap && _canBeGoal(d))
         SwitchListTile(
           contentPadding: EdgeInsets.zero,

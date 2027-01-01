@@ -117,6 +117,7 @@ GameState newGame(GameConfig config) {
     );
     for (var i = 0; i < starts.length; i++) {
       state.cities[starts[i]]!.owner = i;
+      if (config.rules.hasCapitals) state.players[i].capital = starts[i];
     }
     if (config.rules.hasEconomy) {
       state.resources.addAll(

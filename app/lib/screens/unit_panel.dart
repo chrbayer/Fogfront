@@ -246,7 +246,11 @@ class _Plan extends StatelessWidget {
         controller.groupSize,
       ),
       PlanKind.step => switch (view.attackChance(unit!, plan.target)) {
-        final chance? => odds(l.planAttack, chance),
+        final chance? =>
+          odds(l.planAttack, chance) +
+              (view.capitals.containsKey(plan.target)
+                  ? ' ${l.planIfEmpty}'
+                  : ''),
         null when view.routes.hostAt(unit, plan.target) != null => l.planBoard,
         null => l.planStep,
       },

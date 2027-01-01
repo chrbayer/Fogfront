@@ -2126,7 +2126,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get optionsHint => 'Jede für sich zuschaltbar, das Buch erklärt sie';
 
   @override
-  String get manualOptions => 'Optionen für Experte';
+  String get manualOptions => 'Optionen';
 
   @override
   String get manualOptionsHint =>
@@ -5181,4 +5181,61 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get showLess => 'Zusammenfassen';
+
+  @override
+  String get optionCapital => 'Hauptstadt';
+
+  @override
+  String get optionCapitalHint =>
+      'Wer die Stadt verliert, in der er begonnen hat, scheidet aus. Truppen darin verteidigen sie';
+
+  @override
+  String get optionHighGround => 'Weitblick';
+
+  @override
+  String get optionHighGroundHint =>
+      'Von Hügeln und Gebirge sehen Landeinheiten ein Feld weiter';
+
+  @override
+  String get optionWoodland => 'Versteck im Wald';
+
+  @override
+  String get optionWoodlandHint =>
+      'Landeinheiten im Wald sieht der Gegner erst, wenn er direkt daneben ist';
+
+  @override
+  String get manualCapitalText =>
+      'Die Stadt, in der du beginnst, ist deine Hauptstadt. Ein goldener Stern zeigt sie an. Verlierst du sie, scheidest du sofort aus, auch wenn dir sonst noch viel gehört. Deine übrigen Städte werden frei, deine Einheiten verschwinden. Für deine Gegner gilt dasselbe.\n\nWo die Hauptstadt eines Gegners liegt, weißt du erst, wenn du die Stadt entdeckt hast.\n\nAnders als sonst verteidigen Truppen die Hauptstadt, in der sie stehen: Armeen, Panzer und Pioniere. Angreifer müssen sie erst einzeln besiegen, bevor sie die Stadt erobern können. Lass dort also immer ein paar Armeen. Bomber und Schiffe, die auf Städte schießen, können die Besatzung schwächen.\n\nEine Atomrakete, die eine Hauptstadt auslöscht, besiegt ihren Besitzer ebenfalls.';
+
+  @override
+  String get manualHighGroundText =>
+      'Landeinheiten auf Hügeln und im Gebirge sehen ein Feld weiter als sonst. Das gilt auch für Geschütze und Forts, aber nicht für Truppen an Bord eines Hubschraubers.\n\nAnhöhen sind damit gute Posten: Du bemerkst Gegner früher, und Geschütze dahinter finden ihr Ziel.';
+
+  @override
+  String get manualWoodlandText =>
+      'Landeinheiten im Wald bemerkt nur, wer direkt daneben ist. Das gilt für alle: Städte, Flugzeuge, Schiffe und Truppen. Forts und andere Bauwerke lassen sich nicht verstecken.\n\nIm Wald kannst du also unbemerkt warten oder dich anschleichen. Umgekehrt kann in jedem Wald jemand stehen. Ist in der Partie von Anfang an alles zu sehen, hat die Option keine Wirkung.';
+
+  @override
+  String get capitalYours =>
+      'Deine Hauptstadt: Fällt sie, scheidest du aus. Truppen darin verteidigen sie.';
+
+  @override
+  String get capitalTheirs =>
+      'Hauptstadt: Fällt sie, ist der Gegner besiegt. Truppen darin musst du zuerst schlagen.';
+
+  @override
+  String get planIfEmpty => 'ohne Besatzung';
+
+  @override
+  String get groundWideView => 'Truppen sehen von hier ein Feld weiter.';
+
+  @override
+  String get groundHides => 'Truppen sieht hier nur, wer direkt daneben ist.';
+
+  @override
+  String get eliminatedCapital => 'Deine Hauptstadt ist gefallen.';
+
+  @override
+  String get editorCapitalHint =>
+      'Eine je Spieler. Ohne Angabe wählt das Spiel die beste Stadt';
 }

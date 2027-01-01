@@ -24,6 +24,7 @@ class ResultScreen extends StatelessWidget {
     required this.color,
     required this.turn,
     required this.eliminated,
+    this.lostCapital = false,
     required this.onShowMap,
     required this.onManual,
     required this.onStats,
@@ -45,6 +46,9 @@ class ResultScreen extends StatelessWidget {
 
   /// Whether a defeat concerns only this player, not all humans.
   final bool eliminated;
+
+  /// Whether a defeat can only mean that the capital fell.
+  final bool lostCapital;
 
   /// Null if no human won.
   final String? name;
@@ -90,7 +94,7 @@ class ResultScreen extends StatelessWidget {
           : name != null
           ? l.gameWonDetail(turn)
           : eliminated
-          ? l.eliminatedDetail
+          ? (lostCapital ? l.eliminatedCapital : l.eliminatedDetail)
           : l.defeatDetail(turn),
       actions: [
         if (onNext case final next?) (Icons.flag, l.missionNext, next),

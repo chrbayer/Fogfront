@@ -16,7 +16,7 @@ class RulesChoice extends StatelessWidget {
 
   final RuleSet value;
 
-  /// Whether options can be added to the expert rules.
+  /// Whether options can be added.
   final bool withOptions;
   final ValueChanged<RuleSet> onChanged;
 
@@ -37,17 +37,19 @@ class RulesChoice extends StatelessWidget {
                 selected: r == value.plain,
                 showCheckmark: false,
                 // A second tap must not take the options away.
-                onSelected: (_) => r == value.plain ? null : onChanged(r),
+                onSelected: (_) => r == value.plain
+                    ? null
+                    : onChanged(r.withOptions(value.options)),
               ),
           ],
         ),
         const SizedBox(height: 8),
         Text(l.rulesHint(value), style: Theme.of(context).textTheme.bodySmall),
-        if (withOptions && value.isExpert) ...[
+        if (withOptions && value.possible.isNotEmpty) ...[
           const SizedBox(height: 16),
           Text(l.options, style: Theme.of(context).textTheme.titleSmall),
           Text(l.optionsHint, style: Theme.of(context).textTheme.bodySmall),
-          for (final o in RuleOption.values)
+          for (final o in value.possible)
             Row(
               children: [
                 if (o.needs != null) const SizedBox(width: 24),
@@ -61,7 +63,7 @@ class RulesChoice extends StatelessWidget {
                         o.needs != null && !value.options.contains(o.needs)
                         ? null
                         : (on) => onChanged(
-                            RuleSet.expertWith(
+                            value.withOptions(
                               on
                                   ? {...value.options, o}
                                   : ({...value.options}..remove(o)),

@@ -649,6 +649,30 @@ const _houses = {
   ],
 };
 
+/// The golden star of a capital, in the corner that nothing else needs.
+void paintCapital(Canvas canvas, Rect field) {
+  final w = field.width;
+  final center = field.bottomLeft + Offset(w * 0.2, -w * 0.2);
+  final star = Path();
+  for (var i = 0; i < 10; i++) {
+    final angle = -math.pi / 2 + i * math.pi / 5;
+    final far = w * (i.isEven ? 0.21 : 0.095);
+    final p = center + Offset(math.cos(angle), math.sin(angle)) * far;
+    i == 0 ? star.moveTo(p.dx, p.dy) : star.lineTo(p.dx, p.dy);
+  }
+  star.close();
+  canvas
+    ..drawPath(
+      star,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeJoin = StrokeJoin.round
+        ..strokeWidth = math.max(1.5, w * 0.08)
+        ..color = Colors.black87,
+    )
+    ..drawPath(star, Paint()..color = const Color(0xFFFFD166));
+}
+
 void paintCity(
   Canvas canvas,
   Color color,

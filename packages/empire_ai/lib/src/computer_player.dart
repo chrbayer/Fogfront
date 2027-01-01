@@ -43,6 +43,9 @@ class ComputerPlayer {
   /// Armies without work on their landmass, waiting for a ship.
   final _idle = <int>{};
 
+  /// Armies that stay in the capital.
+  final _atHome = <int>{};
+
   /// Ships that have reached the shore they want to land on.
   final _landing = <int>{};
 
@@ -132,6 +135,7 @@ class ComputerPlayer {
     _claims.clear();
     _landing.clear();
     _idle.clear();
+    _atHome.clear();
     if (_s.hesitates) {
       for (final u in _v.units.values) {
         // Never hesitate in the air: that would be a crash.
@@ -139,6 +143,15 @@ class ComputerPlayer {
           _done.add(u.id);
         }
       }
+    }
+    if (_w.capital case final capital?) {
+      int steps(Unit u) => _grid.distance(u.pos, capital);
+      final land = _w.landAt(capital)!;
+      final near = [...land.armies]
+        ..sort(
+          (a, b) => steps(a) != steps(b) ? steps(a) - steps(b) : a.id - b.id,
+        );
+      _atHome.addAll(near.take(_w.guards).map((u) => u.id));
     }
     for (final land in _w.lands) {
       // Those closest to a target stay, the others may go elsewhere.
@@ -149,9 +162,9 @@ class ComputerPlayer {
 
       final armies = [
         for (final u in land.armies)
-          if (!_w.isAttacker(u)) (steps(u), u.id),
+          if (!_w.isAttacker(u) && !_atHome.contains(u.id)) (steps(u), u.id),
       ]..sort((a, b) => a.$1 != b.$1 ? a.$1 - b.$1 : a.$2 - b.$2);
-      final busy = land.need - land.attackers - land.tanks;
+      final busy = land.need - land.guards - land.attackers - land.tanks;
       _idle.addAll(armies.skip(busy < 0 ? 0 : busy).map((a) => a.$2));
     }
   }
@@ -533,6 +546,12 @@ class ComputerPlayer {
   Command? _army(Unit u) {
     // Leaving a trench in front of the enemy would be foolish.
     if (u.isDugIn && _w.near[u.pos].any(_v.contacts.contains)) return null;
+    if (_atHome.contains(u.id)) {
+      final capital = _w.capital!;
+      if (u.pos == capital) return null;
+      final step = _w.stepTo(u, (pos) => pos == capital);
+      if (step != null) return _move(u, step);
+    }
     final strike = _strike(u);
     if (strike != null) return strike;
     if (_wantsAirBase(u)) return BuildAirbase(u.id);
@@ -568,7 +587,15 @@ class ComputerPlayer {
 
     for (final e in _v.knownCities.entries) {
       if (e.value != _v.player) {
-        consider(e.key, stepsTo(e.key), e.value == null ? 0 : -2);
+        consider(
+          e.key,
+          stepsTo(e.key),
+          e.value == null
+              ? 0
+              : _w.isEnemyCapital(e.key)
+              ? -2 - _s.capitalPull
+              : -2,
+        );
       }
     }
     for (final pos in _v.contacts) {
@@ -1128,7 +1155,7 @@ class ComputerPlayer {
     for (var pos = 0; pos < reach.length; pos++) {
       final sailing = reach[pos];
       if (sailing < 0 || _v.terrain[pos] != Terrain.sea) continue;
-      if (sailing ~/ 2 >= bestCost) continue;
+      if (sailing ~/ 2 - _s.capitalPull >= bestCost) continue;
       if (sailing > 0 && _w.occupied.contains(pos)) continue;
       for (final n in _w.near[pos]) {
         final land = _w.landAt(n);
@@ -1146,7 +1173,8 @@ class ComputerPlayer {
         final cost =
             sailing ~/ 2 +
             march +
-            10 * others +
+            10 * others -
+            (_isNearCapital(n) ? _s.capitalPull : 0) +
             (_s.dangerCost == 0 ? 0 : _danger(pos));
         if (cost < bestCost) {
           bestCost = cost;
@@ -1156,6 +1184,10 @@ class ComputerPlayer {
     }
     return best;
   }
+
+  bool _isNearCapital(int pos) => _v.capitals.keys.any(
+    (c) => _w.isEnemyCapital(c) && _grid.distance(c, pos) <= 4,
+  );
 
   /// Where the most idle armies wait without going too far.
   int? _pickup(Unit ship, List<int> reach) {

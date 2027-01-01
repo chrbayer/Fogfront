@@ -33,6 +33,7 @@ class PlayerView {
     required this.autoCargo,
     this.record,
     required this.surrenderOffers,
+    required this.capitals,
     required this.roads,
     required this.mines,
     this.sky = const {},
@@ -111,6 +112,9 @@ class PlayerView {
 
   /// Players who offer to give up and wait for an answer.
   final Set<int> surrenderOffers;
+
+  /// The known capitals and whose they are, in rules with capitals.
+  final Map<int, int> capitals;
 
   /// Chance from 0 to 1 that [unit] wins if it attacks the field [pos] next to
   /// it. Null if there is nothing it could attack.
@@ -485,6 +489,10 @@ class PlayerView {
         final r => FightRecord.fromJson(r as Map<String, dynamic>),
       },
       surrenderOffers: {...(j['surrender'] as List? ?? const []).cast<int>()},
+      capitals: {
+        for (final c in j['capitals'] as List? ?? const [])
+          (c as List)[0] as int: c[1] as int,
+      },
       resources: {...(j['resources'] as List? ?? const []).cast<int>()},
       deliveries: [
         for (final d in (j['deliveries'] as List? ?? const []))
@@ -549,6 +557,10 @@ class PlayerView {
         for (final e in sky.entries) {'pos': e.key, ...e.value.toJson()},
       ],
     if (surrenderOffers.isNotEmpty) 'surrender': [...surrenderOffers],
+    if (capitals.isNotEmpty)
+      'capitals': [
+        for (final c in capitals.entries) [c.key, c.value],
+      ],
   };
 
   bool isCoastal(int pos) =>
@@ -603,6 +615,11 @@ PlayerView viewFor(GameState state, int player) {
     roads: {...me.roads},
     mines: {...me.mines},
     sky: {for (final e in me.sky.entries) e.key: e.value.withoutUnit},
+    capitals: {
+      for (final (i, p) in state.players.indexed)
+        if (p.capital case final pos? when me.knownCities.containsKey(pos))
+          pos: i,
+    },
     surrenderOffers: {
       for (final (i, p) in state.players.indexed)
         if (i != player && p.alive && p.surrender == Surrender.offered) i,

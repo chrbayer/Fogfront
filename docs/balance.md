@@ -241,3 +241,22 @@ Weniger U-Boote ändern daran nichts, es bleibt also bei jedem zweiten Kriegssch
 | jedes vierte Kriegsschiff | 44 x 32, 35 % Land | 50,2 % ± 1,2 | 600 |
 | jedes vierte Kriegsschiff | 44 x 32, 25 % Land | 51,2 % ± 1,7 | 400 |
 | keine | 60 x 40, 35 % Land | 51,1 % ± 2,1 | 220 |
+
+# Hauptstadt als Siegbedingung
+
+Vor dem Einbau in 0.60.0 gemessen, *Schwer* gegen *Schwer*, 35 % Land.
+
+Ohne die Option: Wer zuerst seine Hauptstadt verliert, verliert meist ohnehin (100 Partien auf 44 x 32: 94 %, 133 auf 60 x 40: 100 %). Danach dauert die Partie im Median noch 20 und 33 Züge, in 28 und 38 % der Fälle 50 oder mehr.
+
+Mit der Option, Ende der Partie im Median (dieselben Karten):
+
+| Regeln | Karte | Partien | ohne | mit |
+|---|---|---:|---:|---:|
+| Original | 60 x 40 | 30 | 270 | 215 |
+| Original, 4 Spieler | 44 x 32 | 60 | 220 | 198 |
+| Erweitert | 44 x 32 | 60 | 220 | 185 |
+| Experte | 44 x 32 | 40 | 218 | 199 |
+
+Mit und ohne Verteidigung durch die Besatzung (Original, 44 x 32, je 60 Partien): Ende im Median Zug 185 und 168, der Sieger hatte in 8 und 13 % der Partien weniger Städte. Gewählt ist die Fassung mit Besatzung, sonst ließe sich eine Hauptstadt nicht verteidigen.
+
+Ein Überfall lohnt sich für die KI nicht: Wer keine Wache hält und alles auf die Hauptstadt wirft, gewinnt 49 % ± 5 (120 Partien). Die KI hält 3 Armeen in der Hauptstadt (*Normal* 2, *Leicht* 1) und geht für eine fremde 12 Schritte weiter (*Normal* 6).

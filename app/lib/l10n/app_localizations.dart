@@ -3458,7 +3458,7 @@ abstract class AppLocalizations {
   /// No description provided for @manualOptions.
   ///
   /// In en, this message translates to:
-  /// **'Options for Expert'**
+  /// **'Options'**
   String get manualOptions;
 
   /// No description provided for @manualOptionsHint.
@@ -8398,6 +8398,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show as one'**
   String get showLess;
+
+  /// No description provided for @optionCapital.
+  ///
+  /// In en, this message translates to:
+  /// **'Capital'**
+  String get optionCapital;
+
+  /// No description provided for @optionCapitalHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Whoever loses the city they began in is out. Troops inside defend it'**
+  String get optionCapitalHint;
+
+  /// No description provided for @optionHighGround.
+  ///
+  /// In en, this message translates to:
+  /// **'High ground'**
+  String get optionHighGround;
+
+  /// No description provided for @optionHighGroundHint.
+  ///
+  /// In en, this message translates to:
+  /// **'From hills and mountains, land units see one field further'**
+  String get optionHighGroundHint;
+
+  /// No description provided for @optionWoodland.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden in the woods'**
+  String get optionWoodland;
+
+  /// No description provided for @optionWoodlandHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Land units in forests are only seen from right next to them'**
+  String get optionWoodlandHint;
+
+  /// No description provided for @manualCapitalText.
+  ///
+  /// In en, this message translates to:
+  /// **'The city you begin in is your capital, marked by a golden star. If you lose it, you are out at once, no matter how much else you own. Your other cities become neutral and your units disappear. The same goes for your opponents.\n\nYou only learn where the capital of an opponent is once you have discovered the city.\n\nUnlike elsewhere, troops defend the capital they are in: armies, tanks and engineers. Attackers have to beat them one by one before they can take the city. So always leave a few armies there. Bombers and ships that fire at cities can weaken the garrison.\n\nA nuclear missile that wipes out a capital defeats its owner as well.'**
+  String get manualCapitalText;
+
+  /// No description provided for @manualHighGroundText.
+  ///
+  /// In en, this message translates to:
+  /// **'Land units on hills and in mountains see one field further than usual. This includes guns and forts, but not troops on board a helicopter.\n\nThis makes high ground a good post: you notice opponents earlier, and guns behind it find their target.'**
+  String get manualHighGroundText;
+
+  /// No description provided for @manualWoodlandText.
+  ///
+  /// In en, this message translates to:
+  /// **'Land units in forests are only noticed from right next to them. This goes for everybody: cities, aircraft, ships and troops. Forts and other buildings cannot be hidden.\n\nSo you can wait in the woods or sneak up unnoticed. But there may be somebody in any forest. If everything is visible from the start, the option has no effect.'**
+  String get manualWoodlandText;
+
+  /// No description provided for @capitalYours.
+  ///
+  /// In en, this message translates to:
+  /// **'Your capital: if it falls, you are out. Troops inside defend it.'**
+  String get capitalYours;
+
+  /// No description provided for @capitalTheirs.
+  ///
+  /// In en, this message translates to:
+  /// **'Capital: if it falls, the opponent is beaten. Beat the troops inside first.'**
+  String get capitalTheirs;
+
+  /// No description provided for @planIfEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'without a garrison'**
+  String get planIfEmpty;
+
+  /// No description provided for @groundWideView.
+  ///
+  /// In en, this message translates to:
+  /// **'Troops see one field further from here.'**
+  String get groundWideView;
+
+  /// No description provided for @groundHides.
+  ///
+  /// In en, this message translates to:
+  /// **'Troops here are only seen from right next to them.'**
+  String get groundHides;
+
+  /// No description provided for @eliminatedCapital.
+  ///
+  /// In en, this message translates to:
+  /// **'Your capital has fallen.'**
+  String get eliminatedCapital;
+
+  /// No description provided for @editorCapitalHint.
+  ///
+  /// In en, this message translates to:
+  /// **'One per player. If none is set, the game picks the best city'**
+  String get editorCapitalHint;
 }
 
 class _AppLocalizationsDelegate

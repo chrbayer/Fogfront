@@ -1289,6 +1289,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
         color: colorOf(winner ?? _session.view.player),
         turn: _session.view.turn,
         eliminated: _online != null,
+        lostCapital: view.rules.hasCapitals,
         onAgain: _config == null && _names == null ? null : _playAgain,
         onShare: switch (_config) {
           final config? => () => shareMap(context, config),

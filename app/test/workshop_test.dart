@@ -60,6 +60,33 @@ Draft islands() {
 Object? json(Object? value) => jsonDecode(jsonEncode(value));
 
 void main() {
+  test('a drawn map keeps the capitals that were chosen', () {
+    final d = Draft(
+      width: 12,
+      height: 10,
+      rules: RuleSet.standard.withOptions(const {RuleOption.capital}),
+    );
+    for (final f in d.cells.indexed) {
+      d.cells[f.$1] = Draft.land;
+    }
+    d
+      ..paint((0, 0), '0')
+      ..paint((3, 0), '0')
+      ..paint((9, 9), '1')
+      ..capitals.add((3, 0));
+    final back = Draft.fromJson(d.toJson());
+    expect(back.capitals, {(3, 0)});
+    expect(back.begin(1).players.map((p) => p.capital), [3, 9 * 12 + 9]);
+    // A game without any choice takes the safest.
+    final free = back.copy()..capitals.clear();
+    expect(free.begin(1).players.first.capital, 0);
+    // Whoever gets the city does not get it as their capital.
+    back
+      ..paint((3, 0), '1')
+      ..tidy();
+    expect(back.capitals, isEmpty);
+  });
+
   final de = lookupAppLocalizations(const Locale('de'));
   final en = lookupAppLocalizations(const Locale('en'));
 

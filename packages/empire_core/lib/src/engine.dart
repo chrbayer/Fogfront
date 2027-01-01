@@ -1267,7 +1267,11 @@ class _Engine {
     _destroy(won ? def : att);
     if (spent) _destroy(att);
     _dropExcess(won ? att : def);
-    if (won && !spent && _terrainAllows(att, pos) && _met(att, pos).isEmpty) {
+    if (won &&
+        !spent &&
+        !s.cities.containsKey(pos) &&
+        _terrainAllows(att, pos) &&
+        _met(att, pos).isEmpty) {
       _relocate(att, pos, null);
       _strikeMine(att);
       if (s.units.containsKey(att.id)) _answer(att);
@@ -1286,6 +1290,9 @@ class _Engine {
     final previous = city.owner;
     if (!stats.capturesCities && (!stats.bombsCities || previous == null)) {
       _reject(Violation.cannotAttack);
+    }
+    if (stats.capturesCities) {
+      if (_guardOf(city) case final guard?) return _attackUnit(att, guard);
     }
     att.movesLeft--;
     var result = CityAttackResult.repelled;
@@ -1358,6 +1365,23 @@ class _Engine {
       }
     }
     look();
+  }
+
+  /// Who has to be beaten before [city] can be taken: the best of the troops in
+  /// a capital. All other cities are only as strong as their walls.
+  Unit? _guardOf(City city) {
+    final owner = city.owner;
+    if (owner == null || s.players[owner].capital != city.pos) return null;
+    Unit? best;
+    for (final u in s.unitsAt(city.pos)) {
+      if (!rules[u.type].capturesCities) continue;
+      if (best == null ||
+          u.hp > best.hp ||
+          u.hp == best.hp && _combat(u) > _combat(best)) {
+        best = u;
+      }
+    }
+    return best;
   }
 
   /// What a bomb or shell does to a foreign city, or null if it misses.
@@ -1697,7 +1721,7 @@ class _Engine {
               u.host == null &&
               u.flight == null &&
               !rules[u.type].deep &&
-              vision[u.pos] & _neededFor(u.type) != 0)
+              vision[u.pos] & _neededFor(u.type, u.pos) != 0)
             u.pos: u,
       };
       // Whoever is in sight is no longer where they were seen before. Games
@@ -1752,8 +1776,10 @@ class _Engine {
   }
 
   /// The bit of [GameState.visionOf] it takes to notice a unit of [type].
-  int _neededFor(UnitType type) => rules[type].stealth
+  int _neededFor(UnitType type, int pos) => rules[type].stealth
       ? GameState.seesStealth
+      : s.isHidden(type, pos)
+      ? GameState.seesHidden
       : rules[type].domain == Domain.air
       ? GameState.seesAir
       : GameState.seesField;
@@ -1801,7 +1827,7 @@ class _Engine {
     final air = by != null && rules[by].domain == Domain.air;
     bool sees(Unit u) =>
         (!air || rules[u.type].seesAircraft) &&
-        s.grid.distance(u.pos, pos) <= rules[u.type].sight;
+        s.grid.distance(u.pos, pos) <= s.sightOf(u);
     final escorted = {for (final u in s.unitsOf(player)) u.id: ?_escortedBy(u)};
     for (final u in s.unitsOf(player).toList()) {
       // Aircraft cannot take a city, so they go on exploring.
@@ -2270,12 +2296,16 @@ class _Engine {
       final canGoOn =
           s.cities.values.any((c) => c.owner == p) ||
           s.unitsOf(p).any((u) => rules[u.type].capturesCities);
-      if (!canGoOn) _eliminate(p);
+      final capital = s.players[p].capital;
+      final isBeheaded = capital != null && s.cities[capital]?.owner != p;
+      if (!canGoOn || isBeheaded) _eliminate(p);
     }
   }
 
   void _eliminate(int player) {
-    s.players[player].alive = false;
+    s.players[player]
+      ..alive = false
+      ..capital = null;
     s.units.removeWhere((_, u) => u.owner == player);
     for (final c in s.cities.values.where((c) => c.owner == player)) {
       c

@@ -46,6 +46,7 @@ class StartMap {
     this.roads = const {},
     this.units = const [],
     this.supply = 0,
+    this.capitals = const {},
   });
 
   /// Throws a [FormatException] if not all of it makes sense, as it may come
@@ -97,6 +98,7 @@ class StartMap {
           ),
       ],
       supply: _within(j['supply'], 0, maxSupply),
+      capitals: {for (final p in j['capitals'] as List? ?? const []) pos(p)},
     );
     _check(map._isSound);
     return map;
@@ -147,6 +149,10 @@ class StartMap {
   /// What lies in the cities at the begin.
   final int supply;
 
+  /// The capitals that were chosen, one for a player at most. They only matter
+  /// in rules with capitals, and there everybody without one is given one.
+  final Set<int> capitals;
+
   static bool isCityLetter(String letter) => '*0123'.contains(letter);
 
   int get cities => cells.where(isCityLetter).length;
@@ -175,6 +181,7 @@ class StartMap {
     roads: roads,
     units: units,
     supply: supply,
+    capitals: capitals,
   );
 
   // ------------------------------------------------------------------- Rules
@@ -240,6 +247,12 @@ class StartMap {
         ) ||
         !roads.every((p) => rules.usesGround && !isCity(p)) ||
         supply > 0 && !rules.hasEconomy) {
+      return false;
+    }
+    final capitalsOf = <String>{};
+    if (!capitals.every(
+      (p) => isCity(p) && cells[p] != freeCity && capitalsOf.add(cells[p]),
+    )) {
       return false;
     }
     final taken = <int>{};
@@ -352,10 +365,39 @@ class StartMap {
         });
       }
     }
-    for (final p in state.players) {
+    for (final (i, p) in state.players.indexed) {
       p.roads.addAll(state.roads);
+      if (rules.hasCapitals) p.capital = _capitalOf(i, state);
     }
     return state;
+  }
+
+  /// The chosen capital of [player], or else their best city, and among equals
+  /// the one furthest from everybody else.
+  int? _capitalOf(int player, GameState state) {
+    final own = [
+      for (final c in state.cities.values)
+        if (c.owner == player) c,
+    ];
+    if (own.isEmpty) return null;
+    final others = [
+      for (final c in state.cities.values)
+        if (c.owner != null && c.owner != player) c.pos,
+    ];
+    int safety(City c) => others.fold(
+      width + height,
+      (best, o) => min(best, state.grid.distance(c.pos, o)),
+    );
+    own.sort((a, b) {
+      final chosen =
+          (capitals.contains(b.pos) ? 1 : 0) -
+          (capitals.contains(a.pos) ? 1 : 0);
+      if (chosen != 0) return chosen;
+      if (a.efficiency != b.efficiency) return b.efficiency - a.efficiency;
+      final safe = safety(b) - safety(a);
+      return safe != 0 ? safe : a.pos - b.pos;
+    });
+    return own.first.pos;
   }
 
   /// A game for everybody on the map.
@@ -400,6 +442,7 @@ class StartMap {
         },
     ],
     'supply': supply,
+    if (capitals.isNotEmpty) 'capitals': [...capitals],
   };
 
   /// Cities of players get letters, as digits say how often a field follows.

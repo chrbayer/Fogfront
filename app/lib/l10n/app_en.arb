@@ -1406,7 +1406,7 @@
   "optionBuildingHint": "Engineers and Sea Bees build roads, mines, ports and forts",
   "options": "Options",
   "optionsHint": "Each can be added on its own, the book explains it",
-  "manualOptions": "Options for Expert",
+  "manualOptions": "Options",
   "manualOptionsHint": "Everything an option adds is in its own chapter.",
   "optionOn": "Switched on in this game",
   "optionOff": "Not switched on in this game",
@@ -3171,5 +3171,21 @@
     }
   },
   "showEach": "Show each",
-  "showLess": "Show as one"
+  "showLess": "Show as one",
+  "optionCapital": "Capital",
+  "optionCapitalHint": "Whoever loses the city they began in is out. Troops inside defend it",
+  "optionHighGround": "High ground",
+  "optionHighGroundHint": "From hills and mountains, land units see one field further",
+  "optionWoodland": "Hidden in the woods",
+  "optionWoodlandHint": "Land units in forests are only seen from right next to them",
+  "manualCapitalText": "The city you begin in is your capital, marked by a golden star. If you lose it, you are out at once, no matter how much else you own. Your other cities become neutral and your units disappear. The same goes for your opponents.\n\nYou only learn where the capital of an opponent is once you have discovered the city.\n\nUnlike elsewhere, troops defend the capital they are in: armies, tanks and engineers. Attackers have to beat them one by one before they can take the city. So always leave a few armies there. Bombers and ships that fire at cities can weaken the garrison.\n\nA nuclear missile that wipes out a capital defeats its owner as well.",
+  "manualHighGroundText": "Land units on hills and in mountains see one field further than usual. This includes guns and forts, but not troops on board a helicopter.\n\nThis makes high ground a good post: you notice opponents earlier, and guns behind it find their target.",
+  "manualWoodlandText": "Land units in forests are only noticed from right next to them. This goes for everybody: cities, aircraft, ships and troops. Forts and other buildings cannot be hidden.\n\nSo you can wait in the woods or sneak up unnoticed. But there may be somebody in any forest. If everything is visible from the start, the option has no effect.",
+  "capitalYours": "Your capital: if it falls, you are out. Troops inside defend it.",
+  "capitalTheirs": "Capital: if it falls, the opponent is beaten. Beat the troops inside first.",
+  "planIfEmpty": "without a garrison",
+  "groundWideView": "Troops see one field further from here.",
+  "groundHides": "Troops here are only seen from right next to them.",
+  "eliminatedCapital": "Your capital has fallen.",
+  "editorCapitalHint": "One per player. If none is set, the game picks the best city"
 }

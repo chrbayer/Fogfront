@@ -235,6 +235,8 @@ extension GameTexts on AppLocalizations {
     if (owner == null) return '$name: $neutralCity';
     return [
       '$name: ${cityOf(names[owner])}',
+      if (view.capitals[pos] == owner)
+        owner == view.player ? capitalYours : capitalTheirs,
       if (view.scouted[pos] case final report?)
         scouted(switch (report.production) {
           null => nothing,
@@ -779,7 +781,7 @@ extension GameTexts on AppLocalizations {
     Award.hardCampaign => awardHardCampaignHint,
   };
 
-  String rulesName(RuleSet rules) => switch (rules) {
+  String rulesName(RuleSet rules) => switch (rules.plain) {
     RuleSet.basic => rulesBasic,
     RuleSet.advanced => rulesAdvanced,
     _ when rules.isExpert => rulesExpert,
@@ -803,6 +805,9 @@ extension GameTexts on AppLocalizations {
     RuleOption.missiles => optionMissiles,
     RuleOption.nukes => optionNukes,
     RuleOption.economy => optionEconomy,
+    RuleOption.capital => optionCapital,
+    RuleOption.highGround => optionHighGround,
+    RuleOption.woodland => optionWoodland,
   };
 
   String optionHint(RuleOption option) => switch (option) {
@@ -812,9 +817,12 @@ extension GameTexts on AppLocalizations {
     RuleOption.missiles => optionMissilesHint,
     RuleOption.nukes => optionNukesHint,
     RuleOption.economy => optionEconomyHint,
+    RuleOption.capital => optionCapitalHint,
+    RuleOption.highGround => optionHighGroundHint,
+    RuleOption.woodland => optionWoodlandHint,
   };
 
-  String rulesHint(RuleSet rules) => switch (rules) {
+  String rulesHint(RuleSet rules) => switch (rules.plain) {
     RuleSet.basic => rulesBasicHint,
     RuleSet.advanced => rulesAdvancedHint,
     _ when rules.isExpert => rulesExpertHint,
@@ -859,6 +867,9 @@ extension GameTexts on AppLocalizations {
       if (rules.has(UnitType.helicopter) &&
           rules.enterCost(UnitType.helicopter, Terrain.land, ground) == null)
         groundNoHelicopters,
+      if (rules.seesFromHills && rules.canStandHigh(UnitType.army, ground))
+        groundWideView,
+      if (rules.hidesInWoods && ground == Ground.forest) groundHides,
     ];
     return effects.isEmpty ? groundPlain : effects.join(' ');
   }

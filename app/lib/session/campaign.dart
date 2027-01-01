@@ -307,6 +307,7 @@ class Mission {
     this._rules = RuleSet.standard,
     this.options,
     this.quality = const {},
+    this.capitals = const [],
     this.specialties = const {},
     this.resources = const [],
     this.roads = const [],
@@ -340,6 +341,9 @@ class Mission {
 
   /// Cities that work below their best, in percent.
   final Map<Field, int> quality;
+
+  /// In rules with capitals; those without one are given one.
+  final List<Field> capitals;
   final Map<Field, UnitType> specialties;
 
   /// Where there is oil.
@@ -403,6 +407,7 @@ class Mission {
           roads: {for (final f in roads) posOf(f)},
           units: [for (final u in units) u.at(posOf(u.field))],
           supply: supply,
+          capitals: {for (final f in capitals) posOf(f)},
         ).place(
           seed,
           players: players,

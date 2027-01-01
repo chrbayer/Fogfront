@@ -230,6 +230,9 @@ class DraftPainter extends CustomPainter {
         player: owner,
         size: CitySize.of(draft.quality[f] ?? RuleSet.fullCity),
       );
+      if (draft.rules.hasCapitals && draft.capitals.contains(f)) {
+        paintCapital(canvas, area);
+      }
       if (t >= 36) names.add(() => _text(canvas, area, draft.nameOf(f)));
     }
     for (final f in goals) {

@@ -262,9 +262,21 @@ enum RuleOption {
   nukes({UnitType.shortNuke, UnitType.longNuke}, needs: missiles),
 
   /// Resources on the map, oil fields and supplies.
-  economy({UnitType.oilfield, UnitType.supply}, needs: building);
+  economy({UnitType.oilfield, UnitType.supply}, needs: building),
 
-  const RuleOption(this.units, {this.needs});
+  /// Whoever loses the city they began in is out of the game.
+  capital({}, early: true),
+
+  /// Troops see further from hills and mountains.
+  highGround({}),
+
+  /// Troops in the woods are only seen from next to them.
+  woodland({});
+
+  const RuleOption(this.units, {this.needs, this.early = false});
+
+  /// Whether the original and the advanced rules can have it as well.
+  final bool early;
 
   /// The option without which this one makes no sense.
   final RuleOption? needs;
@@ -359,6 +371,10 @@ class RuleSet {
   /// Whether there are supplies, and resources to get them from.
   bool get hasEconomy => options.contains(RuleOption.economy);
 
+  bool get hasCapitals => options.contains(RuleOption.capital);
+  bool get seesFromHills => options.contains(RuleOption.highGround);
+  bool get hidesInWoods => options.contains(RuleOption.woodland);
+
   /// What cities can build.
   Iterable<UnitType> get buildable => types.where(
     (t) =>
@@ -444,6 +460,11 @@ class RuleSet {
   /// Whether an air base can be built on this kind of land.
   bool canSettleOn(Ground ground) =>
       ground == Ground.clear || ground == Ground.desert;
+
+  /// Whether [type] has a wide view there.
+  bool canStandHigh(UnitType type, Ground ground) =>
+      this[type].domain == Domain.land &&
+      (ground == Ground.hills || ground == Ground.mountain);
 
   /// Whether it can dig in: troops on foot.
   bool canDigIn(UnitType type) =>
@@ -762,6 +783,8 @@ class RuleSet {
 
   /// Games with the rules from before 0.8.0 go on with the current ones.
   static RuleSet byId(String id) => switch (id) {
+    _standardCapitalId => _standardCapital,
+    _advancedCapitalId => _advancedCapital,
     'standard-2' || 'standard-1' => standard,
     'basic-1' => basic,
     'advanced-1' || 'advanced-0' => advanced,
@@ -803,7 +826,10 @@ class RuleSet {
       for (final o in wanted)
         if (o.needs == null || wanted.contains(o.needs)) o,
     };
-    if (options.length == RuleOption.values.length) return fullExpert;
+    if (options.length == fullExpert.options.length &&
+        options.containsAll(fullExpert.options)) {
+      return fullExpert;
+    }
     var key = 0;
     for (final o in options) {
       key |= 1 << o.index;
@@ -842,11 +868,57 @@ class RuleSet {
   /// What all expert games have in common.
   static final expert = expertWith(const {});
 
-  /// Whether options can be added.
+  static const _standardCapitalId = 'standard-2+capital';
+  static const _advancedCapitalId = 'advanced-1+capital';
+  static final _standardCapital = standard._withCapitals(_standardCapitalId);
+  static final _advancedCapital = advanced._withCapitals(_advancedCapitalId);
+
+  /// Only for rules that have nothing else to choose from.
+  RuleSet _withCapitals(String id) => RuleSet(
+    id: id,
+    units: units,
+    citySight: citySight,
+    hitChance: hitChance,
+    shipVersusAirHitChance: shipVersusAirHitChance,
+    captureChance: captureChance,
+    bombChance: bombChance,
+    bombHitsUnitChance: bombHitsUnitChance,
+    repairPerTurn: repairPerTurn,
+    fasterRepeats: fasterRepeats,
+    explores: explores,
+    usesGround: usesGround,
+    coverHitChance: coverHitChance,
+    clumsyHitChance: clumsyHitChance,
+    citiesDiffer: citiesDiffer,
+    damageWeakens: damageWeakens,
+    options: const {RuleOption.capital},
+  );
+
+  /// The options that can be added to these rules.
+  List<RuleOption> get possible => [
+    for (final o in RuleOption.values)
+      if (isExpert || o.early && plain != basic) o,
+  ];
+
+  /// The same rules with these options, as far as they are [possible].
+  RuleSet withOptions(Set<RuleOption> wanted) {
+    if (isExpert) return expertWith(wanted);
+    final base = plain;
+    if (!wanted.contains(RuleOption.capital) || base == basic) return base;
+    return base == standard ? _standardCapital : _advancedCapital;
+  }
+
+  /// Whether all options can be added.
   bool get isExpert => id.startsWith(_expertId);
 
   /// The rule set without its options.
-  RuleSet get plain => isExpert ? expert : this;
+  RuleSet get plain => isExpert
+      ? expert
+      : identical(this, _standardCapital)
+      ? standard
+      : identical(this, _advancedCapital)
+      ? advanced
+      : this;
 
   /// From the simplest to the richest, without options.
   static final all = [basic, standard, advanced, expert];
@@ -1097,7 +1169,7 @@ class RuleSet {
   };
 
   /// Fights from a distance and in trenches, and units learn from them.
-  /// With all options.
+  /// With everything that can be built.
   static const fullExpert = RuleSet(
     id: '$_expertId+airborne+deepSea+building+missiles+nukes+economy',
     citySight: 2,
@@ -1108,7 +1180,14 @@ class RuleSet {
     tires: true,
     depths: true,
     builds: true,
-    options: {...RuleOption.values},
+    options: {
+      RuleOption.airborne,
+      RuleOption.deepSea,
+      RuleOption.building,
+      RuleOption.missiles,
+      RuleOption.nukes,
+      RuleOption.economy,
+    },
     units: {
       ..._troops,
       UnitType.engineer: UnitStats(

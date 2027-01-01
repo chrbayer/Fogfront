@@ -2121,7 +2121,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Each can be added on its own, the book explains it';
 
   @override
-  String get manualOptions => 'Options for Expert';
+  String get manualOptions => 'Options';
 
   @override
   String get manualOptionsHint =>
@@ -5167,4 +5167,62 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get showLess => 'Show as one';
+
+  @override
+  String get optionCapital => 'Capital';
+
+  @override
+  String get optionCapitalHint =>
+      'Whoever loses the city they began in is out. Troops inside defend it';
+
+  @override
+  String get optionHighGround => 'High ground';
+
+  @override
+  String get optionHighGroundHint =>
+      'From hills and mountains, land units see one field further';
+
+  @override
+  String get optionWoodland => 'Hidden in the woods';
+
+  @override
+  String get optionWoodlandHint =>
+      'Land units in forests are only seen from right next to them';
+
+  @override
+  String get manualCapitalText =>
+      'The city you begin in is your capital, marked by a golden star. If you lose it, you are out at once, no matter how much else you own. Your other cities become neutral and your units disappear. The same goes for your opponents.\n\nYou only learn where the capital of an opponent is once you have discovered the city.\n\nUnlike elsewhere, troops defend the capital they are in: armies, tanks and engineers. Attackers have to beat them one by one before they can take the city. So always leave a few armies there. Bombers and ships that fire at cities can weaken the garrison.\n\nA nuclear missile that wipes out a capital defeats its owner as well.';
+
+  @override
+  String get manualHighGroundText =>
+      'Land units on hills and in mountains see one field further than usual. This includes guns and forts, but not troops on board a helicopter.\n\nThis makes high ground a good post: you notice opponents earlier, and guns behind it find their target.';
+
+  @override
+  String get manualWoodlandText =>
+      'Land units in forests are only noticed from right next to them. This goes for everybody: cities, aircraft, ships and troops. Forts and other buildings cannot be hidden.\n\nSo you can wait in the woods or sneak up unnoticed. But there may be somebody in any forest. If everything is visible from the start, the option has no effect.';
+
+  @override
+  String get capitalYours =>
+      'Your capital: if it falls, you are out. Troops inside defend it.';
+
+  @override
+  String get capitalTheirs =>
+      'Capital: if it falls, the opponent is beaten. Beat the troops inside first.';
+
+  @override
+  String get planIfEmpty => 'without a garrison';
+
+  @override
+  String get groundWideView => 'Troops see one field further from here.';
+
+  @override
+  String get groundHides =>
+      'Troops here are only seen from right next to them.';
+
+  @override
+  String get eliminatedCapital => 'Your capital has fallen.';
+
+  @override
+  String get editorCapitalHint =>
+      'One per player. If none is set, the game picks the best city';
 }

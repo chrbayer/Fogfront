@@ -3,7 +3,7 @@ import 'package:turn_frame/turn_frame.dart';
 
 /// Increased whenever app and server of different versions would no longer
 /// understand each other. This includes changes to the rules.
-const protocolVersion = 24;
+const protocolVersion = 25;
 
 /// Of the links that open the installed app. Android knows it, too.
 const appScheme = 'fogfront';
