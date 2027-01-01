@@ -11,14 +11,13 @@ Hier steht nur, was noch offen ist. Was in welcher Version dazukam, steht in den
 
 Große Schlachten auf der offenen Karte sollen mehr Gewicht bekommen, mit den Regeln von Fogfront und ohne Wechsel in ein anderes Spiel. Gedacht als Option.
 
-- [ ] Ausarbeiten und mit Computer gegen Computer messen, bevor etwas eingebaut wird
+Entwurf mit Regeln und Messung: [docs/belagerung.md](docs/belagerung.md). Kurz: Mauern schützen die versorgte Hauptstadt. Wer sie mit mindestens drei Einheiten einschließt, hungert sie in drei Zügen aus.
 
-Ansätze:
-
-- Die Belagerung dauert mehrere Züge, statt sich in einem zu entscheiden
-- Wer die Stadt ganz umstellt, schneidet sie vom Nachschub ab, und die Besatzung wird schwächer
-- Artillerie, Schiffe und Bomber bereiten den Angriff vor; der Verteidiger kann die Stadt entsetzen
-- Offen: wie man den Stand auf der Karte sieht, wie der Computer belagert und entsetzt, ob Partien dadurch zu lang werden
+- [ ] Entscheiden, ob sie so eingebaut wird
+- [ ] 1. Regel, Siegchancen und Tests im Kern
+- [ ] 2. Computer: Ring schließen und aufbrechen, danach noch einmal messen
+- [ ] 3. Anzeige, Meldungen, Anleitung
+- [ ] 4. Übung in der Grundausbildung
 
 ## Eigenes Spiel: „Gefecht“ (Arbeitstitel)
 
