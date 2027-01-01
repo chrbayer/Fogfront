@@ -1,13 +1,11 @@
-import 'package:empire_protocol/empire_protocol.dart';
+import 'package:empire_protocol/client.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../frame.dart';
 import '../l10n/app_localizations.dart';
-import '../screens/dialogs.dart';
 import '../texts.dart';
 import '../map/glyphs.dart';
 import 'online_session.dart';
-import 'request.dart';
-import 'share.dart';
 
 /// Who takes part in a running game and how they are doing.
 class PlayersSheet extends StatelessWidget {
@@ -28,7 +26,7 @@ class PlayersSheet extends StatelessWidget {
     final ticket = await request(
       context,
       session.server,
-      (api) => api.replaceTicket(session.ticket, seat),
+      (ServerApi api) => api.replaceTicket(session.ticket, seat),
     );
     if (ticket == null || !context.mounted) return;
     await shareTicket(context, name, GameLink.ticket(session.server, ticket));

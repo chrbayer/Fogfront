@@ -1,16 +1,13 @@
-import 'package:empire_protocol/empire_protocol.dart';
+import 'package:empire_protocol/client.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../frame.dart';
 import '../l10n/app_localizations.dart';
-import '../screens/dialogs.dart';
 import '../screens/manual_screen.dart';
 import '../texts.dart';
 import '../map/glyphs.dart';
 import 'online_session.dart';
 import 'online_store.dart';
-import 'qr_view.dart';
-import 'request.dart';
-import 'share.dart';
 
 /// Waiting for the others before the game starts.
 class Lobby extends StatefulWidget {
@@ -33,7 +30,7 @@ class _LobbyState extends State<Lobby> {
     await request(
       context,
       _session.server,
-      (api) => api.start(_session.ticket),
+      (ServerApi api) => api.start(_session.ticket),
     );
     if (mounted) setState(() => _busy = false);
   }
@@ -48,7 +45,7 @@ class _LobbyState extends State<Lobby> {
     );
     if (!sure || !mounted) return;
     final navigator = Navigator.of(context);
-    final done = await request(context, _session.server, (api) async {
+    final done = await request(context, _session.server, (ServerApi api) async {
       await api.leave(_session.ticket);
       return true;
     });

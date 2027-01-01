@@ -492,14 +492,14 @@ void main() {
       final saves = SaveStore(MemoryStorage());
       final online = OnlineStore(MemoryStorage());
       await saves.career.add(outcome('a'));
-      final text = await writeBackup(saves, online);
+      final text = await backupOf(saves, online).write();
       final other = SaveStore(MemoryStorage());
       await other.career.add(outcome('b'));
-      await readBackup(text, other, OnlineStore(MemoryStorage()));
-      await readBackup(text, other, OnlineStore(MemoryStorage()));
+      await backupOf(other, OnlineStore(MemoryStorage())).read(text);
+      await backupOf(other, OnlineStore(MemoryStorage())).read(text);
       expect({for (final g in await other.career.games()) g.id}, {'a', 'b'});
       // Backups from before there was a career.
-      await readBackup('{"fogfront":1}', other, online);
+      await backupOf(other, online).read('{"fogfront":1}');
     });
 
     for (final (size, scale) in sizes) {

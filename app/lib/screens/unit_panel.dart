@@ -1,6 +1,7 @@
 import 'package:empire_core/empire_core.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../frame.dart';
 import '../game_controller.dart';
 import '../l10n/app_localizations.dart';
 import '../map/glyphs.dart';
@@ -11,7 +12,6 @@ import '../settings.dart';
 import '../sound/sounds.dart';
 import '../texts.dart';
 import '../theme.dart';
-import 'dialogs.dart';
 
 /// The active unit with everything it can do, plus next unit and end of turn.
 class UnitPanel extends StatelessWidget {

@@ -2,6 +2,7 @@ import 'package:empire_protocol/empire_protocol.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../frame.dart';
 import '../l10n/app_localizations.dart';
 import '../screens/play.dart';
 import 'join_screen.dart';

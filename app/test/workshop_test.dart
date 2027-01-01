@@ -3,12 +3,12 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:empire_ai/empire_ai.dart';
+import 'package:empire_app/frame.dart';
 import 'package:empire_app/l10n/app_localizations.dart';
 import 'package:empire_app/main.dart';
 import 'package:empire_app/map/camera.dart';
 import 'package:empire_app/online/link_screen.dart';
 import 'package:empire_app/online/online_store.dart';
-import 'package:empire_app/online/qr_view.dart';
 import 'package:empire_app/online/work_share.dart';
 import 'package:empire_app/screens/campaign_screen.dart';
 import 'package:empire_app/screens/draft_view.dart';
@@ -368,14 +368,14 @@ void main() {
       final online = OnlineStore(MemoryStorage());
       final work = OwnWork(WorkKind.map, drafts: [islands()]);
       await store.workshop.save(work);
-      final backup = await writeBackup(store, online);
+      final backup = await backupOf(store, online).write();
       final other = SaveStore(MemoryStorage());
-      await readBackup(backup, other, online);
+      await backupOf(other, online).read(backup);
       expect((await other.workshop.list()).single.title, 'Inseln');
       await Future<void>.delayed(const Duration(milliseconds: 5));
       work.draft.name = 'Neuer';
       await other.workshop.save(work);
-      await readBackup(backup, other, online);
+      await backupOf(other, online).read(backup);
       expect((await other.workshop.list()).single.title, 'Neuer');
     });
 
@@ -699,9 +699,9 @@ void main() {
         'abcdefgh',
         Published(server, 'k' * 32, code: code, at: at),
       );
-      final backup = await writeBackup(store, online);
+      final backup = await backupOf(store, online).write();
       final other = SaveStore(MemoryStorage());
-      await readBackup(backup, other, OnlineStore(MemoryStorage()));
+      await backupOf(other, OnlineStore(MemoryStorage())).read(backup);
       final again = (await other.workshop.published('abcdefgh'))!;
       expect((again.key, again.code, again.at), ('k' * 32, code, at));
     });

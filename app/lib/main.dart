@@ -4,14 +4,17 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:empire_protocol/client.dart'
+    show appScheme, errorByName, protocolVersion;
 
+import 'frame.dart';
 import 'l10n/app_localizations.dart';
 import 'online/link_screen.dart';
 import 'online/online_store.dart';
-import 'online/turn_alerts.dart';
 import 'screens/home_screen.dart';
 import 'session/save_store.dart';
 import 'settings.dart';
+import 'texts.dart';
 import 'sound/music.dart';
 import 'sound/sounds.dart';
 import 'theme.dart';
@@ -20,8 +23,9 @@ void main() {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   final storage = PreferencesStorage();
+  settings = AppSettings(storage);
   unawaited(
-    Future.wait([sounds.start(storage), settings.start(storage)])
+    Future.wait([sounds.start(storage), settings.ready])
         .then((_) => music.start()),
   );
   // Shown with the licenses of all other parts.
@@ -43,7 +47,10 @@ void main() {
       'computed by programs that belong to the source code.',
     );
   });
-  final alerts = TurnAlerts.forThisDevice();
+  final alerts = TurnAlerts.forThisDevice(
+    version: protocolVersion,
+    scheme: appScheme,
+  );
   final online = OnlineStore(storage, alerts: alerts);
   final navigator = GlobalKey<NavigatorState>();
   runApp(
@@ -87,8 +94,18 @@ class EmpireApp extends StatelessWidget {
     supportedLocales: AppLocalizations.supportedLocales,
     localizationsDelegates: const [
       AppLocalizations.delegate,
+      FrameLocalizations.delegate,
       ...GlobalMaterialLocalizations.delegates,
     ],
+    builder: (context, child) => Frame(
+      openApi: (server) => openApi(server),
+      refusal: (reason) =>
+          AppLocalizations.of(context).serverError(errorByName(reason)),
+      publicServer: OnlineStore.publicServer,
+      usualServer: online.usualServer,
+      alerts: online.alerts,
+      child: child!,
+    ),
     // Links arrive as routes, both at the start and while the app is running.
     onGenerateInitialRoutes: (name) => [
       MaterialPageRoute<void>(

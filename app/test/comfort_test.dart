@@ -57,8 +57,10 @@ void main() {
   });
 
   testWidgets('the settings with volumes and licenses', (t) async {
-    addTearDown(() => settings.setVolume(Volume.music, 1));
-    await settings.start(storage);
+    final before = settings;
+    addTearDown(() => settings = before);
+    settings = AppSettings(storage);
+    await settings.ready;
     await open(t);
     await t.ensureVisible(find.text('Einstellungen'));
     await t.pumpAndSettle();
@@ -73,11 +75,11 @@ void main() {
     await t.pumpAndSettle();
     await t.tapAt(t.getRect(slider).centerLeft + const Offset(30, 0));
     await t.pumpAndSettle();
-    expect(settings.volume(Volume.music), lessThan(0.4));
-    final again = Settings();
-    await again.start(storage);
-    expect(again.volume(Volume.music), settings.volume(Volume.music));
-    expect(again.volume(Volume.ambience), 1);
+    expect(settings.level(Volume.music), lessThan(0.4));
+    final again = AppSettings(storage);
+    await again.ready;
+    expect(again.level(Volume.music), settings.level(Volume.music));
+    expect(again.level(Volume.ambience), 1);
 
     await t.scrollUntilVisible(
       find.text('Lizenzen'),

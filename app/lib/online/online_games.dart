@@ -3,13 +3,12 @@ import 'dart:async';
 import 'package:empire_protocol/client.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../frame.dart';
 import '../l10n/app_localizations.dart';
-import '../screens/dialogs.dart';
 import '../texts.dart';
 import 'online_game_screen.dart';
 import 'online_screen.dart';
 import 'online_store.dart';
-import 'turn_alerts.dart';
 
 /// The start page from the online games that wait for the player down to the
 /// other online games, with [menu] in between.
@@ -209,7 +208,7 @@ class _OnlineGamesState extends State<OnlineGames> {
           ),
         ],
         if (widget.store.alerts case final alerts? when _tickets.isNotEmpty)
-          _AlertSwitch(alerts),
+          AlertSwitch(alerts, padding: null),
         for (final t in _tickets)
           if (!waiting.contains(t)) _card(l, t),
       ],
@@ -238,35 +237,6 @@ class _OnlineGamesState extends State<OnlineGames> {
           tooltip: l.removeGame,
           onPressed: () => _remove(t),
         ),
-      ),
-    );
-  }
-}
-
-class _AlertSwitch extends StatelessWidget {
-  const _AlertSwitch(this.alerts);
-  final TurnAlerts alerts;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    return ListenableBuilder(
-      listenable: alerts,
-      builder: (_, _) => SwitchListTile(
-        title: Text(l.alerts),
-        subtitle: Text(
-          [
-            l.alertsWhat,
-            if (alerts.enabled)
-              !alerts.permitted
-                  ? l.alertsBlocked
-                  : alerts.service == null
-                  ? l.alertsPolling
-                  : l.alertsPush(alerts.service!),
-          ].join(' '),
-        ),
-        value: alerts.active,
-        onChanged: (on) => on ? alerts.enable() : alerts.disable(),
       ),
     );
   }

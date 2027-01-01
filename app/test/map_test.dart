@@ -149,14 +149,14 @@ void main() {
 
   test('settings are kept', () async {
     final storage = MemoryStorage();
-    final first = Settings();
-    await first.start(storage);
+    final first = AppSettings(storage);
+    await first.ready;
     first
       ..toggle(Setting.signs)
       ..toggle(Setting.reach);
     await Future<void>.delayed(Duration.zero);
-    final second = Settings();
-    await second.start(storage);
+    final second = AppSettings(storage);
+    await second.ready;
     expect(second[Setting.signs], isTrue);
     expect(second[Setting.reach], isFalse);
     expect(second[Setting.odds], isTrue);

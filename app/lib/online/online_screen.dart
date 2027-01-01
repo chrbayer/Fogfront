@@ -1,8 +1,8 @@
 import 'package:empire_protocol/client.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../frame.dart';
 import '../l10n/app_localizations.dart';
-import '../screens/dialogs.dart';
 import '../screens/manual_screen.dart';
 import '../screens/play.dart';
 import 'create_screen.dart';

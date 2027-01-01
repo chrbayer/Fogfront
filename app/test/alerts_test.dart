@@ -1,8 +1,9 @@
+import 'package:empire_app/frame.dart';
 import 'package:empire_app/main.dart';
 import 'package:empire_app/online/online_game_screen.dart';
 import 'package:empire_app/online/online_store.dart';
-import 'package:empire_app/online/turn_alerts.dart';
 import 'package:empire_app/session/save_store.dart';
+import 'package:empire_protocol/empire_protocol.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,7 +11,7 @@ import 'package:material_ui/material_ui.dart';
 import 'helpers.dart';
 
 void main() {
-  const channel = MethodChannel('fogfront/alerts');
+  const channel = MethodChannel('turn_frame/alerts');
   final server = Uri.parse('http://127.0.0.1:1/');
   final ticket = OnlineTicket(server, 'a' * 32, names: const ['Anna', 'Ben']);
   final calls = <MethodCall>[];
@@ -50,7 +51,10 @@ void main() {
     tester,
   ) async {
     answer(tester);
-    final store = OnlineStore(MemoryStorage(), alerts: TurnAlerts());
+    final store = OnlineStore(
+      MemoryStorage(),
+      alerts: TurnAlerts(version: protocolVersion, scheme: appScheme),
+    );
     await tester.pumpAndSettle();
     expect(calls.map((c) => c.method), isNot(contains('enable')));
     await store.add(ticket);
@@ -58,7 +62,11 @@ void main() {
     expect(calls.where((c) => c.method == 'enable'), hasLength(1));
     final games = calls.lastWhere((c) => c.method == 'games').arguments as Map;
     expect(games['games'], [
-      {'server': '$server', 'ticket': ticket.ticket},
+      {
+        'server': '$server',
+        'ticket': ticket.ticket,
+        'link': '${GameLink.ticket(server, ticket.ticket).appUri(appScheme)}',
+      },
     ]);
     await store.alerts!.disable();
     await store.add(OnlineTicket(server, 'b' * 32));
@@ -72,7 +80,10 @@ void main() {
       ..physicalSize = const Size(360, 1400)
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final store = OnlineStore(MemoryStorage(), alerts: TurnAlerts());
+    final store = OnlineStore(
+      MemoryStorage(),
+      alerts: TurnAlerts(version: protocolVersion, scheme: appScheme),
+    );
     await store.add(ticket);
     await tester.pumpWidget(
       EmpireApp(
@@ -100,7 +111,10 @@ void main() {
 
   testWidgets('a notification opens its game without asking', (tester) async {
     answer(tester);
-    final store = OnlineStore(MemoryStorage(), alerts: TurnAlerts());
+    final store = OnlineStore(
+      MemoryStorage(),
+      alerts: TurnAlerts(version: protocolVersion, scheme: appScheme),
+    );
     await store.add(ticket);
     await tester.pumpWidget(
       EmpireApp(store: SaveStore(MemoryStorage()), online: store),

@@ -1,13 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Replace the texts of the shared frame. -->
 <resources>
-    <string name="alert_channel">Your turn</string>
-    <string name="alert_title">It is your turn</string>
-    <string name="alert_text">%1$s · Turn %2$d</string>
-    <string name="lobby_channel">Players and starts</string>
-    <string name="joined_title">Somebody has joined your game</string>
-    <plurals name="joined_text">
-        <item quantity="one">%1$s · %2$d seat left</item>
-        <item quantity="other">%1$s · %2$d seats left</item>
-    </plurals>
-    <string name="started_title">The game has started</string>
+    <string name="turn_frame_turn_channel">Your turn</string>
+    <string name="turn_frame_turn_title">It is your turn</string>
+    <string name="turn_frame_turn_text">%1$s · Turn %2$d</string>
+    <string name="turn_frame_joined_title">Somebody has joined your game</string>
+    <string name="turn_frame_started_title">The game has started</string>
 </resources>

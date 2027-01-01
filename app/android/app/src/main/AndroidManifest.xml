@@ -1,12 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Only for online games. -->
     <uses-permission android:name="android.permission.INTERNET"/>
-    <!-- Tells when it is the player's turn, also after a restart of the device. -->
-    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
-    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
-    <uses-permission android:name="android.permission.WAKE_LOCK"/>
-    <!-- Checks only while there is a connection. -->
-    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
     <application
         android:label="Fogfront"
         android:name="${applicationName}"
@@ -47,15 +41,6 @@
             android:name=".ScannerActivity"
             android:exported="false"
             android:theme="@style/zxing_CaptureTheme"/>
-        <service
-            android:name=".AlertJob"
-            android:exported="false"
-            android:permission="android.permission.BIND_JOB_SERVICE"/>
-        <service android:name=".TurnPushService" android:exported="false">
-            <intent-filter>
-                <action android:name="org.unifiedpush.android.connector.PUSH_EVENT"/>
-            </intent-filter>
-        </service>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

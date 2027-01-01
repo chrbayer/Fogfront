@@ -267,10 +267,10 @@ void main() {
       final saves = SaveStore(MemoryStorage());
       final online = OnlineStore(MemoryStorage());
       await saves.campaign.add(run(MissionId.sandvik, won: true, stars: {0}));
-      final text = await writeBackup(saves, online);
+      final text = await backupOf(saves, online).write();
       final other = SaveStore(MemoryStorage());
       await other.campaign.add(run(MissionId.sandvik, won: false));
-      await readBackup(text, other, online);
+      await backupOf(other, online).read(text);
       final result = (await other.campaign.results())[MissionId.sandvik]!;
       expect(result.stars, {0});
       expect(result.failed, 1);

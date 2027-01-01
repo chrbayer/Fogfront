@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:empire_app/city_names.dart';
+import 'package:empire_app/frame.dart';
 import 'package:empire_app/main.dart';
 import 'package:empire_app/map/map_view.dart';
 import 'package:empire_app/online/lobby.dart';
@@ -273,7 +274,7 @@ void main() {
 
     await show();
     expect(find.text('E-Mail: anna@example.org'), findsOneWidget);
-    expect(find.text('Angaben des Servers fogfront.criby.de'), findsOneWidget);
+    expect(find.text('Angaben von fogfront.criby.de'), findsOneWidget);
     expect(requests.last.$2['language'], 'de');
 
     Navigator.of(tester.element(find.text('E-Mail: anna@example.org'))).pop();

@@ -1,13 +1,12 @@
 import 'package:empire_protocol/client.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../frame.dart';
 import '../l10n/app_localizations.dart';
-import '../screens/dialogs.dart';
-import 'form.dart';
+import '../screens/manual_screen.dart';
 import 'link_screen.dart';
 import 'online_game_screen.dart';
 import 'online_store.dart';
-import 'request.dart';
 import 'scanner.dart';
 
 /// Joins a game by code or link. Also accepts links to a seat.
@@ -96,7 +95,7 @@ class _JoinScreenState extends State<JoinScreen> {
     final ticket = await request(
       context,
       server,
-      (api) => api.join(link.code!, name),
+      (ServerApi api) => api.join(link.code!, name),
     );
     if (!mounted) return;
     setState(() => _busy = false);
@@ -118,6 +117,7 @@ class _JoinScreenState extends State<JoinScreen> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     return OnlineForm(
+      actions: const [ManualButton()],
       title: l.joinOnline,
       action: l.join,
       busy: _busy,

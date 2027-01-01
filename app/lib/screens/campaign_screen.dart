@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:empire_core/empire_core.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../frame.dart';
 import '../l10n/app_localizations.dart';
 import '../online/online_store.dart';
 import '../session/campaign.dart';
@@ -11,7 +12,6 @@ import '../session/guide.dart';
 import '../session/save_store.dart';
 import '../session/workshop.dart';
 import '../texts.dart';
-import 'dialogs.dart';
 import 'manual_screen.dart';
 import 'mission_scenery.dart';
 import 'play.dart';

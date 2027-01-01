@@ -2,20 +2,19 @@ import 'package:empire_core/empire_core.dart';
 import 'package:empire_protocol/client.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../frame.dart';
 import '../l10n/app_localizations.dart';
-import '../screens/dialogs.dart';
 import '../screens/draft_view.dart';
 import '../screens/efficiency_form.dart';
+import '../screens/manual_screen.dart';
 import '../screens/map_form.dart';
 import '../screens/opponent.dart';
 import '../screens/rules_form.dart';
 import '../session/workshop.dart';
 import '../texts.dart';
 import '../map/glyphs.dart';
-import 'form.dart';
 import 'online_game_screen.dart';
 import 'online_store.dart';
-import 'request.dart';
 
 class CreateScreen extends StatefulWidget {
   const CreateScreen({
@@ -128,7 +127,7 @@ class _CreateScreenState extends State<CreateScreen> {
     setState(() => _busy = true);
     await widget.store.remember(server, name);
     if (!mounted) return;
-    final ticket = await request(context, server, (api) async {
+    final ticket = await request(context, server, (ServerApi api) async {
       // Ask before the attempt, as wrong passwords are counted.
       if (!_askPassword && await api.needsPassword()) {
         if (mounted) setState(() => _askPassword = true);
@@ -194,7 +193,7 @@ class _CreateScreenState extends State<CreateScreen> {
       action: l.createGame,
       busy: _busy,
       onSubmit: _create,
-      rules: _rules,
+      actions: [ManualButton(rules: _rules)],
       children: [
         ServerField(_server),
         if (_askPassword)

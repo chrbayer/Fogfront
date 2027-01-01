@@ -6,9 +6,9 @@ import 'package:empire_core/empire_core.dart';
 import 'package:empire_protocol/empire_protocol.dart';
 
 import '../city_names.dart';
+import '../frame.dart';
 import 'campaign.dart';
 import 'picture.dart';
-import 'save_store.dart';
 
 /// What players make themselves.
 enum WorkKind {

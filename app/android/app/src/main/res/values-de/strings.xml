@@ -1,13 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Replace the texts of the shared frame. -->
 <resources>
-    <string name="alert_channel">Du bist am Zug</string>
-    <string name="alert_title">Du bist am Zug</string>
-    <string name="alert_text">%1$s · Zug %2$d</string>
-    <string name="lobby_channel">Mitspieler und Spielbeginn</string>
-    <string name="joined_title">Jemand ist deiner Partie beigetreten</string>
-    <plurals name="joined_text">
-        <item quantity="one">%1$s · noch %2$d Platz frei</item>
-        <item quantity="other">%1$s · noch %2$d Plätze frei</item>
-    </plurals>
-    <string name="started_title">Die Partie hat begonnen</string>
+    <string name="turn_frame_turn_channel">Du bist am Zug</string>
+    <string name="turn_frame_turn_title">Du bist am Zug</string>
+    <string name="turn_frame_turn_text">%1$s · Zug %2$d</string>
+    <string name="turn_frame_joined_title">Jemand ist deiner Partie beigetreten</string>
+    <string name="turn_frame_started_title">Die Partie hat begonnen</string>
 </resources>

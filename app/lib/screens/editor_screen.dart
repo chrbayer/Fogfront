@@ -6,6 +6,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../frame.dart';
 import '../l10n/app_localizations.dart';
 import '../map/camera.dart';
 import '../map/glyphs.dart';
@@ -20,7 +21,6 @@ import '../sound/music.dart';
 import '../texts.dart';
 import '../theme.dart';
 import 'campaign_screen.dart';
-import 'dialogs.dart';
 import 'draft_form.dart';
 import 'draft_view.dart';
 import 'field_sheet.dart';

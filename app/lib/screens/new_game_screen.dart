@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:empire_core/empire_core.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../frame.dart';
 import '../l10n/app_localizations.dart';
 import '../session/game_session.dart';
 import '../session/map_code.dart';
@@ -11,7 +12,6 @@ import '../session/workshop.dart';
 import 'draft_view.dart';
 import '../map/glyphs.dart';
 import '../settings.dart';
-import 'dialogs.dart';
 import 'efficiency_form.dart';
 import 'manual_screen.dart';
 import 'map_form.dart';

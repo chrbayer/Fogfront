@@ -3,14 +3,13 @@ import 'dart:async';
 import 'package:empire_protocol/client.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../frame.dart';
 import '../l10n/app_localizations.dart';
 import '../screens/manual_screen.dart';
 import '../texts.dart';
 import 'create_screen.dart';
-import 'form.dart';
 import 'online_game_screen.dart';
 import 'online_store.dart';
-import 'request.dart';
 
 /// Waiting games on a server that anybody may join.
 class OpenGamesScreen extends StatefulWidget {
@@ -123,7 +122,7 @@ class _OpenGamesScreenState extends State<OpenGamesScreen> {
     final ticket = await request(
       context,
       server,
-      (api) => api.joinOpen(game.id, name),
+      (ServerApi api) => api.joinOpen(game.id, name),
     );
     if (!mounted) return;
     setState(() => _busy = false);

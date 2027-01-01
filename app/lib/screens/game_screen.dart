@@ -2,12 +2,13 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:empire_core/empire_core.dart';
-import 'package:empire_protocol/empire_protocol.dart';
+import 'package:empire_protocol/client.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../coach.dart';
 import '../city_names.dart';
+import '../frame.dart';
 import '../game_controller.dart';
 import '../l10n/app_localizations.dart';
 import '../map/camera.dart';
@@ -19,7 +20,6 @@ import '../online/messages_sheet.dart';
 import '../online/online_session.dart';
 import '../online/players_sheet.dart';
 import '../online/online_store.dart';
-import '../online/request.dart';
 import '../session/campaign.dart';
 import '../session/career.dart';
 import '../session/game_session.dart';
@@ -38,7 +38,6 @@ import '../theme.dart';
 import 'campaign_screen.dart';
 import 'city_list.dart';
 import 'city_sheet.dart';
-import 'dialogs.dart';
 import 'fight_replay.dart';
 import 'lesson_card.dart';
 import 'manual_screen.dart';
@@ -670,7 +669,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     OnlineSession(:final server, :final ticket) => await request(
       context,
       server,
-      (api) => api.review(ticket),
+      (ServerApi api) => api.review(ticket),
     ),
     _ => null,
   };
@@ -858,7 +857,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     final game = await request(
       context,
       online.server,
-      (api) => api.takeHome(online.ticket),
+      (ServerApi api) => api.takeHome(online.ticket),
     );
     if (game == null || !mounted) return;
     final me = online.info.seat;

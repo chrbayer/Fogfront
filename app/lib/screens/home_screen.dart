@@ -1,20 +1,18 @@
 import 'package:empire_core/empire_core.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../frame.dart';
 import '../l10n/app_localizations.dart';
-import '../online/legal_screen.dart';
 import '../online/online_games.dart';
 import '../online/online_store.dart';
 import '../session/career.dart';
 import '../session/backup.dart';
-import '../session/files.dart';
 import '../session/game_session.dart';
 import '../session/save_store.dart';
 import '../settings.dart';
 import '../sound/sounds.dart';
 import '../texts.dart';
 import '../theme.dart';
-import 'dialogs.dart';
 import 'campaign_screen.dart';
 import 'career_screen.dart';
 import 'manual_screen.dart';
@@ -131,41 +129,16 @@ class _HomeScreenState extends State<HomeScreen> {
     await _refresh();
   }
 
+  Backup get _backup => backupOf(widget.store, widget.online);
+
   Future<void> _backUp() async {
-    final l = AppLocalizations.of(context);
-    if ((await widget.online.tickets()).isNotEmpty) {
-      if (!mounted) return;
-      final sure = await confirm(
-        context,
-        title: l.backUp,
-        text: l.backUpWarning,
-        action: l.backUp,
-      );
-      if (!sure) return;
-    }
-    try {
-      final text = await writeBackup(widget.store, widget.online);
-      final day = DateTime.now().toIso8601String().substring(0, 10);
-      final saved = await saveTextFile('fogfront-$day.json', text);
-      if (saved && mounted) showMessage(context, l.backUpDone);
-    } on Object catch (e) {
-      debugPrint('Backup: $e');
-      if (mounted) showMessage(context, l.backUpFailed);
-    }
+    final isSecret = (await widget.online.tickets()).isNotEmpty;
+    if (mounted) await _backup.save(context, isSecret: isSecret);
   }
 
   Future<void> _restore() async {
-    final l = AppLocalizations.of(context);
-    try {
-      final text = await openTextFile();
-      if (text == null) return;
-      final count = await readBackup(text, widget.store, widget.online);
-      await _refresh();
-      if (mounted) showMessage(context, l.restored(count));
-    } on Object catch (e) {
-      debugPrint('Backup: $e');
-      if (mounted) showMessage(context, l.restoreFailed);
-    }
+    await _backup.restore(context);
+    await _refresh();
   }
 
   @override
@@ -339,7 +312,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             label: Text(l.legal),
                             onPressed: () => LegalScreen.open(
                               context,
-                              OnlineStore.usualServer,
+                              widget.online.usualServer,
                             ),
                           ),
                         ],

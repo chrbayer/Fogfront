@@ -1,12 +1,12 @@
 import 'dart:convert';
 
+import 'package:empire_app/frame.dart';
 import 'package:empire_app/game_controller.dart';
 import 'package:empire_app/main.dart';
 import 'package:empire_app/map/map_view.dart';
 import 'package:empire_app/online/online_store.dart';
 import 'package:empire_app/screens/report_sheet.dart';
 import 'package:empire_app/session/backup.dart';
-import 'package:empire_app/session/files.dart';
 import 'package:empire_app/session/game_session.dart';
 import 'package:empire_app/session/save_store.dart';
 import 'package:empire_app/settings.dart';
@@ -238,11 +238,11 @@ void main() {
       await saves.save(newSession());
       await online.add(ticket);
       await online.remember(ticket.server, 'Anna');
-      final text = await writeBackup(saves, online);
+      final text = await backupOf(saves, online).write();
 
       final newSaves = SaveStore(MemoryStorage());
       final newOnline = OnlineStore(MemoryStorage());
-      expect(await readBackup(text, newSaves, newOnline), 2);
+      expect(await backupOf(newSaves, newOnline).read(text), 2);
       final copy = await newSaves.load('test');
       expect(
         jsonEncode(copy!.toJson()),
@@ -251,7 +251,7 @@ void main() {
       expect((await newOnline.tickets()).single.toJson(), ticket.toJson());
       expect(await newOnline.lastName(), 'Anna');
       // A second time nothing is left to do.
-      expect(await readBackup(text, newSaves, newOnline), 0);
+      expect(await backupOf(newSaves, newOnline).read(text), 0);
     });
 
     test('never replaces a newer state', () async {
@@ -259,13 +259,13 @@ void main() {
       final online = OnlineStore(MemoryStorage());
       final session = newSession();
       await saves.save(session);
-      final old = await writeBackup(saves, online);
+      final old = await backupOf(saves, online).write();
       await Future<void>.delayed(const Duration(milliseconds: 5));
       await playUntilArmy(session);
       await saves.save(session);
       final turn = session.turn;
       expect(turn, greaterThan(1));
-      expect(await readBackup(old, saves, online), 0);
+      expect(await backupOf(saves, online).read(old), 0);
       expect((await saves.load('test'))!.turn, turn);
     });
 
@@ -274,7 +274,7 @@ void main() {
       final online = OnlineStore(MemoryStorage());
       for (final text in ['', 'abc', '[]', '{}', '{"fogfront": 2}']) {
         await expectLater(
-          readBackup(text, saves, online),
+          backupOf(saves, online).read(text),
           throwsA(isA<FormatException>()),
           reason: text,
         );
@@ -290,7 +290,7 @@ void main() {
           {'server': 5},
         ],
       });
-      expect(await readBackup(text, saves, online), 0);
+      expect(await backupOf(saves, online).read(text), 0);
       expect(await online.tickets(), isEmpty);
     });
 
@@ -338,11 +338,11 @@ void main() {
       await start(saves, OnlineStore(MemoryStorage()));
       await tap('Partien sichern');
       expect(file, isNotNull);
-      expect(find.text('Gesichert.'), findsOneWidget);
+      expect(find.text('Gesichert'), findsOneWidget);
       await start(SaveStore(MemoryStorage()), OnlineStore(MemoryStorage()));
       expect(find.text('Anna, Ben'), findsNothing);
       await tap('Sicherung einlesen');
-      expect(find.text('1 Partie übernommen.'), findsOneWidget);
+      expect(find.text('1 Spiel übernommen.'), findsOneWidget);
       expect(find.text('Anna, Ben'), findsOneWidget);
       file = 'nonsense';
       await tap('Sicherung einlesen');

@@ -170,17 +170,17 @@ void main() {
   });
 
   testWidgets('follows the volume at once', (t) async {
-    addTearDown(() => settings.setVolume(Volume.music, 1));
+    addTearDown(() => settings.setLevel(Volume.music, 1));
     music.start(out);
     await fade(t);
-    settings.setVolume(Volume.music, 0.5);
+    settings.setLevel(Volume.music, 0.5);
     await t.pump();
     expect(out.volumes, {Track.title: 0.25});
-    settings.setVolume(Volume.ambience, 0.5);
+    settings.setLevel(Volume.ambience, 0.5);
     await fade(t);
     expect(out.volumes, {Track.title: 0.25});
     expect(out.log, ['play title']);
-    settings.setVolume(Volume.ambience, 1);
+    settings.setLevel(Volume.ambience, 1);
   });
 
   testWidgets('pauses in the background', (t) async {

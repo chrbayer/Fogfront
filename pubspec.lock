@@ -825,6 +825,13 @@ packages:
       relative: true
     source: path
     version: "0.0.0"
+  turn_frame_app:
+    dependency: transitive
+    description:
+      path: "frame/packages/turn_frame_app"
+      relative: true
+    source: path
+    version: "0.0.0"
   turn_frame_server:
     dependency: transitive
     description:

@@ -2,21 +2,18 @@ import 'package:empire_protocol/client.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../frame.dart';
 import '../l10n/app_localizations.dart';
 import '../map/terrain_art.dart';
 import '../screens/campaign_screen.dart';
-import '../screens/dialogs.dart';
 import '../screens/draft_view.dart';
+import '../screens/manual_screen.dart';
 import '../screens/mission_scenery.dart';
 import '../session/files.dart';
 import '../session/workshop.dart';
 import '../texts.dart';
-import 'form.dart';
 import 'link_screen.dart';
 import 'online_store.dart';
-import 'qr_view.dart';
-import 'request.dart';
-import 'share.dart';
 
 /// Puts a work on a server, and hands out the link to it.
 class PublishScreen extends StatefulWidget {
@@ -77,7 +74,7 @@ class _PublishScreenState extends State<PublishScreen> {
     await _workshop.setPublished(_work.id, entry);
     if (!mounted) return;
     final changed = _work.changed;
-    final code = await request(context, server, (api) async {
+    final code = await request(context, server, (ServerApi api) async {
       // Ask before the attempt, as wrong passwords are counted.
       if (!_askPassword && await api.needsPassword()) {
         if (mounted) setState(() => _askPassword = true);
@@ -140,6 +137,7 @@ class _PublishScreenState extends State<PublishScreen> {
     ];
     if (link == null) {
       return OnlineForm(
+        actions: const [ManualButton()],
         title: l.shareByLink,
         action: l.publish,
         busy: _busy,
@@ -227,7 +225,7 @@ Future<bool> unpublish(
   final published = await workshop.published(id);
   if (published == null) return true;
   if (!context.mounted) return false;
-  final done = await request(context, published.server, (api) async {
+  final done = await request(context, published.server, (ServerApi api) async {
     try {
       await api.unpublish(published.key);
     } on ServerException catch (e) {
@@ -332,7 +330,9 @@ class _WorkScreenState extends State<WorkScreen> {
       action: l.reportNow,
     );
     if (!sure || !mounted) return;
-    final done = await request(context, widget.link.server, (api) async {
+    final done = await request(context, widget.link.server, (
+      ServerApi api,
+    ) async {
       await api.report(widget.link.code);
       return true;
     });

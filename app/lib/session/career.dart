@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:empire_ai/empire_ai.dart';
 import 'package:empire_core/empire_core.dart';
 
+import '../frame.dart';
 import '../online/online_session.dart';
 import '../screens/opponent.dart';
 import 'campaign.dart';

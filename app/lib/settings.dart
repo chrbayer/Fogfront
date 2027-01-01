@@ -1,75 +1,91 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
+import 'package:empire_core/empire_core.dart';
 
-import 'session/save_store.dart';
+import 'frame.dart';
 
-/// What the player likes to see, on this device.
-final settings = Settings();
+/// What the player likes, on this device. Set once at the start.
+late AppSettings settings;
 
-enum Setting {
+enum Setting implements Toggle {
   /// The chances of possible attacks on the map.
-  odds(true),
+  odds('settings.odds'),
 
   /// Where the active unit can get to.
-  reach(true),
+  reach('settings.reach'),
 
   /// The small map in the corner.
-  overview(true),
+  overview('settings.overview'),
 
   /// The names of the cities on the map.
-  cityNames(true),
+  cityNames('settings.cityNames'),
 
   /// Smoke and wrecks after fights, and water that moves.
-  liveMap(true),
+  liveMap('settings.liveMap'),
 
   /// Signs and stronger colours to tell the players apart.
-  signs(false),
+  signs('settings.signs', initially: false),
 
   /// What others did in sight, shown at the begin of a turn.
-  enemyMoves(true),
+  enemyMoves('settings.enemyMoves'),
 
   /// Vibration for fights, losses and the begin of a turn.
-  vibration(true),
+  vibration('settings.vibration'),
 
   /// Music on the start page. Never heard while all sounds are off.
-  music(true),
+  music('settings.music'),
 
   /// Quiet waves and wind during a game, depending on what the map shows.
-  ambience(true);
+  ambience('settings.ambience');
 
-  const Setting(this.initially);
+  const Setting(this.key, {this.initially = true});
+  @override
+  final String key;
+  @override
   final bool initially;
-  String get _key => 'settings.$name';
 }
 
-/// How loud something is, on this device.
-enum Volume {
-  effects,
-  music,
-  ambience;
+/// How loud something is.
+enum Volume implements Level {
+  effects('volume.effects'),
+  music('volume.music'),
+  ambience('volume.ambience');
 
-  /// Quieter than this, the switch is meant for.
-  static const min = 0.1;
-  String get _key => 'volume.$name';
+  const Volume(this.key);
+  @override
+  final String key;
+  @override
+  double get initially => 1;
 }
 
-class Settings extends ChangeNotifier {
-  TextStorage? _storage;
-  final Map<Setting, bool> _values = {};
-  final Map<Volume, double> _volumes = {};
+class AppSettings extends Settings {
+  AppSettings(this._storage)
+    : super(
+        _storage,
+        Setting.values,
+        levels: Volume.values,
+        choices: [_captured],
+      ) {
+    _gameRead = _readGame();
+  }
 
-  static const _captured = 'settings.captured';
+  final TextStorage _storage;
+  late final Future<void> _gameRead;
+
+  @override
+  Future<void> get ready => Future.wait([super.ready, _gameRead]);
+
+  static final _captured = OneOf('settings.captured', [
+    '',
+    for (final type in UnitType.values) type.name,
+  ], initially: '');
 
   /// The name of what captured cities build at once, null to be asked.
-  String? get captured => _build;
-  String? _build;
-
-  set captured(String? type) {
-    _build = type;
-    notifyListeners();
-    unawaited(_storage?.write(_captured, type ?? '').catchError((_) {}));
-  }
+  String? get captured => switch (choice(_captured)) {
+    '' => null,
+    final type => type,
+  };
+  set captured(String? type) => choose(_captured, type ?? '');
 
   static const _lastGame = 'settings.newGame';
 
@@ -79,47 +95,19 @@ class Settings extends ChangeNotifier {
 
   set lastGame(String? text) {
     _game = text;
-    unawaited(_storage?.write(_lastGame, text ?? '').catchError((_) {}));
+    unawaited(_storage.write(_lastGame, text ?? '').catchError((_) {}));
   }
 
-  bool operator [](Setting s) => _values[s] ?? s.initially;
-
-  /// Where the slider stands, up to 1.
-  double volume(Volume v) => _volumes[v] ?? 1;
-
-  /// What the sound is multiplied with. Ears judge in ratios, so half way
-  /// down is much less than half.
-  double gain(Volume v) => volume(v) * volume(v);
-
-  void setVolume(Volume v, double value) {
-    _volumes[v] = value;
-    notifyListeners();
-    unawaited(_storage?.write(v._key, '$value').catchError((_) {}));
-  }
-
-  Future<void> start(TextStorage storage) async {
-    _storage = storage;
+  Future<void> _readGame() async {
     try {
-      for (final s in Setting.values) {
-        final text = await storage.read(s._key);
-        if (text != null) _values[s] = text != 'off';
-      }
-      final build = await storage.read(_captured);
-      if (build != null) _build = build.isEmpty ? null : build;
-      _game = await storage.read(_lastGame);
-      for (final v in Volume.values) {
-        final value = double.tryParse(await storage.read(v._key) ?? '');
-        if (value != null) _volumes[v] = value.clamp(Volume.min, 1);
-      }
-      notifyListeners();
-    } on Object catch (e) {
-      debugPrint('Settings not readable: $e');
+      final text = await _storage.read(_lastGame);
+      _game ??= text;
+    } on Object {
+      // Then the form is empty.
     }
   }
 
-  void toggle(Setting s) {
-    final on = _values[s] = !this[s];
-    notifyListeners();
-    unawaited(_storage?.write(s._key, on ? 'on' : 'off').catchError((_) {}));
-  }
+  /// What the sound is multiplied with. Ears judge in ratios, so half way
+  /// down is much less than half.
+  double gain(Volume v) => level(v) * level(v);
 }

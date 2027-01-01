@@ -1,6 +1,7 @@
 import 'package:empire_core/empire_core.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../frame.dart';
 import '../game_controller.dart';
 import '../l10n/app_localizations.dart';
 import '../settings.dart';
@@ -46,12 +47,12 @@ class SettingsSheet extends StatelessWidget {
     Widget volume(Volume v, {required bool on}) => Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8),
       child: Slider(
-        value: settings.volume(v),
-        min: Volume.min,
+        value: settings.level(v),
+        min: Level.min,
         divisions: 9,
-        label: '${(100 * settings.volume(v)).round()} %',
+        label: '${(100 * settings.level(v)).round()} %',
         semanticFormatterCallback: (x) => '${l.volume} ${(100 * x).round()} %',
-        onChanged: on ? (x) => settings.setVolume(v, x) : null,
+        onChanged: on ? (x) => settings.setLevel(v, x) : null,
         onChangeEnd: v == Volume.effects
             ? (_) => sounds.play(Sound.built)
             : null,

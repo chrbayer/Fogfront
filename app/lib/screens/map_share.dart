@@ -1,13 +1,11 @@
-import 'package:empire_core/empire_core.dart';
+import 'package:empire_core/empire_core.dart' hide Frame;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../frame.dart';
 import '../l10n/app_localizations.dart';
-import '../online/online_store.dart';
-import '../online/qr_view.dart';
 import '../online/scanner.dart';
 import '../session/map_code.dart';
-import 'dialogs.dart';
 
 /// Shows the code of a map, for playing it on another device as well.
 Future<void> shareMap(BuildContext context, GameConfig config) =>
@@ -16,7 +14,7 @@ Future<void> shareMap(BuildContext context, GameConfig config) =>
       builder: (context) {
         final l = AppLocalizations.of(context);
         final code = MapCode.write(config);
-        final link = MapCode.link(OnlineStore.usualServer, config);
+        final link = MapCode.link(Frame.of(context).usualServer, config);
         Widget copy(IconData icon, String label, String text) =>
             OutlinedButton.icon(
               icon: Icon(icon),
