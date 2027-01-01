@@ -82,6 +82,8 @@ fi
 export PUB_CACHE="$root/.pub-cache"
 cd "$app"
 flutter pub get --enforce-lockfile >/dev/null
+# Gradle would pack old licenses and assets from here after some changes.
+rm -rf "$app/build/app/intermediates/flutter"
 out="$root/build/deliver"
 mkdir -p "$out"
 signer=$(find "${ANDROID_HOME:-$HOME/Android/Sdk}/build-tools" -mindepth 2 \
