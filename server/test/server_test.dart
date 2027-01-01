@@ -1309,6 +1309,25 @@ void main() {
     });
   });
 
+  test('browsers ask whether the web version is still the same', () async {
+    final web = Directory.systemTemp.createTempSync('fogfront_web');
+    addTearDown(() => web.deleteSync(recursive: true));
+    File('${web.path}/index.html').writeAsStringSync('old');
+    final (_, api) = await start(web: web.path);
+    final client = HttpClient();
+    addTearDown(() => client.close(force: true));
+    final first = await (await client.getUrl(api.server)).close();
+    await first.drain<void>();
+    expect(first.headers.value('cache-control'), 'no-cache');
+    // Nothing is sent again as long as it is the same.
+    final again = await client.getUrl(api.server);
+    again.headers.set('if-none-match', first.headers.value('etag')!);
+    final second = await again.close();
+    await second.drain<void>();
+    expect(second.statusCode, HttpStatus.notModified);
+    expect(second.headers.value('cache-control'), 'no-cache');
+  });
+
   test('the web app is delivered, but nothing outside of it', () async {
     final web = Directory('${folder.path}/web')..createSync();
     File('${web.path}/index.html').writeAsStringSync('<p>Empire</p>');

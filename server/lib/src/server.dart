@@ -261,7 +261,12 @@ class EmpireServer {
         return await request.response.close();
       }
       final web = _web;
-      if (web != null) return await shelf.handleRequest(request, web);
+      if (web != null) {
+        // Browsers keep the files, but ask each time whether they are still
+        // the same. Otherwise an update is not seen for hours.
+        request.response.headers.set('cache-control', 'no-cache');
+        return await shelf.handleRequest(request, web);
+      }
       request.response.statusCode = HttpStatus.notFound;
       await request.response.close();
     } on Object catch (e, stack) {
