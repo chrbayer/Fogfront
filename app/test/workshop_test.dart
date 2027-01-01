@@ -927,7 +927,7 @@ void main() {
       expect(find.text('Mein Anfang'), findsOneWidget);
       await press(tester, find.text('Mein Anfang'));
       expect(find.text('Erobere Ostheim.'), findsOneWidget);
-      await press(tester, find.text('Mission beginnen'));
+      await press(tester, find.text('Beginnen'));
       await tester.pump(const Duration(seconds: 2));
       expect(find.byType(GameScreen), findsOneWidget);
       final session =
@@ -974,7 +974,7 @@ void main() {
       expect(find.text('Es war einmal.'), findsOneWidget);
       expect(find.text('Noch verschlossen'), findsOneWidget);
       await press(tester, find.text('Eins'));
-      await press(tester, find.text('Mission beginnen'));
+      await press(tester, find.text('Beginnen'));
       await tester.pump(const Duration(seconds: 2));
       final session =
           tester.widget<GameScreen>(find.byType(GameScreen)).session

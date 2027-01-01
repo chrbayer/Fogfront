@@ -3225,23 +3225,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get missionLocked => 'Still locked';
 
   @override
-  String missionRunning(int n) {
-    return 'Begun, turn $n';
-  }
-
-  @override
-  String get missionStart => 'Begin the mission';
-
-  @override
-  String get missionRestart => 'Start over';
-
-  @override
-  String get missionRestartQuestion => 'The mission in progress will be lost.';
-
-  @override
-  String get missionContinue => 'Continue';
-
-  @override
   String get missionNext => 'Next mission';
 
   @override
@@ -3268,9 +3251,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String missionLimit(int n) {
     return 'Time limit: $n turns';
   }
-
-  @override
-  String get missionLevel => 'Difficulty';
 
   @override
   String get missionEasy => 'Easy';

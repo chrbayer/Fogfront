@@ -3229,24 +3229,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get missionLocked => 'Noch verschlossen';
 
   @override
-  String missionRunning(int n) {
-    return 'Begonnen, Zug $n';
-  }
-
-  @override
-  String get missionStart => 'Mission beginnen';
-
-  @override
-  String get missionRestart => 'Neu beginnen';
-
-  @override
-  String get missionRestartQuestion =>
-      'Die begonnene Mission geht dabei verloren.';
-
-  @override
-  String get missionContinue => 'Weiterspielen';
-
-  @override
   String get missionNext => 'Nächste Mission';
 
   @override
@@ -3273,9 +3255,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String missionLimit(int n) {
     return 'Frist: $n Züge';
   }
-
-  @override
-  String get missionLevel => 'Schwierigkeit';
 
   @override
   String get missionEasy => 'Leicht';
