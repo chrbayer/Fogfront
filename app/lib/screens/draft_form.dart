@@ -2,11 +2,11 @@ import 'package:empire_ai/empire_ai.dart';
 import 'package:empire_core/empire_core.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../frame.dart';
 import '../l10n/app_localizations.dart';
 import '../session/campaign.dart';
 import '../session/workshop.dart';
 import '../texts.dart';
-import 'campaign_screen.dart';
 import 'map_form.dart';
 import 'mission_scenery.dart';
 import 'picture_form.dart';
@@ -290,7 +290,7 @@ class _DraftFormState extends State<DraftForm> {
                 Row(
                   spacing: 8,
                   children: [
-                    const Icon(Icons.star, color: starColor),
+                    const Icon(Icons.star, color: missionStarColor),
                     Expanded(child: Text(l.bonusText(b, _d))),
                     IconButton(
                       icon: const Icon(Icons.delete_outline),

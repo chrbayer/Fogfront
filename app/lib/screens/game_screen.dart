@@ -319,16 +319,16 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   }
 
   /// The screen that opened this one starts it.
-  Future<void> _playMission(MissionRef id) async {
-    final choice = await MissionSheet.open(
-      context,
+  Future<void> _playMission(MissionRef id) => MissionSheet.open(
+    context,
+    missionEntry(
+      AppLocalizations.of(context),
       id,
       result: _results[id],
       level: _mission!.level,
-    );
-    if (choice == null || !mounted) return;
-    Navigator.pop(context, beginMission(id, choice.level!));
-  }
+      onStart: (level) => Navigator.pop(context, beginMission(id, level)),
+    ),
+  );
 
   Widget _missionResult(MissionRun run) {
     final l = AppLocalizations.of(context);
@@ -345,7 +345,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       detail: won
           ? l.missionText(run.id).after
           : [reason, if (next != null) l.missionMaySkip].join(' '),
-      tasks: MissionTasks(run.id, earned: run.stars),
+      tasks: MissionTasks(tasksOf(l, run.id, run.stars), hasStars: true),
       name: null,
       color: colorOf(view.player),
       turn: view.turn,

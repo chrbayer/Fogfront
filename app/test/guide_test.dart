@@ -291,7 +291,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       await openCampaign(tester, 'Grundausbildung');
-      for (final step in ['Die eigene Stadt', 'Mission beginnen']) {
+      for (final step in ['Die eigene Stadt', 'Beginnen']) {
         await tester.scrollUntilVisible(
           find.text(step),
           100,

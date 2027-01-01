@@ -5057,36 +5057,6 @@ abstract class AppLocalizations {
   /// **'Still locked'**
   String get missionLocked;
 
-  /// No description provided for @missionRunning.
-  ///
-  /// In en, this message translates to:
-  /// **'Begun, turn {n}'**
-  String missionRunning(int n);
-
-  /// No description provided for @missionStart.
-  ///
-  /// In en, this message translates to:
-  /// **'Begin the mission'**
-  String get missionStart;
-
-  /// No description provided for @missionRestart.
-  ///
-  /// In en, this message translates to:
-  /// **'Start over'**
-  String get missionRestart;
-
-  /// No description provided for @missionRestartQuestion.
-  ///
-  /// In en, this message translates to:
-  /// **'The mission in progress will be lost.'**
-  String get missionRestartQuestion;
-
-  /// No description provided for @missionContinue.
-  ///
-  /// In en, this message translates to:
-  /// **'Continue'**
-  String get missionContinue;
-
   /// No description provided for @missionNext.
   ///
   /// In en, this message translates to:
@@ -5134,12 +5104,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Time limit: {n} turns'**
   String missionLimit(int n);
-
-  /// No description provided for @missionLevel.
-  ///
-  /// In en, this message translates to:
-  /// **'Difficulty'**
-  String get missionLevel;
 
   /// No description provided for @missionEasy.
   ///

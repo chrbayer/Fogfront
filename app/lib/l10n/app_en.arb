@@ -2199,18 +2199,6 @@
     }
   },
   "missionLocked": "Still locked",
-  "missionRunning": "Begun, turn {n}",
-  "@missionRunning": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
-  "missionStart": "Begin the mission",
-  "missionRestart": "Start over",
-  "missionRestartQuestion": "The mission in progress will be lost.",
-  "missionContinue": "Continue",
   "missionNext": "Next mission",
   "missionAgain": "Try again",
   "missionWon": "Mission accomplished",
@@ -2226,7 +2214,6 @@
       }
     }
   },
-  "missionLevel": "Difficulty",
   "missionEasy": "Easy",
   "missionNormal": "Normal",
   "missionHard": "Hard",

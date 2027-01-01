@@ -375,7 +375,7 @@ class _WorkshopPageState extends State<WorkshopPage> with Missions {
                               const Icon(
                                 Icons.star,
                                 size: 20,
-                                color: starColor,
+                                color: missionStarColor,
                               ),
                               Flexible(
                                 child: Text(l.missionStars(earned, all)),
@@ -383,7 +383,10 @@ class _WorkshopPageState extends State<WorkshopPage> with Missions {
                             ],
                           ),
                         if (running != null)
-                          Text(l.missionRunning(running.turn)),
+                          Text(
+                            FrameLocalizations.of(context)
+                                .missionRunning(l.turnN(running.turn)),
+                          ),
                       ],
                     ),
                   ),
@@ -1038,42 +1041,34 @@ class _OwnCampaignScreenState extends State<OwnCampaignScreen> with Missions {
         isReady(m as OwnMission) &&
         Campaign.isNext(_all, _all.indexOf(m), results!);
     bool isWon(MissionRef m) => results?[m]?.won ?? false;
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(work.name.isEmpty ? l.unnamed : work.name),
-        actions: const [ManualButton()],
-      ),
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 560),
-            child: results == null
-                ? const Center(child: CircularProgressIndicator())
-                : ListView(
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-                    children: [
-                      CampaignChart.own(_all, isOpen: isOpen, isWon: isWon),
-                      const SizedBox(height: 16),
-                      if (work.intro.isNotEmpty) Text(work.intro),
-                      if (_all.every(isWon) && work.done.isNotEmpty) ...[
-                        const SizedBox(height: 8),
-                        Text(
-                          work.done,
-                          style: Theme.of(context).textTheme.titleSmall,
-                        ),
-                      ],
-                      const SizedBox(height: 16),
-                      for (final m in _all)
-                        tileOf(
-                          m,
-                          isOpen: isOpen(m),
-                          rules: l.rulesShort(m.draft.rules),
-                        ),
-                    ],
-                  ),
-          ),
-        ),
-      ),
+    return MissionsPage(
+      title: work.name.isEmpty ? l.unnamed : work.name,
+      actions: const [ManualButton()],
+      header: [
+        if (results != null)
+          CampaignChart.own(_all, isOpen: isOpen, isWon: isWon),
+        const SizedBox(height: 16),
+        if (work.intro.isNotEmpty) Text(work.intro),
+        if (_all.every(isWon) && work.done.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          Text(work.done, style: Theme.of(context).textTheme.titleSmall),
+        ],
+        const SizedBox(height: 16),
+      ],
+      groups: results == null
+          ? null
+          : [
+              MissionGroup(
+                missions: [
+                  for (final m in _all)
+                    entryOf(
+                      m,
+                      isOpen: isOpen(m),
+                      rules: l.rulesShort(m.draft.rules),
+                    ),
+                ],
+              ),
+            ],
     );
   }
 }

@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:empire_ai/empire_ai.dart';
+import 'package:empire_app/frame.dart' show FrameLocalizations;
 import 'package:empire_app/city_names.dart';
 import 'package:empire_app/l10n/app_localizations.dart';
 import 'package:empire_app/main.dart';
@@ -470,7 +471,10 @@ void main() {
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
         MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: const [
+            FrameLocalizations.delegate,
+            ...AppLocalizations.localizationsDelegates,
+          ],
           supportedLocales: AppLocalizations.supportedLocales,
           locale: const Locale('de'),
           home: CampaignsScreen(SaveStore(MemoryStorage())),
@@ -624,8 +628,8 @@ void main() {
       await tap(find.text('Der Nebelkrieg'));
       await find_(find.text('Nebel über Sandvik'));
       await tap(find.text('Nebel über Sandvik'));
-      await find_(find.text('Mission beginnen'));
-      await tap(find.text('Mission beginnen'));
+      await find_(find.text('Beginnen'));
+      await tap(find.text('Beginnen'));
       await tester.pump(const Duration(seconds: 1));
       expect(find.textContaining('Städte: 0 von 3'), findsOneWidget);
       expect(find.textContaining('noch 30 Züge'), findsOneWidget);
@@ -641,7 +645,7 @@ void main() {
           .state<NavigatorState>(find.byType(Navigator).first)
           .maybePop();
       await tester.pumpAndSettle();
-      expect(find.textContaining('Begonnen, Zug 1'), findsOneWidget);
+      expect(find.textContaining('Begonnen: Zug 1'), findsOneWidget);
       expect(cityName(m.posOf((17, 5))), isNot('Sandvik'));
       await find_(find.text('Nebel über Sandvik'));
       await tap(find.text('Nebel über Sandvik'));
@@ -656,16 +660,16 @@ void main() {
 
       // After the second defeat the next one is open.
       await tap(find.text('Noch einmal'));
-      await find_(find.text('Mission beginnen'));
-      await tap(find.text('Mission beginnen'));
+      await find_(find.text('Beginnen'));
+      await tap(find.text('Beginnen'));
       await tester.pumpAndSettle();
       expect(cityName(m.posOf((17, 5))), 'Sandvik');
       await giveUp();
       expect(find.textContaining('trotzdem offen'), findsOneWidget);
       await tap(find.text('Nächste Mission'));
       expect(find.textContaining('Haltet Brennholm'), findsWidgets);
-      await find_(find.text('Mission beginnen'));
-      await tap(find.text('Mission beginnen'));
+      await find_(find.text('Beginnen'));
+      await tap(find.text('Beginnen'));
       await tester.pumpAndSettle();
       expect(find.textContaining('Brennholm halten'), findsOneWidget);
       expect((await store.career.games()), isEmpty);
