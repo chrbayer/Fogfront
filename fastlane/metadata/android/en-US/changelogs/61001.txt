@@ -1,0 +1,5 @@
+• New option “Siege”: walls protect the capital. Cut it off for three turns with at least three units to starve it out
+• Two new exercises: surround a capital, and relieve your own
+• The map shows blocked and open fields and how long supplies will last
+• The computer lays siege, breaks out and sends ships to help
+• For online games, app and server both need version 0.61.0

@@ -1,0 +1,5 @@
+• Neue Option „Belagerung“: Mauern schützen die Hauptstadt. Wer sie drei Züge lang mit mindestens drei Einheiten einschließt, hungert sie aus
+• Zwei neue Übungen: eine Hauptstadt einschließen und die eigene befreien
+• Die Karte zeigt gesperrte und offene Felder und wie lange die Vorräte reichen
+• Der Computer belagert, bricht aus und schickt Schiffe zu Hilfe
+• Für Online-Partien müssen App und Server beide Version 0.61.0 haben
