@@ -16,24 +16,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get newGame => 'New game';
 
   @override
-  String get savedGames => 'Saved games';
-
-  @override
-  String get noSavedGames => 'No games yet.';
-
-  @override
   String turnN(int n) {
     return 'Turn $n';
   }
 
   @override
   String get finished => 'Finished';
-
-  @override
-  String get deleteGame => 'Delete game';
-
-  @override
-  String get deleteGameQuestion => 'Delete this game for good?';
 
   @override
   String get cancel => 'Cancel';
@@ -742,16 +730,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get server => 'Server';
 
   @override
-  String get serverHint => 'e.g. play.example.org';
-
-  @override
   String get serverInvalid => 'Please enter the address of a server.';
-
-  @override
-  String get yourName => 'Your name';
-
-  @override
-  String get nameMissing => 'Please enter a name.';
 
   @override
   String get serverPassword => 'Server password';
@@ -884,35 +863,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get statusGone => 'No longer on the server';
-
-  @override
   String get statusLobby => 'Waiting for players';
-
-  @override
-  String get removeGame => 'Remove from list';
-
-  @override
-  String get removeGameQuestion =>
-      'Without the saved ticket you cannot return to this game.';
 
   @override
   String get remove => 'Remove';
 
   @override
   String get alerts => 'Notify me about online games';
-
-  @override
-  String get alertsBlocked => 'Blocked for this app in the Android settings';
-
-  @override
-  String get alertsPolling =>
-      'Checks about every 15 minutes, less often while the phone is idle. An app like ntfy makes it immediate.';
-
-  @override
-  String alertsPush(String app) {
-    return 'Immediately through $app';
-  }
 
   @override
   String get refresh => 'Refresh';
@@ -951,10 +908,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get otherDevice => 'Continue on another device';
-
-  @override
-  String get ticketWarning =>
-      'Whoever has this link plays this seat. Keep it to yourself if it is your own.';
 
   @override
   String get newTicket => 'New ticket';
@@ -1234,32 +1187,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get backUp => 'Back up games';
 
   @override
-  String get backUpWarning =>
-      'The file contains your saved games and the tickets of your online games. Whoever has it can play in your seats. Do not share it.';
-
-  @override
-  String get backUpDone => 'Backed up.';
-
-  @override
-  String get backUpFailed => 'The backup could not be saved.';
-
-  @override
   String get restore => 'Restore backup';
-
-  @override
-  String restored(int n) {
-    String _temp0 = intl.Intl.pluralLogic(
-      n,
-      locale: localeName,
-      other: '$n games taken over.',
-      one: '1 game taken over.',
-      zero: 'Everything was here already.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get restoreFailed => 'This is not a readable backup.';
 
   @override
   String get review => 'Review';
@@ -2604,28 +2532,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get domainOrbit => 'In space';
 
   @override
-  String get serverPublic => 'Public server';
-
-  @override
-  String get serverChange => 'Change';
-
-  @override
-  String get serverUsual => 'Back to the usual server';
-
-  @override
-  String get serverOwnHint =>
-      'You can also run a server of your own and enter it here.';
-
-  @override
   String get legal => 'Legal notice and privacy';
-
-  @override
-  String get legalNone => 'This server does not name an operator.';
-
-  @override
-  String legalServer(String server) {
-    return 'As stated by the server $server';
-  }
 
   @override
   String legalese(String url) {
@@ -2976,9 +2883,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get showCityNames => 'City names';
 
   @override
-  String get resumeGame => 'Continue';
-
-  @override
   String get playAgain => 'Play again';
 
   @override
@@ -3131,10 +3035,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'This game is also listed under “Open games”. It starts once the last seat is taken.';
 
   @override
-  String get alertsWhat =>
-      'When it is your turn, somebody joins your game or it starts.';
-
-  @override
   String openMap(int width, int height, int land) {
     return '$width × $height fields, $land% land';
   }
@@ -3192,27 +3092,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get career => 'Career';
 
   @override
-  String get careerEmpty =>
-      'No game has ended yet. As soon as one does, it shows up here.';
-
-  @override
-  String careerTotal(int won, int lost) {
-    String _temp0 = intl.Intl.pluralLogic(
-      won,
-      locale: localeName,
-      other: '$won victories',
-      one: '1 victory',
-    );
-    String _temp1 = intl.Intl.pluralLogic(
-      lost,
-      locale: localeName,
-      other: '$lost defeats',
-      one: '1 defeat',
-    );
-    return '$_temp0, $_temp1';
-  }
-
-  @override
   String careerScore(int won, int lost) {
     return '$won won, $lost lost';
   }
@@ -3231,17 +3110,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get awards => 'Awards';
-
-  @override
-  String get awardReached => 'Reached';
-
-  @override
-  String get awardOpen => 'Still open';
-
-  @override
-  String newAward(String name) {
-    return 'New award: $name';
-  }
 
   @override
   String get awardFirstCity => 'First conquest';
@@ -3711,6 +3579,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String missionStars(int n, int all) {
     return '$n of $all stars';
+  }
+
+  @override
+  String careerBest(String unit) {
+    return 'Most successful unit: $unit';
   }
 
   @override
@@ -5045,14 +4918,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get manualWorkshopText =>
       '“Missions”, “My own” is where your own maps, scenarios and campaigns are made. A map is for ordinary games with two to four players, on this device or online. A scenario is an assignment for you alone against the computer. A campaign puts such assignments in a row.\n\nThe easiest start is a random map or a copy of a mission from the game. With “Empty sea” you draw everything yourself.\n\nIn the editor you choose the tool at the bottom. “Ground” paints with your finger, the circle on the left changes the brush size. “City” and “Unit” place something with a tap. Put a unit on a suitable ship to load it. The eraser takes units away first, then cities. Two fingers always move and zoom the map; with “Look”, “City” and “Unit” one is enough. Everything is saved at once and can be undone.\n\nWith “Look”, tap a city or unit to change its name, owner, hit points or cargo. In scenarios this is also where units get their mark: “Target” for what has to be destroyed, “Protect” and “Bonus star” for the stars.\n\nThe sliders at the top open the goal, time limit, opponent, story, picture and rules. The picture is made of painted pieces suggested to suit your map: time of day, landscape, weather and units. You can change each of them, roll the dice or take a picture from the game.\n\nThe arrow at the top starts a trial that saves nothing and earns no stars. If something is missing, it tells you what. Whether an assignment can be won only shows when you play it.\n\nIf you change the goal or the bonus stars, the stars for them are lost. Games already begun go on as they were.\n\n“Pass on” turns your work into a link with a QR code for friends. For this it lies on the server, without a public list. After a change you upload the new version under the same link, and you can delete it at any time. Without a server, a file or a text does it. “Import” accepts any of them. The backup includes everything as well. Your own maps do not count in the career.\n\nOnline: choose “Play online” in the menu of a map, or “Your own map” when you create a game. The map is sent to the server, and the others have nothing to load. Before the start they are told that you know the map, and they only see what they explore. In games visible to everyone, invented names for places take the place of yours.';
-
-  @override
-  String get careerTitle => 'Your achievements';
-
-  @override
-  String awardsCount(int n, int all) {
-    return '$n of $all reached';
-  }
 
   @override
   String get awardFirstMission => 'First assignment';

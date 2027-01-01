@@ -5,6 +5,7 @@ import '../frame.dart';
 import '../l10n/app_localizations.dart';
 import '../online/online_games.dart';
 import '../online/online_store.dart';
+import '../session/campaign.dart';
 import '../session/career.dart';
 import '../session/backup.dart';
 import '../session/game_session.dart';
@@ -48,23 +49,23 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<void> _refresh() async {
     final saves = await widget.store.list();
-    final stars = await widget.store.campaign.results();
+    final missions = await widget.store.campaign.results();
     final games = await widget.store.career.games();
     if (!mounted) return;
     setState(() {
       _saves = saves;
-      _hasStars = stars.isNotEmpty;
-      _awards = Award.reachedIn(games, stars);
+      _missions = missions;
+      _games = games;
     });
   }
 
-  /// Whether any mission was tried.
-  bool _hasStars = false;
+  Map<MissionRef, MissionResult> _missions = const {};
 
-  Set<Award> _awards = const {};
+  /// Those that are over.
+  List<Outcome> _games = const [];
 
   Future<void> _career({bool showNumbers = false}) async {
-    await CareerScreen.open(context, widget.store, showNumbers: showNumbers);
+    await openCareer(context, widget.store, showNumbers: showNumbers);
     // Older games may have been counted there.
     await _refresh();
   }
@@ -116,14 +117,6 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _delete(SaveInfo info) async {
-    final l = AppLocalizations.of(context);
-    final sure = await confirm(
-      context,
-      title: l.deleteGameQuestion,
-      text: _titleOf(info),
-      action: l.delete,
-    );
-    if (!sure) return;
     await widget.store.delete(info.id);
     await _refresh();
   }
@@ -142,229 +135,69 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
+    final l = AppLocalizations.of(context), f = FrameLocalizations.of(context);
     final saves = _saves;
     // The one played last, if it can go on.
     final last = saves?.where((s) => !s.isOver).firstOrNull;
-    return Scaffold(
-      body: ListView(
-        padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
-        children: [
-          TitleBanner(
-            l.appTitle,
-            leading: const ManualButton(color: paper),
-            action: ListenableBuilder(
-              listenable: settings,
-              builder: (_, _) {
-                final music =
-                    settings[Setting.sound] && settings[Setting.music];
-                return Column(
-                  children: [
-                    IconButton(
-                      icon: Icon(
-                        settings[Setting.sound]
-                            ? Icons.volume_up
-                            : Icons.volume_off,
-                      ),
-                      color: paper,
-                      tooltip: l.sound,
-                      isSelected: settings[Setting.sound],
-                      onPressed: () => settings.toggle(Setting.sound),
-                    ),
-                    IconButton(
-                      icon: Icon(music ? Icons.music_note : Icons.music_off),
-                      color: paper,
-                      disabledColor: paper.withValues(alpha: 0.4),
-                      tooltip: l.music,
-                      isSelected: music,
-                      onPressed: settings[Setting.sound]
-                          ? () => settings.toggle(Setting.music)
-                          : null,
-                    ),
-                  ],
-                );
-              },
-            ),
+    final isNew = saves != null && saves.isEmpty && _missions.isEmpty;
+    return StartPage(
+      banner: const GameBanner(
+        leading: ManualButton(color: paper),
+        action: _SoundButton(),
+      ),
+      play: OnlineGameList(
+        store: widget.online,
+        // One of them may have been taken home.
+        onReturn: _refresh,
+        menu: [
+          PlayButtons(
+            onNew: _newGame,
+            last: last == null ? null : _saved(l, last),
           ),
-          SafeArea(
-            top: false,
-            bottom: false,
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 560),
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      OnlineGames(
-                        store: widget.online,
-                        // One of them may have been taken home.
-                        onReturn: _refresh,
-                        menu: [
-                          if (last != null) ...[
-                            FilledButton.icon(
-                              onPressed: () => _load(last),
-                              icon: const Icon(Icons.play_arrow),
-                              label: Column(
-                                children: [
-                                  Text(l.resumeGame),
-                                  Text(
-                                    '${_titleOf(last)} · '
-                                    '${l.turnN(last.turn)}',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: text.bodySmall?.copyWith(
-                                      color: Theme.of(context)
-                                          .colorScheme
-                                          .onPrimary,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              style: FilledButton.styleFrom(
-                                minimumSize: const Size.fromHeight(64),
-                              ),
-                            ),
-                            const SizedBox(height: 12),
-                            OutlinedButton.icon(
-                              onPressed: _newGame,
-                              icon: const Icon(Icons.add),
-                              label: Text(l.newGame),
-                              style: OutlinedButton.styleFrom(
-                                minimumSize: const Size.fromHeight(48),
-                              ),
-                            ),
-                          ] else
-                            FilledButton.icon(
-                              onPressed: _newGame,
-                              icon: const Icon(Icons.add),
-                              label: Text(l.newGame),
-                              style: FilledButton.styleFrom(
-                                minimumSize: const Size.fromHeight(56),
-                              ),
-                            ),
-                          const SizedBox(height: 12),
-                          _CampaignButton(
-                            onPressed: _campaign,
-                            isNew: saves != null && saves.isEmpty && !_hasStars,
-                          ),
-                          const SizedBox(height: 12),
-                        ],
-                      ),
-                      const SizedBox(height: 16),
-                      AwardStrip(_awards, onTap: _career),
-                      const SizedBox(height: 24),
-                      Text(l.savedGames, style: text.titleMedium),
-                      const SizedBox(height: 8),
-                      if (saves != null && saves.isEmpty) Text(l.noSavedGames),
-                      for (final info in saves ?? const <SaveInfo>[])
-                        Card(
-                          child: ListTile(
-                            title: Text(_titleOf(info)),
-                            subtitle: Text(
-                              [
-                                if (_rulesOf(info) case final rules?)
-                                  l.rulesName(rules),
-                                info.isOver ? l.finished : l.turnN(info.turn),
-                                MaterialLocalizations.of(context)
-                                    .formatShortDate(info.savedAt),
-                              ].join(' · '),
-                            ),
-                            onTap: () => _load(info),
-                            trailing: IconButton(
-                              icon: const Icon(Icons.delete_outline),
-                              tooltip: l.deleteGame,
-                              onPressed: () => _delete(info),
-                            ),
-                          ),
-                        ),
-                      const SizedBox(height: 16),
-                      Wrap(
-                        spacing: 8,
-                        children: [
-                          TextButton.icon(
-                            icon: const Icon(Icons.menu_book),
-                            label: Text(l.manual),
-                            onPressed: () => ManualScreen.open(context),
-                          ),
-                          TextButton.icon(
-                            icon: const Icon(Icons.bar_chart),
-                            label: Text(l.career),
-                            onPressed: () => _career(showNumbers: true),
-                          ),
-                          TextButton.icon(
-                            icon: const Icon(Icons.settings),
-                            label: Text(l.settings),
-                            onPressed: () => SettingsSheet.open(context),
-                          ),
-                          TextButton.icon(
-                            icon: const Icon(Icons.save_alt),
-                            label: Text(l.backUp),
-                            onPressed: _backUp,
-                          ),
-                          TextButton.icon(
-                            icon: const Icon(Icons.settings_backup_restore),
-                            label: Text(l.restore),
-                            onPressed: _restore,
-                          ),
-                          TextButton.icon(
-                            icon: const Icon(Icons.policy_outlined),
-                            label: Text(l.legal),
-                            onPressed: () => LegalScreen.open(
-                              context,
-                              widget.online.usualServer,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
+          const SizedBox(height: 12),
+          MenuButton(
+            icon: Icons.flag_outlined,
+            label: l.missions,
+            invitation: isNew ? l.campaignNew : null,
+            onPressed: _campaign,
           ),
+          const SizedBox(height: 12),
         ],
       ),
+      awards: AwardStrip(awardGroups(l, _games, _missions), onTap: _career),
+      saved: SavedGames(
+        saves == null ? null : [for (final info in saves) _saved(l, info)],
+      ),
+      links: PageLinks([
+        (Icons.menu_book, f.manual, () => ManualScreen.open(context)),
+        (Icons.bar_chart, f.career, () => _career(showNumbers: true)),
+        (Icons.settings, f.settings, () => openSettings(context)),
+        (Icons.save_alt, f.backUp, _backUp),
+        (Icons.settings_backup_restore, f.restore, _restore),
+        (
+          Icons.policy_outlined,
+          f.legal,
+          () => LegalScreen.open(context, widget.online.usualServer),
+        ),
+      ]),
     );
   }
+
+  SavedGame _saved(AppLocalizations l, SaveInfo info) => SavedGame(
+    title: _titleOf(info),
+    details: [if (_rulesOf(info) case final rules?) l.rulesName(rules)],
+    progress: l.turnN(info.turn),
+    isOver: info.isOver,
+    savedAt: info.savedAt,
+    onOpen: () => _load(info),
+    onDelete: () => _delete(info),
+  );
 }
 
-/// Leads to the campaign, and invites whoever has not played yet.
-class _CampaignButton extends StatelessWidget {
-  const _CampaignButton({required this.onPressed, required this.isNew});
-  final VoidCallback onPressed;
-  final bool isNew;
+class _SoundButton extends StatelessWidget {
+  const _SoundButton();
 
   @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    const icon = Icon(Icons.flag_outlined);
-    if (!isNew) {
-      return OutlinedButton.icon(
-        onPressed: onPressed,
-        icon: icon,
-        label: Text(l.missions),
-        style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-      );
-    }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        FilledButton.tonalIcon(
-          onPressed: onPressed,
-          icon: icon,
-          label: Text(l.missions),
-          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          l.campaignNew,
-          textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.bodySmall,
-        ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) =>
+      SoundButton(settings, Setting.sound, music: Setting.music, color: paper);
 }

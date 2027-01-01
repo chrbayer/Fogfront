@@ -12,46 +12,21 @@ import 'online_store.dart';
 import 'open_games_screen.dart';
 import 'scanner.dart';
 
+typedef _Show = Future<void> Function(Widget page);
+
 /// All ways into an online game.
-class OnlineScreen extends StatefulWidget {
+class OnlineScreen extends StatelessWidget {
   const OnlineScreen({super.key, required this.store});
   final OnlineStore store;
 
-  @override
-  State<OnlineScreen> createState() => _OnlineScreenState();
-}
-
-class _OnlineScreenState extends State<OnlineScreen> {
-  Future<void> _show(Widget screen) async {
-    Future<int> count() async => (await widget.store.tickets()).length;
-    final before = await count();
-    if (!mounted) return;
-    await Navigator.push(
-      context,
-      MaterialPageRoute<void>(builder: (_) => screen),
-    );
-    // A new game is on the start page, so the way back leads there. It may
-    // have taken the place of the form and still be open.
-    if (await count() > before && mounted) {
-      if (ModalRoute.of(context) case final here? when here.isActive) {
-        here.isCurrent
-            ? Navigator.pop(context)
-            : Navigator.removeRoute(context, here);
-      }
-    }
-  }
-
-  Future<void> _scan() async {
+  Future<void> _scan(BuildContext context, _Show show) async {
     final text = await scanText(
       context,
       prompt: AppLocalizations.of(context).scanPrompt,
     );
-    if (text == null || !mounted) return;
-    if (mapRoute(text, widget.store.saves) case final route?) {
-      await Navigator.push(context, route);
-      return;
-    }
-    if (workRoute(text, widget.store) case final route?) {
+    if (text == null || !context.mounted) return;
+    if (mapRoute(text, store.saves) ?? workRoute(text, store)
+        case final route?) {
       await Navigator.push(context, route);
       return;
     }
@@ -59,67 +34,46 @@ class _OnlineScreenState extends State<OnlineScreen> {
     if (link == null) {
       return showMessage(context, AppLocalizations.of(context).scanInvalid);
     }
-    await _show(
+    await show(
       link.ticket != null && link.server != null
-          ? TicketScreen(link: link, store: widget.store)
-          : JoinScreen(link: link, store: widget.store, atOnce: true),
+          ? TicketScreen(link: link, store: store)
+          : JoinScreen(link: link, store: store, atOnce: true),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    Widget way(IconData icon, String title, String hint, VoidCallback onTap) =>
-        Card(
-          child: ListTile(
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 16,
-              vertical: 8,
-            ),
-            leading: Icon(icon),
-            title: Text(title),
-            subtitle: Text(hint),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: onTap,
-          ),
-        );
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l.playOnline),
-        actions: const [ManualButton()],
-      ),
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 560),
-            child: ListView(
-              padding: const EdgeInsets.all(20),
-              children: [
-                way(
-                  Icons.add,
-                  l.createOnline,
-                  l.createOnlineHint,
-                  () => _show(CreateScreen(store: widget.store)),
-                ),
-                way(
-                  Icons.groups_outlined,
-                  l.openGames,
-                  l.wayOpenGames,
-                  () => _show(OpenGamesScreen(store: widget.store)),
-                ),
-                way(
-                  Icons.login,
-                  l.joinOnline,
-                  l.joinOnlineHint,
-                  () => _show(JoinScreen(store: widget.store)),
-                ),
-                if (canScan)
-                  way(Icons.qr_code_scanner, l.scan, l.scanHint, _scan),
-              ],
-            ),
-          ),
+    return OnlineWays(
+      store: store,
+      actions: const [ManualButton()],
+      ways: [
+        OnlineWay(
+          Icons.add,
+          l.createOnline,
+          l.createOnlineHint,
+          (show) => show(CreateScreen(store: store)),
         ),
-      ),
+        OnlineWay(
+          Icons.groups_outlined,
+          l.openGames,
+          l.wayOpenGames,
+          (show) => show(OpenGamesScreen(store: store)),
+        ),
+        OnlineWay(
+          Icons.login,
+          l.joinOnline,
+          l.joinOnlineHint,
+          (show) => show(JoinScreen(store: store)),
+        ),
+        if (canScan)
+          OnlineWay(
+            Icons.qr_code_scanner,
+            l.scan,
+            l.scanHint,
+            (show) => _scan(context, show),
+          ),
+      ],
     );
   }
 }

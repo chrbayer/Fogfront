@@ -107,18 +107,6 @@ abstract class AppLocalizations {
   /// **'New game'**
   String get newGame;
 
-  /// No description provided for @savedGames.
-  ///
-  /// In en, this message translates to:
-  /// **'Saved games'**
-  String get savedGames;
-
-  /// No description provided for @noSavedGames.
-  ///
-  /// In en, this message translates to:
-  /// **'No games yet.'**
-  String get noSavedGames;
-
   /// No description provided for @turnN.
   ///
   /// In en, this message translates to:
@@ -130,18 +118,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Finished'**
   String get finished;
-
-  /// No description provided for @deleteGame.
-  ///
-  /// In en, this message translates to:
-  /// **'Delete game'**
-  String get deleteGame;
-
-  /// No description provided for @deleteGameQuestion.
-  ///
-  /// In en, this message translates to:
-  /// **'Delete this game for good?'**
-  String get deleteGameQuestion;
 
   /// No description provided for @cancel.
   ///
@@ -1205,29 +1181,11 @@ abstract class AppLocalizations {
   /// **'Server'**
   String get server;
 
-  /// No description provided for @serverHint.
-  ///
-  /// In en, this message translates to:
-  /// **'e.g. play.example.org'**
-  String get serverHint;
-
   /// No description provided for @serverInvalid.
   ///
   /// In en, this message translates to:
   /// **'Please enter the address of a server.'**
   String get serverInvalid;
-
-  /// No description provided for @yourName.
-  ///
-  /// In en, this message translates to:
-  /// **'Your name'**
-  String get yourName;
-
-  /// No description provided for @nameMissing.
-  ///
-  /// In en, this message translates to:
-  /// **'Please enter a name.'**
-  String get nameMissing;
 
   /// No description provided for @serverPassword.
   ///
@@ -1445,29 +1403,11 @@ abstract class AppLocalizations {
   /// **'{name} is up'**
   String statusTurnOf(String name);
 
-  /// No description provided for @statusGone.
-  ///
-  /// In en, this message translates to:
-  /// **'No longer on the server'**
-  String get statusGone;
-
   /// No description provided for @statusLobby.
   ///
   /// In en, this message translates to:
   /// **'Waiting for players'**
   String get statusLobby;
-
-  /// No description provided for @removeGame.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove from list'**
-  String get removeGame;
-
-  /// No description provided for @removeGameQuestion.
-  ///
-  /// In en, this message translates to:
-  /// **'Without the saved ticket you cannot return to this game.'**
-  String get removeGameQuestion;
 
   /// No description provided for @remove.
   ///
@@ -1480,24 +1420,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Notify me about online games'**
   String get alerts;
-
-  /// No description provided for @alertsBlocked.
-  ///
-  /// In en, this message translates to:
-  /// **'Blocked for this app in the Android settings'**
-  String get alertsBlocked;
-
-  /// No description provided for @alertsPolling.
-  ///
-  /// In en, this message translates to:
-  /// **'Checks about every 15 minutes, less often while the phone is idle. An app like ntfy makes it immediate.'**
-  String get alertsPolling;
-
-  /// No description provided for @alertsPush.
-  ///
-  /// In en, this message translates to:
-  /// **'Immediately through {app}'**
-  String alertsPush(String app);
 
   /// No description provided for @refresh.
   ///
@@ -1558,12 +1480,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Continue on another device'**
   String get otherDevice;
-
-  /// No description provided for @ticketWarning.
-  ///
-  /// In en, this message translates to:
-  /// **'Whoever has this link plays this seat. Keep it to yourself if it is your own.'**
-  String get ticketWarning;
 
   /// No description provided for @newTicket.
   ///
@@ -2015,41 +1931,11 @@ abstract class AppLocalizations {
   /// **'Back up games'**
   String get backUp;
 
-  /// No description provided for @backUpWarning.
-  ///
-  /// In en, this message translates to:
-  /// **'The file contains your saved games and the tickets of your online games. Whoever has it can play in your seats. Do not share it.'**
-  String get backUpWarning;
-
-  /// No description provided for @backUpDone.
-  ///
-  /// In en, this message translates to:
-  /// **'Backed up.'**
-  String get backUpDone;
-
-  /// No description provided for @backUpFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'The backup could not be saved.'**
-  String get backUpFailed;
-
   /// No description provided for @restore.
   ///
   /// In en, this message translates to:
   /// **'Restore backup'**
   String get restore;
-
-  /// No description provided for @restored.
-  ///
-  /// In en, this message translates to:
-  /// **'{n, plural, =0{Everything was here already.} =1{1 game taken over.} other{{n} games taken over.}}'**
-  String restored(int n);
-
-  /// No description provided for @restoreFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'This is not a readable backup.'**
-  String get restoreFailed;
 
   /// No description provided for @review.
   ///
@@ -4145,47 +4031,11 @@ abstract class AppLocalizations {
   /// **'In space'**
   String get domainOrbit;
 
-  /// No description provided for @serverPublic.
-  ///
-  /// In en, this message translates to:
-  /// **'Public server'**
-  String get serverPublic;
-
-  /// No description provided for @serverChange.
-  ///
-  /// In en, this message translates to:
-  /// **'Change'**
-  String get serverChange;
-
-  /// No description provided for @serverUsual.
-  ///
-  /// In en, this message translates to:
-  /// **'Back to the usual server'**
-  String get serverUsual;
-
-  /// No description provided for @serverOwnHint.
-  ///
-  /// In en, this message translates to:
-  /// **'You can also run a server of your own and enter it here.'**
-  String get serverOwnHint;
-
   /// No description provided for @legal.
   ///
   /// In en, this message translates to:
   /// **'Legal notice and privacy'**
   String get legal;
-
-  /// No description provided for @legalNone.
-  ///
-  /// In en, this message translates to:
-  /// **'This server does not name an operator.'**
-  String get legalNone;
-
-  /// No description provided for @legalServer.
-  ///
-  /// In en, this message translates to:
-  /// **'As stated by the server {server}'**
-  String legalServer(String server);
 
   /// No description provided for @legalese.
   ///
@@ -4697,12 +4547,6 @@ abstract class AppLocalizations {
   /// **'City names'**
   String get showCityNames;
 
-  /// No description provided for @resumeGame.
-  ///
-  /// In en, this message translates to:
-  /// **'Continue'**
-  String get resumeGame;
-
   /// No description provided for @playAgain.
   ///
   /// In en, this message translates to:
@@ -4907,12 +4751,6 @@ abstract class AppLocalizations {
   /// **'This game is also listed under “Open games”. It starts once the last seat is taken.'**
   String get listedHint;
 
-  /// No description provided for @alertsWhat.
-  ///
-  /// In en, this message translates to:
-  /// **'When it is your turn, somebody joins your game or it starts.'**
-  String get alertsWhat;
-
   /// No description provided for @openMap.
   ///
   /// In en, this message translates to:
@@ -5003,18 +4841,6 @@ abstract class AppLocalizations {
   /// **'Career'**
   String get career;
 
-  /// No description provided for @careerEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'No game has ended yet. As soon as one does, it shows up here.'**
-  String get careerEmpty;
-
-  /// No description provided for @careerTotal.
-  ///
-  /// In en, this message translates to:
-  /// **'{won, plural, =1{1 victory} other{{won} victories}}, {lost, plural, =1{1 defeat} other{{lost} defeats}}'**
-  String careerTotal(int won, int lost);
-
   /// No description provided for @careerScore.
   ///
   /// In en, this message translates to:
@@ -5050,24 +4876,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Awards'**
   String get awards;
-
-  /// No description provided for @awardReached.
-  ///
-  /// In en, this message translates to:
-  /// **'Reached'**
-  String get awardReached;
-
-  /// No description provided for @awardOpen.
-  ///
-  /// In en, this message translates to:
-  /// **'Still open'**
-  String get awardOpen;
-
-  /// No description provided for @newAward.
-  ///
-  /// In en, this message translates to:
-  /// **'New award: {name}'**
-  String newAward(String name);
 
   /// No description provided for @awardFirstCity.
   ///
@@ -5866,6 +5674,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{n} of {all} stars'**
   String missionStars(int n, int all);
+
+  /// No description provided for @careerBest.
+  ///
+  /// In en, this message translates to:
+  /// **'Most successful unit: {unit}'**
+  String careerBest(String unit);
 
   /// No description provided for @careerHint.
   ///
@@ -8158,18 +7972,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'“Missions”, “My own” is where your own maps, scenarios and campaigns are made. A map is for ordinary games with two to four players, on this device or online. A scenario is an assignment for you alone against the computer. A campaign puts such assignments in a row.\n\nThe easiest start is a random map or a copy of a mission from the game. With “Empty sea” you draw everything yourself.\n\nIn the editor you choose the tool at the bottom. “Ground” paints with your finger, the circle on the left changes the brush size. “City” and “Unit” place something with a tap. Put a unit on a suitable ship to load it. The eraser takes units away first, then cities. Two fingers always move and zoom the map; with “Look”, “City” and “Unit” one is enough. Everything is saved at once and can be undone.\n\nWith “Look”, tap a city or unit to change its name, owner, hit points or cargo. In scenarios this is also where units get their mark: “Target” for what has to be destroyed, “Protect” and “Bonus star” for the stars.\n\nThe sliders at the top open the goal, time limit, opponent, story, picture and rules. The picture is made of painted pieces suggested to suit your map: time of day, landscape, weather and units. You can change each of them, roll the dice or take a picture from the game.\n\nThe arrow at the top starts a trial that saves nothing and earns no stars. If something is missing, it tells you what. Whether an assignment can be won only shows when you play it.\n\nIf you change the goal or the bonus stars, the stars for them are lost. Games already begun go on as they were.\n\n“Pass on” turns your work into a link with a QR code for friends. For this it lies on the server, without a public list. After a change you upload the new version under the same link, and you can delete it at any time. Without a server, a file or a text does it. “Import” accepts any of them. The backup includes everything as well. Your own maps do not count in the career.\n\nOnline: choose “Play online” in the menu of a map, or “Your own map” when you create a game. The map is sent to the server, and the others have nothing to load. Before the start they are told that you know the map, and they only see what they explore. In games visible to everyone, invented names for places take the place of yours.'**
   String get manualWorkshopText;
-
-  /// No description provided for @careerTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Your achievements'**
-  String get careerTitle;
-
-  /// No description provided for @awardsCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{n} of {all} reached'**
-  String awardsCount(int n, int all);
 
   /// No description provided for @awardFirstMission.
   ///

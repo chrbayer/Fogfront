@@ -2,6 +2,7 @@ import 'package:empire_core/empire_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../frame.dart';
 import '../l10n/app_localizations.dart';
 import '../map/figure.dart';
 import '../sound/music.dart';
@@ -527,60 +528,40 @@ class _ManualScreenState extends State<ManualScreen> {
       if (_hasKeyboard)
         (Icons.keyboard_outlined, l.manualKeys, null, [l.manualKeysText]),
     ];
-    return Scaffold(
-      appBar: AppBar(title: Text(l.manual)),
-      body: SafeArea(
-        child: Align(
-          alignment: Alignment.topCenter,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 640),
-            // Not built bit by bit, so that every chapter can be scrolled to.
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(vertical: 16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                    child: RulesChoice(
-                      _rules,
-                      withOptions: false,
-                      onChanged: (r) => setState(() => _rules = r),
-                    ),
-                  ),
-                  for (final (icon, title, figure, texts) in chapters) ...[
-                    ExpansionTile(
-                      key: ValueKey(title),
-                      leading: Icon(icon),
-                      title: Text(title),
-                      childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                      expandedCrossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        if (figure != null) _picture(figure),
-                        Text(texts.join('\n\n')),
-                      ],
-                    ),
-                    // Right after the cities, which build them.
-                    if (title == l.manualCities) _units(l),
-                    if (title == l.helpOrders && _rules.usesGround)
-                      _GroundChapter(_rules),
-                  ],
-                  if (_rules.isExpert) ...[
-                    ListTile(
-                      title: Text(
-                        l.manualOptions,
-                        style: Theme.of(context).textTheme.titleLarge,
-                      ),
-                      subtitle: Text(l.manualOptionsHint),
-                    ),
-                    for (final o in RuleOption.values) _option(l, o),
-                  ],
-                ],
-              ),
-            ),
+    return ManualPage(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          child: RulesChoice(
+            _rules,
+            withOptions: false,
+            onChanged: (r) => setState(() => _rules = r),
           ),
         ),
-      ),
+        for (final (icon, title, figure, texts) in chapters) ...[
+          ManualChapter(
+            key: ValueKey(title),
+            icon: icon,
+            title: title,
+            picture: figure,
+            text: texts.join('\n\n'),
+          ),
+          // Right after the cities, which build them.
+          if (title == l.manualCities) _units(l),
+          if (title == l.helpOrders && _rules.usesGround)
+            _GroundChapter(_rules),
+        ],
+        if (_rules.isExpert) ...[
+          ListTile(
+            title: Text(
+              l.manualOptions,
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+            subtitle: Text(l.manualOptionsHint),
+          ),
+          for (final o in RuleOption.values) _option(l, o),
+        ],
+      ],
     );
   }
 }
@@ -606,13 +587,11 @@ class _GroundChapter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    return ExpansionTile(
-      leading: const Icon(Icons.terrain),
-      title: Text(l.manualGround),
-      childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-      expandedCrossAxisAlignment: CrossAxisAlignment.start,
+    return ManualChapter(
+      icon: Icons.terrain,
+      title: l.manualGround,
+      text: l.manualGroundText,
       children: [
-        Text(l.manualGroundText),
         for (final MapEntry(key: ground, value: sign) in _signs.entries)
           if (switch (ground) {
             Ground.deep => rules.depths,

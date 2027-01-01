@@ -642,7 +642,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     ];
   }
 
-  void _openSettings() => SettingsSheet.open(context, game: _controller);
+  void _openSettings() => openSettings(context, game: _controller);
 
   void _openPlayers() => _sheet((_) => PlayersSheet(session: _online!));
 

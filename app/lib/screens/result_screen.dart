@@ -3,11 +3,13 @@ import 'dart:async';
 import 'package:empire_core/empire_core.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../frame.dart' hide Frame;
 import '../l10n/app_localizations.dart';
 import '../map/glyphs.dart';
 import '../session/career.dart';
 import '../session/highlights.dart';
 import '../texts.dart';
+import 'career_screen.dart';
 import 'review_screen.dart';
 import 'scenery.dart';
 
@@ -80,91 +82,36 @@ class ResultScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
-    return Scaffold(
-      body: Centered(mood: won ? Mood.victory : Mood.defeat, [
-        // On a phone, the card hides nearly all of the picture behind it.
-        if (MediaQuery.sizeOf(context).width < 600)
-          ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: SizedBox(
-              height: 190,
-              width: double.infinity,
-              child: Scenery(mood: won ? Mood.victory : Mood.defeat),
-            ),
-          )
-        else
-          Icon(won ? Icons.emoji_events : Icons.flag, size: 72, color: color),
-        const SizedBox(height: 24),
-        Text(
-          title ?? (name == null ? l.defeat : l.gameWon(name!)),
-          style: text.displaySmall,
-          textAlign: TextAlign.center,
-        ),
-        const SizedBox(height: 8),
-        Text(
-          detail != null
-              ? detail!
-              : name != null
-              ? l.gameWonDetail(turn)
-              : eliminated
-              ? l.eliminatedDetail
-              : l.defeatDetail(turn),
-          textAlign: TextAlign.center,
-        ),
-        const SizedBox(height: 16),
-        if (tasks != null) ...[tasks!, const SizedBox(height: 16)],
-        for (final award in awards)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              spacing: 8,
-              children: [
-                const Icon(Icons.military_tech, color: Color(0xFFC58A12)),
-                Flexible(
-                  child: Text(
-                    l.newAward(l.awardName(award)),
-                    style: text.titleSmall,
-                  ),
-                ),
-              ],
-            ),
-          ),
+    return ResultPage(
+      picture: Scenery(mood: won ? Mood.victory : Mood.defeat),
+      title: title ?? (name == null ? l.defeat : l.gameWon(name!)),
+      text: detail != null
+          ? detail!
+          : name != null
+          ? l.gameWonDetail(turn)
+          : eliminated
+          ? l.eliminatedDetail
+          : l.defeatDetail(turn),
+      actions: [
+        if (onNext case final next?) (Icons.flag, l.missionNext, next),
+        if (onAgain case final again?)
+          (Icons.replay, tasks == null ? l.playAgain : l.missionAgain, again),
+        (null, l.backToMenu, () => unawaited(Navigator.maybePop(context))),
+      ],
+      links: [
+        if (onReview case final review?) (l.review, review),
+        (l.stats, onStats),
+        if (onShare case final share?) (l.shareMap, share),
+        (l.showMap, onShowMap),
+        if (onMessages case final messages?) (l.messages, messages),
+        (l.manual, onManual),
+      ],
+      children: [
+        ?tasks,
+        if (awards.isNotEmpty)
+          NewAwards([for (final a in awards) describeAward(l, a, a.goal)]),
         if (past != null || best != null) _Highlights(this),
-        const SizedBox(height: 24),
-        for (final (i, (label, icon, action)) in [
-          if (onNext case final next?) (l.missionNext, Icons.flag, next),
-          if (onAgain case final again?)
-            (tasks == null ? l.playAgain : l.missionAgain, Icons.replay, again),
-          (l.backToMenu, null, () => unawaited(Navigator.maybePop(context))),
-        ].indexed) ...[
-          if (i > 0) const SizedBox(height: 12),
-          if (i == 0)
-            FilledButton.icon(
-              onPressed: action,
-              style: FilledButton.styleFrom(minimumSize: const Size(220, 56)),
-              icon: icon == null ? null : Icon(icon),
-              label: Text(label),
-            )
-          else
-            OutlinedButton(
-              onPressed: action,
-              style: OutlinedButton.styleFrom(minimumSize: const Size(220, 48)),
-              child: Text(label),
-            ),
-        ],
-        const SizedBox(height: 12),
-        if (onReview != null)
-          TextButton(onPressed: onReview, child: Text(l.review)),
-        TextButton(onPressed: onStats, child: Text(l.stats)),
-        if (onShare != null)
-          TextButton(onPressed: onShare, child: Text(l.shareMap)),
-        TextButton(onPressed: onShowMap, child: Text(l.showMap)),
-        if (onMessages != null)
-          TextButton(onPressed: onMessages, child: Text(l.messages)),
-        TextButton(onPressed: onManual, child: Text(l.manual)),
-      ]),
+      ],
     );
   }
 }

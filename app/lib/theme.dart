@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'frame.dart';
 import 'settings.dart';
 
 /// One colour per player.
@@ -80,9 +81,8 @@ ThemeData appTheme(Brightness brightness) {
           surfaceContainerHigh: const Color(0xFFEBE3CC),
           surfaceContainerHighest: const Color(0xFFE4DBC1),
         );
-  final base = ThemeData(colorScheme: colors);
+  final base = frameTheme(colors);
   final text = base.textTheme;
-  final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(10));
   return base.copyWith(
     textTheme: text.copyWith(
       displayMedium: display(text.displayMedium),
@@ -99,16 +99,10 @@ ThemeData appTheme(Brightness brightness) {
       titleTextStyle: display(text.titleLarge)
           .copyWith(color: paper, fontSize: 21),
     ),
-    filledButtonTheme: FilledButtonThemeData(
-      style: FilledButton.styleFrom(shape: shape),
-    ),
-    outlinedButtonTheme: OutlinedButtonThemeData(
-      style: OutlinedButton.styleFrom(shape: shape),
-    ),
-    cardTheme: CardThemeData(
-      elevation: 0,
-      color: colors.surfaceContainer,
-      shape: shape,
+    tabBarTheme: TabBarThemeData(
+      labelColor: paper,
+      unselectedLabelColor: paper.withValues(alpha: 0.75),
+      indicatorColor: paper,
     ),
   );
 }

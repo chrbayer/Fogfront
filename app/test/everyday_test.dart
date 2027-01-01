@@ -336,7 +336,7 @@ void main() {
       final saves = SaveStore(MemoryStorage());
       await saves.save(newSession());
       await start(saves, OnlineStore(MemoryStorage()));
-      await tap('Partien sichern');
+      await tap('Spiele sichern');
       expect(file, isNotNull);
       expect(find.text('Gesichert'), findsOneWidget);
       await start(SaveStore(MemoryStorage()), OnlineStore(MemoryStorage()));

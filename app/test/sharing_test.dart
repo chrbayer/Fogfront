@@ -1,13 +1,13 @@
 import 'dart:ui' show PictureRecorder;
 
 import 'package:empire_ai/empire_ai.dart';
+import 'package:empire_app/frame.dart';
 import 'package:empire_app/game_controller.dart';
 import 'package:empire_app/main.dart';
 import 'package:empire_app/map/glyphs.dart';
 import 'package:empire_app/map/traces.dart';
 import 'package:empire_app/map/water.dart';
 import 'package:empire_app/online/online_store.dart';
-import 'package:empire_app/screens/career_screen.dart';
 import 'package:empire_app/screens/game_screen.dart';
 import 'package:empire_app/screens/new_game_screen.dart';
 import 'package:empire_app/session/backup.dart';
@@ -514,7 +514,7 @@ void main() {
         // The older game is only counted once the page was open.
         expect(find.text('1 von 22 erreicht'), findsOneWidget);
         await tap(tester, find.text('Bilanz'));
-        expect(find.byType(CareerScreen), findsOneWidget);
+        expect(find.byType(CareerPage), findsOneWidget);
         expect(find.text('1 Sieg, 1 Niederlage'), findsOneWidget);
         await tester.binding.handlePopRoute();
         await tester.pumpAndSettle();
@@ -528,7 +528,7 @@ void main() {
           scrollable: find
               .descendant(
                 of: find.descendant(
-                  of: find.byType(CareerScreen),
+                  of: find.byType(CareerPage),
                   matching: find.byType(ListView),
                 ),
                 matching: find.byType(Scrollable),
@@ -546,7 +546,7 @@ void main() {
         await start(tester, store: store, size: size, textScale: scale);
         await tap(tester, find.text('Anna, Computer 2'));
         await tester.pumpAndSettle();
-        expect(find.text('Neue Auszeichnung: Erster Sieg'), findsOneWidget);
+        expect(find.text('Erster Sieg'), findsOneWidget);
         expect(await store.career.games(), hasLength(1));
         await tap(tester, find.text('Karte teilen'));
         expect(find.text('Code kopieren'), findsOneWidget);

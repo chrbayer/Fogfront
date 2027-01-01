@@ -2,8 +2,6 @@
   "@@locale": "en",
   "appTitle": "Fogfront",
   "newGame": "New game",
-  "savedGames": "Saved games",
-  "noSavedGames": "No games yet.",
   "turnN": "Turn {n}",
   "@turnN": {
     "placeholders": {
@@ -13,8 +11,6 @@
     }
   },
   "finished": "Finished",
-  "deleteGame": "Delete game",
-  "deleteGameQuestion": "Delete this game for good?",
   "cancel": "Cancel",
   "delete": "Delete",
   "loadFailed": "This saved game cannot be read.",
@@ -575,10 +571,7 @@
   "createOnline": "Create online game",
   "joinOnline": "Join online game",
   "server": "Server",
-  "serverHint": "e.g. play.example.org",
   "serverInvalid": "Please enter the address of a server.",
-  "yourName": "Your name",
-  "nameMissing": "Please enter a name.",
   "serverPassword": "Server password",
   "codeOrLink": "Code or link",
   "codeInvalid": "This is not a valid code or link.",
@@ -664,22 +657,9 @@
       }
     }
   },
-  "statusGone": "No longer on the server",
   "statusLobby": "Waiting for players",
-  "removeGame": "Remove from list",
-  "removeGameQuestion": "Without the saved ticket you cannot return to this game.",
   "remove": "Remove",
   "alerts": "Notify me about online games",
-  "alertsBlocked": "Blocked for this app in the Android settings",
-  "alertsPolling": "Checks about every 15 minutes, less often while the phone is idle. An app like ntfy makes it immediate.",
-  "alertsPush": "Immediately through {app}",
-  "@alertsPush": {
-    "placeholders": {
-      "app": {
-        "type": "String"
-      }
-    }
-  },
   "refresh": "Refresh",
   "computerForYou": "The computer is playing for you.",
   "takeOver": "Play yourself",
@@ -697,7 +677,6 @@
     }
   },
   "otherDevice": "Continue on another device",
-  "ticketWarning": "Whoever has this link plays this seat. Keep it to yourself if it is your own.",
   "newTicket": "New ticket",
   "newTicketQuestion": "The old ticket of {name} will no longer work. All players will see that you handed out a new one.",
   "@newTicketQuestion": {
@@ -887,19 +866,7 @@
   "vibration": "Vibration",
   "vibrationHint": "For fights, losses and when your turn begins",
   "backUp": "Back up games",
-  "backUpWarning": "The file contains your saved games and the tickets of your online games. Whoever has it can play in your seats. Do not share it.",
-  "backUpDone": "Backed up.",
-  "backUpFailed": "The backup could not be saved.",
   "restore": "Restore backup",
-  "restored": "{n, plural, =0{Everything was here already.} =1{1 game taken over.} other{{n} games taken over.}}",
-  "@restored": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
-  "restoreFailed": "This is not a readable backup.",
   "review": "Review",
   "losses": "Losses",
   "play": "Play",
@@ -1685,20 +1652,7 @@
   "domainAir": "In the air",
   "domainSea": "At sea",
   "domainOrbit": "In space",
-  "serverPublic": "Public server",
-  "serverChange": "Change",
-  "serverUsual": "Back to the usual server",
-  "serverOwnHint": "You can also run a server of your own and enter it here.",
   "legal": "Legal notice and privacy",
-  "legalNone": "This server does not name an operator.",
-  "legalServer": "As stated by the server {server}",
-  "@legalServer": {
-    "placeholders": {
-      "server": {
-        "type": "String"
-      }
-    }
-  },
   "legalese": "© 2026 Christoph Bayer\nFree software under the GNU GPL, version 3, without any warranty.\nSource code: {url}",
   "@legalese": {
     "placeholders": {
@@ -1948,7 +1902,6 @@
   "placeIn": "in {city}",
   "placeNear": "near {city}",
   "showCityNames": "City names",
-  "resumeGame": "Continue",
   "playAgain": "Play again",
   "playAgainHint": "Same rules, opponents and map size.",
   "newMap": "New map",
@@ -2134,7 +2087,6 @@
   "visibleNeedsSeat": "Without a seat for everyone, the game is not listed.",
   "visibleNeedsLimit": "Without a time limit, anyone who never returns holds up the game.",
   "listedHint": "This game is also listed under “Open games”. It starts once the last seat is taken.",
-  "alertsWhat": "When it is your turn, somebody joins your game or it starts.",
   "openMap": "{width} × {height} fields, {land}% land",
   "@openMap": {
     "placeholders": {
@@ -2184,18 +2136,6 @@
     }
   },
   "career": "Career",
-  "careerEmpty": "No game has ended yet. As soon as one does, it shows up here.",
-  "careerTotal": "{won, plural, =1{1 victory} other{{won} victories}}, {lost, plural, =1{1 defeat} other{{lost} defeats}}",
-  "@careerTotal": {
-    "placeholders": {
-      "won": {
-        "type": "int"
-      },
-      "lost": {
-        "type": "int"
-      }
-    }
-  },
   "careerScore": "{won} won, {lost} lost",
   "@careerScore": {
     "placeholders": {
@@ -2212,16 +2152,6 @@
   "careerFights": "Fights won",
   "rivalHuman": "Human",
   "awards": "Awards",
-  "awardReached": "Reached",
-  "awardOpen": "Still open",
-  "newAward": "New award: {name}",
-  "@newAward": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "awardFirstCity": "First conquest",
   "awardFirstCityHint": "Captured a city",
   "awardFirstWin": "First victory",
@@ -2448,6 +2378,14 @@
       },
       "all": {
         "type": "int"
+      }
+    }
+  },
+  "careerBest": "Most successful unit: {unit}",
+  "@careerBest": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
       }
     }
   },
@@ -3084,18 +3022,6 @@
   "problemBonusWithin": "The bonus star for time has to be below the time limit.",
   "manualWorkshop": "Your own maps",
   "manualWorkshopText": "“Missions”, “My own” is where your own maps, scenarios and campaigns are made. A map is for ordinary games with two to four players, on this device or online. A scenario is an assignment for you alone against the computer. A campaign puts such assignments in a row.\n\nThe easiest start is a random map or a copy of a mission from the game. With “Empty sea” you draw everything yourself.\n\nIn the editor you choose the tool at the bottom. “Ground” paints with your finger, the circle on the left changes the brush size. “City” and “Unit” place something with a tap. Put a unit on a suitable ship to load it. The eraser takes units away first, then cities. Two fingers always move and zoom the map; with “Look”, “City” and “Unit” one is enough. Everything is saved at once and can be undone.\n\nWith “Look”, tap a city or unit to change its name, owner, hit points or cargo. In scenarios this is also where units get their mark: “Target” for what has to be destroyed, “Protect” and “Bonus star” for the stars.\n\nThe sliders at the top open the goal, time limit, opponent, story, picture and rules. The picture is made of painted pieces suggested to suit your map: time of day, landscape, weather and units. You can change each of them, roll the dice or take a picture from the game.\n\nThe arrow at the top starts a trial that saves nothing and earns no stars. If something is missing, it tells you what. Whether an assignment can be won only shows when you play it.\n\nIf you change the goal or the bonus stars, the stars for them are lost. Games already begun go on as they were.\n\n“Pass on” turns your work into a link with a QR code for friends. For this it lies on the server, without a public list. After a change you upload the new version under the same link, and you can delete it at any time. Without a server, a file or a text does it. “Import” accepts any of them. The backup includes everything as well. Your own maps do not count in the career.\n\nOnline: choose “Play online” in the menu of a map, or “Your own map” when you create a game. The map is sent to the server, and the others have nothing to load. Before the start they are told that you know the map, and they only see what they explore. In games visible to everyone, invented names for places take the place of yours.",
-  "careerTitle": "Your achievements",
-  "awardsCount": "{n} of {all} reached",
-  "@awardsCount": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      },
-      "all": {
-        "type": "int"
-      }
-    }
-  },
   "awardFirstMission": "First assignment",
   "awardFirstMissionHint": "Completed a campaign mission or a scenario",
   "awardTraining": "Basic training",

@@ -16,24 +16,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get newGame => 'Neues Spiel';
 
   @override
-  String get savedGames => 'Gespeicherte Spiele';
-
-  @override
-  String get noSavedGames => 'Noch keine Spiele.';
-
-  @override
   String turnN(int n) {
     return 'Zug $n';
   }
 
   @override
   String get finished => 'Beendet';
-
-  @override
-  String get deleteGame => 'Spiel löschen';
-
-  @override
-  String get deleteGameQuestion => 'Dieses Spiel endgültig löschen?';
 
   @override
   String get cancel => 'Abbrechen';
@@ -743,16 +731,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get server => 'Server';
 
   @override
-  String get serverHint => 'z. B. spiel.example.org';
-
-  @override
   String get serverInvalid => 'Bitte eine Serveradresse eingeben.';
-
-  @override
-  String get yourName => 'Dein Name';
-
-  @override
-  String get nameMissing => 'Bitte einen Namen eingeben.';
 
   @override
   String get serverPassword => 'Serverpasswort';
@@ -885,36 +864,13 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get statusGone => 'Nicht mehr auf dem Server';
-
-  @override
   String get statusLobby => 'Wartet auf Mitspieler';
-
-  @override
-  String get removeGame => 'Aus der Liste entfernen';
-
-  @override
-  String get removeGameQuestion =>
-      'Ohne das gespeicherte Ticket kommst du nicht mehr in diese Partie.';
 
   @override
   String get remove => 'Entfernen';
 
   @override
   String get alerts => 'Über Online-Partien benachrichtigen';
-
-  @override
-  String get alertsBlocked =>
-      'In den Android-Einstellungen für diese App gesperrt';
-
-  @override
-  String get alertsPolling =>
-      'Prüft etwa alle 15 Minuten, bei ruhendem Handy seltener. Sofort geht es mit einer App wie ntfy.';
-
-  @override
-  String alertsPush(String app) {
-    return 'Sofort über $app';
-  }
 
   @override
   String get refresh => 'Aktualisieren';
@@ -953,10 +909,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get otherDevice => 'Auf anderem Gerät weiterspielen';
-
-  @override
-  String get ticketWarning =>
-      'Wer diesen Link hat, spielt auf diesem Platz. Gib ihn nicht weiter, wenn es dein eigener ist.';
 
   @override
   String get newTicket => 'Neues Ticket';
@@ -1238,32 +1190,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get backUp => 'Partien sichern';
 
   @override
-  String get backUpWarning =>
-      'Die Datei enthält deine gespeicherten Spiele und die Tickets deiner Online-Partien. Wer sie hat, kann auf deinen Plätzen spielen. Gib sie nicht weiter.';
-
-  @override
-  String get backUpDone => 'Gesichert.';
-
-  @override
-  String get backUpFailed => 'Die Sicherung konnte nicht gespeichert werden.';
-
-  @override
   String get restore => 'Sicherung einlesen';
-
-  @override
-  String restored(int n) {
-    String _temp0 = intl.Intl.pluralLogic(
-      n,
-      locale: localeName,
-      other: '$n Partien übernommen.',
-      one: '1 Partie übernommen.',
-      zero: 'Alles war schon da.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get restoreFailed => 'Das ist keine lesbare Sicherung.';
 
   @override
   String get review => 'Rückblick';
@@ -1522,7 +1449,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get manualAfterText =>
-      '„Aufgeben“ steht im Menü der Partie. Spielst du allein gegen Computer, kann die KI deine Seite übernehmen und zu Ende spielen.\n\nNach dem Ende zeigt der Rückblick die ganze Karte im Zeitraffer, dazu Kurven für Städte, Einheiten und Verluste.\n\nPartien auf dem Gerät werden von selbst gespeichert. „Partien sichern“ auf dem Startbildschirm schreibt alle in eine Datei, auch für ein neues Gerät.\n\n„Statistik“ im Menü zeigt, wie oft du Kämpfe gewonnen und verloren hast, auch nach Einheiten. Während der Partie siehst du nur deine eigenen Zahlen, nach dem Ende die von allen.\n\n„Bilanz“ auf dem Startbildschirm zählt alle beendeten Partien zusammen, nach Regeln und nach dem stärksten Gegner. Deine Auszeichnungen stehen auf dem Startbildschirm gleich über den gespeicherten Spielen: Goldene Orden hast du schon, ein Tipp darauf zeigt, wofür es die anderen gibt.';
+      '„Aufgeben“ steht im Menü der Partie. Spielst du allein gegen Computer, kann die KI deine Seite übernehmen und zu Ende spielen.\n\nNach dem Ende zeigt der Rückblick die ganze Karte im Zeitraffer, dazu Kurven für Städte, Einheiten und Verluste.\n\nPartien auf dem Gerät werden von selbst gespeichert. „Spiele sichern“ auf dem Startbildschirm schreibt alle in eine Datei, auch für ein neues Gerät.\n\n„Statistik“ im Menü zeigt, wie oft du Kämpfe gewonnen und verloren hast, auch nach Einheiten. Während der Partie siehst du nur deine eigenen Zahlen, nach dem Ende die von allen.\n\n„Bilanz“ auf dem Startbildschirm zählt alle beendeten Partien zusammen, nach Regeln und nach dem stärksten Gegner. Deine Erfolge stehen auf dem Startbildschirm gleich über den gespeicherten Spielen: Goldene Orden hast du schon, ein Tipp darauf zeigt, wofür es die anderen gibt.';
 
   @override
   String get manualKeys => 'Tastatur';
@@ -2604,28 +2531,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get domainOrbit => 'Im All';
 
   @override
-  String get serverPublic => 'Öffentlicher Server';
-
-  @override
-  String get serverChange => 'Ändern';
-
-  @override
-  String get serverUsual => 'Zurück zum üblichen Server';
-
-  @override
-  String get serverOwnHint =>
-      'Du kannst auch einen eigenen Server betreiben und hier eintragen.';
-
-  @override
   String get legal => 'Impressum und Datenschutz';
-
-  @override
-  String get legalNone => 'Dieser Server nennt keinen Betreiber.';
-
-  @override
-  String legalServer(String server) {
-    return 'Angaben des Servers $server';
-  }
 
   @override
   String legalese(String url) {
@@ -2981,9 +2887,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get showCityNames => 'Städtenamen';
 
   @override
-  String get resumeGame => 'Weiterspielen';
-
-  @override
   String get playAgain => 'Noch einmal';
 
   @override
@@ -3136,10 +3039,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Diese Partie steht auch unter „Offene Partien“. Ist der letzte freie Platz besetzt, geht es los.';
 
   @override
-  String get alertsWhat =>
-      'Wenn du dran bist, jemand deiner Partie beitritt oder sie beginnt.';
-
-  @override
   String openMap(int width, int height, int land) {
     return '$width × $height Felder, $land % Land';
   }
@@ -3197,27 +3096,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get career => 'Bilanz';
 
   @override
-  String get careerEmpty =>
-      'Noch ist keine Partie beendet. Sobald eine zu Ende ist, steht sie hier.';
-
-  @override
-  String careerTotal(int won, int lost) {
-    String _temp0 = intl.Intl.pluralLogic(
-      won,
-      locale: localeName,
-      other: '$won Siege',
-      one: '1 Sieg',
-    );
-    String _temp1 = intl.Intl.pluralLogic(
-      lost,
-      locale: localeName,
-      other: '$lost Niederlagen',
-      one: '1 Niederlage',
-    );
-    return '$_temp0, $_temp1';
-  }
-
-  @override
   String careerScore(int won, int lost) {
     return '$won gewonnen, $lost verloren';
   }
@@ -3236,17 +3114,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get awards => 'Auszeichnungen';
-
-  @override
-  String get awardReached => 'Erreicht';
-
-  @override
-  String get awardOpen => 'Noch offen';
-
-  @override
-  String newAward(String name) {
-    return 'Neue Auszeichnung: $name';
-  }
 
   @override
   String get awardFirstCity => 'Erste Eroberung';
@@ -3720,8 +3587,13 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String careerBest(String unit) {
+    return 'Erfolgreichste Einheit: $unit';
+  }
+
+  @override
   String get careerHint =>
-      'Zählt beendete Partien, die du allein an diesem Gerät gespielt hast, auch online. Missionen haben ihre eigenen Auszeichnungen und zählen sonst nicht, ebenso Partien auf eigenen Karten und zu mehreren an einem Gerät. Aufgeben zählt als Niederlage. Alles bleibt auf diesem Gerät und ist in der Sicherung enthalten.';
+      'Zählt beendete Partien, die du allein an diesem Gerät gespielt hast, auch online. Missionen haben ihre eigenen Erfolge und zählen sonst nicht, ebenso Partien auf eigenen Karten und zu mehreren an einem Gerät. Aufgeben zählt als Niederlage. Alles bleibt auf diesem Gerät und ist in der Sicherung enthalten.';
 
   @override
   String get manualCampaignText =>
@@ -5059,14 +4931,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get manualWorkshopText =>
       'Unter „Missionen“, „Eigene“ entstehen eigene Karten, Szenarien und Kampagnen. Eine Karte ist für gewöhnliche Partien mit zwei bis vier Spielern, an diesem Gerät oder online. Ein Szenario ist ein Auftrag für dich allein gegen den Computer. Eine Kampagne reiht solche Aufträge aneinander.\n\nAm leichtesten beginnst du mit einer gewürfelten Karte oder der Kopie einer Mission aus dem Spiel. Mit „Leeres Meer“ zeichnest du alles selbst.\n\nIm Editor wählst du unten das Werkzeug. „Gelände“ malt mit dem Finger, der Kreis links ändert die Pinselgröße. „Stadt“ und „Einheit“ setzen mit einem Tipp. Wer eine Einheit auf ein passendes Schiff setzt, lädt sie ein. Der Radierer nimmt zuerst Einheiten weg, dann Städte. Zwei Finger verschieben und vergrößern die Karte immer, mit „Ansehen“, „Stadt“ und „Einheit“ genügt einer. Alles wird sofort gespeichert und lässt sich rückgängig machen.\n\nTippe mit „Ansehen“ auf eine Stadt oder Einheit, um Namen, Besitzer, Trefferpunkte oder Ladung zu ändern. In Szenarien bekommen Einheiten dort auch ihr Zeichen: „Ziel“ für das, was vernichtet werden muss, „Schützen“ und „Zusatzstern“ für die Sterne.\n\nDie Regler oben öffnen Auftrag, Frist, Gegner, Geschichte, Bild und Regeln. Das Bild entsteht aus gemalten Teilen, die zu deiner Karte vorgeschlagen werden: Tageszeit, Landschaft, Wetter und Einheiten. Du kannst jedes davon ändern, würfeln oder ein Bild aus dem Spiel nehmen.\n\nDer Pfeil oben startet einen Versuch, der nichts speichert und keine Sterne bringt. Fehlt noch etwas, sagt er dir, was. Ob ein Auftrag zu schaffen ist, zeigt aber nur das Spielen.\n\nÄnderst du Ziel oder Zusatzsterne, verfallen die Sterne dafür. Begonnene Spiele laufen mit dem alten Stand weiter.\n\n„Weitergeben“ macht aus deinem Werk einen Link mit QR-Code für Freunde. Dafür liegt es auf dem Server, ohne öffentliche Liste. Nach einer Änderung lädst du unter demselben Link die neue Fassung hoch, und löschen kannst du ihn jederzeit. Ohne Server geht es als Datei oder Text. „Einlesen“ nimmt alles davon an. Auch die Sicherung enthält alles. In der Bilanz zählen eigene Karten nicht.\n\nOnline: „Online spielen“ im Menü einer Karte oder „Eigene Karte“ beim Erstellen einer Partie. Die Karte geht dabei an den Server, deine Mitspieler müssen nichts laden. Sie lesen vor dem Start, dass du die Karte kennst, und sehen von ihr nur, was sie erkunden. In Partien, die für alle sichtbar sind, erscheinen erfundene Ortsnamen statt deiner eigenen.';
-
-  @override
-  String get careerTitle => 'Deine Erfolge';
-
-  @override
-  String awardsCount(int n, int all) {
-    return '$n von $all erreicht';
-  }
 
   @override
   String get awardFirstMission => 'Erster Auftrag';

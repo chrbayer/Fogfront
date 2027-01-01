@@ -4,6 +4,8 @@ import 'dart:ui' as ui;
 import 'package:empire_core/empire_core.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../frame.dart';
+import '../l10n/app_localizations.dart';
 import '../map/glyphs.dart';
 import '../theme.dart';
 import '../version.dart';
@@ -245,67 +247,27 @@ class _SceneryPainter extends CustomPainter {
   bool shouldRepaint(_SceneryPainter old) => old.mood != mood;
 }
 
-/// The name of the game above the fleet.
-class TitleBanner extends StatelessWidget {
-  const TitleBanner(this.title, {super.key, this.action, this.leading});
-  final String title;
-  final Widget? action;
-  final Widget? leading;
+/// The name of the game on its picture.
+class GameBanner extends StatelessWidget {
+  const GameBanner({super.key, required this.leading, required this.action});
+  final Widget leading, action;
 
   @override
-  Widget build(BuildContext context) {
-    final top = MediaQuery.paddingOf(context).top;
-    final height = (MediaQuery.sizeOf(context).height * 0.36).clamp(
-      170.0,
-      360.0,
-    );
-    return SizedBox(
-      height: height + top,
-      child: Scenery(
-        child: Padding(
-          padding: EdgeInsets.only(top: top),
-          child: Stack(
-            children: [
-              Align(
-                alignment: const Alignment(0, -0.9),
-                // Beside the buttons, also on small phones.
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 52),
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      title.toUpperCase(),
-                      textAlign: TextAlign.center,
-                      style:
-                          display(
-                            Theme.of(context).textTheme.displayMedium,
-                            weight: FontWeight.w600,
-                          ).copyWith(
-                            color: paper,
-                            letterSpacing: 6,
-                            shadows: const [
-                              Shadow(blurRadius: 12, color: Color(0xAA0E2233)),
-                            ],
-                          ),
-                    ),
-                  ),
-                ),
-              ),
-              if (leading != null) Positioned(top: 4, left: 4, child: leading!),
-              if (action != null) Positioned(top: 4, right: 4, child: action!),
-              Positioned(
-                right: 12,
-                bottom: 6,
-                child: Text(
-                  appVersion,
-                  style: Theme.of(context).textTheme.labelSmall
-                      ?.copyWith(color: paper.withValues(alpha: 0.8)),
-                ),
-              ),
-            ],
-          ),
+  Widget build(BuildContext context) => TitleBanner(
+    title: AppLocalizations.of(context).appTitle,
+    style:
+        display(
+          Theme.of(context).textTheme.displayMedium,
+          weight: FontWeight.w600,
+        ).copyWith(
+          color: paper,
+          letterSpacing: 6,
+          shadows: const [Shadow(blurRadius: 12, color: Color(0xAA0E2233))],
         ),
-      ),
-    );
-  }
+    version: appVersion,
+    picture: const Scenery(),
+    color: paper,
+    leading: leading,
+    action: action,
+  );
 }
