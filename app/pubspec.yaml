@@ -2,7 +2,7 @@ name: empire_app
 description: Fogfront, a turn-based strategy game.
 publish_to: 'none'
 resolution: workspace
-version: 0.59.0+5900
+version: 0.60.0+6000
 
 environment:
   sdk: ^3.14.2

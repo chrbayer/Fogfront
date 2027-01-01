@@ -1,0 +1,6 @@
+• New option “Capital” from the Original rules on: whoever loses it is out. Troops inside defend it
+• New options for Expert: a wide view from high ground, and hiding in the woods
+• Three new exercises in the courses show how it works
+• Computer opponents protect their capital and attack yours
+• In the map editor you choose which city is the capital
+• Online games need a server of the same version

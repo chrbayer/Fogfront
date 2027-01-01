@@ -1,0 +1,6 @@
+• Neue Option „Hauptstadt“ ab den Regeln Original: Wer sie verliert, scheidet aus. Truppen darin verteidigen sie
+• Neue Optionen für Experte: weite Sicht von Anhöhen und Versteck im Wald
+• Drei neue Übungen in den Lehrgängen zeigen, wie das geht
+• Computergegner schützen ihre Hauptstadt und greifen deine an
+• Im Karteneditor wählst du, welche Stadt Hauptstadt ist
+• Online spielen geht nur mit einem Server der gleichen Version
