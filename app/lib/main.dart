@@ -24,10 +24,8 @@ void main() {
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   final storage = PreferencesStorage();
   settings = AppSettings(storage);
-  unawaited(
-    Future.wait([sounds.start(storage), settings.ready])
-        .then((_) => music.start()),
-  );
+  unawaited(sounds.start());
+  unawaited(music.start());
   // Shown with the licenses of all other parts.
   LicenseRegistry.addLicense(() async* {
     yield LicenseEntryWithLineBreaks([

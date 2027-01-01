@@ -60,7 +60,7 @@ class SettingsSheet extends StatelessWidget {
     );
     return SafeArea(
       child: ListenableBuilder(
-        listenable: Listenable.merge([settings, sounds, ?game]),
+        listenable: Listenable.merge([settings, ?game]),
         builder: (context, _) => ListView(
           shrinkWrap: true,
           children: [
@@ -90,10 +90,10 @@ class SettingsSheet extends StatelessWidget {
             heading(l.settingsSound),
             SwitchListTile(
               title: Text(l.sound),
-              value: sounds.on,
-              onChanged: (_) => sounds.toggle(),
+              value: settings[Setting.sound],
+              onChanged: (_) => settings.toggle(Setting.sound),
             ),
-            volume(Volume.effects, on: sounds.on),
+            volume(Volume.effects, on: settings[Setting.sound]),
             for (final (setting, v, title, hint) in [
               (Setting.music, Volume.music, l.music, l.musicHint),
               (Setting.ambience, Volume.ambience, l.ambience, l.ambienceHint),
@@ -101,10 +101,12 @@ class SettingsSheet extends StatelessWidget {
               SwitchListTile(
                 title: Text(title),
                 subtitle: Text(hint),
-                value: sounds.on && settings[setting],
-                onChanged: sounds.on ? (_) => settings.toggle(setting) : null,
+                value: settings[Setting.sound] && settings[setting],
+                onChanged: settings[Setting.sound]
+                    ? (_) => settings.toggle(setting)
+                    : null,
               ),
-              volume(v, on: sounds.on && settings[setting]),
+              volume(v, on: settings[Setting.sound] && settings[setting]),
             ],
             if (canVibrate)
               option(Setting.vibration, l.vibration, l.vibrationHint),

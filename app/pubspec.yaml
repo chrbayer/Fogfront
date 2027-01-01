@@ -8,7 +8,6 @@ environment:
   sdk: ^3.14.2
 
 dependencies:
-  audioplayers: ^6.8.1
   empire_ai:
     path: ../packages/empire_ai
   empire_core:
@@ -23,6 +22,8 @@ dependencies:
   material_ui: ^1.1.0
   turn_frame_app:
     path: ../frame/packages/turn_frame_app
+  turn_frame_scanner:
+    path: ../frame/packages/turn_frame_scanner
   web: ^1.1.2
 
 dev_dependencies:
@@ -35,65 +36,9 @@ flutter:
   uses-material-design: true
   generate: true
   assets:
-    - path: assets/music/sea.ogg
+    - path: assets/music/ogg/
       platforms: [android, linux, web]
-    - path: assets/music/land.ogg
-      platforms: [android, linux, web]
-    - path: assets/music/fog.ogg
-      platforms: [android, linux, web]
-    - path: assets/music/sea.mp3
-      platforms: [windows, web]
-    - path: assets/music/land.mp3
-      platforms: [windows, web]
-    - path: assets/music/fog.mp3
-      platforms: [windows, web]
-    - path: assets/music/forest.ogg
-      platforms: [android, linux, web]
-    - path: assets/music/mountain.ogg
-      platforms: [android, linux, web]
-    - path: assets/music/desert.ogg
-      platforms: [android, linux, web]
-    - path: assets/music/river.ogg
-      platforms: [android, linux, web]
-    - path: assets/music/swamp.ogg
-      platforms: [android, linux, web]
-    - path: assets/music/deep.ogg
-      platforms: [android, linux, web]
-    - path: assets/music/port.ogg
-      platforms: [android, linux, web]
-    - path: assets/music/work.ogg
-      platforms: [android, linux, web]
-    - path: assets/music/waste.ogg
-      platforms: [android, linux, web]
-    - path: assets/music/orbit.ogg
-      platforms: [android, linux, web]
-    - path: assets/music/oil.ogg
-      platforms: [android, linux, web]
-    - path: assets/music/forest.mp3
-      platforms: [windows, web]
-    - path: assets/music/mountain.mp3
-      platforms: [windows, web]
-    - path: assets/music/desert.mp3
-      platforms: [windows, web]
-    - path: assets/music/river.mp3
-      platforms: [windows, web]
-    - path: assets/music/swamp.mp3
-      platforms: [windows, web]
-    - path: assets/music/deep.mp3
-      platforms: [windows, web]
-    - path: assets/music/port.mp3
-      platforms: [windows, web]
-    - path: assets/music/work.mp3
-      platforms: [windows, web]
-    - path: assets/music/waste.mp3
-      platforms: [windows, web]
-    - path: assets/music/orbit.mp3
-      platforms: [windows, web]
-    - path: assets/music/oil.mp3
-      platforms: [windows, web]
-    - path: assets/music/title.ogg
-      platforms: [android, linux, web]
-    - path: assets/music/title.mp3
+    - path: assets/music/mp3/
       platforms: [windows, web]
     - assets/licenses/
     - assets/sounds/

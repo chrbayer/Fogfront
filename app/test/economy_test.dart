@@ -224,11 +224,11 @@ void main() {
       ..zoom(0.01, Offset.zero)
       ..moveTo(const Offset(10, 10));
     updateKnowledge(s);
-    expect(landscape(camera, viewFor(s, 0)).keys, isNot(contains(Track.oil)));
+    expect(landscape(camera, viewFor(s, 0)).keys, isNot(contains(Tracks.oil)));
     _add(s, 1000, UnitType.oilfield, 4, 7);
     updateKnowledge(s);
     final heard = landscape(camera, viewFor(s, 0));
-    expect(heard[Track.oil], greaterThan(0));
+    expect(heard[Tracks.oil], greaterThan(0));
     expect(heard.values.fold(0.0, (a, b) => a + b), closeTo(1, 1e-9));
   });
 }

@@ -732,7 +732,7 @@ void main() {
   });
 
   group('the scanner', () {
-    const channel = MethodChannel('fogfront/scanner');
+    const channel = MethodChannel('turn_frame/scanner');
     // Stands for the Android part.
     void scans(WidgetTester tester, Future<String?> Function() scan) => tester
         .binding

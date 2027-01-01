@@ -261,13 +261,13 @@ void main() {
       ..moveTo(const Offset(10, 10));
     updateKnowledge(s);
     final before = landscape(camera, viewFor(s, 0));
-    expect(before.keys, isNot(contains(Track.orbit)));
+    expect(before.keys, isNot(contains(Tracks.orbit)));
     _add(s, 1000, UnitType.scoutSatellite, 3, 5).flight = Flight.orbit;
     s.ground = [...s.ground]..[s.grid.at(4, 4)] = Ground.waste;
     updateKnowledge(s);
     final after = landscape(camera, viewFor(s, 0));
-    expect(after.keys, containsAll([Track.orbit, Track.waste, Track.land]));
+    expect(after.keys, containsAll([Tracks.orbit, Tracks.waste, Tracks.land]));
     expect(after.values.fold(0.0, (a, b) => a + b), closeTo(1, 1e-9));
-    expect(after[Track.land], greaterThan(after[Track.waste]!));
+    expect(after[Tracks.land], greaterThan(after[Tracks.waste]!));
   });
 }

@@ -195,7 +195,6 @@
   "join": "Beitreten",
   "scan": "QR-Code scannen",
   "scanPrompt": "QR-Code der Partie scannen",
-  "scanDenied": "Ohne Kamera geht es mit Code oder Link. Erlauben kannst du sie in den Android-Einstellungen.",
   "scanInvalid": "Dieser QR-Code gehört zu keiner Partie.",
   "openInApp": "In der App öffnen",
   "seatOpen": "Freier Platz",

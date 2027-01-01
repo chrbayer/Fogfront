@@ -8,6 +8,9 @@ import 'frame.dart';
 late AppSettings settings;
 
 enum Setting implements Toggle {
+  /// Everything that can be heard.
+  sound('settings.sound'),
+
   /// The chances of possible attacks on the map.
   odds('settings.odds'),
 
@@ -106,8 +109,4 @@ class AppSettings extends Settings {
       // Then the form is empty.
     }
   }
-
-  /// What the sound is multiplied with. Ears judge in ratios, so half way
-  /// down is much less than half.
-  double gain(Volume v) => level(v) * level(v);
 }

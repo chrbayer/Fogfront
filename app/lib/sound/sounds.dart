@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:audioplayers/audioplayers.dart';
 import 'package:empire_core/empire_core.dart';
 import 'package:flutter/foundation.dart';
 
@@ -30,60 +29,30 @@ enum Sound {
   defeat,
 }
 
-/// The one place that makes noise. Silent until [start] was called, so tests
-/// need no sound card.
+/// The one place that makes noise. Silent until [Sounds.start] was called, so
+/// tests need no sound card.
 final sounds = Sounds();
 
-class Sounds extends ChangeNotifier {
-  static const _key = 'settings.sound';
+class Sounds {
+  final _effects = SoundEffects(
+    settings,
+    on: Setting.sound,
+    level: Volume.effects,
+  );
 
-  TextStorage? _storage;
-  bool _on = true;
+  Future<void> start() => _effects.start();
 
-  /// What actually plays; null for silence.
-  void Function(Sound sound)? output;
-  final Map<Sound, AudioPlayer> _players = {};
-
-  bool get on => _on;
-
-  Future<void> start(TextStorage storage) async {
-    _storage = storage;
-    output = _playFile;
-    try {
-      _on = await storage.read(_key) != 'off';
-      notifyListeners();
-      // Music of other apps goes on.
-      await AudioPlayer.global.setAudioContext(
-        AudioContext(
-          android: const AudioContextAndroid(
-            contentType: AndroidContentType.sonification,
-            usageType: AndroidUsageType.game,
-            audioFocus: AndroidAudioFocus.none,
-          ),
-        ),
-      );
-    } on Object catch (e) {
-      debugPrint('Sound setup failed: $e');
-    }
-  }
-
-  void toggle() {
-    _on = !_on;
-    notifyListeners();
-    unawaited(_storage?.write(_key, _on ? 'on' : 'off').catchError((_) {}));
-    if (_on) play(Sound.tap);
-  }
+  /// Takes the place of what actually plays; null for silence.
+  @visibleForTesting
+  set output(void Function(Sound sound)? output) => _effects.output =
+      output == null ? null : (name, _) => output(Sound.values.byName(name));
 
   void play(Sound? sound) {
-    if (_on && sound != null) output?.call(sound);
+    if (sound != null) _effects.play(sound.name);
   }
 
   /// Ends [sound] early if it still plays.
-  void stop(Sound sound) => unawaited(
-    _players[sound]?.stop().catchError(
-      (Object e) => debugPrint('Sound ${sound.name} does not stop: $e'),
-    ),
-  );
+  void stop(Sound sound) => _effects.stop(sound.name);
 
   /// Plays what can be heard of [events], as far as it concerns [player].
   /// With [last], a tune for the end of the game follows instead of the outcome.
@@ -91,29 +60,8 @@ class Sounds extends ChangeNotifier {
     final (first, second) = soundsOf(events, player);
     play(first);
     // The outcome is heard after the fight.
-    if (second != null && !last && output != null) {
+    if (second != null && !last && _effects.output != null) {
       Timer(const Duration(milliseconds: 650), () => play(second));
-    }
-  }
-
-  void _playFile(Sound sound) => unawaited(_tryPlay(sound));
-
-  /// A device without working sound must never disturb the game.
-  Future<void> _tryPlay(Sound sound) async {
-    try {
-      var player = _players[sound];
-      if (player == null) {
-        player = _players[sound] = AudioPlayer();
-        await player.setPlayerMode(PlayerMode.lowLatency);
-        await player.setReleaseMode(ReleaseMode.stop);
-        await player.setSource(AssetSource('sounds/${sound.name}.wav'));
-      } else {
-        await player.stop();
-      }
-      await player.setVolume(settings.gain(Volume.effects));
-      await player.resume();
-    } on Object catch (e) {
-      debugPrint('Sound ${sound.name} failed: $e');
     }
   }
 }

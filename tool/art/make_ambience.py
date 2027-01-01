@@ -87,7 +87,7 @@ def save(name, x, loudness):
         subprocess.run(
             ["ffmpeg", "-v", "error", "-y", "-f", "s16le", "-ar", str(RATE), "-ac", "1", "-i", "-",
              "-map_metadata", "-1", "-fflags", "+bitexact", "-flags:a", "+bitexact",
-             "-c:a", codec[0], *codec[1:], str(OUT / f"{name}.{kind}")],
+             "-c:a", codec[0], *codec[1:], str(OUT / kind / f"{name}.{kind}")],
             input=raw, check=True,
         )
 

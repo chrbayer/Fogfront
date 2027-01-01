@@ -10,43 +10,43 @@ import 'music.dart';
 const _loud = 10, _loudest = 0.4;
 
 /// What the part of the map on screen sounds like.
-Map<Track, double> landscape(MapCamera camera, PlayerView view) {
+Map<Tracks, double> landscape(MapCamera camera, PlayerView view) {
   final shares = camera.shares(
     (pos) => switch (view.terrain[pos]) {
-      null => Track.fog,
-      _ when view.groundAt(pos) == Ground.waste => Track.waste,
-      Terrain.sea when view.groundAt(pos) == Ground.deep => Track.deep,
-      Terrain.sea => Track.sea,
+      null => Tracks.fog,
+      _ when view.groundAt(pos) == Ground.waste => Tracks.waste,
+      Terrain.sea when view.groundAt(pos) == Ground.deep => Tracks.deep,
+      Terrain.sea => Tracks.sea,
       Terrain.land => switch (view.groundAt(pos)) {
-        Ground.clear || Ground.hills || Ground.deep => Track.land,
-        Ground.forest => Track.forest,
-        Ground.river => Track.river,
-        Ground.swamp => Track.swamp,
-        Ground.desert => Track.desert,
-        Ground.mountain || Ground.peak => Track.mountain,
-        Ground.waste => Track.waste,
+        Ground.clear || Ground.hills || Ground.deep => Tracks.land,
+        Ground.forest => Tracks.forest,
+        Ground.river => Tracks.river,
+        Ground.swamp => Tracks.swamp,
+        Ground.desert => Tracks.desert,
+        Ground.mountain || Ground.peak => Tracks.mountain,
+        Ground.waste => Tracks.waste,
       },
     },
   );
   // Rivers are narrow, but heard from afar.
-  if (shares[Track.river] case final river?) shares[Track.river] = 3 * river;
+  if (shares[Tracks.river] case final river?) shares[Tracks.river] = 3 * river;
   // A single crater is enough to notice that something is wrong.
-  if (shares[Track.waste] case final waste?) {
-    shares[Track.waste] = math.min(_loudest, _loud * waste);
+  if (shares[Tracks.waste] case final waste?) {
+    shares[Tracks.waste] = math.min(_loudest, _loud * waste);
   }
   final places = {
     for (final u in view.units.values) ...{
-      if (u.flight != null) u.pos: Track.orbit,
-      if (u.type == UnitType.port) u.pos: Track.port,
-      if (u.type == UnitType.oilfield) u.pos: Track.oil,
-      if (_works(view, u)) u.pos: Track.work,
+      if (u.flight != null) u.pos: Tracks.orbit,
+      if (u.type == UnitType.port) u.pos: Tracks.port,
+      if (u.type == UnitType.oilfield) u.pos: Tracks.oil,
+      if (_works(view, u)) u.pos: Tracks.work,
     },
     // Only what is there now: an old sighting is just a memory.
-    for (final pos in view.sky.keys) pos: Track.orbit,
+    for (final pos in view.sky.keys) pos: Tracks.orbit,
     for (final pos in view.contacts)
       pos: ?switch (view.sightings[pos]!.type) {
-        UnitType.port => Track.port,
-        UnitType.oilfield => Track.oil,
+        UnitType.port => Tracks.port,
+        UnitType.oilfield => Tracks.oil,
         _ => null,
       },
   };

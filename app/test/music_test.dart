@@ -1,10 +1,10 @@
 import 'dart:io';
 
+import 'package:empire_app/frame.dart';
 import 'package:empire_app/map/camera.dart';
 import 'package:empire_app/settings.dart';
 import 'package:empire_app/sound/landscape.dart';
 import 'package:empire_app/sound/music.dart';
-import 'package:empire_app/sound/sounds.dart';
 import 'package:empire_core/empire_core.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -42,7 +42,7 @@ void main() {
   late Music music;
   late _Output out;
   setUp(() {
-    music = Music();
+    music = gameMusic();
     out = _Output();
   });
   tearDown(() => music.dispose());
@@ -56,11 +56,14 @@ void main() {
   double power() => out.volumes.values.fold(0, (sum, v) => sum + v * v);
 
   test('every track has its files', () {
-    for (final track in Track.values) {
+    for (final track in Tracks.values) {
       for (final type in ['ogg', 'mp3']) {
-        final path = 'assets/music/${track.name}.$type';
+        final path = 'assets/music/$type/${track.name}.$type';
         expect(File(path).existsSync(), isTrue, reason: path);
-        expect(File('pubspec.yaml').readAsStringSync(), contains(path));
+        expect(
+          File('pubspec.yaml').readAsStringSync(),
+          contains('assets/music/$type/'),
+        );
       }
     }
   });
@@ -69,43 +72,43 @@ void main() {
     music.start(out);
     await fade(t);
     music.enterMap('editor');
-    music.showScene('editor', {Track.sea: 1}, loudness: 0.5);
+    music.showScene('editor', {Tracks.sea: 1}, loudness: 0.5);
     await fade(t);
-    expect(out.volumes.keys, [Track.sea]);
-    expect(out.volumes[Track.sea], closeTo(0.5, 0.01));
+    expect(out.volumes.keys, [Tracks.sea]);
+    expect(out.volumes[Tracks.sea], closeTo(0.5, 0.01));
     music.enterMap('game');
-    music.showScene('game', {Track.forest: 1});
+    music.showScene('game', {Tracks.forest: 1});
     await fade(t);
-    expect(out.volumes.keys, [Track.forest]);
-    expect(out.volumes[Track.forest], closeTo(1, 0.01));
+    expect(out.volumes.keys, [Tracks.forest]);
+    expect(out.volumes[Tracks.forest], closeTo(1, 0.01));
     // The screen of the game is only gone once the editor is back.
-    music.showScene('editor', {Track.land: 1}, loudness: 0.5);
+    music.showScene('editor', {Tracks.land: 1}, loudness: 0.5);
     await fade(t);
-    expect(out.volumes.keys, [Track.forest]);
+    expect(out.volumes.keys, [Tracks.forest]);
     music.leaveMap('game');
     await fade(t);
-    expect(out.volumes.keys, [Track.land]);
-    expect(out.volumes[Track.land], closeTo(0.5, 0.01));
+    expect(out.volumes.keys, [Tracks.land]);
+    expect(out.volumes[Tracks.land], closeTo(0.5, 0.01));
     music.leaveMap('editor');
     await fade(t);
-    expect(out.volumes.keys, [Track.title]);
+    expect(out.volumes.keys, [Tracks.title]);
     // Too late: nobody is there any more.
-    music.showScene('editor', {Track.land: 1});
+    music.showScene('editor', {Tracks.land: 1});
     await fade(t);
-    expect(out.volumes.keys, [Track.title]);
+    expect(out.volumes.keys, [Tracks.title]);
   });
 
   testWidgets('is softer while somebody reads', (t) async {
     music.start(out);
     await fade(t);
-    expect(out.volumes[Track.title], closeTo(1, 0.01));
+    expect(out.volumes[Tracks.title], closeTo(1, 0.01));
     music.beginReading();
     await fade(t);
-    expect(out.volumes[Track.title], closeTo(0.5, 0.01));
+    expect(out.volumes[Tracks.title], closeTo(0.5, 0.01));
     expect(out.log, ['play title']);
     music.endReading();
     await fade(t);
-    expect(out.volumes[Track.title], closeTo(1, 0.01));
+    expect(out.volumes[Tracks.title], closeTo(1, 0.01));
   });
 
   testWidgets('begins softly', (t) async {
@@ -113,29 +116,29 @@ void main() {
     await t.pump(const Duration(milliseconds: 40));
     await t.pump(const Duration(milliseconds: 40));
     expect(out.log, ['play title']);
-    expect(out.volumes[Track.title], lessThan(0.3));
+    expect(out.volumes[Tracks.title], lessThan(0.3));
     await fade(t);
-    expect(out.volumes, {Track.title: 1});
+    expect(out.volumes, {Tracks.title: 1});
   });
 
   testWidgets('the title gives way to what the map shows', (t) async {
     music.start(out);
     await fade(t);
     music.enterMap(1);
-    music.showScene(1, {Track.sea: 0.5, Track.land: 0.5});
+    music.showScene(1, {Tracks.sea: 0.5, Tracks.land: 0.5});
     for (var i = 0; i < 70; i++) {
       await t.pump(const Duration(milliseconds: 40));
       // As loud as before all the time, and without a jump.
       expect(power(), closeTo(1, 1e-6));
     }
-    expect(out.volumes.keys, {Track.sea, Track.land});
-    expect(out.volumes[Track.sea], closeTo(0.707, 0.001));
+    expect(out.volumes.keys, {Tracks.sea, Tracks.land});
+    expect(out.volumes[Tracks.sea], closeTo(0.707, 0.001));
     // Small movements of the map change nothing.
     final before = out.log.length;
-    music.showScene(1, {Track.sea: 0.49, Track.land: 0.51});
+    music.showScene(1, {Tracks.sea: 0.49, Tracks.land: 0.51});
     await fade(t);
     expect(out.log, hasLength(before));
-    music.showScene(1, {Track.sea: 0.2, Track.fog: 0.8});
+    music.showScene(1, {Tracks.sea: 0.2, Tracks.fog: 0.8});
     await t.pump();
     for (var i = 0; i < 70; i++) {
       final before = {...out.volumes};
@@ -145,16 +148,16 @@ void main() {
         expect((value * value - _square(before[key])).abs(), lessThan(0.021));
       }
     }
-    music.showScene(1, {Track.fog: 1});
+    music.showScene(1, {Tracks.fog: 1});
     await fade(t);
-    expect(out.volumes, {Track.fog: 1});
+    expect(out.volumes, {Tracks.fog: 1});
     // The device is passed on.
     music.showScene(1, const {});
     await fade(t);
     expect(out.volumes, isEmpty);
     music.leaveMap(1);
     await fade(t);
-    expect(out.volumes, {Track.title: 1});
+    expect(out.volumes, {Tracks.title: 1});
     expect(out.log.last, 'play title');
   });
 
@@ -166,7 +169,7 @@ void main() {
     music.leaveMap(1);
     await fade(t);
     expect(out.log, ['play title']);
-    expect(out.volumes, {Track.title: 1});
+    expect(out.volumes, {Tracks.title: 1});
   });
 
   testWidgets('follows the volume at once', (t) async {
@@ -175,10 +178,10 @@ void main() {
     await fade(t);
     settings.setLevel(Volume.music, 0.5);
     await t.pump();
-    expect(out.volumes, {Track.title: 0.25});
+    expect(out.volumes, {Tracks.title: 0.25});
     settings.setLevel(Volume.ambience, 0.5);
     await fade(t);
-    expect(out.volumes, {Track.title: 0.25});
+    expect(out.volumes, {Tracks.title: 0.25});
     expect(out.log, ['play title']);
     settings.setLevel(Volume.ambience, 1);
   });
@@ -194,7 +197,7 @@ void main() {
     music.didChangeAppLifecycleState(AppLifecycleState.resumed);
     await fade(t);
     expect(out.log, ['play title', 'pause', 'resume']);
-    expect(out.volumes, {Track.title: 1});
+    expect(out.volumes, {Tracks.title: 1});
   });
 
   testWidgets('the switches end it at once', (t) async {
@@ -205,14 +208,14 @@ void main() {
     expect(out.log, ['play title', 'stop title 1.0']);
     settings.toggle(Setting.music);
     await fade(t);
-    sounds.toggle();
+    settings.toggle(Setting.sound);
     await t.pump();
     expect(out.log.last, 'stop title 1.0');
-    sounds.toggle();
+    settings.toggle(Setting.sound);
     await fade(t);
 
     music.enterMap(1);
-    music.showScene(1, {Track.land: 1});
+    music.showScene(1, {Tracks.land: 1});
     await fade(t);
     settings.toggle(Setting.ambience);
     await t.pump();
@@ -221,7 +224,7 @@ void main() {
     expect(out.volumes, isEmpty);
     settings.toggle(Setting.ambience);
     await fade(t);
-    expect(out.volumes, {Track.land: 1});
+    expect(out.volumes, {Tracks.land: 1});
   });
 
   testWidgets('stays silent while another app plays', (t) async {
@@ -230,7 +233,7 @@ void main() {
     await fade(t);
     await t.pump(const Duration(seconds: 4));
     music.enterMap(1);
-    music.showScene(1, {Track.sea: 1});
+    music.showScene(1, {Tracks.sea: 1});
     await fade(t);
     await t.pump(const Duration(seconds: 4));
     expect(out.log, isEmpty);
@@ -287,23 +290,23 @@ void main() {
       ..moveTo(const Offset(20, 15));
     final heard = landscape(camera, view);
     expect(heard.keys.toSet(), {
-      for (final t in Track.values)
+      for (final t in Tracks.values)
         if (!const {
-          Track.title,
-          Track.fog,
-          Track.deep,
-          Track.port,
-          Track.work,
-          Track.waste,
-          Track.orbit,
-          Track.oil,
+          Tracks.title,
+          Tracks.fog,
+          Tracks.deep,
+          Tracks.port,
+          Tracks.work,
+          Tracks.waste,
+          Tracks.orbit,
+          Tracks.oil,
         }.contains(t))
           t,
     });
     expect(heard.values.fold(0.0, (a, b) => a + b), closeTo(1, 1e-9));
     int count(Ground g) => state.ground.where((x) => x == g).length;
     expect(
-      heard[Track.river]! / heard[Track.swamp]!,
+      heard[Tracks.river]! / heard[Tracks.swamp]!,
       closeTo(3 * count(Ground.river) / count(Ground.swamp), 1e-6),
     );
     // Without ground there is only one kind of land.
@@ -315,7 +318,7 @@ void main() {
       landscape(
         camera,
         plain,
-      ).keys.toSet().difference({Track.sea, Track.land, Track.fog}),
+      ).keys.toSet().difference({Tracks.sea, Tracks.land, Tracks.fog}),
       isEmpty,
     );
   });
@@ -352,23 +355,23 @@ void main() {
       ..zoom(0.01, Offset.zero)
       ..moveTo(const Offset(20, 15));
     seeAll();
-    expect(hear().keys, contains(Track.deep));
+    expect(hear().keys, contains(Tracks.deep));
 
     camera
       ..zoom(4, const Offset(200, 150))
       ..moveTo(camera.centerOf(site));
     final engineer = put(1000, UnitType.engineer);
-    expect(hear().keys, isNot(contains(Track.work)));
+    expect(hear().keys, isNot(contains(Tracks.work)));
     engineer.order = const Construct(Work.road);
     final heard = hear();
-    expect(heard[Track.work], inInclusiveRange(0.04, 0.4));
+    expect(heard[Tracks.work], inInclusiveRange(0.04, 0.4));
     expect(heard.values.fold(0.0, (a, b) => a + b), closeTo(1, 1e-9));
     state.units.clear();
     put(1000, UnitType.port);
-    expect(hear().keys, contains(Track.port));
-    expect(hear().keys, isNot(contains(Track.work)));
+    expect(hear().keys, contains(Tracks.port));
+    expect(hear().keys, isNot(contains(Tracks.work)));
     // With the whole world in view nothing of it is left.
     seeAll();
-    expect(hear()[Track.port], lessThan(0.03));
+    expect(hear()[Tracks.port], lessThan(0.03));
   });
 }

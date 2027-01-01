@@ -1,5 +1,4 @@
 import 'package:empire_protocol/client.dart';
-import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../frame.dart';
@@ -9,7 +8,6 @@ import '../screens/campaign_screen.dart';
 import '../screens/draft_view.dart';
 import '../screens/manual_screen.dart';
 import '../screens/mission_scenery.dart';
-import '../session/files.dart';
 import '../session/workshop.dart';
 import '../texts.dart';
 import 'link_screen.dart';
@@ -176,7 +174,7 @@ class _PublishScreenState extends State<PublishScreen> {
                   spacing: 12,
                   runSpacing: 8,
                   children: [
-                    if (canShareText)
+                    if (canShare)
                       FilledButton.icon(
                         icon: const Icon(Icons.share),
                         label: Text(l.shareLink),
@@ -432,7 +430,3 @@ class _WorkScreenState extends State<WorkScreen> {
     ];
   }
 }
-
-/// Whether the device has a menu for passing on texts to other apps.
-bool get canShareText =>
-    !kIsWeb && defaultTargetPlatform == TargetPlatform.android;

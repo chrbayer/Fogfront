@@ -585,7 +585,6 @@
   "join": "Join",
   "scan": "Scan QR code",
   "scanPrompt": "Scan the QR code of the game",
-  "scanDenied": "Without the camera, use the code or link. You can allow it in the Android settings.",
   "scanInvalid": "This QR code does not belong to a game.",
   "openInApp": "Open in the app",
   "seatOpen": "Open seat",

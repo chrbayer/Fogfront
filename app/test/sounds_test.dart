@@ -1,10 +1,9 @@
 import 'dart:io';
 
+import 'package:empire_app/settings.dart';
 import 'package:empire_app/sound/sounds.dart';
 import 'package:empire_core/empire_core.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'helpers.dart';
 
 void main() {
   const moved = UnitMoved(0, UnitType.army, 1, 2, unit: 4);
@@ -47,19 +46,13 @@ void main() {
     expect(soundsOf(events, 1), (Sound.guns, Sound.alarm));
   });
 
-  test('switching off is silent and remembered', () async {
-    final storage = MemoryStorage();
+  test('switching off is silent', () {
     final played = <Sound>[];
-    TestWidgetsFlutterBinding.ensureInitialized();
-    final s = Sounds();
-    await s.start(storage);
-    s.output = played.add;
-    s.play(Sound.turn);
-    s.toggle();
-    s.play(Sound.turn);
+    final sounds = Sounds()..output = played.add;
+    addTearDown(() => settings.toggle(Setting.sound));
+    sounds.play(Sound.turn);
+    settings.toggle(Setting.sound);
+    sounds.play(Sound.turn);
     expect(played, [Sound.turn]);
-    final next = Sounds();
-    await next.start(storage);
-    expect(next.on, isFalse);
   });
 }

@@ -11,5 +11,5 @@ make() {
   ffmpeg -v error -y -i tool/art/music/title.flac -af volume=-6dB \
     -map_metadata -1 -fflags +bitexact -flags:a +bitexact "$@"
 }
-make -c:a libvorbis -q:a 4 app/assets/music/title.ogg
-make -c:a libmp3lame -q:a 4 app/assets/music/title.mp3
+make -c:a libvorbis -q:a 4 app/assets/music/ogg/title.ogg
+make -c:a libmp3lame -q:a 4 app/assets/music/mp3/title.mp3

@@ -10,7 +10,6 @@ import '../session/backup.dart';
 import '../session/game_session.dart';
 import '../session/save_store.dart';
 import '../settings.dart';
-import '../sound/sounds.dart';
 import '../texts.dart';
 import '../theme.dart';
 import 'campaign_screen.dart';
@@ -156,19 +155,22 @@ class _HomeScreenState extends State<HomeScreen> {
             l.appTitle,
             leading: const ManualButton(color: paper),
             action: ListenableBuilder(
-              listenable: Listenable.merge([sounds, settings]),
+              listenable: settings,
               builder: (_, _) {
-                final music = sounds.on && settings[Setting.music];
+                final music =
+                    settings[Setting.sound] && settings[Setting.music];
                 return Column(
                   children: [
                     IconButton(
                       icon: Icon(
-                        sounds.on ? Icons.volume_up : Icons.volume_off,
+                        settings[Setting.sound]
+                            ? Icons.volume_up
+                            : Icons.volume_off,
                       ),
                       color: paper,
                       tooltip: l.sound,
-                      isSelected: sounds.on,
-                      onPressed: sounds.toggle,
+                      isSelected: settings[Setting.sound],
+                      onPressed: () => settings.toggle(Setting.sound),
                     ),
                     IconButton(
                       icon: Icon(music ? Icons.music_note : Icons.music_off),
@@ -176,7 +178,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       disabledColor: paper.withValues(alpha: 0.4),
                       tooltip: l.music,
                       isSelected: music,
-                      onPressed: sounds.on
+                      onPressed: settings[Setting.sound]
                           ? () => settings.toggle(Setting.music)
                           : null,
                     ),

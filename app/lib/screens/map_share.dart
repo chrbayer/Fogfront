@@ -89,7 +89,10 @@ class _MapDialogState extends State<_MapDialog> {
   }
 
   Future<void> _scan() async {
-    final text = await scanText(context);
+    final text = await scanText(
+      context,
+      prompt: AppLocalizations.of(context).scanPrompt,
+    );
     if (text == null || !mounted) return;
     _text.text = text;
     _take(text);

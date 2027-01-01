@@ -101,11 +101,6 @@ kotlin {
     }
 }
 
-dependencies {
-    // Scans invitations on the device itself, without Google services.
-    implementation("com.journeyapps:zxing-android-embedded:4.3.0")
-}
-
 flutter {
     source = "../.."
 }

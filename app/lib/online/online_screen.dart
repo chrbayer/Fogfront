@@ -42,7 +42,10 @@ class _OnlineScreenState extends State<OnlineScreen> {
   }
 
   Future<void> _scan() async {
-    final text = await scanText(context);
+    final text = await scanText(
+      context,
+      prompt: AppLocalizations.of(context).scanPrompt,
+    );
     if (text == null || !mounted) return;
     if (mapRoute(text, widget.store.saves) case final route?) {
       await Navigator.push(context, route);

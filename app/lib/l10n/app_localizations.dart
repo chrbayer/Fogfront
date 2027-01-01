@@ -1265,12 +1265,6 @@ abstract class AppLocalizations {
   /// **'Scan the QR code of the game'**
   String get scanPrompt;
 
-  /// No description provided for @scanDenied.
-  ///
-  /// In en, this message translates to:
-  /// **'Without the camera, use the code or link. You can allow it in the Android settings.'**
-  String get scanDenied;
-
   /// No description provided for @scanInvalid.
   ///
   /// In en, this message translates to:

@@ -18,7 +18,6 @@ import 'package:empire_app/screens/mission_scenery.dart';
 import 'package:empire_app/session/backup.dart';
 import 'package:empire_app/session/campaign.dart';
 import 'package:empire_app/session/career.dart';
-import 'package:empire_app/session/files.dart';
 import 'package:empire_app/session/game_session.dart';
 import 'package:empire_app/session/new_session.dart';
 import 'package:empire_app/session/picture.dart';
