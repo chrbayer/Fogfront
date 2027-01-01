@@ -5435,12 +5435,6 @@ abstract class AppLocalizations {
   /// **'Six missions in the war between Halmar and Varn'**
   String get fogWarShort;
 
-  /// No description provided for @campaignNew.
-  ///
-  /// In en, this message translates to:
-  /// **'New here? The courses show you the game.'**
-  String get campaignNew;
-
   /// No description provided for @lessonEndMoves.
   ///
   /// In en, this message translates to:
@@ -5684,7 +5678,7 @@ abstract class AppLocalizations {
   /// No description provided for @manualCampaignText.
   ///
   /// In en, this message translates to:
-  /// **'“Missions” on the start page has four areas. Everything says which rules it is played with, and at the top you can filter by them.\n\n“Campaigns” tell a story, mission by mission: “The Fog War” with the “Original” rules, “The Highlands” with “Advanced” and “Petrel” with “Expert”. Every mission opens the next one. Whoever fails twice may move on all the same.\n\n“Scenarios” are single games with a special start. All of them are open from the beginning.\n\n“Courses” teach you the game with short exercises and hints: the “Basic Training” for “Basic” and “Original”, the “Advanced Course” for “Advanced” and the “Master Course” for “Expert”. There is an exercise for each option, the one for “Capital” already in the Basic Training.\n\nEvery mission has a goal, which is shown above the map. A golden frame marks the cities it is about. A tap on the goal shows everything again.\n\nIn campaigns and scenarios there is also a time limit, and two further tasks that earn a star each. You choose the difficulty before every mission: it changes the computer and the time limit. Missions do not count in your career, but they have awards of their own.\n\n“My own” holds maps, scenarios and campaigns you made yourself. They have a chapter of their own.'**
+  /// **'“Missions” on the start page has four areas. Everything says which rules it is played with, and at the top you can filter by them.\n\n“Exercises” teach you the game with short tasks and hints, in three courses: the “Basic Training” for “Basic” and “Original”, the “Advanced Course” for “Advanced” and the “Master Course” for “Expert”. There is an exercise for each option, the one for “Capital” already in the Basic Training.\n\n“Campaigns” tell a story, mission by mission: “The Fog War” with the “Original” rules, “The Highlands” with “Advanced” and “Petrel” with “Expert”. Every mission opens the next one. Whoever fails twice may move on all the same.\n\n“Scenarios” are single games with a special start. All of them are open from the beginning.\n\nEvery mission has a goal, which is shown above the map. A golden frame marks the cities it is about. A tap on the goal shows everything again.\n\nIn campaigns and scenarios there is also a time limit, and two further tasks that earn a star each. You choose the difficulty before every mission: it changes the computer and the time limit. Missions do not count in your career, but they have awards of their own.\n\n“My own” holds maps, scenarios and campaigns you made yourself. They have a chapter of their own.'**
   String get manualCampaignText;
 
   /// No description provided for @passesName.
@@ -6725,23 +6719,11 @@ abstract class AppLocalizations {
   /// **'Missions'**
   String get missions;
 
-  /// No description provided for @stories.
-  ///
-  /// In en, this message translates to:
-  /// **'Campaigns'**
-  String get stories;
-
   /// No description provided for @scenarios.
   ///
   /// In en, this message translates to:
   /// **'Scenarios'**
   String get scenarios;
-
-  /// No description provided for @courses.
-  ///
-  /// In en, this message translates to:
-  /// **'Courses'**
-  String get courses;
 
   /// No description provided for @scenarioN.
   ///

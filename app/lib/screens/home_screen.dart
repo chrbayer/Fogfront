@@ -149,20 +149,12 @@ class _HomeScreenState extends State<HomeScreen> {
         store: widget.online,
         // One of them may have been taken home.
         onReturn: _refresh,
-        menu: [
-          PlayButtons(
-            onNew: _newGame,
-            last: last == null ? null : _saved(l, last),
-          ),
-          const SizedBox(height: 12),
-          MenuButton(
-            icon: Icons.flag_outlined,
-            label: l.missions,
-            invitation: isNew ? l.campaignNew : null,
-            onPressed: _campaign,
-          ),
-          const SizedBox(height: 12),
-        ],
+        menu: PlayMenu(
+          onNew: _newGame,
+          last: last == null ? null : _saved(l, last),
+          onMissions: _campaign,
+          isNew: isNew,
+        ),
       ),
       awards: AwardStrip(awardGroups(l, _games, _missions), onTap: _career),
       saved: SavedGames(

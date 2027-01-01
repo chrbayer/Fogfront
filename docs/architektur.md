@@ -266,11 +266,11 @@ Spieler können sich nur feste Sätze schicken (`Phrase`), freien Text gibt es a
 
 ## Missionen
 
-Siehe [kampagne.md](kampagne.md). Jeder Teil (`CampaignPart`) hat eine Art (`CampaignKind`), und jede Art hat auf der Seite „Missionen“ einen eigenen Bereich:
+Siehe [kampagne.md](kampagne.md). Jeder Teil (`CampaignPart`) hat eine Art (`CampaignKind`), und jede Art hat auf der Seite „Missionen“ einen eigenen Bereich. Aufbau und Reihenfolge gibt das Gerüst vor (`MissionsHome`: Übungen, Kampagnen, dann der Rest), ebenso die Knöpfe der Startseite (`PlayMenu`). So sieht es in allen Spielen gleich aus.
 
 - `story`: Kampagnen mit einer Geschichte. Eine Mission öffnet die nächste.
 - `scenario`: einzelne Partien, alle von Anfang an offen, ohne „Nächste Mission“ am Ende.
-- `course`: Lehrgänge mit Hinweisen (`teaches`), ohne Frist und Schwierigkeit, alle offen. Wer noch nichts gespielt hat, sieht diesen Bereich zuerst.
+- `course`: Übungen mit Hinweisen in drei Lehrgängen (`teaches`), ohne Frist und Schwierigkeit, alle offen. Wer noch nichts gespielt hat, sieht diesen Bereich zuerst.
 
 Nach welchen Regeln ein Teil gespielt wird, ergibt sich aus seinen Missionen (`CampaignPart.rules`). Der Filter nach Regeln gilt für alle drei Bereiche.
 

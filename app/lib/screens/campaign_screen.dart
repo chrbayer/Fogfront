@@ -164,58 +164,22 @@ class _CampaignsScreenState extends State<CampaignsScreen> with Missions {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final results = this.results;
-    if (results == null) {
-      return Scaffold(
-        appBar: AppBar(title: Text(l.missions)),
-        body: const Center(child: CircularProgressIndicator()),
-      );
-    }
-    return DefaultTabController(
-      length: CampaignKind.values.length + 1,
-      // Whoever is new begins with the courses.
-      initialIndex: widget.beginsWithOwn
-          ? CampaignKind.values.length
-          : results.isEmpty
-          ? CampaignKind.course.index
-          : 0,
-      child: Scaffold(
-        appBar: AppBar(
-          title: Text(l.missions),
-          actions: const [ManualButton()],
-          bottom: TabBar(
-            labelColor: Colors.white,
-            unselectedLabelColor: Colors.white70,
-            indicatorColor: Colors.white,
-            dividerColor: Colors.transparent,
-            labelPadding: const EdgeInsets.symmetric(horizontal: 4),
-            tabs: [
-              for (final kind in CampaignKind.values)
-                Tab(
-                  child: FittedBox(
-                    child: Text(switch (kind) {
-                      CampaignKind.story => l.stories,
-                      CampaignKind.scenario => l.scenarios,
-                      CampaignKind.course => l.courses,
-                    }),
-                  ),
-                ),
-              Tab(child: FittedBox(child: Text(l.ownWorks))),
-            ],
-          ),
-        ),
-        body: SafeArea(
-          child: TabBarView(
-            children: [
-              for (final kind in CampaignKind.values) _page(l, kind, results),
-              WorkshopPage(store, online: widget.online),
-            ],
-          ),
-        ),
-      ),
+    Widget? area(CampaignKind kind) =>
+        results == null ? null : _area(l, kind, results);
+    return MissionsHome(
+      isNew: results?.isEmpty ?? true,
+      start: widget.beginsWithOwn ? 3 : null,
+      actions: const [ManualButton()],
+      exercises: area(CampaignKind.course),
+      campaigns: area(CampaignKind.story),
+      others: [
+        if (area(CampaignKind.scenario) case final page?) (l.scenarios, page),
+        (l.ownWorks, WorkshopPage(store, online: widget.online)),
+      ],
     );
   }
 
-  Widget _page(
+  Widget _area(
     AppLocalizations l,
     CampaignKind kind,
     Map<MissionRef, MissionResult> results,
@@ -226,41 +190,27 @@ class _CampaignsScreenState extends State<CampaignsScreen> with Missions {
       for (final part in CampaignPart.values)
         if (part.kind == kind) part,
     ];
-    final found = [
-      if (kind == CampaignKind.scenario)
-        for (final id in parts.single.missions)
-          if (fits([Mission.of(id).rules.plain])) MissionCard(entryOf(id)),
-      if (kind != CampaignKind.scenario)
-        for (final part in parts)
-          if (fits(part.rules)) _card(l, part, results),
-    ];
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 560),
-        child: ListView(
-          key: PageStorageKey(kind),
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-          children: [
-            _RulesFilter(
-              _rules,
-              onChanged: (rules) => setState(() => _rules = rules),
-            ),
-            const SizedBox(height: 8),
-            Text(switch (kind) {
-              CampaignKind.story => l.storiesHint,
-              CampaignKind.scenario => l.scenariosHint,
-              CampaignKind.course => l.coursesHint,
-            }),
-            const SizedBox(height: 4),
-            ...found,
-            if (found.isEmpty)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 24),
-                child: Text(l.noneWithRules, textAlign: TextAlign.center),
-              ),
-          ],
+    return MissionsArea(
+      header: [
+        _RulesFilter(
+          _rules,
+          onChanged: (rules) => setState(() => _rules = rules),
         ),
-      ),
+      ],
+      about: switch (kind) {
+        CampaignKind.story => l.storiesHint,
+        CampaignKind.scenario => l.scenariosHint,
+        CampaignKind.course => l.coursesHint,
+      },
+      ifEmpty: l.noneWithRules,
+      children: [
+        if (kind == CampaignKind.scenario)
+          for (final id in parts.single.missions)
+            if (fits([Mission.of(id).rules.plain])) MissionCard(entryOf(id)),
+        if (kind != CampaignKind.scenario)
+          for (final part in parts)
+            if (fits(part.rules)) _card(l, part, results),
+      ],
     );
   }
 
@@ -269,13 +219,11 @@ class _CampaignsScreenState extends State<CampaignsScreen> with Missions {
     CampaignPart part,
     Map<MissionRef, MissionResult> results,
   ) {
-    final text = Theme.of(context).textTheme;
     final texts = l.partText(part);
     final (earned, all) = starsOf(part, results);
     // Whoever has been in the war needs no training.
     final isNew = part == CampaignPart.training && results.isEmpty;
-    return PictureCard(
-      height: 150,
+    return CampaignCard(
       picture: MissionScenery(switch (part) {
         CampaignPart.training => MissionId.carrier,
         CampaignPart.fogWar => MissionId.crow,
@@ -285,58 +233,21 @@ class _CampaignsScreenState extends State<CampaignsScreen> with Missions {
         CampaignPart.stormPetrel => MissionId.petrel,
         CampaignPart.scenarios => MissionId.archipelago,
       }),
+      title: texts.name,
+      rules: _rulesOf(l, part),
+      about: texts.short,
+      done: earned,
+      all: all,
+      hasStars: true,
+      invitation: isNew ? l.trainingStart : null,
       onTap: () => _open(part),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(texts.name, style: text.titleLarge),
-            const SizedBox(height: 4),
-            RulesOf(part),
-            const SizedBox(height: 4),
-            Text(texts.short),
-            const SizedBox(height: 8),
-            if (isNew)
-              Text(l.trainingStart, style: text.titleSmall)
-            else
-              Row(
-                spacing: 6,
-                children: [
-                  const Icon(Icons.star, size: 20, color: missionStarColor),
-                  Flexible(child: Text(l.missionStars(earned, all))),
-                ],
-              ),
-          ],
-        ),
-      ),
     );
   }
 }
 
 /// Which rules a campaign is played with.
-class RulesOf extends StatelessWidget {
-  const RulesOf(this.part, {super.key});
-  final CampaignPart part;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
-    return Row(
-      spacing: 6,
-      children: [
-        Icon(Icons.rule, size: 18, color: scheme.primary),
-        Flexible(
-          child: Text(
-            l.rulesOf(part.rules.map(l.rulesName).join(', ')),
-            style: TextStyle(color: scheme.primary),
-          ),
-        ),
-      ],
-    );
-  }
-}
+String _rulesOf(AppLocalizations l, CampaignPart part) =>
+    l.rulesOf(part.rules.map(l.rulesName).join(', '));
 
 /// How many stars of a part were earned, and how many there are.
 (int, int) starsOf(CampaignPart part, Map<MissionRef, MissionResult> results) {
@@ -388,7 +299,7 @@ class _CampaignScreenState extends State<CampaignScreen> with Missions {
             isWon: won,
           ),
         const SizedBox(height: 16),
-        RulesOf(part),
+        RulesLine(_rulesOf(l, part)),
         const SizedBox(height: 8),
         Text(texts.intro),
         if (part.missions.every(won)) ...[

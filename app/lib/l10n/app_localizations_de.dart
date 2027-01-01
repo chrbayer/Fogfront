@@ -3447,9 +3447,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get fogWarShort => 'Sechs Missionen im Krieg zwischen Halmar und Varn';
 
   @override
-  String get campaignNew => 'Neu hier? Die Lehrgänge zeigen dir das Spiel.';
-
-  @override
   String get lessonEndMoves =>
       'Alle Armeen sind für diesen Zug fertig. Tippe auf „Zug beenden“, dann können sie weiterziehen.';
 
@@ -3597,7 +3594,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get manualCampaignText =>
-      '„Missionen“ auf dem Startbildschirm hat vier Bereiche. Überall steht, nach welchen Regeln gespielt wird, und oben kannst du danach filtern.\n\n„Kampagnen“ erzählen eine Geschichte, Mission für Mission: „Der Nebelkrieg“ mit den Regeln „Original“, „Das Hochland“ mit „Erweitert“ und „Sturmvogel“ mit „Experte“. Jede Mission öffnet die nächste. Wer zweimal scheitert, darf trotzdem weiterziehen.\n\n„Szenarien“ sind einzelne Partien mit besonderer Ausgangslage. Sie sind alle von Anfang an offen.\n\n„Lehrgänge“ bringen dir das Spiel mit kurzen Übungen und Hinweisen bei: die „Grundausbildung“ für „Basis“ und „Original“, der „Aufbaulehrgang“ für „Erweitert“ und der „Meisterlehrgang“ für „Experte“. Zu jeder Option gibt es eine Übung, die für die „Hauptstadt“ schon in der Grundausbildung.\n\nUnter „Eigene“ stehen Karten, Szenarien und Kampagnen, die du selbst gemacht hast. Dazu gibt es ein eigenes Kapitel.\n\nJede Mission hat einen Auftrag, er steht über der Karte. Ein goldener Rahmen zeigt, um welche Städte es geht. Ein Tipp auf den Auftrag zeigt alles noch einmal.\n\nIn Kampagnen und Szenarien gibt es außerdem eine Frist und zwei Zusatzaufgaben, die je einen Stern bringen. Die Schwierigkeit wählst du vor jeder Mission: Sie ändert den Computer und die Frist. In der Bilanz zählen Missionen nicht, aber es gibt eigene Auszeichnungen dafür.';
+      '„Missionen“ auf dem Startbildschirm hat vier Bereiche. Überall steht, nach welchen Regeln gespielt wird, und oben kannst du danach filtern.\n\n„Übungen“ bringen dir das Spiel mit kurzen Aufgaben und Hinweisen bei, in drei Lehrgängen: die „Grundausbildung“ für „Basis“ und „Original“, der „Aufbaulehrgang“ für „Erweitert“ und der „Meisterlehrgang“ für „Experte“. Zu jeder Option gibt es eine Übung, die für die „Hauptstadt“ schon in der Grundausbildung.\n\n„Kampagnen“ erzählen eine Geschichte, Mission für Mission: „Der Nebelkrieg“ mit den Regeln „Original“, „Das Hochland“ mit „Erweitert“ und „Sturmvogel“ mit „Experte“. Jede Mission öffnet die nächste. Wer zweimal scheitert, darf trotzdem weiterziehen.\n\n„Szenarien“ sind einzelne Partien mit besonderer Ausgangslage. Sie sind alle von Anfang an offen.\n\nUnter „Eigene“ stehen Karten, Szenarien und Kampagnen, die du selbst gemacht hast. Dazu gibt es ein eigenes Kapitel.\n\nJede Mission hat einen Auftrag, er steht über der Karte. Ein goldener Rahmen zeigt, um welche Städte es geht. Ein Tipp auf den Auftrag zeigt alles noch einmal.\n\nIn Kampagnen und Szenarien gibt es außerdem eine Frist und zwei Zusatzaufgaben, die je einen Stern bringen. Die Schwierigkeit wählst du vor jeder Mission: Sie ändert den Computer und die Frist. In der Bilanz zählen Missionen nicht, aber es gibt eigene Auszeichnungen dafür.';
 
   @override
   String get passesName => 'Über die Berge';
@@ -4203,13 +4200,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get missions => 'Missionen';
 
   @override
-  String get stories => 'Kampagnen';
-
-  @override
   String get scenarios => 'Szenarien';
-
-  @override
-  String get courses => 'Lehrgänge';
 
   @override
   String scenarioN(String name) {

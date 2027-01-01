@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:empire_ai/empire_ai.dart';
-import 'package:empire_app/frame.dart' show FrameLocalizations;
+import 'package:empire_app/frame.dart' show FrameLocalizations, RulesLine;
 import 'package:empire_app/city_names.dart';
 import 'package:empire_app/l10n/app_localizations.dart';
 import 'package:empire_app/main.dart';
@@ -498,16 +498,16 @@ void main() {
         await tester.tap(chip);
       }
 
-      // Whoever is new sees the courses first.
-      expect(find.byType(RulesOf), findsNWidgets(3));
+      // Whoever is new sees the exercises first.
+      expect(find.byType(RulesLine), findsNWidgets(3));
       expect(find.text('Regeln: Basis, Original'), findsOneWidget);
       await chip('Original');
       await tester.pumpAndSettle();
-      expect(find.byType(RulesOf), findsOneWidget);
+      expect(find.byType(RulesLine), findsOneWidget);
       await chip('Experte');
       await tester.pumpAndSettle();
       expect(find.text('Meisterlehrgang'), findsOneWidget);
-      expect(find.byType(RulesOf), findsOneWidget);
+      expect(find.byType(RulesLine), findsOneWidget);
 
       // The filter holds in all areas, and can be seen there.
       await tester.tap(find.text('Kampagnen'));
@@ -517,7 +517,7 @@ void main() {
         lessThanOrEqualTo(400),
       );
       expect(find.text('Sturmvogel'), findsOneWidget);
-      expect(find.byType(RulesOf), findsOneWidget);
+      expect(find.byType(RulesLine), findsOneWidget);
       await chip('Basis');
       await tester.pumpAndSettle();
       expect(find.textContaining('noch nichts'), findsOneWidget);

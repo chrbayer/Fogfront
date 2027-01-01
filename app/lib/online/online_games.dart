@@ -18,7 +18,7 @@ class OnlineGameList extends StatelessWidget {
     required this.onReturn,
   });
   final OnlineStore store;
-  final List<Widget> menu;
+  final PlayMenu menu;
   final VoidCallback onReturn;
 
   @override
