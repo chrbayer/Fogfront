@@ -12,9 +12,9 @@ RepoType: git
 Repo: https://github.com/chrbayer/Fogfront.git
 
 Builds:
-  - versionName: 0.58.0
-    versionCode: 58001
-    commit: 6907dcea5aae0baafc3cbbf9b2e562106b88df86
+  - versionName: 0.58.1
+    versionCode: 58011
+    commit: 5e27e94966260510708ec0707934515ff902263f
     sudo:
       - mkdir -p /home/chrbayer
       - chown -R vagrant /home/chrbayer
@@ -48,9 +48,9 @@ Builds:
       - popd
       - mv $repo io.github.chrbayer.fogfront
 
-  - versionName: 0.58.0
-    versionCode: 58002
-    commit: 6907dcea5aae0baafc3cbbf9b2e562106b88df86
+  - versionName: 0.58.1
+    versionCode: 58012
+    commit: 5e27e94966260510708ec0707934515ff902263f
     sudo:
       - mkdir -p /home/chrbayer
       - chown -R vagrant /home/chrbayer
@@ -84,9 +84,9 @@ Builds:
       - popd
       - mv $repo io.github.chrbayer.fogfront
 
-  - versionName: 0.58.0
-    versionCode: 58003
-    commit: 6907dcea5aae0baafc3cbbf9b2e562106b88df86
+  - versionName: 0.58.1
+    versionCode: 58013
+    commit: 5e27e94966260510708ec0707934515ff902263f
     sudo:
       - mkdir -p /home/chrbayer
       - chown -R vagrant /home/chrbayer
@@ -129,5 +129,5 @@ VercodeOperation:
   - 10 * %c + 2
   - 10 * %c + 3
 UpdateCheckData: app/pubspec.yaml|version:\s.+\+(\d+)|.|version:\s(.+)\+
-CurrentVersion: 0.58.0
-CurrentVersionCode: 58003
+CurrentVersion: 0.58.1
+CurrentVersionCode: 58013
