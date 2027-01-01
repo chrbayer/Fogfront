@@ -37,6 +37,15 @@ void main() {
     return (state, MissionRun(id, level, tags));
   }
 
+  MissionRun run(MissionId id, {required bool won, Set<int>? stars}) =>
+      MissionRun.fromJson({
+        'id': id.name,
+        'level': 'normal',
+        'won': won,
+        'tags': <String, dynamic>{},
+        'stars': [...?stars],
+      });
+
   group('the missions', () {
     test('are in order and fit together', () async {
       expect([
@@ -234,15 +243,6 @@ void main() {
   });
 
   group('the progress', () {
-    MissionRun run(MissionId id, {required bool won, Set<int>? stars}) =>
-        MissionRun.fromJson({
-          'id': id.name,
-          'level': 'normal',
-          'won': won,
-          'tags': <String, dynamic>{},
-          'stars': [...?stars],
-        });
-
     test('opens the next mission after a victory or two defeats', () async {
       final c = Campaign(MemoryStorage());
       Future<List<bool>> open() async {
@@ -472,6 +472,41 @@ void main() {
       run.judge(state);
       expect(run.won, isTrue);
     });
+
+    for (final (name, won, shown) in [
+      ('one exercise', [MissionId.values.firstWhere((m) => m.part.teaches)], 0),
+      (
+        'all exercises',
+        [
+          for (final m in MissionId.values)
+            if (m.part.teaches) m,
+        ],
+        1,
+      ),
+      ('a mission', [MissionId.sandvik], 1),
+      ('a scenario', [MissionId.archipelago], 0),
+    ]) {
+      testWidgets('after $name, area $shown comes first', (tester) async {
+        final store = SaveStore(MemoryStorage());
+        for (final id in won) {
+          await store.campaign.add(run(id, won: true, stars: {0}));
+        }
+        await tester.pumpWidget(
+          MaterialApp(
+            localizationsDelegates: const [
+              FrameLocalizations.delegate,
+              ...AppLocalizations.localizationsDelegates,
+            ],
+            supportedLocales: AppLocalizations.supportedLocales,
+            locale: const Locale('de'),
+            home: CampaignsScreen(store),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final tabs = tester.element(find.byType(TabBar));
+        expect(DefaultTabController.of(tabs).index, shown);
+      });
+    }
 
     testWidgets('campaigns tell their rules and can be filtered', (
       tester,

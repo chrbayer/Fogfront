@@ -164,10 +164,16 @@ class _CampaignsScreenState extends State<CampaignsScreen> with Missions {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final results = this.results;
+    Iterable<bool> won(CampaignKind kind) => [
+      for (final part in CampaignPart.values)
+        if (part.kind == kind)
+          for (final id in part.missions) results?[id]?.won ?? false,
+    ];
     Widget? area(CampaignKind kind) =>
         results == null ? null : _area(l, kind, results);
     return MissionsHome(
-      isNew: results?.isEmpty ?? true,
+      exercisesDone: won(CampaignKind.course).every((won) => won),
+      hasWonMission: won(CampaignKind.story).any((won) => won),
       start: widget.beginsWithOwn ? 3 : null,
       actions: const [ManualButton()],
       exercises: area(CampaignKind.course),

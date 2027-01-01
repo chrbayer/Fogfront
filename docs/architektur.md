@@ -270,7 +270,7 @@ Siehe [kampagne.md](kampagne.md). Jeder Teil (`CampaignPart`) hat eine Art (`Cam
 
 - `story`: Kampagnen mit einer Geschichte. Eine Mission öffnet die nächste.
 - `scenario`: einzelne Partien, alle von Anfang an offen, ohne „Nächste Mission“ am Ende.
-- `course`: Übungen mit Hinweisen in drei Lehrgängen (`teaches`), ohne Frist und Schwierigkeit, alle offen. Wer noch nichts gespielt hat, sieht diesen Bereich zuerst.
+- `course`: Übungen mit Hinweisen in drei Lehrgängen (`teaches`), ohne Frist und Schwierigkeit, alle offen. Diesen Bereich sieht man zuerst, bis alle Übungen geschafft sind oder eine Mission einer Kampagne gewonnen ist.
 
 Nach welchen Regeln ein Teil gespielt wird, ergibt sich aus seinen Missionen (`CampaignPart.rules`). Der Filter nach Regeln gilt für alle drei Bereiche.
 
