@@ -339,6 +339,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(Lobby), findsOneWidget);
     expect(find.text('ABC234'), findsOneWidget);
+    final shared = <String>[];
+    final before = shareText;
+    shareText = (text) async => shared.add(text);
+    addTearDown(() => shareText = before);
+    await tester.tap(find.text('Teilen'));
+    expect(shared.single, contains('#/join/ABC234'));
     expect(find.text('Freier Platz'), findsOneWidget);
 
     connection.state = map();
@@ -1077,6 +1083,8 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(other);
       await tester.pumpAndSettle();
+      // Whoever has this link plays instead of the player.
+      expect(find.text('Teilen'), findsNothing);
       expect(find.text('Link kopieren'), findsOneWidget);
       await tester.tap(find.text('Schließen'));
       await tester.pumpAndSettle();

@@ -636,7 +636,6 @@
   "waitingForPlayers": "Waiting for players",
   "gameCode": "Code",
   "inviteHint": "Send the code or the link to the others. The game starts by itself once everyone is there.",
-  "copyLink": "Copy link",
   "copied": "Copied.",
   "startNow": "Start now",
   "startNowHint": "Computers take the open seats.",
@@ -3090,7 +3089,22 @@
     }
   },
   "publishPrivacy": "Put nothing personal into names and texts, as a link can be passed on. You can delete it at any time. If nobody opens it for a year, it disappears by itself.",
-  "shareLink": "Share",
+  "inviteText": "Play Fogfront with me: {link}",
+  "@inviteText": {
+    "placeholders": {
+      "link": {
+        "type": "String"
+      }
+    }
+  },
+  "mapText": "Play this map in Fogfront: {link}",
+  "@mapText": {
+    "placeholders": {
+      "link": {
+        "type": "String"
+      }
+    }
+  },
   "shareLinkText": "“{name}” for Fogfront: {link}",
   "@shareLinkText": {
     "placeholders": {

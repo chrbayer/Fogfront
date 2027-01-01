@@ -1319,12 +1319,6 @@ abstract class AppLocalizations {
   /// **'Send the code or the link to the others. The game starts by itself once everyone is there.'**
   String get inviteHint;
 
-  /// No description provided for @copyLink.
-  ///
-  /// In en, this message translates to:
-  /// **'Copy link'**
-  String get copyLink;
-
   /// No description provided for @copied.
   ///
   /// In en, this message translates to:
@@ -8195,11 +8189,17 @@ abstract class AppLocalizations {
   /// **'Put nothing personal into names and texts, as a link can be passed on. You can delete it at any time. If nobody opens it for a year, it disappears by itself.'**
   String get publishPrivacy;
 
-  /// No description provided for @shareLink.
+  /// No description provided for @inviteText.
   ///
   /// In en, this message translates to:
-  /// **'Share'**
-  String get shareLink;
+  /// **'Play Fogfront with me: {link}'**
+  String inviteText(String link);
+
+  /// No description provided for @mapText.
+  ///
+  /// In en, this message translates to:
+  /// **'Play this map in Fogfront: {link}'**
+  String mapText(String link);
 
   /// No description provided for @shareLinkText.
   ///

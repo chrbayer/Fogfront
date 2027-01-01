@@ -15,15 +15,6 @@ Future<void> shareMap(BuildContext context, GameConfig config) =>
         final l = AppLocalizations.of(context);
         final code = MapCode.write(config);
         final link = MapCode.link(Frame.of(context).usualServer, config);
-        Widget copy(IconData icon, String label, String text) =>
-            OutlinedButton.icon(
-              icon: Icon(icon),
-              label: Text(label),
-              onPressed: () async {
-                await Clipboard.setData(ClipboardData(text: text));
-                if (context.mounted) showMessage(context, l.copied);
-              },
-            );
         return AlertDialog(
           scrollable: true,
           title: Text(l.shareMap),
@@ -43,8 +34,16 @@ Future<void> shareMap(BuildContext context, GameConfig config) =>
                 runSpacing: 8,
                 alignment: WrapAlignment.center,
                 children: [
-                  copy(Icons.copy, l.copyCode, code),
-                  copy(Icons.link, l.copyLink, link),
+                  if (canShare) ShareButton(l.mapText(link)),
+                  OutlinedButton.icon(
+                    icon: const Icon(Icons.pin_outlined),
+                    label: Text(l.copyCode),
+                    onPressed: () async {
+                      await Clipboard.setData(ClipboardData(text: code));
+                      if (context.mounted) showMessage(context, l.copied);
+                    },
+                  ),
+                  CopyButton(link),
                 ],
               ),
             ],

@@ -819,9 +819,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Send the code or the link to the others. The game starts by itself once everyone is there.';
 
   @override
-  String get copyLink => 'Copy link';
-
-  @override
   String get copied => 'Copied.';
 
   @override
@@ -5047,7 +5044,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'Put nothing personal into names and texts, as a link can be passed on. You can delete it at any time. If nobody opens it for a year, it disappears by itself.';
 
   @override
-  String get shareLink => 'Share';
+  String inviteText(String link) {
+    return 'Play Fogfront with me: $link';
+  }
+
+  @override
+  String mapText(String link) {
+    return 'Play this map in Fogfront: $link';
+  }
 
   @override
   String shareLinkText(String name, String link) {

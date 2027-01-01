@@ -273,6 +273,12 @@ void main() {
       await tap(tester, find.text('Code kopieren'));
       final map = MapCode.read(copied!)!;
       expect((map.width, map.height), (30, 24));
+      final shared = <String>[];
+      final before = shareText;
+      shareText = (text) async => shared.add(text);
+      addTearDown(() => shareText = before);
+      await tap(tester, find.text('Teilen'));
+      expect(shared.single, contains(copied!));
       await tap(tester, find.text('Schließen'));
       expect(find.text('Karte $copied'), findsOneWidget);
       await tap(tester, find.text('Andere Karte'));

@@ -175,13 +175,7 @@ class _PublishScreenState extends State<PublishScreen> {
                   runSpacing: 8,
                   children: [
                     if (canShare)
-                      FilledButton.icon(
-                        icon: const Icon(Icons.share),
-                        label: Text(l.shareLink),
-                        onPressed: () => shareText(
-                          l.shareLinkText(_work.titleIn(l), '$link'),
-                        ),
-                      ),
+                      ShareButton(l.shareLinkText(_work.titleIn(l), '$link')),
                     CopyButton(link),
                   ],
                 ),
