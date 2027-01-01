@@ -20,6 +20,7 @@ import 'new_game_screen.dart';
 import 'play.dart';
 import 'scenery.dart';
 import 'settings_sheet.dart';
+import '../skirmish/start_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key, required this.store, required this.online});
@@ -160,6 +161,12 @@ class _HomeScreenState extends State<HomeScreen> {
             label: l.missions,
             invitation: isNew ? l.campaignNew : null,
             onPressed: _campaign,
+          ),
+          const SizedBox(height: 12),
+          MenuButton(
+            icon: Icons.local_fire_department_outlined,
+            label: l.skirmish,
+            onPressed: () => SkirmishStart.open(context, widget.store),
           ),
           const SizedBox(height: 12),
         ],

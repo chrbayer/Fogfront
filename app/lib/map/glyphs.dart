@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:empire_core/empire_core.dart';
+import 'package:empire_skirmish/empire_skirmish.dart' show TroopType;
 import 'package:material_ui/material_ui.dart';
 
 import '../settings.dart';
@@ -372,15 +373,99 @@ final Map<UnitType, _Glyph> _glyphs = {
   ),
 };
 
+/// Those of a skirmish that look different from everybody else.
+final Map<TroopType, _Glyph> _troops = {
+  // A tube on the shoulder with its rocket.
+  TroopType.antiTank: _Glyph(
+    'M1.6 16.4 L15.6 6.4 L17.6 9.2 L3.6 19.2 Z M16.2 5.2 L22.8 2.2 L19.8 9.4 '
+        'Z M8.6 15.6 L11.2 13.8 L14 18.6 L11.6 20.2 Z M4 12.6 L7 10.4 L8.4 12.2 '
+        'L5.4 14.4 Z',
+    'M5 15.6 L13.6 9.4 L14.2 10.2 L5.6 16.4 Z',
+  ),
+  // An armored car.
+  TroopType.scout: _Glyph(
+    'M1.6 15.8 L3.6 10.4 H8 L8.8 7 H14.4 L15.2 10.4 H18.6 L22.6 13.4 V15.8 Z '
+        'M14.6 7.6 H21 V8.9 H14.8 Z M10.2 6.6 V2.6 H10.9 V6.6 Z '
+        'M3.4 17.4 C3.4 14.2 8.6 14.2 8.6 17.4 C8.6 20.6 3.4 20.6 3.4 17.4 Z M15.4 17.4 C15.4 14.2 20.6 14.2 20.6 17.4 C20.6 20.6 15.4 20.6 15.4 17.4 Z',
+    'M4.6 11.8 H7.4 V13 H4.6 Z M16.2 11.6 H18.4 L20 12.9 H16.2 Z '
+        'M5.2 17 H6.8 V17.8 H5.2 Z M17.2 17 H18.8 V17.8 H17.2 Z',
+  ),
+  // Wide, tall and with two barrels.
+  TroopType.heavyTank: _Glyph(
+    'M2.4 12.8 H21.4 Q23.6 13 23.6 16.4 Q23.2 21 20.2 21.2 H3.8 '
+        'Q0.8 21 0.4 16.4 Q0.4 13 2.4 12.8 Z M2.8 12.2 L4 9.6 H19.6 L21 12.2 Z '
+        'M4.8 9.2 L5.6 4.4 Q5.9 3.2 7.2 3.2 H13.4 Q14.6 3.2 15 4.4 L15.8 9.2 Z '
+        'M14.9 4.2 H23.6 V5.6 H15.1 Z M15.2 6.8 H23.6 V8.2 H15.5 Z',
+    'M2.6 14.2 H21.4 V14.9 H2.6 Z M3.4 16.4 H5.8 V19 H3.4 Z '
+        'M7.4 16.4 H9.8 V19 H7.4 Z M11.2 16.4 H13.6 V19 H11.2 Z '
+        'M15 16.4 H17.4 V19 H15 Z M18.8 16.4 H20.8 V19 H18.8 Z '
+        'M7 5.2 H12.8 V6 H7 Z',
+  ),
+  // A rack of tubes on a truck.
+  TroopType.rockets: _Glyph(
+    'M1.6 11.2 L13.4 2.8 L17 8 L5.2 16.2 Z '
+        'M15.4 16.2 V9.8 H18.6 L21.4 12.6 Q22.8 13 22.8 14.2 V16.2 Z '
+        'M1.8 16.6 H22.8 V17.6 H1.8 Z '
+        'M3.4 17.4 C3.4 14.2 8.6 14.2 8.6 17.4 C8.6 20.6 3.4 20.6 3.4 17.4 Z M15.4 17.4 C15.4 14.2 20.6 14.2 20.6 17.4 C20.6 20.6 15.4 20.6 15.4 17.4 Z',
+    'M3.4 11.8 L13 5 L13.5 5.7 L3.9 12.5 Z M4.6 13.6 L14.2 6.8 L14.7 7.5 '
+        'L5.1 14.3 Z M16.6 11 H18.2 L19.8 12.8 H16.6 Z',
+  ),
+};
+
+final _factory = _Glyph(
+  'M3 20.6 V9.4 L8.6 12.6 V9.4 L14.2 12.6 V9.4 L18 11.6 V4.4 H21 V20.6 Z',
+  'M5.4 14.6 H8 V17 H5.4 Z M10.4 14.6 H13 V17 H10.4 Z '
+      'M15.4 14.6 H18 V20.6 H15.4 Z',
+);
+
+_Glyph _glyphOf(TroopType type) =>
+    _troops[type] ??
+    _glyphs[switch (type) {
+      TroopType.truck => UnitType.truck,
+      TroopType.tank => UnitType.tank,
+      TroopType.artillery => UnitType.lightArtillery,
+      _ => UnitType.army,
+    }]!;
+
+/// Somebody in a skirmish.
+void paintTroopBadge(
+  Canvas canvas,
+  TroopType type,
+  Color color,
+  Rect area, {
+  double opacity = 1,
+  int? player,
+}) => _paintBadge(canvas, _glyphOf(type), color, area, opacity, player);
+
+/// Where troops are bought in a skirmish.
+void paintBarracks(Canvas canvas, Color color, Rect field, {int? player}) {
+  _paintTown(canvas, color, field);
+  _paintGlyph(
+    canvas,
+    _factory,
+    field.deflate(field.width * 0.1),
+    paper,
+    lines: _darker(color, 0.45),
+  );
+  _cornerSign(canvas, player, field.deflate(field.width * 0.05));
+}
+
 void paintGlyph(
   Canvas canvas,
   UnitType type,
   Rect area,
   Color color, {
   Color? lines,
+}) => _paintGlyph(canvas, _glyphs[type]!, area, color, lines: lines);
+
+void _paintGlyph(
+  Canvas canvas,
+  _Glyph glyph,
+  Rect area,
+  Color color, {
+  Color? lines,
 }) {
   final scale = math.min(area.width, area.height) / 24;
-  final glyph = _glyphs[type]!;
   canvas
     ..save()
     ..translate(area.center.dx - 12 * scale, area.center.dy - 12 * scale)
@@ -404,7 +489,16 @@ void paintUnitBadge(
   Rect area, {
   double opacity = 1,
   int? player,
-}) {
+}) => _paintBadge(canvas, _glyphs[type]!, color, area, opacity, player);
+
+void _paintBadge(
+  Canvas canvas,
+  _Glyph glyph,
+  Color color,
+  Rect area,
+  double opacity,
+  int? player,
+) {
   final w = area.width;
   final radius = Radius.circular(w * 0.2);
   final shape = RRect.fromRectAndRadius(area, radius);
@@ -446,16 +540,16 @@ void paintUnitBadge(
     );
   final inner = area.deflate(w * 0.1);
   if (w > 20) {
-    paintGlyph(
+    _paintGlyph(
       canvas,
-      type,
+      glyph,
       inner.shift(Offset(w * 0.015, w * 0.035)),
       const Color(0x59000000),
     );
   }
-  paintGlyph(
+  _paintGlyph(
     canvas,
-    type,
+    glyph,
     inner,
     onPlayer(color),
     lines: _darker(color, 0.25).withValues(alpha: 0.8),
@@ -673,13 +767,7 @@ void paintCapital(Canvas canvas, Rect field) {
     ..drawPath(star, Paint()..color = const Color(0xFFFFD166));
 }
 
-void paintCity(
-  Canvas canvas,
-  Color color,
-  Rect field, {
-  int? player,
-  CitySize size = CitySize.normal,
-}) {
+void _paintTown(Canvas canvas, Color color, Rect field) {
   final w = field.width;
   final area = field.deflate(w * 0.05);
   final shape = RRect.fromRectAndRadius(area, Radius.circular(w * 0.14));
@@ -705,6 +793,17 @@ void paintCity(
         ..strokeWidth = math.max(0.8, w * 0.045)
         ..color = _darker(color, 0.62),
     );
+}
+
+void paintCity(
+  Canvas canvas,
+  Color color,
+  Rect field, {
+  int? player,
+  CitySize size = CitySize.normal,
+}) {
+  final area = field.deflate(field.width * 0.05);
+  _paintTown(canvas, color, field);
 
   final s = area.width / 24;
   canvas

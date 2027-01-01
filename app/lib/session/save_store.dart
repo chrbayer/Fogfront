@@ -76,6 +76,12 @@ class SaveStore {
   /// What the player has made.
   late final workshop = Workshop(_storage);
 
+  /// The one skirmish that is kept.
+  Future<String?> skirmish() => _storage.read('skirmish');
+  Future<void> keepSkirmish(String? text) => text == null
+      ? _storage.remove('skirmish')
+      : _storage.write('skirmish', text);
+
   /// Counts up whenever a game has been saved.
   static final saved = ValueNotifier(0);
 

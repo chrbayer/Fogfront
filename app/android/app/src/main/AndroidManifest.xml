@@ -2,7 +2,7 @@
     <!-- Only for online games. -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <application
-        android:label="Fogfront"
+        android:label="Fogfront Gefecht"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:usesCleartextTraffic="true">

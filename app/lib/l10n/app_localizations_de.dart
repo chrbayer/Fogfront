@@ -5275,4 +5275,226 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get editorCapitalHint =>
       'Eine je Spieler. Ohne Angabe wählt das Spiel die beste Stadt';
+
+  @override
+  String get skirmish => 'Gefecht (Probe)';
+
+  @override
+  String get skirmishAbout =>
+      'Kurze Schlacht an Land mit eigenen Regeln. Eine Probe: Gespeichert wird immer nur eine Partie, und sie zählt nicht in der Bilanz.';
+
+  @override
+  String skirmishContinue(int n) {
+    return 'Weiterspielen · Zug $n';
+  }
+
+  @override
+  String get skirmishSize => 'Karte';
+
+  @override
+  String get skirmishSmall => 'Klein';
+
+  @override
+  String get skirmishMedium => 'Mittel';
+
+  @override
+  String get skirmishFoe => 'Gegner';
+
+  @override
+  String get skirmishFog => 'Nebel';
+
+  @override
+  String get skirmishFogHint =>
+      'Gegner siehst du nur in Sichtweite. Im Wald erst aus der Nähe';
+
+  @override
+  String get skirmishStart => 'Gefecht beginnen';
+
+  @override
+  String get skirmishReplace => 'Die gespeicherte Partie geht dabei verloren.';
+
+  @override
+  String get skirmishRules => 'Kurz erklärt';
+
+  @override
+  String get skirmishRulesText =>
+      '**Ziel:** Erobere das gegnerische Hauptquartier mit dem goldenen Stern oder vernichte alle Truppen.\n\n**Nachschub:** Jede eigene Stadt, Kaserne und das Hauptquartier bringen je Zug 10. Damit kaufst du in Kasernen neue Truppen. Sie ziehen ab dem nächsten Zug.\n\n**Ziehen:** Nur waagerecht und senkrecht, eine Truppe je Feld. Wähle erst das Ziel, dann was dort geschieht. Ausgeführte Züge lassen sich nicht zurücknehmen.\n\n**Kämpfen:** Jede Truppe hat eine Stärke von 1 bis 10. Wer angegriffen wird und überlebt, schlägt zurück, aber nur mit dem, was übrig ist. Wer zuerst angreift, ist also im Vorteil. Was zu erwarten ist, steht vorher da.\n\n**Deckung:** Wald, Hügel, Gebirge und Städte schützen. Straßen nicht.\n\n**Fernwaffen:** Artillerie und Raketenwerfer fahren oder schießen, nie beides im selben Zug. Direkt neben sich treffen sie nichts, dafür schlägt niemand zurück.\n\n**Erobern:** Nur Armeen und Panzerabwehr. Bei voller Stärke dauert es zwei Züge, angeschlagen länger. Wer weggeht, fängt von vorn an.\n\n**Reparieren:** In eigenen Städten kommen je Zug bis zu 2 Stärke zurück, das kostet Nachschub. Zwei angeschlagene Truppen gleicher Art kannst du zusammenlegen.\n\n**Lastwagen:** Nehmen eine Fußtruppe mit und setzen sie daneben wieder ab.';
+
+  @override
+  String get troopAntiTank => 'Panzerabwehr';
+
+  @override
+  String get troopScout => 'Spähwagen';
+
+  @override
+  String get troopHeavyTank => 'Schwerer Panzer';
+
+  @override
+  String get troopRockets => 'Raketenwerfer';
+
+  @override
+  String get troopArtillery => 'Artillerie';
+
+  @override
+  String get troopInfantryHint =>
+      'Erobert Städte. Schwach gegen alles mit Panzerung';
+
+  @override
+  String get troopAntiTankHint =>
+      'Stark gegen Panzer und Fahrzeuge, erobert auch. Langsam, aber gut im Gebirge';
+
+  @override
+  String get troopScoutHint =>
+      'Sieht 5 Felder weit und ist schnell. Gut gegen Fußtruppen';
+
+  @override
+  String get troopTruckHint =>
+      'Bringt eine Fußtruppe schnell nach vorn. Kämpft nicht';
+
+  @override
+  String get troopTankHint => 'Schnell und vielseitig';
+
+  @override
+  String get troopHeavyTankHint =>
+      'Schlägt jeden normalen Panzer, ist aber teuer';
+
+  @override
+  String get troopArtilleryHint =>
+      'Trifft auf 2 bis 3 Felder, ohne Gegenschlag. Braucht Schutz';
+
+  @override
+  String get troopRocketsHint =>
+      'Trifft auf 3 bis 5 Felder, sehr stark. Braucht Schutz';
+
+  @override
+  String skirmishFunds(int n, int more) {
+    return '$n Nachschub, $more mehr je Zug';
+  }
+
+  @override
+  String get skirmishBuy => 'Neue Truppe';
+
+  @override
+  String skirmishStats(int n, int speed, int sight) {
+    return 'Stärke $n · Bewegung $speed · Sicht $sight';
+  }
+
+  @override
+  String skirmishTaking(int n) {
+    return 'Erobert: $n von 20';
+  }
+
+  @override
+  String skirmishPassenger(String name) {
+    return 'An Bord: $name';
+  }
+
+  @override
+  String skirmishCover(int n) {
+    return 'Deckung $n';
+  }
+
+  @override
+  String get skirmishStay => 'Hier bleiben';
+
+  @override
+  String get skirmishTake => 'Erobern';
+
+  @override
+  String get skirmishBoard => 'Aufsitzen';
+
+  @override
+  String get skirmishMerge => 'Zusammenlegen';
+
+  @override
+  String get skirmishUnload => 'Absetzen';
+
+  @override
+  String get skirmishUnloadWhere => 'Tippe auf das Feld zum Absetzen.';
+
+  @override
+  String get skirmishAttack => 'Angreifen';
+
+  @override
+  String skirmishForecast(String name, int before, String after) {
+    return '$name: Stärke von $before auf $after';
+  }
+
+  @override
+  String get skirmishYou => 'Du';
+
+  @override
+  String get skirmishNoReturn => 'Kein Gegenschlag';
+
+  @override
+  String get skirmishHint => 'Tippe auf eine Truppe oder eine Kaserne.';
+
+  @override
+  String get skirmishMoveHint =>
+      'Tippe auf ein helles Feld oder einen rot markierten Gegner.';
+
+  @override
+  String skirmishNext(int n) {
+    return 'Nächste ($n)';
+  }
+
+  @override
+  String get skirmishTheirTurn => 'Der Gegner zieht …';
+
+  @override
+  String skirmishHandOver(int n) {
+    return 'Spieler $n ist an der Reihe';
+  }
+
+  @override
+  String get skirmishAmbush => 'Hinterhalt! Da war jemand versteckt.';
+
+  @override
+  String get skirmishGiveUpQuestion => 'Das Gefecht ist dann verloren.';
+
+  @override
+  String skirmishEndQuestion(int n) {
+    return '$n Truppen können noch ziehen.';
+  }
+
+  @override
+  String skirmishPlayerWon(int n) {
+    return 'Spieler $n hat gewonnen';
+  }
+
+  @override
+  String get skirmishAgain => 'Neues Gefecht';
+
+  @override
+  String get fieldPlain => 'Ebene';
+
+  @override
+  String get fieldRoad => 'Straße';
+
+  @override
+  String get fieldHills => 'Hügel';
+
+  @override
+  String get fieldMountain => 'Gebirge';
+
+  @override
+  String get fieldWoods => 'Wald';
+
+  @override
+  String get fieldCity => 'Stadt';
+
+  @override
+  String get fieldBarracks => 'Kaserne';
+
+  @override
+  String get fieldHeadquarters => 'Hauptquartier';
+
+  @override
+  String get fieldWater => 'Wasser';
+
+  @override
+  String get skirmishWon => 'Sieg';
+
+  @override
+  String get skirmishGiveUp => 'Aufgeben';
 }

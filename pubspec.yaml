@@ -9,4 +9,5 @@ workspace:
   - packages/empire_ai
   - packages/empire_core
   - packages/empire_protocol
+  - packages/empire_skirmish
   - server

@@ -3190,5 +3190,160 @@
   "groundWideView": "Troops see one field further from here.",
   "groundHides": "Troops here are only seen from right next to them.",
   "eliminatedCapital": "Your capital has fallen.",
-  "editorCapitalHint": "One per player. If none is set, the game picks the best city"
+  "editorCapitalHint": "One per player. If none is set, the game picks the best city",
+  "skirmish": "Skirmish (trial)",
+  "skirmishAbout": "A short battle on land with rules of its own. This is a trial: only one battle is kept, and it does not count in the career.",
+  "skirmishContinue": "Continue · turn {n}",
+  "@skirmishContinue": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "skirmishSize": "Map",
+  "skirmishSmall": "Small",
+  "skirmishMedium": "Medium",
+  "skirmishFoe": "Opponent",
+  "skirmishFog": "Fog",
+  "skirmishFogHint": "You only see opponents within sight, and in the woods only from close by",
+  "skirmishStart": "Start the battle",
+  "skirmishReplace": "The saved battle will be lost.",
+  "skirmishRules": "In short",
+  "skirmishRulesText": "**Goal:** Capture the enemy headquarters with the golden star, or destroy all troops.\n\n**Supplies:** Each of your cities, barracks and the headquarters bring 10 per turn. Use them to buy new troops in barracks. They move from the next turn on.\n\n**Moving:** Only across and up or down, one troop per field. First choose where to go, then what to do there. Moves that were carried out cannot be taken back.\n\n**Fighting:** Every troop has a strength from 1 to 10. Whoever is attacked and survives strikes back, but only with what is left. So attacking first is an advantage. What to expect is shown beforehand.\n\n**Cover:** Forests, hills, mountains and cities protect. Roads do not.\n\n**Long range:** Artillery and rocket launchers move or fire, never both in one turn. They hit nothing right next to them, but nobody strikes back.\n\n**Capturing:** Only armies and anti-tank troops. At full strength it takes two turns, damaged ones need longer. Whoever leaves starts over.\n\n**Repairs:** In your own cities, up to 2 strength come back each turn, for supplies. Two damaged troops of the same kind can be merged.\n\n**Trucks:** Carry one troop on foot and let it off next to them.",
+  "troopAntiTank": "Anti-tank troops",
+  "troopScout": "Scout car",
+  "troopHeavyTank": "Heavy tank",
+  "troopRockets": "Rocket launcher",
+  "troopArtillery": "Artillery",
+  "troopInfantryHint": "Captures cities. Weak against all armor",
+  "troopAntiTankHint": "Strong against tanks and vehicles, captures as well. Slow, but good in the mountains",
+  "troopScoutHint": "Sees 5 fields far and is fast. Good against troops on foot",
+  "troopTruckHint": "Takes a troop on foot to the front quickly. Does not fight",
+  "troopTankHint": "Fast and versatile",
+  "troopHeavyTankHint": "Beats every normal tank, but is expensive",
+  "troopArtilleryHint": "Hits at 2 to 3 fields without being struck back. Needs protection",
+  "troopRocketsHint": "Hits at 3 to 5 fields, very strong. Needs protection",
+  "skirmishFunds": "{n} supplies, {more} more per turn",
+  "@skirmishFunds": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "more": {
+        "type": "int"
+      }
+    }
+  },
+  "skirmishBuy": "New troop",
+  "skirmishStats": "Strength {n} · movement {speed} · sight {sight}",
+  "@skirmishStats": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "speed": {
+        "type": "int"
+      },
+      "sight": {
+        "type": "int"
+      }
+    }
+  },
+  "skirmishTaking": "Capturing: {n} of 20",
+  "@skirmishTaking": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "skirmishPassenger": "On board: {name}",
+  "@skirmishPassenger": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "skirmishCover": "Cover {n}",
+  "@skirmishCover": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "skirmishStay": "Stay here",
+  "skirmishTake": "Capture",
+  "skirmishBoard": "Get on",
+  "skirmishMerge": "Merge",
+  "skirmishUnload": "Let off",
+  "skirmishUnloadWhere": "Tap the field to let them off.",
+  "skirmishAttack": "Attack",
+  "skirmishForecast": "{name}: strength from {before} to {after}",
+  "@skirmishForecast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "before": {
+        "type": "int"
+      },
+      "after": {
+        "type": "String"
+      }
+    }
+  },
+  "skirmishYou": "You",
+  "skirmishNoReturn": "No return strike",
+  "skirmishHint": "Tap a troop or barracks.",
+  "skirmishMoveHint": "Tap a bright field or an opponent marked in red.",
+  "skirmishNext": "Next ({n})",
+  "@skirmishNext": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "skirmishTheirTurn": "The opponent is moving …",
+  "skirmishHandOver": "It is the turn of player {n}",
+  "@skirmishHandOver": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "skirmishAmbush": "Ambush! Somebody was hiding there.",
+  "skirmishGiveUpQuestion": "The battle will be lost.",
+  "skirmishEndQuestion": "{n} troops can still move.",
+  "@skirmishEndQuestion": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "skirmishPlayerWon": "Player {n} has won",
+  "@skirmishPlayerWon": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "skirmishAgain": "New battle",
+  "fieldPlain": "Plain",
+  "fieldRoad": "Road",
+  "fieldHills": "Hills",
+  "fieldMountain": "Mountains",
+  "fieldWoods": "Forest",
+  "fieldCity": "City",
+  "fieldBarracks": "Barracks",
+  "fieldHeadquarters": "Headquarters",
+  "fieldWater": "Water",
+  "skirmishWon": "Victory",
+  "skirmishGiveUp": "Give up"
 }

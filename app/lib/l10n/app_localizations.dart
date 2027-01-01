@@ -8554,6 +8554,384 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'One per player. If none is set, the game picks the best city'**
   String get editorCapitalHint;
+
+  /// No description provided for @skirmish.
+  ///
+  /// In en, this message translates to:
+  /// **'Skirmish (trial)'**
+  String get skirmish;
+
+  /// No description provided for @skirmishAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'A short battle on land with rules of its own. This is a trial: only one battle is kept, and it does not count in the career.'**
+  String get skirmishAbout;
+
+  /// No description provided for @skirmishContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue · turn {n}'**
+  String skirmishContinue(int n);
+
+  /// No description provided for @skirmishSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Map'**
+  String get skirmishSize;
+
+  /// No description provided for @skirmishSmall.
+  ///
+  /// In en, this message translates to:
+  /// **'Small'**
+  String get skirmishSmall;
+
+  /// No description provided for @skirmishMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get skirmishMedium;
+
+  /// No description provided for @skirmishFoe.
+  ///
+  /// In en, this message translates to:
+  /// **'Opponent'**
+  String get skirmishFoe;
+
+  /// No description provided for @skirmishFog.
+  ///
+  /// In en, this message translates to:
+  /// **'Fog'**
+  String get skirmishFog;
+
+  /// No description provided for @skirmishFogHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You only see opponents within sight, and in the woods only from close by'**
+  String get skirmishFogHint;
+
+  /// No description provided for @skirmishStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start the battle'**
+  String get skirmishStart;
+
+  /// No description provided for @skirmishReplace.
+  ///
+  /// In en, this message translates to:
+  /// **'The saved battle will be lost.'**
+  String get skirmishReplace;
+
+  /// No description provided for @skirmishRules.
+  ///
+  /// In en, this message translates to:
+  /// **'In short'**
+  String get skirmishRules;
+
+  /// No description provided for @skirmishRulesText.
+  ///
+  /// In en, this message translates to:
+  /// **'**Goal:** Capture the enemy headquarters with the golden star, or destroy all troops.\n\n**Supplies:** Each of your cities, barracks and the headquarters bring 10 per turn. Use them to buy new troops in barracks. They move from the next turn on.\n\n**Moving:** Only across and up or down, one troop per field. First choose where to go, then what to do there. Moves that were carried out cannot be taken back.\n\n**Fighting:** Every troop has a strength from 1 to 10. Whoever is attacked and survives strikes back, but only with what is left. So attacking first is an advantage. What to expect is shown beforehand.\n\n**Cover:** Forests, hills, mountains and cities protect. Roads do not.\n\n**Long range:** Artillery and rocket launchers move or fire, never both in one turn. They hit nothing right next to them, but nobody strikes back.\n\n**Capturing:** Only armies and anti-tank troops. At full strength it takes two turns, damaged ones need longer. Whoever leaves starts over.\n\n**Repairs:** In your own cities, up to 2 strength come back each turn, for supplies. Two damaged troops of the same kind can be merged.\n\n**Trucks:** Carry one troop on foot and let it off next to them.'**
+  String get skirmishRulesText;
+
+  /// No description provided for @troopAntiTank.
+  ///
+  /// In en, this message translates to:
+  /// **'Anti-tank troops'**
+  String get troopAntiTank;
+
+  /// No description provided for @troopScout.
+  ///
+  /// In en, this message translates to:
+  /// **'Scout car'**
+  String get troopScout;
+
+  /// No description provided for @troopHeavyTank.
+  ///
+  /// In en, this message translates to:
+  /// **'Heavy tank'**
+  String get troopHeavyTank;
+
+  /// No description provided for @troopRockets.
+  ///
+  /// In en, this message translates to:
+  /// **'Rocket launcher'**
+  String get troopRockets;
+
+  /// No description provided for @troopArtillery.
+  ///
+  /// In en, this message translates to:
+  /// **'Artillery'**
+  String get troopArtillery;
+
+  /// No description provided for @troopInfantryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Captures cities. Weak against all armor'**
+  String get troopInfantryHint;
+
+  /// No description provided for @troopAntiTankHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Strong against tanks and vehicles, captures as well. Slow, but good in the mountains'**
+  String get troopAntiTankHint;
+
+  /// No description provided for @troopScoutHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sees 5 fields far and is fast. Good against troops on foot'**
+  String get troopScoutHint;
+
+  /// No description provided for @troopTruckHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Takes a troop on foot to the front quickly. Does not fight'**
+  String get troopTruckHint;
+
+  /// No description provided for @troopTankHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Fast and versatile'**
+  String get troopTankHint;
+
+  /// No description provided for @troopHeavyTankHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Beats every normal tank, but is expensive'**
+  String get troopHeavyTankHint;
+
+  /// No description provided for @troopArtilleryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Hits at 2 to 3 fields without being struck back. Needs protection'**
+  String get troopArtilleryHint;
+
+  /// No description provided for @troopRocketsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Hits at 3 to 5 fields, very strong. Needs protection'**
+  String get troopRocketsHint;
+
+  /// No description provided for @skirmishFunds.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} supplies, {more} more per turn'**
+  String skirmishFunds(int n, int more);
+
+  /// No description provided for @skirmishBuy.
+  ///
+  /// In en, this message translates to:
+  /// **'New troop'**
+  String get skirmishBuy;
+
+  /// No description provided for @skirmishStats.
+  ///
+  /// In en, this message translates to:
+  /// **'Strength {n} · movement {speed} · sight {sight}'**
+  String skirmishStats(int n, int speed, int sight);
+
+  /// No description provided for @skirmishTaking.
+  ///
+  /// In en, this message translates to:
+  /// **'Capturing: {n} of 20'**
+  String skirmishTaking(int n);
+
+  /// No description provided for @skirmishPassenger.
+  ///
+  /// In en, this message translates to:
+  /// **'On board: {name}'**
+  String skirmishPassenger(String name);
+
+  /// No description provided for @skirmishCover.
+  ///
+  /// In en, this message translates to:
+  /// **'Cover {n}'**
+  String skirmishCover(int n);
+
+  /// No description provided for @skirmishStay.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay here'**
+  String get skirmishStay;
+
+  /// No description provided for @skirmishTake.
+  ///
+  /// In en, this message translates to:
+  /// **'Capture'**
+  String get skirmishTake;
+
+  /// No description provided for @skirmishBoard.
+  ///
+  /// In en, this message translates to:
+  /// **'Get on'**
+  String get skirmishBoard;
+
+  /// No description provided for @skirmishMerge.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge'**
+  String get skirmishMerge;
+
+  /// No description provided for @skirmishUnload.
+  ///
+  /// In en, this message translates to:
+  /// **'Let off'**
+  String get skirmishUnload;
+
+  /// No description provided for @skirmishUnloadWhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the field to let them off.'**
+  String get skirmishUnloadWhere;
+
+  /// No description provided for @skirmishAttack.
+  ///
+  /// In en, this message translates to:
+  /// **'Attack'**
+  String get skirmishAttack;
+
+  /// No description provided for @skirmishForecast.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: strength from {before} to {after}'**
+  String skirmishForecast(String name, int before, String after);
+
+  /// No description provided for @skirmishYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get skirmishYou;
+
+  /// No description provided for @skirmishNoReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'No return strike'**
+  String get skirmishNoReturn;
+
+  /// No description provided for @skirmishHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a troop or barracks.'**
+  String get skirmishHint;
+
+  /// No description provided for @skirmishMoveHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a bright field or an opponent marked in red.'**
+  String get skirmishMoveHint;
+
+  /// No description provided for @skirmishNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next ({n})'**
+  String skirmishNext(int n);
+
+  /// No description provided for @skirmishTheirTurn.
+  ///
+  /// In en, this message translates to:
+  /// **'The opponent is moving …'**
+  String get skirmishTheirTurn;
+
+  /// No description provided for @skirmishHandOver.
+  ///
+  /// In en, this message translates to:
+  /// **'It is the turn of player {n}'**
+  String skirmishHandOver(int n);
+
+  /// No description provided for @skirmishAmbush.
+  ///
+  /// In en, this message translates to:
+  /// **'Ambush! Somebody was hiding there.'**
+  String get skirmishAmbush;
+
+  /// No description provided for @skirmishGiveUpQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'The battle will be lost.'**
+  String get skirmishGiveUpQuestion;
+
+  /// No description provided for @skirmishEndQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} troops can still move.'**
+  String skirmishEndQuestion(int n);
+
+  /// No description provided for @skirmishPlayerWon.
+  ///
+  /// In en, this message translates to:
+  /// **'Player {n} has won'**
+  String skirmishPlayerWon(int n);
+
+  /// No description provided for @skirmishAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'New battle'**
+  String get skirmishAgain;
+
+  /// No description provided for @fieldPlain.
+  ///
+  /// In en, this message translates to:
+  /// **'Plain'**
+  String get fieldPlain;
+
+  /// No description provided for @fieldRoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Road'**
+  String get fieldRoad;
+
+  /// No description provided for @fieldHills.
+  ///
+  /// In en, this message translates to:
+  /// **'Hills'**
+  String get fieldHills;
+
+  /// No description provided for @fieldMountain.
+  ///
+  /// In en, this message translates to:
+  /// **'Mountains'**
+  String get fieldMountain;
+
+  /// No description provided for @fieldWoods.
+  ///
+  /// In en, this message translates to:
+  /// **'Forest'**
+  String get fieldWoods;
+
+  /// No description provided for @fieldCity.
+  ///
+  /// In en, this message translates to:
+  /// **'City'**
+  String get fieldCity;
+
+  /// No description provided for @fieldBarracks.
+  ///
+  /// In en, this message translates to:
+  /// **'Barracks'**
+  String get fieldBarracks;
+
+  /// No description provided for @fieldHeadquarters.
+  ///
+  /// In en, this message translates to:
+  /// **'Headquarters'**
+  String get fieldHeadquarters;
+
+  /// No description provided for @fieldWater.
+  ///
+  /// In en, this message translates to:
+  /// **'Water'**
+  String get fieldWater;
+
+  /// No description provided for @skirmishWon.
+  ///
+  /// In en, this message translates to:
+  /// **'Victory'**
+  String get skirmishWon;
+
+  /// No description provided for @skirmishGiveUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Give up'**
+  String get skirmishGiveUp;
 }
 
 class _AppLocalizationsDelegate
