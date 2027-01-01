@@ -1,0 +1,4 @@
+• The exercises now come first on the “Missions” page, followed by campaigns, scenarios and your own maps
+• The “Courses” area is now called “Exercises”
+• The start page and the missions page now have the same layout in all our games
+• The “Missions” page begins with the exercises until you have completed all of them or won your first campaign mission
