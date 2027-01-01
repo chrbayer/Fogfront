@@ -1461,6 +1461,22 @@ class AppLocalizationsDe extends AppLocalizations {
       'Dein U-Boot sehen nur Städte, Zerstörer, Kreuzer und andere U-Boote. Greif damit an, verteidigen kann es sich schlecht.';
 
   @override
+  String get lessonCapital =>
+      'Der goldene Stern zeigt deine Hauptstadt. Fällt sie, hast du verloren. Lass deshalb immer ein paar Armeen darin, sie verteidigen die Stadt.';
+
+  @override
+  String get lessonGarrison =>
+      'Vor dir liegt die gegnerische Hauptstadt. Anders als sonst musst du zuerst alle Truppen darin besiegen, eine nach der anderen. Greif mit mehreren Armeen kurz hintereinander an.';
+
+  @override
+  String get lessonLookout =>
+      'Von Hügeln und Gebirge sehen deine Landeinheiten ein Feld weiter. Stell eine Armee hinauf, dann sieht sie Ziele für deine Artillerie.';
+
+  @override
+  String get lessonCover =>
+      'Im Wald sieht der Gegner deine Truppen erst, wenn er direkt daneben steht. Das gilt auch umgekehrt: Dort kann jemand auf dich warten.';
+
+  @override
   String get lessonCarrier =>
       'Auf einem Träger landen und tanken bis zu 8 Jäger. So kommen sie auch weit weg von deinen Städten zum Einsatz.';
 
@@ -3433,7 +3449,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get trainingIntro =>
-      'Ein Jahr vor dem Krieg. Du bist neu an der Marineschule von Lindhaven. Sieben kurze Übungen zeigen dir Schritt für Schritt, wie Fogfront gespielt wird.';
+      'Ein Jahr vor dem Krieg. Du bist neu an der Marineschule von Lindhaven. Acht kurze Übungen zeigen dir Schritt für Schritt, wie Fogfront gespielt wird.';
 
   @override
   String get trainingHint =>
@@ -3443,7 +3459,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get trainingDone => 'Ausbildung bestanden. Der Nebelkrieg wartet.';
 
   @override
-  String get trainingShort => 'Das Spiel lernen, in sieben kurzen Übungen';
+  String get trainingShort => 'Das Spiel lernen, in acht kurzen Übungen';
 
   @override
   String get trainingStart => 'Neu hier? Fang hier an.';
@@ -3556,6 +3572,20 @@ class AppLocalizationsDe extends AppLocalizations {
       'Kein roter Soldat hat trockene Füße behalten. Ein Transporter mit Ladung ist immer das lohnendste Ziel.';
 
   @override
+  String get capitalsName => 'Zwei Hauptstädte';
+
+  @override
+  String get capitalsGoal => 'Erobere die rote Hauptstadt Rotburg.';
+
+  @override
+  String get capitalsBefore =>
+      'Heute gilt eine Zusatzregel: Wer seine Hauptstadt verliert, hat verloren. Rotby und Rotfels kannst du also links liegen lassen. Aber pass auf Lindhaven auf, für dich gilt dasselbe.';
+
+  @override
+  String get capitalsAfter =>
+      'Mit Rotburg fällt das ganze rote Team, auch ohne die anderen Städte. In eigenen Partien schaltest du „Hauptstadt“ bei den Regeln ein.';
+
+  @override
   String get carrierName => 'Der Träger';
 
   @override
@@ -3588,7 +3618,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get manualCampaignText =>
-      '„Missionen“ auf dem Startbildschirm hat vier Bereiche. Überall steht, nach welchen Regeln gespielt wird, und oben kannst du danach filtern.\n\n„Kampagnen“ erzählen eine Geschichte, Mission für Mission: „Der Nebelkrieg“ mit den Regeln „Original“, „Das Hochland“ mit „Erweitert“ und „Sturmvogel“ mit „Experte“. Jede Mission öffnet die nächste. Wer zweimal scheitert, darf trotzdem weiterziehen.\n\n„Szenarien“ sind einzelne Partien mit besonderer Ausgangslage. Sie sind alle von Anfang an offen.\n\n„Lehrgänge“ bringen dir das Spiel mit kurzen Übungen und Hinweisen bei: die „Grundausbildung“ für „Basis“ und „Original“, der „Aufbaulehrgang“ für „Erweitert“ und der „Meisterlehrgang“ für „Experte“, mit einer Übung zu jeder Option.\n\nUnter „Eigene“ stehen Karten, Szenarien und Kampagnen, die du selbst gemacht hast. Dazu gibt es ein eigenes Kapitel.\n\nJede Mission hat einen Auftrag, er steht über der Karte. Ein goldener Rahmen zeigt, um welche Städte es geht. Ein Tipp auf den Auftrag zeigt alles noch einmal.\n\nIn Kampagnen und Szenarien gibt es außerdem eine Frist und zwei Zusatzaufgaben, die je einen Stern bringen. Die Schwierigkeit wählst du vor jeder Mission: Sie ändert den Computer und die Frist. In der Bilanz zählen Missionen nicht, aber es gibt eigene Auszeichnungen dafür.';
+      '„Missionen“ auf dem Startbildschirm hat vier Bereiche. Überall steht, nach welchen Regeln gespielt wird, und oben kannst du danach filtern.\n\n„Kampagnen“ erzählen eine Geschichte, Mission für Mission: „Der Nebelkrieg“ mit den Regeln „Original“, „Das Hochland“ mit „Erweitert“ und „Sturmvogel“ mit „Experte“. Jede Mission öffnet die nächste. Wer zweimal scheitert, darf trotzdem weiterziehen.\n\n„Szenarien“ sind einzelne Partien mit besonderer Ausgangslage. Sie sind alle von Anfang an offen.\n\n„Lehrgänge“ bringen dir das Spiel mit kurzen Übungen und Hinweisen bei: die „Grundausbildung“ für „Basis“ und „Original“, der „Aufbaulehrgang“ für „Erweitert“ und der „Meisterlehrgang“ für „Experte“. Zu jeder Option gibt es eine Übung, die für die „Hauptstadt“ schon in der Grundausbildung.\n\nUnter „Eigene“ stehen Karten, Szenarien und Kampagnen, die du selbst gemacht hast. Dazu gibt es ein eigenes Kapitel.\n\nJede Mission hat einen Auftrag, er steht über der Karte. Ein goldener Rahmen zeigt, um welche Städte es geht. Ein Tipp auf den Auftrag zeigt alles noch einmal.\n\nIn Kampagnen und Szenarien gibt es außerdem eine Frist und zwei Zusatzaufgaben, die je einen Stern bringen. Die Schwierigkeit wählst du vor jeder Mission: Sie ändert den Computer und die Frist. In der Bilanz zählen Missionen nicht, aber es gibt eigene Auszeichnungen dafür.';
 
   @override
   String get passesName => 'Über die Berge';
@@ -3802,11 +3832,39 @@ class AppLocalizationsDe extends AppLocalizations {
       'Lehrgang bestanden. Zeit für eine Partie nach den Regeln „Erweitert“.';
 
   @override
+  String get lookoutName => 'Der Feldherrnhügel';
+
+  @override
+  String get lookoutGoal => 'Finde und zerstöre die drei schweren Geschütze.';
+
+  @override
+  String get lookoutBefore =>
+      'Hinter der Hügelkette stehen drei schwere Geschütze. Deine Artillerie reicht weiter, als sie sehen kann. Von oben haben deine Armeen den besseren Blick.';
+
+  @override
+  String get lookoutAfter =>
+      'Alle drei Geschütze schweigen. Wer oben steht, sieht den anderen zuerst.';
+
+  @override
+  String get undergrowthName => 'Im Unterholz';
+
+  @override
+  String get undergrowthGoal => 'Erobere Waldrot.';
+
+  @override
+  String get undergrowthBefore =>
+      'Auf der offenen Ebene hält die Flugabwehr Ausschau, und schwere Artillerie schießt auf alles, was sie meldet. Im Norden führt ein breiter Wald fast bis nach Waldrot. Dort sieht man deine Armeen erst aus der Nähe, die des Gegners aber auch.';
+
+  @override
+  String get undergrowthAfter =>
+      'Waldrot hat dich erst bemerkt, als es zu spät war. Die Geschütze zeigten in die falsche Richtung.';
+
+  @override
   String get expertTitle => 'Meisterlehrgang';
 
   @override
   String get expertIntro =>
-      'Der letzte Lehrgang. Drei Übungen zeigen Artillerie, Gräben und Lastwagen, die für alle Partien nach den Regeln „Experte“ gelten. Danach kommt jede der sechs Optionen einmal dran.';
+      'Der letzte Lehrgang. Drei Übungen zeigen Artillerie, Gräben und Lastwagen, die für alle Partien nach den Regeln „Experte“ gelten. Danach kommen die Optionen an die Reihe. Nur die Hauptstadt fehlt, die gehört schon zur Grundausbildung.';
 
   @override
   String get expertShort =>

@@ -146,7 +146,7 @@ In Mission 4 ist der Kampf leicht, die Suche ist die Aufgabe; der sture Angreife
 
 # Kampagne „Grundausbildung“
 
-Sieben kurze Übungen, seit 0.52.0. Sie ersetzen die geführten Spiele für *Basis* und *Original*. Keine Frist, keine Schwierigkeit, ein Stern je Übung, alle von Anfang an offen. Die Karten stehen in `app/lib/session/training.dart`.
+Acht kurze Übungen, seit 0.52.0, die siebte seit 0.60.0. Sie ersetzen die geführten Spiele für *Basis* und *Original*. Keine Frist, keine Schwierigkeit, ein Stern je Übung, alle von Anfang an offen. Die Karten stehen in `app/lib/session/training.dart`.
 
 | Übung | Regeln | Ziel | Hinweise | Züge des Computers |
 |---|---|---|---|---|
@@ -156,13 +156,14 @@ Sieben kurze Übungen, seit 0.52.0. Sie ersetzen die geführten Spiele für *Bas
 | 4. Feindberührung | Basis | Rotby erobern | Siegchance, Reparatur | 9 bis 20 |
 | 5. Im Nebel | Original | das versteckte Nebelby finden und erobern | Nebel, Erkunden, Jäger | 16 bis 55 |
 | 6. Unter Wasser | Original | zwei Transporter versenken | U-Boote, Zerstörer | 4 |
-| 7. Der Träger | Original | Rotburg erobern | Träger | 11 bis 18 |
+| 7. Zwei Hauptstädte | Original mit Hauptstadt | die Hauptstadt Rotburg erobern | Hauptstadt halten, Besatzung schlagen | 12 bis 27 |
+| 8. Der Träger | Original | Rotburg erobern | Träger | 11 bis 18 |
 
 - Die Hinweise wählt der `Coach` aus (`Lesson`). `Mission.lessons` lässt nur die zu, um die es gerade geht.
 - In den ersten drei Übungen tut der Gegner nichts (`Mission.isAlone`). Es muss ihn geben, sonst wäre die Partie sofort gewonnen.
 - Ein Ziel mit `secret` wird erst gezeigt, wenn es gefunden ist.
 
-Die Zugzahlen stammen aus je zwölf Partien, in denen ein starker Computer den Menschen vertrat. In Übung 6 kannte er den Ort der Schiffe. Verloren hat er einmal in Übung 4 und einmal in Übung 6; Übung 7 war dreimal nach 80 Zügen noch offen. Züge ohne Aufgaben werden übersprungen.
+Die Zugzahlen stammen aus je zwölf Partien, in denen ein starker Computer den Menschen vertrat. In Übung 6 kannte er den Ort der Schiffe. Verloren hat er einmal in Übung 4 und einmal in Übung 6; Übung 8 war dreimal nach 80 Zügen noch offen. In Übung 7 gewann *Normal* alle zwölf Partien (eine erst in Zug 65), *Schwer* neun. Züge ohne Aufgaben werden übersprungen.
 
 # Die Lehrgänge für *Erweitert* und *Experte*
 
@@ -191,6 +192,8 @@ Seit 0.53.0, gebaut wie die Grundausbildung: Hinweise, ein Stern je Übung, alle
 | 7. In der Umlaufbahn | Raketen | zwei versteckte Geschütze zerstören | 4 bis 38 |
 | 8. Verbrannte Erde | Raketen, Atomwaffen | Rotfeste auslöschen | 4 |
 | 9. Schwarzes Gold | Bauen, Wirtschaft | zwei Ölfelder bauen | 31 |
+| 10. Der Feldherrnhügel | Weitblick | drei schwere Geschütze zerstören | 6 bis 14 |
+| 11. Im Unterholz | Versteck im Wald | Waldrot erobern | 13 bis 17 |
 
 - Das Gelände steht als Buchstabe in der Karte (`Mission._grounds`), dazu kommen `quality`, `specialties`, `resources` und `supply`.
 - In „Drei Werkstätten“, „Der Fliegerhorst“, „Die Passstraße“ und „Schwarzes Gold“ tut der Gegner nichts.
@@ -198,6 +201,16 @@ Seit 0.53.0, gebaut wie die Grundausbildung: Hinweise, ein Stern je Übung, alle
 - Ziele an Land werden anders als Schiffe zu Beginn nicht gezeigt, man muss sie finden.
 
 Je zwölf Partien auf zwei Stufen, wie bei der Grundausbildung. Wo der Computer das Thema nicht von selbst angeht, bekam er feste Anweisungen: beim Bauen, Tauchen, Fliegen, für Raketen und Straße. In den Übungen 5, 7 und 8 kannte er den Ort der Ziele. Nicht gewonnen hat er einzelne Partien in „Über die Berge“, „Bomber im Anflug“, „Alles zusammen“ und „Eingegraben“, höchstens zwei von zwölf.
+
+Die Übungen 10 und 11 gibt es seit 0.60.0. Die Option „Hauptstadt“ steht in der Grundausbildung, weil sie schon ab *Original* gilt. Ob die Übungen ihr Thema wirklich brauchen, zeigt die Gegenprobe mit je zwölf Partien:
+
+| Übung | mit der Option gewonnen | ohne die Option |
+|---|---|---|
+| Der Feldherrnhügel | 12, spätestens in Zug 14 | 11, fünf davon erst ab Zug 19 |
+| Im Unterholz, durch den Wald | 8 | 2 |
+| Im Unterholz, über die Ebene | 1 bis 2 | nicht gemessen |
+
+In „Im Unterholz“ gingen die Armeen einen festen Weg. Die Gegenprobe ohne die Option lief mit zwei Armeen weniger, mit ebenso vielen waren es auch mit der Option 8.
 
 # Kampagne „Das Hochland“
 

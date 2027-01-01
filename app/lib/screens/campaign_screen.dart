@@ -753,7 +753,7 @@ class GoalBar extends StatelessWidget {
 
       Sink() => switch (run.id) {
         MissionId.crow => l.goalSink,
-        MissionId.orbiting => l.goalSinkGuns,
+        MissionId.orbiting || MissionId.lookout => l.goalSinkGuns,
         MissionId.nightRaid => l.goalSinkBases,
         MissionId.carrierDuel => l.goalSinkCarrier,
         OwnMission() => l.goalMarked(run.tags[Tag.target]?.length ?? 0),

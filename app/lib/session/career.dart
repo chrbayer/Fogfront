@@ -168,8 +168,8 @@ enum Award {
   // The rest is for missions. Those made by players do not count, as they
   // can be as easy as anybody likes.
   firstMission,
-  training(7),
-  allCourses(21),
+  training(8),
+  allCourses(24),
   fogWar(6),
   highlands(5),
   stormPetrel(6),

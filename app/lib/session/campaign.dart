@@ -75,6 +75,7 @@ enum MissionId implements MissionRef {
   contact(CampaignPart.training),
   fog(CampaignPart.training),
   depths(CampaignPart.training),
+  capitals(CampaignPart.training),
   carrier(CampaignPart.training),
   sandvik(CampaignPart.fogWar),
   brennholm(CampaignPart.fogWar),
@@ -96,6 +97,8 @@ enum MissionId implements MissionRef {
   orbiting(CampaignPart.expert),
   fallout(CampaignPart.expert),
   blackGold(CampaignPart.expert),
+  lookout(CampaignPart.expert),
+  undergrowth(CampaignPart.expert),
   firstSnow(CampaignPart.highlands),
   eschenPass(CampaignPart.highlands),
   nightRaid(CampaignPart.highlands),
@@ -304,7 +307,7 @@ class Mission {
     required this.rounds,
     required this.level,
     required this.units,
-    this._rules = RuleSet.standard,
+    this._rules,
     this.options,
     this.quality = const {},
     this.capitals = const [],
@@ -330,13 +333,13 @@ class Mission {
   /// Of the opponent, on the middle level.
   final ComputerLevel level;
   final List<Setup> units;
-  final RuleSet _rules;
+  final RuleSet? _rules;
 
-  /// Of the expert rules; null for the others.
+  /// Added to the rules, or to those for experts if none are named.
   final Set<RuleOption>? options;
   RuleSet get rules => switch (options) {
-    final options? => RuleSet.expertWith(options),
-    null => _rules,
+    final options? => (_rules ?? RuleSet.expert).withOptions(options),
+    null => _rules ?? RuleSet.standard,
   };
 
   /// Cities that work below their best, in percent.

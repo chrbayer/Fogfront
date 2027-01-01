@@ -66,6 +66,7 @@ class _Scene {
     MissionId.contact => _contact(),
     MissionId.fog => _inFog(),
     MissionId.depths => _depths(),
+    MissionId.capitals => _capitals(),
     MissionId.carrier => _carrier(),
     MissionId.sandvik => _sandvik(),
     MissionId.brennholm => _brennholm(),
@@ -87,6 +88,8 @@ class _Scene {
     MissionId.orbiting => _orbiting(),
     MissionId.fallout => _fallout(),
     MissionId.blackGold => _blackGold(),
+    MissionId.lookout => _lookout(),
+    MissionId.undergrowth => _undergrowth(),
     MissionId.firstSnow => _firstSnow(),
     MissionId.eschenPass => _eschenPass(),
     MissionId.nightRaid => _nightRaid(),
@@ -297,6 +300,38 @@ class _Scene {
           ..style = PaintingStyle.stroke
           ..color = const Color(0x99E4F3EA),
       );
+    }
+  }
+
+  /// Two cities on their hills, each with its star.
+  void _capitals() {
+    _sky(const [Color(0xFF3A6C93), Color(0xFFE3B98C), Color(0xFFFFEAC2)], 0.78);
+    _clouds();
+    _light(at(0, 0.66), 0.1, const Color(0xFFFFF4D6), 0.6);
+    _hills(const Color(0xFF8C8C7C), 0.8, 0.22, seed: 6);
+    const blue = Color(0xFF1F3F5C), red = Color(0xFF5C2626);
+    for (final (x, color) in const [(-0.58, blue), (0.62, red)]) {
+      canvas.drawOval(
+        Rect.fromCenter(center: at(x, 0.86), width: h * 1.1, height: h * 0.5),
+        Paint()..color = const Color(0xFF55704F),
+      );
+      _houses(x, 0.66, 11, color, const Color(0xFFFFE2A6), tall: 1.3);
+      _tower(at(x - 0.02, 0.68), 0.42, color);
+      final size = h * 0.5;
+      // It is drawn in the corner of a field.
+      paintCapital(
+        canvas,
+        at(x - 0.02, 0.17) + Offset(-size * 0.2, -size * 0.8) &
+            Size.square(size),
+      );
+    }
+    _ground(const Color(0xFF3B5A3E), 0.84);
+    for (final (x, y, s) in const [
+      (-0.22, 0.92, 0.2),
+      (-0.04, 0.9, 0.17),
+      (0.11, 0.92, 0.2),
+    ]) {
+      _ship(UnitType.army, x, y, s, const Color(0xFF12202C));
     }
   }
 
@@ -762,6 +797,57 @@ class _Scene {
       }
     }
     _ship(UnitType.engineer, -0.84, 0.87, 0.3, const Color(0xFF1C1119));
+  }
+
+  /// A look from the hill over the guns in the valley.
+  void _lookout() {
+    _sky(const [Color(0xFF2F4A66), Color(0xFFC79A7C), Color(0xFFF7D9A4)], 0.74);
+    _light(at(0.95, 0.56), 0.1, const Color(0xFFFFEFC8), 0.7);
+    _hills(const Color(0xFF8D7B74), 0.76, 0.26, seed: 15);
+    _ground(const Color(0xFF5B6550), 0.74);
+    for (final (x, y, s) in const [
+      (0.2, 0.79, 0.14),
+      (0.48, 0.84, 0.17),
+      (0.76, 0.79, 0.14),
+    ]) {
+      _ship(UnitType.heavyArtillery, x, y, s, const Color(0xFF4A1F1F));
+    }
+    canvas.drawPath(
+      Path()
+        ..moveTo(0, h * 0.62)
+        ..quadraticBezierTo(at(-0.75, 0).dx, h * 0.3, at(-0.3, 0).dx, h * 0.56)
+        ..quadraticBezierTo(at(0.05, 0).dx, h * 0.8, at(0.5, 0).dx, h)
+        ..lineTo(0, h)
+        ..close(),
+      Paint()..color = const Color(0xFF1F2E26),
+    );
+    _flag(at(-0.74, 0.46), 0.34);
+    _ship(UnitType.army, -0.46, 0.45, 0.22, const Color(0xFF0D1510));
+  }
+
+  /// Soldiers between the firs, searchlights outside.
+  void _undergrowth() {
+    _sky(const [Color(0xFF0E1A26), Color(0xFF24404A), Color(0xFF5C7A70)], 0.8);
+    _stars(0.4);
+    _light(at(-0.9, 0.2), 0.06, const Color(0xFFF1F0D8), 0.4);
+    _houses(1.0, 0.72, 9, const Color(0xFF101C22), const Color(0xFFFFD98A));
+    _beam(at(0.86, 0.7), -0.7, const Color(0xFFFFF3C4));
+    _beam(at(1.1, 0.7), 0.25, const Color(0xFFFFF3C4));
+    _ground(const Color(0xFF1B2F2A), 0.78);
+    for (var i = 0; i < 26; i++) {
+      _fir(at(-1.5 + i * 0.085, 0.8 + (i % 3) * 0.02), 0.3 + (i % 5) * 0.05);
+    }
+    _fog(0.8, const Color(0xFFB9D0C4), 0.35);
+    for (final (x, y, s) in const [
+      (-0.72, 0.89, 0.2),
+      (-0.36, 0.87, 0.18),
+      (0.02, 0.89, 0.2),
+    ]) {
+      _ship(UnitType.army, x, y, s, const Color(0xFF8FB3A6));
+    }
+    for (var i = 0; i < 7; i++) {
+      _fir(at(-1.4 + i * 0.42, 1.04), 0.24 + (i % 3) * 0.05);
+    }
   }
 
   // ------------------------------------------------------------- The places
@@ -1426,6 +1512,11 @@ class CampaignChart extends StatelessWidget {
 
   List<MissionRef> get _all => missions ?? part!.missions;
 
+  /// For how many missions of [part] there is room.
+  @visibleForTesting
+  static int placesOf(CampaignPart part) =>
+      _ChartPainter(part, const [], const [])._places.length;
+
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
     child: ClipRRect(
@@ -1515,25 +1606,28 @@ class _ChartPainter extends CustomPainter {
   ];
 
   static const _expert = [
-    Offset(0.1, 0.72),
-    Offset(0.15, 0.27),
-    Offset(0.29, 0.55),
-    Offset(0.4, 0.2),
-    Offset(0.47, 0.76),
-    Offset(0.58, 0.42),
-    Offset(0.71, 0.2),
-    Offset(0.75, 0.72),
-    Offset(0.9, 0.52),
+    Offset(0.08, 0.74),
+    Offset(0.11, 0.28),
+    Offset(0.23, 0.54),
+    Offset(0.32, 0.2),
+    Offset(0.37, 0.78),
+    Offset(0.47, 0.46),
+    Offset(0.57, 0.18),
+    Offset(0.61, 0.76),
+    Offset(0.72, 0.42),
+    Offset(0.8, 0.78),
+    Offset(0.92, 0.54),
   ];
 
   static const _exercises = [
-    Offset(0.13, 0.7),
-    Offset(0.22, 0.3),
-    Offset(0.4, 0.5),
-    Offset(0.52, 0.22),
-    Offset(0.62, 0.68),
-    Offset(0.76, 0.42),
-    Offset(0.89, 0.66),
+    Offset(0.1, 0.7),
+    Offset(0.18, 0.3),
+    Offset(0.33, 0.52),
+    Offset(0.44, 0.22),
+    Offset(0.5, 0.74),
+    Offset(0.64, 0.42),
+    Offset(0.74, 0.76),
+    Offset(0.89, 0.56),
   ];
 
   static const _war = [
@@ -1566,19 +1660,30 @@ class _ChartPainter extends CustomPainter {
       _island(canvas, size, const Offset(0.09, 0.42), 0.13, 1);
     }
     final sizes = switch (part) {
-      CampaignPart.training => const [0.1, 0.1, 0.09, 0.08, 0.1, 0.05, 0.1],
+      CampaignPart.training => const [
+        0.09,
+        0.09,
+        0.08,
+        0.07,
+        0.09,
+        0.05,
+        0.08,
+        0.09,
+      ],
       CampaignPart.fogWar => const [0.1, 0.12, 0.07, 0.06, 0.13, 0.16],
       CampaignPart.advanced => const [0.12, 0.1, 0.11, 0.1, 0.13],
       CampaignPart.expert => const [
-        0.08,
-        0.09,
         0.07,
-        0.07,
-        0.08,
         0.08,
         0.06,
-        0.09,
+        0.06,
         0.07,
+        0.07,
+        0.06,
+        0.08,
+        0.06,
+        0.07,
+        0.06,
       ],
       // One large country.
       CampaignPart.highlands => const [0.15, 0.15, 0.16, 0.16, 0.15],

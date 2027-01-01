@@ -150,6 +150,15 @@ class Coach extends ChangeNotifier {
     final selected = _controller.selected;
     int? unit(bool Function(Unit u) test) => units.where(test).firstOrNull?.pos;
     (bool, int?) at(int? pos) => (pos != null, pos);
+    // The closest of its kind, if it is not far.
+    int? groundNear(Unit u, bool Function(Ground g) test) =>
+        nearestOf(view.grid, u.pos, [
+          for (var pos = 0; pos < view.grid.size; pos++)
+            if (view.grid.distance(u.pos, pos) <= 5 &&
+                view.terrain[pos] == Terrain.land &&
+                test(view.groundAt(pos)))
+              pos,
+        ]);
     final enemyCities = [
       for (final c in view.knownCities.entries)
         if (c.value != null && c.value != view.player) c.key,
@@ -167,6 +176,30 @@ class Coach extends ChangeNotifier {
         return (view.ownCities.isEmpty && _controller.openIssues == 0, null);
       case Lesson.failed:
         return (_failed, null);
+      case Lesson.capital:
+        return at(
+          view.capitals.entries
+              .where((c) => c.value == view.player)
+              .firstOrNull
+              ?.key,
+        );
+      case Lesson.garrison:
+        // Once somebody is close enough to attack soon.
+        return at(
+          view.capitals.entries
+              .where(
+                (c) =>
+                    c.value != view.player &&
+                    unit(
+                          (u) =>
+                              rules[u.type].capturesCities &&
+                              view.grid.distance(u.pos, c.key) <= 3,
+                        ) !=
+                        null,
+              )
+              .firstOrNull
+              ?.key,
+        );
       case Lesson.land:
         return (
           selected != null && _controller.landable(selected).isNotEmpty,
@@ -278,6 +311,23 @@ class Coach extends ChangeNotifier {
               rules.usesGround &&
               rules[selected.type].domain == Domain.land,
           null,
+        );
+      case Lesson.lookout:
+        return at(
+          idle && rules.seesFromHills
+              ? groundNear(
+                  selected,
+                  (g) => rules.canStandHigh(selected.type, g),
+                )
+              : null,
+        );
+      case Lesson.cover:
+        return at(
+          idle &&
+                  rules.hidesInWoods &&
+                  rules[selected.type].domain == Domain.land
+              ? groundNear(selected, (g) => g == Ground.forest)
+              : null,
         );
       case Lesson.enemy:
         // If the whole map is known, only who comes close is of interest.

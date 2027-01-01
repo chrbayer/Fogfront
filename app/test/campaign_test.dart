@@ -6,6 +6,7 @@ import 'package:empire_app/l10n/app_localizations.dart';
 import 'package:empire_app/main.dart';
 import 'package:empire_app/online/online_store.dart';
 import 'package:empire_app/screens/campaign_screen.dart';
+import 'package:empire_app/screens/mission_scenery.dart';
 import 'package:empire_app/session/backup.dart';
 import 'package:empire_app/session/campaign.dart';
 import 'package:empire_app/session/career.dart';
@@ -76,11 +77,11 @@ void main() {
         if (m.goal is Sink) {
           expect(
             tags[Tag.target],
-            hasLength(
-              const {MissionId.crow, MissionId.carrierDuel}.contains(m.id)
-                  ? 1
-                  : 2,
-            ),
+            hasLength(switch (m.id) {
+              MissionId.crow || MissionId.carrierDuel => 1,
+              MissionId.lookout => 3,
+              _ => 2,
+            }),
           );
         }
         if (m.bonuses.any((b) => b is Keep)) expect(tags[Tag.keep], isNotEmpty);
@@ -311,6 +312,7 @@ void main() {
         (MissionId.contact, Lesson.damaged),
         (MissionId.fog, Lesson.fighter),
         (MissionId.depths, Lesson.submarine),
+        (MissionId.capitals, Lesson.capital),
         (MissionId.carrier, Lesson.carrier),
       ]) {
         final session = start(id);
@@ -329,6 +331,13 @@ void main() {
       }
     });
 
+    test('every exercise has its place on the chart', () {
+      for (final part in CampaignPart.values) {
+        if (part.kind == CampaignKind.scenario) continue;
+        expect(CampaignChart.placesOf(part), part.missions.length);
+      }
+    });
+
     test('has no limit, is open from the begin and leads to the war', () async {
       final (state, run) = begin(MissionId.steps);
       state.turn = 500;
@@ -337,7 +346,7 @@ void main() {
       for (final id in CampaignPart.training.missions) {
         expect(Campaign.isOpen(id, const {}), isTrue);
       }
-      expect(starsOf(CampaignPart.training, const {}), (0, 7));
+      expect(starsOf(CampaignPart.training, const {}), (0, 8));
       expect(starsOf(CampaignPart.fogWar, const {}), (0, 18));
     });
 
@@ -379,10 +388,12 @@ void main() {
       expect(CampaignPart.fogWar.rules, {RuleSet.standard});
       expect(CampaignPart.advanced.rules, {RuleSet.advanced});
       expect(CampaignPart.expert.rules, {RuleSet.expert});
+      // Taught early, as the original rules can have it too.
+      expect(MissionId.capitals.mission.rules.options, {RuleOption.capital});
       // What needs another option comes with it.
       expect([
         for (final m in expertCourse) ?m.rules.options.lastOrNull,
-      ], RuleOption.values.where((o) => o.units.isNotEmpty));
+      ], RuleOption.values.where((o) => !o.early));
     });
 
     test('put ground, workshops and oil in their places', () {

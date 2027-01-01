@@ -2381,6 +2381,30 @@ abstract class AppLocalizations {
   /// **'Only cities, destroyers, cruisers and other submarines see your submarine. Attack with it, it defends itself badly.'**
   String get lessonSubmarine;
 
+  /// No description provided for @lessonCapital.
+  ///
+  /// In en, this message translates to:
+  /// **'The golden star marks your capital. If it falls, you have lost. So always keep a few armies inside, they defend the city.'**
+  String get lessonCapital;
+
+  /// No description provided for @lessonGarrison.
+  ///
+  /// In en, this message translates to:
+  /// **'The enemy capital lies ahead. Unlike elsewhere, you first have to beat all troops inside, one after the other. Attack with several armies in quick succession.'**
+  String get lessonGarrison;
+
+  /// No description provided for @lessonLookout.
+  ///
+  /// In en, this message translates to:
+  /// **'From hills and mountains, your land units see one field further. Put an army up there, and it finds targets for your artillery.'**
+  String get lessonLookout;
+
+  /// No description provided for @lessonCover.
+  ///
+  /// In en, this message translates to:
+  /// **'In the woods, the enemy only sees your troops from right next to them. It works both ways: somebody may be waiting for you there.'**
+  String get lessonCover;
+
   /// No description provided for @lessonCarrier.
   ///
   /// In en, this message translates to:
@@ -5414,7 +5438,7 @@ abstract class AppLocalizations {
   /// No description provided for @trainingIntro.
   ///
   /// In en, this message translates to:
-  /// **'One year before the war. You are new at the naval school of Lindhaven. Seven short exercises show you step by step how Fogfront is played.'**
+  /// **'One year before the war. You are new at the naval school of Lindhaven. Eight short exercises show you step by step how Fogfront is played.'**
   String get trainingIntro;
 
   /// No description provided for @trainingHint.
@@ -5432,7 +5456,7 @@ abstract class AppLocalizations {
   /// No description provided for @trainingShort.
   ///
   /// In en, this message translates to:
-  /// **'Learn the game in seven short exercises'**
+  /// **'Learn the game in eight short exercises'**
   String get trainingShort;
 
   /// No description provided for @trainingStart.
@@ -5621,6 +5645,30 @@ abstract class AppLocalizations {
   /// **'Not one red soldier kept dry feet. A loaded transport is always the most rewarding target.'**
   String get depthsAfter;
 
+  /// No description provided for @capitalsName.
+  ///
+  /// In en, this message translates to:
+  /// **'Two Capitals'**
+  String get capitalsName;
+
+  /// No description provided for @capitalsGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Capture the red capital, Rotburg.'**
+  String get capitalsGoal;
+
+  /// No description provided for @capitalsBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Today there is an extra rule: whoever loses their capital has lost. So you can leave Rotby and Rotfels aside. But look after Lindhaven, the same goes for you.'**
+  String get capitalsBefore;
+
+  /// No description provided for @capitalsAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'With Rotburg the whole red team falls, even without the other cities. In your own games, switch on “Capital” in the rules.'**
+  String get capitalsAfter;
+
   /// No description provided for @carrierName.
   ///
   /// In en, this message translates to:
@@ -5672,7 +5720,7 @@ abstract class AppLocalizations {
   /// No description provided for @manualCampaignText.
   ///
   /// In en, this message translates to:
-  /// **'“Missions” on the start page has four areas. Everything says which rules it is played with, and at the top you can filter by them.\n\n“Campaigns” tell a story, mission by mission: “The Fog War” with the “Original” rules, “The Highlands” with “Advanced” and “Petrel” with “Expert”. Every mission opens the next one. Whoever fails twice may move on all the same.\n\n“Scenarios” are single games with a special start. All of them are open from the beginning.\n\n“Courses” teach you the game with short exercises and hints: the “Basic Training” for “Basic” and “Original”, the “Advanced Course” for “Advanced” and the “Master Course” for “Expert”, with an exercise for each option.\n\nEvery mission has a goal, which is shown above the map. A golden frame marks the cities it is about. A tap on the goal shows everything again.\n\nIn campaigns and scenarios there is also a time limit, and two further tasks that earn a star each. You choose the difficulty before every mission: it changes the computer and the time limit. Missions do not count in your career, but they have awards of their own.\n\n“My own” holds maps, scenarios and campaigns you made yourself. They have a chapter of their own.'**
+  /// **'“Missions” on the start page has four areas. Everything says which rules it is played with, and at the top you can filter by them.\n\n“Campaigns” tell a story, mission by mission: “The Fog War” with the “Original” rules, “The Highlands” with “Advanced” and “Petrel” with “Expert”. Every mission opens the next one. Whoever fails twice may move on all the same.\n\n“Scenarios” are single games with a special start. All of them are open from the beginning.\n\n“Courses” teach you the game with short exercises and hints: the “Basic Training” for “Basic” and “Original”, the “Advanced Course” for “Advanced” and the “Master Course” for “Expert”. There is an exercise for each option, the one for “Capital” already in the Basic Training.\n\nEvery mission has a goal, which is shown above the map. A golden frame marks the cities it is about. A tap on the goal shows everything again.\n\nIn campaigns and scenarios there is also a time limit, and two further tasks that earn a star each. You choose the difficulty before every mission: it changes the computer and the time limit. Missions do not count in your career, but they have awards of their own.\n\n“My own” holds maps, scenarios and campaigns you made yourself. They have a chapter of their own.'**
   String get manualCampaignText;
 
   /// No description provided for @passesName.
@@ -6035,6 +6083,54 @@ abstract class AppLocalizations {
   /// **'Course passed. Time for a game with the Advanced rules.'**
   String get advancedDone;
 
+  /// No description provided for @lookoutName.
+  ///
+  /// In en, this message translates to:
+  /// **'The Lookout'**
+  String get lookoutName;
+
+  /// No description provided for @lookoutGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Find and destroy the three heavy guns.'**
+  String get lookoutGoal;
+
+  /// No description provided for @lookoutBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Three heavy guns stand behind the line of hills. Your artillery reaches further than it can see. From up there, your armies have the better view.'**
+  String get lookoutBefore;
+
+  /// No description provided for @lookoutAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'All three guns are silent. Whoever stands higher sees the other one first.'**
+  String get lookoutAfter;
+
+  /// No description provided for @undergrowthName.
+  ///
+  /// In en, this message translates to:
+  /// **'In the Undergrowth'**
+  String get undergrowthName;
+
+  /// No description provided for @undergrowthGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Capture Waldrot.'**
+  String get undergrowthGoal;
+
+  /// No description provided for @undergrowthBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'On the open plain, anti-aircraft guns keep watch, and heavy artillery fires at whatever they report. In the north, a broad forest leads almost up to Waldrot. There your armies are only seen from close by, but so are those of the enemy.'**
+  String get undergrowthBefore;
+
+  /// No description provided for @undergrowthAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Waldrot only noticed you when it was too late. The guns were pointing the wrong way.'**
+  String get undergrowthAfter;
+
   /// No description provided for @expertTitle.
   ///
   /// In en, this message translates to:
@@ -6044,7 +6140,7 @@ abstract class AppLocalizations {
   /// No description provided for @expertIntro.
   ///
   /// In en, this message translates to:
-  /// **'The last course. Three exercises show artillery, trenches and trucks, which are part of every game with the Expert rules. Then each of the six options has its turn.'**
+  /// **'The last course. Three exercises show artillery, trenches and trucks, which are part of every game with the Expert rules. Then the options have their turn. Only the capital is missing, it is part of the basic training.'**
   String get expertIntro;
 
   /// No description provided for @expertShort.

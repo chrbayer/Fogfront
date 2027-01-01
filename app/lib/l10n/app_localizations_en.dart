@@ -1457,6 +1457,22 @@ class AppLocalizationsEn extends AppLocalizations {
       'Only cities, destroyers, cruisers and other submarines see your submarine. Attack with it, it defends itself badly.';
 
   @override
+  String get lessonCapital =>
+      'The golden star marks your capital. If it falls, you have lost. So always keep a few armies inside, they defend the city.';
+
+  @override
+  String get lessonGarrison =>
+      'The enemy capital lies ahead. Unlike elsewhere, you first have to beat all troops inside, one after the other. Attack with several armies in quick succession.';
+
+  @override
+  String get lessonLookout =>
+      'From hills and mountains, your land units see one field further. Put an army up there, and it finds targets for your artillery.';
+
+  @override
+  String get lessonCover =>
+      'In the woods, the enemy only sees your troops from right next to them. It works both ways: somebody may be waiting for you there.';
+
+  @override
   String get lessonCarrier =>
       'Up to 8 fighters land and refuel on a carrier. This way they can be used far away from your cities.';
 
@@ -3429,7 +3445,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trainingIntro =>
-      'One year before the war. You are new at the naval school of Lindhaven. Seven short exercises show you step by step how Fogfront is played.';
+      'One year before the war. You are new at the naval school of Lindhaven. Eight short exercises show you step by step how Fogfront is played.';
 
   @override
   String get trainingHint =>
@@ -3439,7 +3455,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trainingDone => 'Training passed. The Fog War is waiting.';
 
   @override
-  String get trainingShort => 'Learn the game in seven short exercises';
+  String get trainingShort => 'Learn the game in eight short exercises';
 
   @override
   String get trainingStart => 'New here? Start here.';
@@ -3551,6 +3567,20 @@ class AppLocalizationsEn extends AppLocalizations {
       'Not one red soldier kept dry feet. A loaded transport is always the most rewarding target.';
 
   @override
+  String get capitalsName => 'Two Capitals';
+
+  @override
+  String get capitalsGoal => 'Capture the red capital, Rotburg.';
+
+  @override
+  String get capitalsBefore =>
+      'Today there is an extra rule: whoever loses their capital has lost. So you can leave Rotby and Rotfels aside. But look after Lindhaven, the same goes for you.';
+
+  @override
+  String get capitalsAfter =>
+      'With Rotburg the whole red team falls, even without the other cities. In your own games, switch on “Capital” in the rules.';
+
+  @override
   String get carrierName => 'The Carrier';
 
   @override
@@ -3583,7 +3613,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get manualCampaignText =>
-      '“Missions” on the start page has four areas. Everything says which rules it is played with, and at the top you can filter by them.\n\n“Campaigns” tell a story, mission by mission: “The Fog War” with the “Original” rules, “The Highlands” with “Advanced” and “Petrel” with “Expert”. Every mission opens the next one. Whoever fails twice may move on all the same.\n\n“Scenarios” are single games with a special start. All of them are open from the beginning.\n\n“Courses” teach you the game with short exercises and hints: the “Basic Training” for “Basic” and “Original”, the “Advanced Course” for “Advanced” and the “Master Course” for “Expert”, with an exercise for each option.\n\nEvery mission has a goal, which is shown above the map. A golden frame marks the cities it is about. A tap on the goal shows everything again.\n\nIn campaigns and scenarios there is also a time limit, and two further tasks that earn a star each. You choose the difficulty before every mission: it changes the computer and the time limit. Missions do not count in your career, but they have awards of their own.\n\n“My own” holds maps, scenarios and campaigns you made yourself. They have a chapter of their own.';
+      '“Missions” on the start page has four areas. Everything says which rules it is played with, and at the top you can filter by them.\n\n“Campaigns” tell a story, mission by mission: “The Fog War” with the “Original” rules, “The Highlands” with “Advanced” and “Petrel” with “Expert”. Every mission opens the next one. Whoever fails twice may move on all the same.\n\n“Scenarios” are single games with a special start. All of them are open from the beginning.\n\n“Courses” teach you the game with short exercises and hints: the “Basic Training” for “Basic” and “Original”, the “Advanced Course” for “Advanced” and the “Master Course” for “Expert”. There is an exercise for each option, the one for “Capital” already in the Basic Training.\n\nEvery mission has a goal, which is shown above the map. A golden frame marks the cities it is about. A tap on the goal shows everything again.\n\nIn campaigns and scenarios there is also a time limit, and two further tasks that earn a star each. You choose the difficulty before every mission: it changes the computer and the time limit. Missions do not count in your career, but they have awards of their own.\n\n“My own” holds maps, scenarios and campaigns you made yourself. They have a chapter of their own.';
 
   @override
   String get passesName => 'Across the Mountains';
@@ -3797,11 +3827,39 @@ class AppLocalizationsEn extends AppLocalizations {
       'Course passed. Time for a game with the Advanced rules.';
 
   @override
+  String get lookoutName => 'The Lookout';
+
+  @override
+  String get lookoutGoal => 'Find and destroy the three heavy guns.';
+
+  @override
+  String get lookoutBefore =>
+      'Three heavy guns stand behind the line of hills. Your artillery reaches further than it can see. From up there, your armies have the better view.';
+
+  @override
+  String get lookoutAfter =>
+      'All three guns are silent. Whoever stands higher sees the other one first.';
+
+  @override
+  String get undergrowthName => 'In the Undergrowth';
+
+  @override
+  String get undergrowthGoal => 'Capture Waldrot.';
+
+  @override
+  String get undergrowthBefore =>
+      'On the open plain, anti-aircraft guns keep watch, and heavy artillery fires at whatever they report. In the north, a broad forest leads almost up to Waldrot. There your armies are only seen from close by, but so are those of the enemy.';
+
+  @override
+  String get undergrowthAfter =>
+      'Waldrot only noticed you when it was too late. The guns were pointing the wrong way.';
+
+  @override
   String get expertTitle => 'Master Course';
 
   @override
   String get expertIntro =>
-      'The last course. Three exercises show artillery, trenches and trucks, which are part of every game with the Expert rules. Then each of the six options has its turn.';
+      'The last course. Three exercises show artillery, trenches and trucks, which are part of every game with the Expert rules. Then the options have their turn. Only the capital is missing, it is part of the basic training.';
 
   @override
   String get expertShort =>

@@ -6,6 +6,8 @@ enum Lesson {
   /// The same without a city.
   endMoves,
   failed,
+  capital,
+  garrison,
   land,
   fighter,
   scout,
@@ -35,6 +37,8 @@ enum Lesson {
   sail,
   move,
   ground,
+  lookout,
+  cover,
   fog,
   journey,
   explore,
