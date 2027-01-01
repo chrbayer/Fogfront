@@ -254,6 +254,27 @@ void main() {
       await _close(tester);
     });
 
+    testWidgets('the mouse drags rows that are too wide', (tester) async {
+      final (game, add) = _world();
+      add(0, UnitType.army, 1, 4);
+      add(0, UnitType.fighter, 2, 4);
+      add(0, UnitType.transport, 9, 4);
+      add(0, UnitType.destroyer, 10, 4);
+      await _open(tester, _session(game), size: const Size(360, 800));
+      await tester.tap(find.byTooltip('Einheiten'));
+      await tester.pumpAndSettle();
+      final chip = find.text('Mehrere');
+      final before = tester.getCenter(chip);
+      await tester.dragFrom(
+        before,
+        const Offset(-80, 0),
+        kind: PointerDeviceKind.mouse,
+      );
+      await tester.pumpAndSettle();
+      expect(tester.getCenter(chip).dx, lessThan(before.dx));
+      await _close(tester);
+    });
+
     testWidgets('transports load by themselves, or not', (tester) async {
       final (game, add) = _world();
       add(0, UnitType.army, 1, 4);

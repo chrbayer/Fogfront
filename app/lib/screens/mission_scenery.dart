@@ -621,10 +621,23 @@ class _Scene {
     _sky(const [Color(0xFF05070F), Color(0xFF0C1A30), Color(0xFF1C3A5C)], 1);
     _stars(0.75);
     final center = at(0.1, 2.35), r = h * 1.75;
+    // Only what is on screen: on Linux, Flutter turns whole circles of this size
+    // into squares.
+    Path dome(double radius) {
+      final down = center.dy - h;
+      final half = math.sqrt(radius * radius - down * down);
+      return Path()
+        ..moveTo(center.dx - half, h)
+        ..arcToPoint(
+          Offset(center.dx + half, h),
+          radius: Radius.circular(radius),
+        )
+        ..close();
+    }
+
     canvas
-      ..drawCircle(
-        center,
-        r * 1.05,
+      ..drawPath(
+        dome(r * 1.05),
         Paint()
           ..shader = ui.Gradient.radial(
             center,
@@ -633,9 +646,8 @@ class _Scene {
             const [0.95, 1],
           ),
       )
-      ..drawCircle(
-        center,
-        r,
+      ..drawPath(
+        dome(r),
         Paint()
           ..shader = ui.Gradient.linear(at(0, 0.6), at(0, 1), const [
             Color(0xFF3F8FB5),

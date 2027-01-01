@@ -14,7 +14,7 @@ A turn-based strategy game in the tradition of *Empire*, the classic about explo
 - **Four sets of rules**, from *Basic* for a first game to *Expert* with artillery, roads, supplies and satellites. The manual is part of the app.
 - In English and German, without advertising or tracking
 
-The main platform is Android. The game also runs on the web and is meant to run on Linux and Windows.
+The main platform is Android. The game also runs on the web, on Linux and on Windows. Files for Android, Linux and Windows are attached to every [release](https://github.com/chrbayer/Fogfront/releases): unpack and start `fogfront`.
 
 ## Your own server
 

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'l10n/app_localizations.dart';
@@ -76,6 +77,10 @@ class EmpireApp extends StatelessWidget {
     navigatorKey: navigator,
     onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
     debugShowCheckedModeBanner: false,
+    // Rows that are wider than the window can be dragged with the mouse, too.
+    scrollBehavior: const MaterialScrollBehavior().copyWith(
+      dragDevices: PointerDeviceKind.values.toSet(),
+    ),
     theme: appTheme(Brightness.light),
     darkTheme: appTheme(Brightness.dark),
     locale: locale,

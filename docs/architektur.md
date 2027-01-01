@@ -386,6 +386,10 @@ Alles außer der Titelmusik ist selbst gemacht, damit eine Veröffentlichung auf
   `app/assets/sounds`. `app/lib/sound/sounds.dart` entscheidet, was wann zu
   hören ist, und spielt sie mit `audioplayers` ab (MIT-Lizenz). Unter Linux
   braucht der Bau dafür die Entwicklerpakete von GStreamer.
+- **Linux und Windows:** `.github/workflows/desktop.yml` baut beide zu jedem
+  Release, startet sie zur Probe und hängt sie an, siehe RELEASE.md. Sehr große
+  Kreise mit Farbverlauf zeichnet Flutter unter Linux als Quadrat; `_orbiting`
+  in `mission_scenery.dart` zeichnet deshalb nur den sichtbaren Bogen.
 - **Lautstärke:** je ein Regler für Töne, Musik und Landschaft (`Volume` in
   `settings.dart`). Die Töne liegen zwischen etwa -22 und -15 LUFS.
 - **Titelmusik:** mit Stable Audio 3 Medium erzeugt. Laut Stability AI gehört
