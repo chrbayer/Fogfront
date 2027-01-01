@@ -72,7 +72,7 @@ class _PublishScreenState extends State<PublishScreen> {
     // to the same link.
     final entry = before != null && before.server == server
         ? before
-        : Published(server, ServerApi.newKey());
+        : Published(server, newKey());
     setState(() => _busy = true);
     await _workshop.setPublished(_work.id, entry);
     if (!mounted) return;

@@ -1,7 +1,7 @@
-import 'dart:async';
 import 'dart:io';
 
 import 'package:empire_server/empire_server.dart';
+import 'package:turn_frame_server/turn_frame_server.dart';
 
 Future<void> main(List<String> arguments) async {
   final ServerConfig config;
@@ -12,7 +12,8 @@ Future<void> main(List<String> arguments) async {
     exit(64);
   }
   if (arguments.contains('--health')) {
-    exit(await _isHealthy(config) ? 0 : 1);
+    final secure = config.certificate != null;
+    exit(await isHealthy(config.port, secure: secure) ? 0 : 1);
   }
   if (arguments.any((a) => a.contains('work'))) {
     exit(manageWorks(config.database, arguments) ? 0 : 64);
@@ -24,31 +25,7 @@ Future<void> main(List<String> arguments) async {
     'games are in ${config.database}, '
     '${config.password.isEmpty ? 'everyone may create games' : 'creating games takes a password'}',
   );
-  final stop = Completer<void>();
-  for (final signal in [ProcessSignal.sigterm, ProcessSignal.sigint]) {
-    signal.watch().listen((_) {
-      if (!stop.isCompleted) stop.complete();
-    });
-  }
-  await stop.future;
+  await untilStopped();
   await server.stop();
   exit(0);
-}
-
-/// For the health check of the container, which has no other tools.
-Future<bool> _isHealthy(ServerConfig config) async {
-  final client = HttpClient()
-    ..connectionTimeout = const Duration(seconds: 3)
-    // The certificate is made out to the public name, not to this address.
-    ..badCertificateCallback = (_, _, _) => true;
-  try {
-    final scheme = config.certificate == null ? 'http' : 'https';
-    final request = await client.getUrl(
-      Uri.parse('$scheme://127.0.0.1:${config.port}/api/health'),
-    );
-    final response = await request.close();
-    return response.statusCode == HttpStatus.ok;
-  } on Object {
-    return false;
-  }
 }

@@ -1,12 +1,12 @@
 import 'package:empire_core/empire_core.dart';
+import 'package:turn_frame/turn_frame.dart';
 
 /// Increased whenever app and server of different versions would no longer
 /// understand each other. This includes changes to the rules.
 const protocolVersion = 24;
 
-/// Characters of game codes, without those that look alike.
-const codeAlphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-const codeLength = 6;
+/// Of the links that open the installed app. Android knows it, too.
+const appScheme = 'fogfront';
 
 /// Reasons a server gives for refusing something.
 enum ServerError {
@@ -257,6 +257,22 @@ class GameInfo {
   bool get isCreator => seat == 0;
   bool get isMyTurn => status == GameStatus.running && currentPlayer == seat;
   List<String> get names => [for (final s in seats) s.name];
+
+  /// For notifications.
+  GameNews get news => GameNews(
+    phase: NewsPhase.values.byName(status.name),
+    round: turn,
+    // Nobody waits for players who have left to the computer.
+    needsMe: isMyTurn && !seats[seat].away,
+    isCreator: isCreator,
+    people: [
+      for (final s in seats)
+        if (s.kind == SeatKind.human) s.name,
+    ],
+    freeSeats: seats
+        .where((s) => s.kind == SeatKind.open || s.kind == SeatKind.forAll)
+        .length,
+  );
 
   Map<String, dynamic> toJson() => {
     'status': status.name,

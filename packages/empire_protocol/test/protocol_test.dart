@@ -40,7 +40,7 @@ void main() {
         GameLink.join(server, 'ABC234'),
         GameLink.ticket(server, ticket),
       ]) {
-        for (final text in ['$link', ' $link\n', '${link.appUri}']) {
+        for (final text in ['$link', ' $link\n', '${link.appUri(appScheme)}']) {
           final parsed = GameLink.parse(text)!;
           expect(parsed.server, server, reason: text);
           expect(parsed.code, link.code);

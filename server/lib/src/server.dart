@@ -8,11 +8,10 @@ import 'package:empire_protocol/empire_protocol.dart';
 import 'package:shelf/shelf.dart' show Handler;
 import 'package:shelf/shelf_io.dart' as shelf;
 import 'package:shelf_static/shelf_static.dart';
+import 'package:turn_frame_server/turn_frame_server.dart';
 
 import 'config.dart';
 import 'legal.dart';
-import 'limiter.dart';
-import 'push.dart';
 import 'room.dart';
 import 'seat.dart';
 import 'store.dart';
@@ -87,7 +86,11 @@ class EmpireServer {
   /// a whole household or school.
   static const _maxConnections = 100;
   final _random = Random.secure();
-  late final _pusher = Pusher(allowLocal: _config.localPush);
+  late final _waker = Waker(
+    _store,
+    allowLocal: _config.localPush,
+    onError: (e) => stderr.writeln('Push: $e'),
+  );
   final List<Timer> _timers = [];
 
   int get port => _http.port;
@@ -96,20 +99,16 @@ class EmpireServer {
     _http.listen((request) => unawaited(_handle(request)));
     _timers
       ..add(Timer.periodic(const Duration(seconds: 1), (_) => _checkTime()))
-      ..add(Timer.periodic(const Duration(minutes: 1), (_) => _wakeAll()))
       ..add(Timer.periodic(const Duration(hours: 1), (_) => _cleanUp()));
-    _wakeAll();
+    _waker.start();
     _cleanUp();
   }
-
-  bool _stopped = false;
 
   Future<void> stop() async {
     for (final t in _timers) {
       t.cancel();
     }
     await _http.close();
-    _pusher.close();
     await Future.wait([for (final c in _connections.toList()) c.close()]);
     // Lets running commands finish before the file is closed.
     final patience = Stopwatch()..start();
@@ -117,7 +116,7 @@ class EmpireServer {
         patience.elapsed < const Duration(seconds: 5)) {
       await Future<void>.delayed(const Duration(milliseconds: 5));
     }
-    _stopped = true;
+    _waker.stop();
     _store.close();
   }
 
@@ -135,7 +134,7 @@ class EmpireServer {
       room = _rooms[id] = Room(
         _store,
         game,
-        onWake: (seat) => unawaited(_guard('Push', () => _wake(id, seat))),
+        onWake: (seat) => unawaited(_waker.wake(id, seat)),
       );
     }
     try {
@@ -168,48 +167,6 @@ class EmpireServer {
     _store.deleteUnusedWorks();
     for (final id in _store.abandoned) {
       unawaited(_guard('Game $id', () => _withRoom(id, (r) => r.delete())));
-    }
-  }
-
-  /// Tries again what did not work, or was not done before a restart.
-  void _wakeAll() {
-    for (final (:game, :seat) in _store.toWake) {
-      unawaited(_guard('Push', () => _wake(game, seat)));
-    }
-  }
-
-  /// Messages on their way, and whether there was news meanwhile.
-  final Map<(int, int), bool> _waking = {};
-
-  /// Has the app of a player look at what is new in its games.
-  Future<void> _wake(int game, int seat) async {
-    final address = _store.pushAddress(game, seat);
-    if (address == null) return;
-    final place = (game, seat);
-    if (_waking.containsKey(place)) {
-      _waking[place] = true;
-      return;
-    }
-    _waking[place] = false;
-    try {
-      final known = await _pusher.wake(address);
-      if (_stopped) return;
-      if (!known) {
-        _store.removePush(address);
-      } else if (!_waking[place]!) {
-        _store.woken(game, seat);
-      }
-    } on IOException catch (e) {
-      // The app also asks from time to time.
-      stderr.writeln('Push: $e');
-      if (!_stopped) _store.notWoken(game, seat);
-    } on TimeoutException {
-      stderr.writeln('Push: no answer');
-      if (!_stopped) _store.notWoken(game, seat);
-    } finally {
-      if (_waking.remove(place)! && !_stopped) {
-        unawaited(_guard('Push', () => _wake(game, seat)));
-      }
     }
   }
 
@@ -342,7 +299,9 @@ class EmpireServer {
           'games': [for (final g in _store.listed) g.toJson()],
         },
         'joinOpen' => await _joinOpen(client, body),
-        'status' => await _status(client, body),
+        'status' => await _games(body, (info) => info.toJson()),
+        // Apps up to 0.58.1 ask for the status instead.
+        'news' => await _games(body, (info) => info.news.toJson()),
         'notify' => _notify(body),
         'start' => await _change(
           client,
@@ -479,15 +438,20 @@ class EmpireServer {
     return {'ticket': ticket};
   }
 
-  Future<Map<String, dynamic>> _status(
-    String client,
+  /// What [say] tells about the games of some tickets, null for unknown ones.
+  Future<Map<String, dynamic>> _games(
     Map<String, dynamic> body,
+    Map<String, dynamic> Function(GameInfo info) say,
   ) async {
     final tickets = (body['tickets'] as List).cast<String>();
     if (tickets.length > 100) throw const _Refused(ServerError.badRequest);
     return {
       'games': [
-        for (final ticket in tickets) (await _infoFor(ticket))?.toJson(),
+        for (final ticket in tickets)
+          switch (await _infoFor(ticket)) {
+            null => null,
+            final info => say(info),
+          },
       ],
     };
   }
@@ -496,7 +460,7 @@ class EmpireServer {
   Map<String, dynamic> _notify(Map<String, dynamic> body) {
     final tickets = (body['tickets'] as List).cast<String>();
     final address = body['address'] as String?;
-    if (tickets.length > 100 || address != null && !_pusher.accepts(address)) {
+    if (tickets.length > 100 || address != null && !_waker.accepts(address)) {
       throw const _Refused(ServerError.badRequest);
     }
     for (final ticket in tickets) {

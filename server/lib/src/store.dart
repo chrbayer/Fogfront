@@ -4,6 +4,7 @@ import 'package:crypto/crypto.dart';
 import 'package:empire_core/empire_core.dart';
 import 'package:empire_protocol/empire_protocol.dart';
 import 'package:sqlite3/sqlite3.dart';
+import 'package:turn_frame_server/turn_frame_server.dart';
 
 import 'seat.dart';
 
@@ -73,7 +74,7 @@ class SharedWork {
 }
 
 /// All games in one SQLite file.
-class Store {
+class Store implements WakeStore {
   Store(String path) : _db = sqlite3.open(path) {
     _db.execute('PRAGMA journal_mode = WAL');
     _db.execute('PRAGMA foreign_keys = ON');
@@ -362,6 +363,7 @@ class Store {
     [address, _hash(ticket)],
   );
 
+  @override
   String? pushAddress(int game, int seat) =>
       _db.select('SELECT push FROM tickets WHERE game = ? AND seat = ?', [
             game,
@@ -369,10 +371,8 @@ class Store {
           ]).firstOrNull?['push']
           as String?;
 
-  /// Attempts to wake an app before it is left to its own checks.
-  static const maxWakes = 5;
-
   /// Players who still have to be told something, also from before a restart.
+  @override
   List<({int game, int seat})> get toWake => [
     for (final row in _db.select(
       'SELECT game, seat FROM tickets WHERE wake > 0',
@@ -380,18 +380,21 @@ class Store {
       (game: row['game'] as int, seat: row['seat'] as int),
   ];
 
+  @override
   void woken(int game, int seat) => _db.execute(
     'UPDATE tickets SET wake = 0 WHERE game = ? AND seat = ?',
     [game, seat],
   );
 
+  @override
   void notWoken(int game, int seat) => _db.execute(
-    'UPDATE tickets SET wake = CASE WHEN wake < $maxWakes '
+    'UPDATE tickets SET wake = CASE WHEN wake < ${WakeStore.maxTries} '
     'THEN wake + 1 ELSE 0 END WHERE game = ? AND seat = ? AND wake > 0',
     [game, seat],
   );
 
   /// Forgets an address that is no longer valid.
+  @override
   void removePush(String address) => _db.execute(
     'UPDATE tickets SET push = NULL, wake = 0 WHERE push = ?',
     [address],

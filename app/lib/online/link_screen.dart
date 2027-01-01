@@ -103,7 +103,7 @@ class _TicketScreenState extends State<TicketScreen> {
 
 /// In the browser of a phone, the installed app is the better place to play.
 class OpenInApp extends StatelessWidget {
-  OpenInApp(GameLink link, {super.key}) : uri = link.appUri;
+  OpenInApp(GameLink link, {super.key}) : uri = link.appUri(appScheme);
 
   OpenInApp.work(WorkLink link, {super.key}) : uri = link.appUri;
 

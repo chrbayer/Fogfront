@@ -5,9 +5,9 @@ import 'dart:io';
 import 'package:empire_core/empire_core.dart';
 import 'package:empire_protocol/client.dart';
 import 'package:empire_server/empire_server.dart';
-import 'package:empire_server/src/push.dart';
 import 'package:sqlite3/sqlite3.dart';
 import 'package:test/test.dart';
+import 'package:turn_frame_server/turn_frame_server.dart';
 
 void main() {
   late Directory folder;
@@ -175,6 +175,33 @@ void main() {
     await endTurn(api, ben);
     await Future<void>.delayed(const Duration(milliseconds: 200));
     expect(got, hasLength(1));
+  });
+
+  test('apps are told what is new, and older ones the whole status', () async {
+    final api = await start();
+    final (anna, ben) = await lobby(api);
+    Future<Map<String, dynamic>?> news(String ticket) async =>
+        ((await api.post('news', {
+                  'tickets': [ticket, 'x' * 32],
+                }))['games']
+                as List)
+            .cast<Map<String, dynamic>?>()
+            .first;
+
+    final waiting = (await news(anna))!;
+    expect(waiting['phase'], 'lobby');
+    expect(waiting['creator'], isTrue);
+    expect(waiting['people'], hasLength(2));
+    await api.start(anna);
+    final mine = (await news(anna))!, theirs = (await news(ben))!;
+    expect((mine['phase'], mine['needsMe']), ('running', true));
+    expect((theirs['creator'], theirs['needsMe']), (false, false));
+    final round = mine['round'];
+    await endTurn(api, anna);
+    expect((await news(anna))!['needsMe'], isFalse);
+    expect((await news(ben))!['needsMe'], isTrue);
+    expect(round, (await api.status([anna])).single!.turn);
+    expect(await news('y' * 32), isNull);
   });
 
   test('the server is not sent into its own network', () async {

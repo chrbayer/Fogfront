@@ -1,3 +1,5 @@
+import 'package:turn_frame_server/turn_frame_server.dart';
+
 import 'legal.dart';
 
 /// Settings from the environment, so they fit into any container setup.
@@ -18,59 +20,34 @@ class ServerConfig {
   });
 
   /// Throws a [FormatException] for values that make no sense.
-  factory ServerConfig.fromEnvironment(Map<String, String> env) {
-    String? text(String name) => switch (env['FOGFRONT_$name']) {
-      null || '' => null,
-      final value => value,
-    };
-    int number(String name, int fallback) {
-      final value = text(name);
-      if (value == null) return fallback;
-      return switch (int.tryParse(value)) {
-        final n? when n >= 0 => n,
-        _ => throw FormatException('FOGFRONT_$name must be a number: $value'),
-      };
-    }
-
-    bool flag(String name) => switch (text(name)) {
-      null || 'false' || '0' => false,
-      'true' || '1' => true,
-      final other => throw FormatException(
-        'FOGFRONT_$name must be true or false: $other',
-      ),
-    };
-
-    final certificate = text('TLS_CERT'), key = text('TLS_KEY');
-    if ((certificate == null) != (key == null)) {
-      throw const FormatException(
-        'FOGFRONT_TLS_CERT and FOGFRONT_TLS_KEY belong together',
-      );
-    }
+  factory ServerConfig.fromEnvironment(Map<String, String> values) {
+    final env = Environment('FOGFRONT_', values)
+      ..belongTogether('TLS_CERT', 'TLS_KEY');
     final operator = [
-      for (final line in (text('OPERATOR') ?? '').split(';'))
+      for (final line in (env.text('OPERATOR') ?? '').split(';'))
         if (line.trim().isNotEmpty) line.trim(),
     ];
-    final email = text('EMAIL');
+    final email = env.text('EMAIL');
     if (operator.isEmpty != (email == null)) {
       throw const FormatException(
         'FOGFRONT_OPERATOR and FOGFRONT_EMAIL belong together',
       );
     }
-    final logDays = number('LOG_DAYS', 0);
+    final logDays = env.number('LOG_DAYS', 0);
     return ServerConfig(
       operator: email == null
           ? null
           : Operator(operator, email, logDays: logDays == 0 ? null : logDays),
-      port: number('PORT', 8080),
-      database: '${text('DATA') ?? '.'}/fogfront.db',
-      web: text('WEB'),
-      password: text('PASSWORD') ?? '',
-      maxGames: number('MAX_GAMES', 200),
-      maxWorks: number('MAX_WORKS', 1000),
-      behindProxy: flag('BEHIND_PROXY'),
-      localPush: flag('LOCAL_PUSH'),
-      certificate: certificate,
-      key: key,
+      port: env.number('PORT', 8080),
+      database: '${env.text('DATA') ?? '.'}/fogfront.db',
+      web: env.text('WEB'),
+      password: env.text('PASSWORD') ?? '',
+      maxGames: env.number('MAX_GAMES', 200),
+      maxWorks: env.number('MAX_WORKS', 1000),
+      behindProxy: env.flag('BEHIND_PROXY'),
+      localPush: env.flag('LOCAL_PUSH'),
+      certificate: env.text('TLS_CERT'),
+      key: env.text('TLS_KEY'),
     );
   }
 

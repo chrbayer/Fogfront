@@ -6,9 +6,9 @@ import 'package:empire_core/empire_core.dart';
 import 'package:empire_protocol/client.dart';
 import 'package:empire_server/empire_server.dart';
 import 'package:empire_server/src/legal.dart';
-import 'package:empire_server/src/limiter.dart';
 import 'package:sqlite3/sqlite3.dart';
 import 'package:test/test.dart';
+import 'package:turn_frame_server/turn_frame_server.dart';
 
 /// A player with a connection, as the app would have.
 class Player {
@@ -726,7 +726,7 @@ void main() {
       'can be opened, replaced and taken away, also after a restart',
       () async {
         var (server, api) = await start();
-        final key = ServerApi.newKey();
+        final key = newKey();
         final code = await api.publish(work(), key);
         expect(WorkLink.isCode(code), isTrue);
         expect(await api.work(code), work());
@@ -736,10 +736,10 @@ void main() {
         (server, api) = await start();
         expect(await api.publish(work(name: 'Neu'), key), code);
         expect(await api.work(code), work(name: 'Neu'));
-        final other = await api.publish(work(), ServerApi.newKey());
+        final other = await api.publish(work(), newKey());
         expect(other, isNot(code));
         await expectLater(
-          api.unpublish(ServerApi.newKey()),
+          api.unpublish(newKey()),
           refuses(ServerError.unknownWork),
         );
         await api.unpublish(key);
@@ -754,7 +754,7 @@ void main() {
 
     test('are blocked by a report until the operator decides', () async {
       final (_, api) = await start();
-      final key = ServerApi.newKey();
+      final key = newKey();
       final code = await api.publish(work(), key);
       await api.report(code);
       await expectLater(api.work(code), refuses(ServerError.blocked));
@@ -791,8 +791,8 @@ void main() {
 
     test('are deleted if nobody opens them for a year', () async {
       var (server, api) = await start();
-      final old = await api.publish(work(), ServerApi.newKey());
-      final used = await api.publish(work(), ServerApi.newKey());
+      final old = await api.publish(work(), newKey());
+      final used = await api.publish(work(), newKey());
       await server.stop();
       int ago(int days) =>
           DateTime.now().subtract(Duration(days: days)).millisecondsSinceEpoch;
@@ -845,7 +845,7 @@ void main() {
         },
       ]) {
         await expectLater(
-          api.publish(bad, ServerApi.newKey()),
+          api.publish(bad, newKey()),
           refuses(ServerError.badRequest),
           reason: '$bad',
         );
@@ -855,10 +855,10 @@ void main() {
         refuses(ServerError.badRequest),
       );
       for (var i = 0; i < 30; i++) {
-        await api.publish(work(), ServerApi.newKey());
+        await api.publish(work(), newKey());
       }
       await expectLater(
-        api.publish(work(), ServerApi.newKey()),
+        api.publish(work(), newKey()),
         refuses(ServerError.tooManyAttempts),
       );
       // Nobody can try out codes.
@@ -876,7 +876,7 @@ void main() {
 
     test('take a password where games do', () async {
       final (_, api) = await start(password: 'secret');
-      final key = ServerApi.newKey();
+      final key = newKey();
       await expectLater(
         api.publish(work(), key),
         refuses(ServerError.wrongPassword),

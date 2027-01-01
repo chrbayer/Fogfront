@@ -818,6 +818,20 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.6.20"
+  turn_frame:
+    dependency: transitive
+    description:
+      path: "frame/packages/turn_frame"
+      relative: true
+    source: path
+    version: "0.0.0"
+  turn_frame_server:
+    dependency: transitive
+    description:
+      path: "frame/packages/turn_frame_server"
+      relative: true
+    source: path
+    version: "0.0.0"
   typed_data:
     dependency: transitive
     description:

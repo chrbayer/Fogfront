@@ -1,6 +1,6 @@
 import 'package:empire_core/empire_core.dart';
+import 'package:turn_frame/turn_frame.dart';
 
-import 'link.dart';
 import 'messages.dart';
 
 /// The way to a map, a scenario or a campaign that somebody has put on a
@@ -20,7 +20,7 @@ class WorkLink {
 
   /// For handing over from the browser to the installed app.
   Uri get appUri => Uri(
-    scheme: 'fogfront',
+    scheme: appScheme,
     host: 'open',
     path: '/work/$code',
     queryParameters: {'server': '$server'},

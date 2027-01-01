@@ -10,6 +10,8 @@ dependencies:
   empire_core:
     path: ../empire_core
   http: ^1.7.0
+  turn_frame:
+    path: ../../frame/packages/turn_frame
   web_socket_channel: ^3.0.3
 
 dev_dependencies:
