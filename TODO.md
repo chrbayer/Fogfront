@@ -7,50 +7,31 @@ Hier steht nur, was noch offen ist. Was in welcher Version dazukam, steht in den
 - [ ] Karte der Woche: alle auf derselben Karte, mit Vergleich der Züge.
       Zurückgestellt: erst, wenn es ohne wöchentliche Handarbeit geht
 
-### Vorschlag: Regelsatz „Gefecht“
+### Belagerung einer Hauptstadt
 
-Eine eigene, fünfte Spielart für kurze Partien auf kleinen Karten. Sie kommt nicht in *Experte* hinein: Geld neben Bauzeit und Schaden neben Duellen würden dort das Gleichgewicht zerstören.
+Große Schlachten auf der offenen Karte sollen mehr Gewicht bekommen, mit den Regeln von Fogfront und ohne Wechsel in ein anderes Spiel. Gedacht als Option.
 
-- **Karte:** etwa 16 × 12 bis 30 × 20 Felder, gespiegelt, vier Richtungen, höchstens eine Einheit je Feld, auch in Städten
-- **Geld:** jede Stadt bringt jeden Zug etwas ein. Kasernen, Flugplätze und Häfen liefern sofort, die neue Einheit zieht ab dem nächsten Zug
-- **Kampf:** Schaden und Gegenschlag statt Duell bis zum Ende. Es zählen Waffe gegen Panzerung, Zustand (1 bis 10) und Deckung, das Glück nur wenig. Vor dem Angriff steht da, was zu erwarten ist
-- **Fernwaffen:** fahren oder schießen, nicht beides; kein Schuss direkt daneben, kein Gegenschlag
-- **Besetzen:** nur Fußtruppen, bei voller Stärke zwei Züge; die Truppe bleibt erhalten
-- **Sieg:** das Hauptquartier erobern oder alle Einheiten vernichten
-- **Außerdem:** Heilen in Gebäuden gegen Geld, Angeschlagene zusammenlegen; Versteck im Wald und weite Sicht von Anhöhen gibt es schon als Optionen für *Experte*
-- **Neu:** Panzerabwehr zu Fuß, Spähwagen, schwerer Panzer, Kampfhubschrauber; Kaserne, Flugplatz, Hauptquartier
-- **Nicht dabei:** Munition und Treibstoff am Boden
+- [ ] Ausarbeiten und mit Computer gegen Computer messen, bevor etwas eingebaut wird
 
-Alte Spielstände und die anderen Regelsätze ändern sich nicht.
+Ansätze:
 
-Etappen:
+- Die Belagerung dauert mehrere Züge, statt sich in einem zu entscheiden
+- Wer die Stadt ganz umstellt, schneidet sie vom Nachschub ab, und die Besatzung wird schwächer
+- Artillerie, Schiffe und Bomber bereiten den Angriff vor; der Verteidiger kann die Stadt entsetzen
+- Offen: wie man den Stand auf der Karte sieht, wie der Computer belagert und entsetzt, ob Partien dadurch zu lang werden
 
-- [ ] 1. Probe an Land: Infanterie, Panzerabwehr, Spähwagen, Panzer, schwerer Panzer, Artillerie, Raketenwerfer und Lastwagen, gespiegelte Karten, einfacher Computergegner, nur an einem Gerät. Danach entscheiden, ob es weitergeht
-- [ ] 2. Luftwaffe, starker Computergegner, Online-Partien, Anleitung und Lehrgang
-- [ ] 3. Schiffe, Karteneditor, Szenarien und eine Kampagne
-- [ ] 4. Eigene Kommandeure, die Einheiten in ihrer Nähe stärken; Wetter wahlweise
+## Eigenes Spiel: „Gefecht“ (Arbeitstitel)
 
-Stand: Etappe 1 gibt es als Testversion, noch nicht in der App. Nach der Probe spricht mehr für eine eigene Spielart neben den Regelsätzen als für einen fünften Regelsatz.
+Kurze Schlachten auf kleinen, gespiegelten Karten, mit Nachschub, Schaden und Gegenschlag. **Kommt nicht in Fogfront:** Die Testversion an Land spielt sich gut, fühlt sich aber nach einem anderen Spiel an. Es einzubauen würde beide verwässern. Deshalb auch keine gemischten Kampagnen und keine Gefechte auf der offenen Karte.
 
-### Denkanstoß: offene Welt und Gefecht verbinden
+Es lohnt sich als eigenes Spiel auf dem gemeinsamen Gerüst, mit eigenem Verzeichnis. Wann es losgeht, ist offen.
 
-Setzt voraus, dass das Gefecht für sich allein Spaß macht. Einheiten und Regeln müssten dafür angeglichen werden.
-
-**Gemeinsame Kampagnen:** Missionen auf der offenen Karte und Gefechte wechseln sich in einer Geschichte ab.
-
-- Was in einer Mission gelingt, wirkt in der nächsten: Wer den Hafen hält, beginnt das Gefecht mit zwei Panzern mehr
-- Das Gefecht braucht dafür feste Karten, Aufträge und Zusatzaufgaben wie die anderen Missionen
-- Kleinster Versuch: eine Kampagne aus drei Missionen, offen, Gefecht, offen
-
-**Schlachten in der offenen Welt:** Treffen viele Einheiten auf engem Raum zusammen, wird die Schlacht als Gefecht ausgetragen.
-
-- Auslöser: am klarsten beim Angriff auf eine Hauptstadt, denn dort muss die Besatzung schon heute zuerst geschlagen werden. Später vielleicht ab einer bestimmten Zahl von Einheiten auf beiden Seiten
-- Karte: aus dem Gelände der umkämpften Felder
-- Truppen: nur wer in der Nähe steht, kein Nachkauf, begrenzte Zahl von Runden
-- Ergebnis: Überlebende kehren auf die große Karte zurück. Offen ist, was mit angeschlagenen Einheiten geschieht, denn eine Armee kennt dort keine halbe Stärke
-- Immer freiwillig: selbst führen oder wie bisher auswürfeln. Beides muss im Mittel etwa gleich ausgehen, sonst wird das eine zur Pflicht
-- Offen: Online-Partien mit einem Zug am Tag, mehr als zwei Spieler, Schiffe und Flugzeuge, die Länge einer Partie
-- Kleinster Versuch: nur die Belagerung einer Hauptstadt, nur allein gegen den Computer
+- [ ] Name, Aussehen und Schauplatz, die nicht an Fogfront erinnern
+- [ ] Leichterer Einstieg: Übungen und ein Computergegner, gegen den man die erste Partie gewinnen kann
+- [ ] Aus der Testversion übernehmen: Regeln, Karten, Computergegner und Oberfläche für acht Landeinheiten
+- [ ] Luftwaffe, starker Computergegner, Online-Partien
+- [ ] Schiffe, Karteneditor, Szenarien und eine Kampagne
+- [ ] Kommandeure, die Einheiten in ihrer Nähe stärken; Wetter wahlweise
 
 ## Grundsätze
 
