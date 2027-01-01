@@ -53,9 +53,10 @@ jobs:
         if: matrix.name == 'linux'
         run: |
           sudo apt-get update -q
+          # libunwind-dev: GStreamer needs it, but GitHub's system has another one.
           sudo apt-get install -qy clang cmake ninja-build pkg-config \
             libgtk-3-dev liblzma-dev libgstreamer1.0-dev \
-            libgstreamer-plugins-base1.0-dev xvfb imagemagick libgl1-mesa-dri
+            libgstreamer-plugins-base1.0-dev libunwind-dev xvfb imagemagick libgl1-mesa-dri
 
       - name: Flutter
         run: |
