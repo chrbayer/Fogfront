@@ -14,7 +14,10 @@ Rundenbasiertes Strategiespiel in der Tradition von *Empire*, dem Klassiker, in 
 - **Vier Regelsätze**, von *Basis* für die erste Partie bis *Experte* mit Artillerie, Straßen, Nachschub und Satelliten. Die Anleitung steckt in der App.
 - Auf Deutsch und Englisch, ohne Werbung und ohne Auswertung deines Verhaltens
 
-Hauptplattform ist Android. Das Spiel läuft auch im Browser, unter Linux und unter Windows. Fertige Dateien für Android, Linux und Windows hängen an jedem [Release](https://github.com/chrbayer/Fogfront/releases): entpacken und `fogfront` starten.
+Hauptplattform ist Android. Das Spiel läuft auch im Browser, unter Linux und unter Windows. Fertige Dateien für Android, Linux und Windows hängen an jedem [Release](https://github.com/chrbayer/Fogfront/releases).
+
+- **Linux:** die `.AppImage`-Datei laden, in den Eigenschaften der Datei das Ausführen erlauben (oder `chmod +x`), doppelklicken. Startet sie nicht, geht es mit der `.tar.gz`: entpacken und `fogfront` starten.
+- **Windows:** die `.zip` entpacken und `fogfront.exe` starten. Windows warnt beim ersten Mal, weil das Programm nicht signiert ist.
 
 ## Eigener Server
 

@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Fogfront
+GenericName=Strategy game
+GenericName[de]=Strategiespiel
+Comment=Explore, conquer cities and win the war in the fog
+Comment[de]=Erkunden, Städte erobern und den Krieg im Nebel gewinnen
+Exec=fogfront
+Icon=io.github.chrbayer.fogfront
+StartupWMClass=io.github.chrbayer.fogfront
+Categories=Game;StrategyGame;
+Terminal=false

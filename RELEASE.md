@@ -32,14 +32,14 @@ Datei und Kennwort **an zwei getrennten Orten sichern**. Ohne sie gibt es keine 
    ./build_android.sh --github
    ```
    Das Skript prüft vorher Schlüssel, Flutter-Version, Arbeitsbaum und Tag. Es ersetzt nie eine veröffentlichte Datei. Ist etwas schiefgegangen, eine neue Version machen.
-6. **Linux und Windows** baut GitHub danach von selbst und hängt beide an das Release (`.github/workflows/desktop.yml`). Nachsehen mit `gh run list`. Zur Probe ohne Release: `gh workflow run desktop.yml`; die Dateien und je ein Bild des gestarteten Spiels liegen dann beim Lauf. Für ein Release, dem sie fehlen: `gh workflow run desktop.yml -f tag=v0.58.0`.
+6. **Linux und Windows** baut GitHub danach von selbst und hängt beide an das Release (`.github/workflows/desktop.yml`). Nachsehen mit `gh run list`. Zur Probe ohne Release: `gh workflow run desktop.yml`; die Dateien und je ein Bild des gestarteten Spiels liegen dann beim Lauf. Für ein Release, dem Dateien fehlen: `gh workflow run desktop.yml -f tag=v0.58.1`; vorhandene ersetzt der Lauf nie.
 7. **Server**: `server/build_docker.sh --push`, siehe [docs/server.md](docs/server.md).
 
 F-Droid findet die neue Version nach einigen Tagen selbst über den Tag.
 
 ## Linux und Windows
 
-Entpacken und starten: `fogfront` oder `fogfront.exe`. Beide sind nicht signiert, deshalb warnt Windows beim ersten Start vor einem unbekannten Herausgeber. Linux braucht GTK 3 und für den Ton GStreamer. Gebaut wird auf Ubuntu 22.04, damit das Spiel auch auf älteren Systemen läuft.
+Für Linux gibt es ein AppImage (eine Datei, ausführbar machen und starten; gepackt von `app/linux/appimage/build.sh`) und dasselbe als `.tar.gz` für Systeme ohne FUSE, für Windows eine `.zip` mit `fogfront.exe`. Alle sind nicht signiert, deshalb warnt Windows beim ersten Start vor einem unbekannten Herausgeber. Linux braucht GTK 3 und für den Ton GStreamer. Gebaut wird auf Ubuntu 22.04, damit das Spiel auch auf älteren Systemen läuft.
 
 Spielstände liegen unter Linux in `~/.local/share/io.github.chrbayer.fogfront`, unter Windows in `%APPDATA%\io.github.chrbayer\Fogfront`. `APPLICATION_ID` sowie `CompanyName` und `ProductName` in `Runner.rc` dürfen sich deshalb nicht mehr ändern.
 
