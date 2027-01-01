@@ -30,6 +30,28 @@ Etappen:
 - [ ] 3. Schiffe, Karteneditor, Szenarien und eine Kampagne
 - [ ] 4. Eigene Kommandeure, die Einheiten in ihrer Nähe stärken; Wetter wahlweise
 
+Stand: Etappe 1 gibt es als Testversion, noch nicht in der App. Nach der Probe spricht mehr für eine eigene Spielart neben den Regelsätzen als für einen fünften Regelsatz.
+
+### Denkanstoß: offene Welt und Gefecht verbinden
+
+Setzt voraus, dass das Gefecht für sich allein Spaß macht. Einheiten und Regeln müssten dafür angeglichen werden.
+
+**Gemeinsame Kampagnen:** Missionen auf der offenen Karte und Gefechte wechseln sich in einer Geschichte ab.
+
+- Was in einer Mission gelingt, wirkt in der nächsten: Wer den Hafen hält, beginnt das Gefecht mit zwei Panzern mehr
+- Das Gefecht braucht dafür feste Karten, Aufträge und Zusatzaufgaben wie die anderen Missionen
+- Kleinster Versuch: eine Kampagne aus drei Missionen, offen, Gefecht, offen
+
+**Schlachten in der offenen Welt:** Treffen viele Einheiten auf engem Raum zusammen, wird die Schlacht als Gefecht ausgetragen.
+
+- Auslöser: am klarsten beim Angriff auf eine Hauptstadt, denn dort muss die Besatzung schon heute zuerst geschlagen werden. Später vielleicht ab einer bestimmten Zahl von Einheiten auf beiden Seiten
+- Karte: aus dem Gelände der umkämpften Felder
+- Truppen: nur wer in der Nähe steht, kein Nachkauf, begrenzte Zahl von Runden
+- Ergebnis: Überlebende kehren auf die große Karte zurück. Offen ist, was mit angeschlagenen Einheiten geschieht, denn eine Armee kennt dort keine halbe Stärke
+- Immer freiwillig: selbst führen oder wie bisher auswürfeln. Beides muss im Mittel etwa gleich ausgehen, sonst wird das eine zur Pflicht
+- Offen: Online-Partien mit einem Zug am Tag, mehr als zwei Spieler, Schiffe und Flugzeuge, die Länge einer Partie
+- Kleinster Versuch: nur die Belagerung einer Hauptstadt, nur allein gegen den Computer
+
 ## Grundsätze
 
 - Züge werden nicht zurückgenommen.
