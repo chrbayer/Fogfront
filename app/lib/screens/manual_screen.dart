@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
 import '../map/figure.dart';
+import '../sound/music.dart';
 import '../texts.dart';
 import '../theme.dart';
 import 'rules_form.dart';
@@ -68,12 +69,19 @@ class _ManualScreenState extends State<ManualScreen> {
   @override
   void initState() {
     super.initState();
+    music.beginReading();
     if (widget.unit == null && widget.option == null) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_first.currentContext case final context? when mounted) {
         Scrollable.ensureVisible(context, alignment: 0.05);
       }
     });
+  }
+
+  @override
+  void dispose() {
+    music.endReading();
+    super.dispose();
   }
 
   Widget _unit(UnitType type, RuleSet rules) => KeyedSubtree(

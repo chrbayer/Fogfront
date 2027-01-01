@@ -891,6 +891,8 @@ extension GameTexts on AppLocalizations {
     ServerError.tooManyAttempts => srvTooMany,
     ServerError.mapFailed => mapFailed,
     ServerError.replaced => srvReplaced,
+    ServerError.unknownWork => srvUnknownWork,
+    ServerError.blocked => srvBlocked,
     ServerError.badRequest ||
     ServerError.notAllowed ||
     ServerError.internal => srvOther,
@@ -1214,6 +1216,14 @@ extension WorkTexts on AppLocalizations {
     WorkKind.scenario => workScenario,
     WorkKind.campaign => workCampaign,
   };
+
+  /// What it is, in one line.
+  String workDetails(OwnWork work) => [
+    workKind(work.kind),
+    if (work.kind == WorkKind.campaign) missionCount(work.drafts.length),
+    if (work.kind == WorkKind.map) playersN(work.draft.players),
+    work.rules.map(rulesName).join(', '),
+  ].join(' · ');
 }
 
 /// The words of the editor.
@@ -1264,4 +1274,9 @@ extension EditorTexts on AppLocalizations {
     PictureExtra.derrick => extraDerrick,
     PictureExtra.flag => extraFlag,
   };
+}
+
+extension WorkTitle on OwnWork {
+  /// Also if it was not given a name.
+  String titleIn(AppLocalizations l) => title.isEmpty ? l.unnamed : title;
 }

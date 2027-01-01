@@ -7,12 +7,14 @@ import '../screens/play.dart';
 import 'join_screen.dart';
 import 'online_game_screen.dart';
 import 'online_store.dart';
+import 'work_share.dart';
 import 'open_app.dart' if (dart.library.js_interop) 'open_app_web.dart';
 
 /// The page for a link the app was opened with; null for all other routes.
 Route<void>? linkRoute(String? name, OnlineStore store) {
   if (name == null) return null;
   if (mapRoute(name, store.saves) case final route?) return route;
+  if (workRoute(name, store) case final route?) return route;
   final link = GameLink.parse(name, here: webServer);
   if (link == null) return null;
   return MaterialPageRoute<void>(
@@ -21,6 +23,15 @@ Route<void>? linkRoute(String? name, OnlineStore store) {
         : JoinScreen(link: link, store: store),
   );
 }
+
+/// The page for a link to a map, a scenario or a campaign; null for all others.
+Route<void>? workRoute(String text, OnlineStore store) =>
+    switch (WorkLink.parse(text, here: webServer)) {
+      null => null,
+      final link => MaterialPageRoute<void>(
+        builder: (_) => WorkScreen(link, store: store),
+      ),
+    };
 
 /// Asks before a seat moves to this device. Games that are on it already, as
 /// from a notification, open at once.
@@ -93,6 +104,8 @@ class _TicketScreenState extends State<TicketScreen> {
 /// In the browser of a phone, the installed app is the better place to play.
 class OpenInApp extends StatelessWidget {
   OpenInApp(GameLink link, {super.key}) : uri = link.appUri;
+
+  OpenInApp.work(WorkLink link, {super.key}) : uri = link.appUri;
 
   /// The same map on the form of the app.
   OpenInApp.map(String code, {super.key})

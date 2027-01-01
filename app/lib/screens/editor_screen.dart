@@ -15,6 +15,8 @@ import '../session/campaign.dart';
 import '../session/new_session.dart';
 import '../session/save_store.dart';
 import '../session/workshop.dart';
+import '../sound/landscape.dart';
+import '../sound/music.dart';
 import '../texts.dart';
 import '../theme.dart';
 import 'campaign_screen.dart';
@@ -74,7 +76,7 @@ class _EditorScreenState extends State<EditorScreen> {
 
   /// The goal when the editor was opened.
   late final String _tasks = _draft.tasks;
-  Timer? _saving;
+  Timer? _saving, _sceneTimer;
 
   bool get _isMap => widget.work.kind == WorkKind.map;
 
@@ -84,6 +86,9 @@ class _EditorScreenState extends State<EditorScreen> {
     // Whoever begins with nothing but water wants to draw.
     if (_draft.cells.every((c) => c == Draft.sea)) _tool = _Tool.ground;
     _tasks;
+    music.enterMap(this);
+    _camera.addListener(_listenSoon);
+    _listenSoon();
   }
 
   @override
@@ -94,6 +99,8 @@ class _EditorScreenState extends State<EditorScreen> {
       // The stars were for something else.
       unawaited(widget.store.campaign.forget([OwnMission(_draft)]));
     }
+    _sceneTimer?.cancel();
+    music.leaveMap(this);
     _camera.dispose();
     _art.dispose();
     super.dispose();
@@ -135,9 +142,20 @@ class _EditorScreenState extends State<EditorScreen> {
       final grid = _camera.grid;
       if (grid.width != _draft.width || grid.height != _draft.height) {
         _camera.dispose();
-        _camera = MapCamera(_view.grid);
+        _camera = MapCamera(_view.grid)..addListener(_listenSoon);
         _selected = null;
       }
+    });
+    _listenSoon();
+  }
+
+  /// Once map and finger rest, the country on screen is heard, softer than in
+  /// a game: drawing takes long.
+  void _listenSoon() {
+    _sceneTimer?.cancel();
+    _sceneTimer = Timer(const Duration(milliseconds: 400), () {
+      if (_camera.size.isEmpty) return;
+      music.showScene(this, landscape(_camera, _view), loudness: 0.5);
     });
   }
 

@@ -35,6 +35,7 @@ LegalPage imprint(Operator operator, {required bool german}) {
 LegalPage privacy(Operator operator, {required bool german}) {
   final contact = '${operator.lines.join('\n')}\nE-Mail: ${operator.email}';
   final days = operator.logDays;
+  const works = Store.keepWorks;
   const lobby = Store.keepLobby, over = Store.keepFinished;
   const running = Store.keepRunning;
   return german
@@ -59,8 +60,8 @@ LegalPage privacy(Operator operator, {required bool german}) {
                           'Betrieb nötig ist.' : 'Es wird nach spätestens $days Tagen gelöscht.'}\n\n'
                 'Zum Schutz vor Missbrauch merkt sich der Spielserver '
                 'IP-Adressen bis zu ${Limiter.longest.inHours + 1} Stunden '
-                'im Arbeitsspeicher, um zu viele neue Partien oder '
-                'Fehlversuche zu erkennen.',
+                'im Arbeitsspeicher, um zu viele neue Partien, '
+                'Links, Meldungen oder Fehlversuche zu erkennen.',
           ),
           (
             title: 'Online-Partien',
@@ -82,6 +83,23 @@ LegalPage privacy(Operator operator, {required bool german}) {
                 'nach $lobby, beendete nach $over und laufende nach $running '
                 'Tagen. Auf Wunsch löschen wir eine Partie früher. In '
                 'Sicherungskopien können Daten etwas länger stehen.',
+          ),
+          (
+            title: 'Karten per Link',
+            text:
+                'Erstellst du zu einer eigenen Karte, einem Szenario oder '
+                'einer Kampagne einen Link, speichert der Server dein Werk mit '
+                'allen Namen und Texten darin, das Datum des letzten Abrufs und '
+                'ob es gemeldet wurde. Jeder mit dem Link kann es abrufen; eine '
+                'öffentliche Liste gibt es nicht. Ohne diese Daten ist das '
+                'Weitergeben über den Server nicht möglich (Art. 6 Abs. 1 '
+                'Buchst. b DSGVO). Du kannst den Link in der App jederzeit '
+                'löschen. Öffnet ihn $works Tage lang niemand, wird das Werk '
+                'automatisch gelöscht.\n\n'
+                'Verbotene oder beleidigende Inhalte kannst du dort melden, wo '
+                'du sie nach dem Öffnen des Links siehst, oder per E-Mail. Mit '
+                'der Meldung wird der Inhalt gesperrt, bis er geprüft ist. Wer '
+                'gemeldet hat, wird nicht gespeichert.',
           ),
           (
             title: 'Benachrichtigungen',
@@ -146,7 +164,8 @@ LegalPage privacy(Operator operator, {required bool german}) {
                 'written to a log of the web server. ${days == null ? 'It is kept only as long as secure operation requires.' : 'It is deleted after $days days at the latest.'}\n\n'
                 'To prevent abuse, the game server remembers IP addresses in '
                 'memory for up to ${Limiter.longest.inHours + 1} hours, in '
-                'order to notice too many new games or failed attempts.',
+                'order to notice too many new games, links, reports or failed '
+                'attempts.',
           ),
           (
             title: 'Online games',
@@ -166,6 +185,22 @@ LegalPage privacy(Operator operator, {required bool german}) {
                 'after $lobby, finished ones after $over and running ones '
                 'after $running days. We delete a game earlier on request. '
                 'Backups may hold data a little longer.',
+          ),
+          (
+            title: 'Maps by link',
+            text:
+                'If you create a link to a map, scenario or campaign of your '
+                'own, the server stores your work with all names and texts in '
+                'it, the date it was last opened and whether it was reported. '
+                'Anyone with the link can open it; there is no public list. '
+                'Passing it on through the server is not possible without this '
+                'data (Art. 6(1)(b) GDPR). You can delete the link in the app '
+                'at any time. If nobody opens it for $works days, the work is '
+                'deleted automatically.\n\n'
+                'You can report illegal or insulting content where you see it '
+                'after opening the link, or by email. The report blocks the '
+                'content until it has been checked. Who reported it is not '
+                'stored.',
           ),
           (
             title: 'Notifications',

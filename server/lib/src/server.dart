@@ -60,6 +60,9 @@ class EmpireServer {
   /// Whoever creates a game may send a map along.
   static const _maxMap = 256 * 1024;
 
+  /// Campaigns consist of many maps.
+  static const _maxWork = 2 * 1024 * 1024;
+
   final ServerConfig _config;
   final HttpServer _http;
   final Store _store;
@@ -71,6 +74,11 @@ class EmpireServer {
 
   /// Nobody shall be able to take all places on a server open to everyone.
   final _createdToday = Limiter(50, Limiter.longest);
+
+  /// Everything put on the server by one address, and reported.
+  final _published = Limiter(30, const Duration(hours: 1));
+  final _publishedToday = Limiter(100, Limiter.longest);
+  final _reported = Limiter(10, Limiter.longest);
 
   /// Nor take a seat in every game in the list.
   final _joinedOpen = Limiter(20, const Duration(hours: 1));
@@ -146,9 +154,18 @@ class EmpireServer {
   }
 
   void _cleanUp() {
-    for (final limiter in [_failures, _created, _createdToday, _joinedOpen]) {
+    for (final limiter in [
+      _failures,
+      _created,
+      _createdToday,
+      _joinedOpen,
+      _published,
+      _publishedToday,
+      _reported,
+    ]) {
       limiter.tidy();
     }
+    _store.deleteUnusedWorks();
     for (final id in _store.abandoned) {
       unawaited(_guard('Game $id', () => _withRoom(id, (r) => r.delete())));
     }
@@ -303,10 +320,11 @@ class EmpireServer {
       if (request.method != 'POST') {
         throw const _Refused(ServerError.badRequest);
       }
-      final body = await _body(
-        request,
-        action == 'create' ? _maxMap : _maxBody,
-      );
+      final body = await _body(request, switch (action) {
+        'create' => _maxMap,
+        'publish' => _maxWork,
+        _ => _maxBody,
+      });
       if (body['version'] != protocolVersion) {
         throw const _Refused(ServerError.version);
       }
@@ -334,6 +352,10 @@ class EmpireServer {
         'replace' => await _replace(client, body),
         'review' => await _review(client, body),
         'takeHome' => await _takeHome(client, body),
+        'publish' => _publish(client, body),
+        'work' => _openWork(client, body),
+        'unpublish' => _unpublish(client, body),
+        'report' => _report(client, body),
         _ => throw const _Refused(ServerError.badRequest),
       };
     } on _Refused catch (e) {
@@ -538,19 +560,95 @@ class EmpireServer {
     return game;
   }
 
+  // ------------------------------------------------------------------- Works
+
+  Map<String, dynamic> _publish(String client, Map<String, dynamic> body) {
+    _checkAttempts(client);
+    final key = body['key'] as String;
+    final work = body['work'];
+    if (!RegExp(r'^[\w-]{32,100}$').hasMatch(key) || !isWork(work)) {
+      throw const _Refused(ServerError.badRequest);
+    }
+    if (_config.password.isNotEmpty && body['password'] != _config.password) {
+      _failed(client, ServerError.wrongPassword);
+    }
+    if (_published.isBlocked(client) || _publishedToday.isBlocked(client)) {
+      throw const _Refused(ServerError.tooManyAttempts);
+    }
+    final before = _store.workOf(key);
+    if (before?.status == WorkStatus.reported) {
+      throw const _Refused(ServerError.blocked);
+    }
+    if (before == null && _store.works >= _config.maxWorks) {
+      throw const _Refused(ServerError.serverFull);
+    }
+    _published.add(client);
+    _publishedToday.add(client);
+    final text = jsonEncode(work);
+    if (before != null) {
+      if (before.work != text) _store.replaceWork(before.code, text);
+      return {'code': before.code};
+    }
+    var code = _randomCode(WorkLink.codeLength);
+    while (_store.findWork(code) != null) {
+      code = _randomCode(WorkLink.codeLength);
+    }
+    _store.addWork(code, key, text);
+    return {'code': code};
+  }
+
+  SharedWork _findWork(String client, Map<String, dynamic> body) {
+    _checkAttempts(client);
+    final work = _store.findWork(body['code'] as String);
+    if (work == null) _failed(client, ServerError.unknownWork);
+    if (work.status == WorkStatus.reported) {
+      throw const _Refused(ServerError.blocked);
+    }
+    return work;
+  }
+
+  Map<String, dynamic> _openWork(String client, Map<String, dynamic> body) {
+    final work = _findWork(client, body);
+    _store.useWork(work.code);
+    return {'work': jsonDecode(work.work)};
+  }
+
+  Map<String, dynamic> _unpublish(String client, Map<String, dynamic> body) {
+    _checkAttempts(client);
+    final work = _store.workOf(body['key'] as String);
+    if (work == null) _failed(client, ServerError.unknownWork);
+    _store.deleteWork(work.code);
+    return {'ok': true};
+  }
+
+  Map<String, dynamic> _report(String client, Map<String, dynamic> body) {
+    final work = _findWork(client, body);
+    if (_reported.isBlocked(client)) {
+      throw const _Refused(ServerError.tooManyAttempts);
+    }
+    _reported.add(client);
+    stderr.writeln('Work ${work.code} was reported, see docs/server.md');
+    if (work.status == WorkStatus.fresh) {
+      _store.setWorkStatus(work.code, WorkStatus.reported);
+    }
+    return {'ok': true};
+  }
+
   void _check(ServerError? error) {
     if (error != null) throw _Refused(error);
   }
 
   String _newCode() {
     while (true) {
-      final code = [
-        for (var i = 0; i < codeLength; i++)
-          codeAlphabet[_random.nextInt(codeAlphabet.length)],
-      ].join();
+      final code = _randomCode(codeLength);
       if (_store.gameByCode(code) == null) return code;
     }
   }
+
+  String _randomCode(int length) => [
+    for (var i = 0; i < length; i++)
+      codeAlphabet[_random.nextInt(codeAlphabet.length)],
+  ].join();
 
   String _newTicket() =>
       base64Url.encode([for (var i = 0; i < 24; i++) _random.nextInt(256)]);

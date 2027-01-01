@@ -44,13 +44,43 @@ class GameRecord {
   int _frames = 0;
 }
 
+enum WorkStatus {
+  fresh,
+
+  /// Nobody gets it until the operator has decided.
+  reported,
+
+  /// The operator has looked at it: reports no longer block it.
+  allowed,
+}
+
+/// Something made in the editor, for everybody with the link.
+class SharedWork {
+  SharedWork._(Row row)
+    : code = row['code'] as String,
+      work = row['work'] as String,
+      status = WorkStatus.values.byName(row['status'] as String),
+      used = DateTime.fromMillisecondsSinceEpoch(row['used'] as int);
+
+  final String code;
+
+  /// As JSON.
+  final String work;
+  final WorkStatus status;
+
+  /// When it was last opened.
+  final DateTime used;
+}
+
 /// All games in one SQLite file.
 class Store {
   Store(String path) : _db = sqlite3.open(path) {
     _db.execute('PRAGMA journal_mode = WAL');
     _db.execute('PRAGMA foreign_keys = ON');
+    // The commands of the operator use the same file while the server runs.
+    _db.execute('PRAGMA busy_timeout = 3000');
     final version = _db.userVersion;
-    if (version > 4) {
+    if (version > 5) {
       throw StateError('$path was written by a newer version of the server');
     }
     if (version == 0) {
@@ -101,6 +131,18 @@ class Store {
         CREATE UNIQUE INDEX games_listing ON games (listing);
         ALTER TABLE tickets ADD COLUMN wake INTEGER NOT NULL DEFAULT 0;
         PRAGMA user_version = 4;
+      ''');
+    }
+    if (version < 5) {
+      _db.execute('''
+        CREATE TABLE works (
+          code TEXT PRIMARY KEY,
+          key TEXT NOT NULL UNIQUE,
+          work TEXT NOT NULL,
+          status TEXT NOT NULL,
+          used INTEGER NOT NULL
+        ) WITHOUT ROWID;
+        PRAGMA user_version = 5;
       ''');
     }
   }
@@ -354,6 +396,60 @@ class Store {
     'UPDATE tickets SET push = NULL, wake = 0 WHERE push = ?',
     [address],
   );
+
+  // ------------------------------------------------------------------- Works
+
+  /// Days after which a work that nobody has opened is deleted. The privacy
+  /// policy names them.
+  static const keepWorks = 365;
+
+  int get works => _firstInt('SELECT count(*) FROM works')!;
+
+  SharedWork? findWork(String code) =>
+      _work('SELECT * FROM works WHERE code = ?', code);
+
+  SharedWork? workOf(String key) =>
+      _work('SELECT * FROM works WHERE key = ?', _hash(key));
+
+  SharedWork? _work(String sql, String value) =>
+      _db.select(sql, [value]).map(SharedWork._).firstOrNull;
+
+  void addWork(String code, String key, String work) => _db.execute(
+    'INSERT INTO works (code, key, work, status, used) VALUES (?, ?, ?, ?, ?)',
+    [code, _hash(key), work, WorkStatus.fresh.name, _now],
+  );
+
+  /// What the operator has allowed was something else.
+  void replaceWork(String code, String work) => _db.execute(
+    'UPDATE works SET work = ?, status = ?, used = ? WHERE code = ?',
+    [work, WorkStatus.fresh.name, _now, code],
+  );
+
+  void setWorkStatus(String code, WorkStatus status) => _db.execute(
+    'UPDATE works SET status = ? WHERE code = ?',
+    [status.name, code],
+  );
+
+  void deleteWork(String code) =>
+      _db.execute('DELETE FROM works WHERE code = ?', [code]);
+
+  /// To be called when somebody opens it. Once a day is enough.
+  void useWork(String code) => _db.execute(
+    'UPDATE works SET used = ? WHERE code = ? AND used < ?',
+    [_now, code, _now - const Duration(days: 1).inMilliseconds],
+  );
+
+  void deleteUnusedWorks() => _db.execute('DELETE FROM works WHERE used < ?', [
+    _now - const Duration(days: keepWorks).inMilliseconds,
+  ]);
+
+  /// All of them, those that were reported first.
+  List<SharedWork> get allWorks => [
+    for (final row in _db.select(
+      "SELECT * FROM works ORDER BY status != 'reported', used DESC",
+    ))
+      SharedWork._(row),
+  ];
 
   static String _seats(List<Seat> seats) =>
       jsonEncode([for (final s in seats) s.toJson()]);

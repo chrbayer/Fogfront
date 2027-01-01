@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
@@ -5,7 +6,10 @@ import 'package:empire_ai/empire_ai.dart';
 import 'package:empire_app/l10n/app_localizations.dart';
 import 'package:empire_app/main.dart';
 import 'package:empire_app/map/camera.dart';
+import 'package:empire_app/online/link_screen.dart';
 import 'package:empire_app/online/online_store.dart';
+import 'package:empire_app/online/qr_view.dart';
+import 'package:empire_app/online/work_share.dart';
 import 'package:empire_app/screens/campaign_screen.dart';
 import 'package:empire_app/screens/draft_view.dart';
 import 'package:empire_app/screens/editor_screen.dart';
@@ -14,6 +18,7 @@ import 'package:empire_app/screens/mission_scenery.dart';
 import 'package:empire_app/session/backup.dart';
 import 'package:empire_app/session/campaign.dart';
 import 'package:empire_app/session/career.dart';
+import 'package:empire_app/session/files.dart';
 import 'package:empire_app/session/game_session.dart';
 import 'package:empire_app/session/new_session.dart';
 import 'package:empire_app/session/picture.dart';
@@ -21,7 +26,10 @@ import 'package:empire_app/session/save_store.dart';
 import 'package:empire_app/session/workshop.dart';
 import 'package:empire_app/texts.dart';
 import 'package:empire_core/empire_core.dart';
+import 'package:empire_protocol/client.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'helpers.dart';
@@ -412,6 +420,290 @@ void main() {
       expect(again.mission!.id, work.missions.single);
       expect(again.mission!.rounds, 48);
       expect(again.goals, {5 * 20 + 14});
+    });
+  });
+
+  group('by link', () {
+    late SaveStore store;
+    late OnlineStore online;
+    late Map<String, Object?> Function(String action) answer;
+    late List<(String, Map<String, dynamic>)> requests;
+    final server = Uri.parse('http://desk/');
+    const code = 'ABCDEFGH2345';
+
+    setUp(() {
+      requests = [];
+      openApi = (server) => ServerApi(
+        server,
+        client: MockClient((request) async {
+          final action = request.url.pathSegments.last;
+          requests.add((
+            action,
+            jsonDecode(request.body) as Map<String, dynamic>,
+          ));
+          final body = answer(action);
+          return http.Response.bytes(
+            utf8.encode(jsonEncode(body)),
+            body.containsKey('error') ? 400 : 200,
+          );
+        }),
+      );
+      answer = (action) => switch (action) {
+        'info' => {'password': false},
+        'publish' => {'code': code},
+        _ => {'ok': true},
+      };
+    });
+
+    Future<void> open(
+      WidgetTester tester, {
+      String? link,
+      Size size = const Size(400, 1400),
+      double textScale = 1,
+    }) async {
+      tester.view
+        ..physicalSize = size
+        ..devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = textScale;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearAllTestValues);
+      final navigator = GlobalKey<NavigatorState>();
+      await tester.pumpWidget(
+        EmpireApp(
+          store: store,
+          online: online,
+          navigator: navigator,
+          locale: const Locale('de'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      if (link != null) {
+        unawaited(navigator.currentState!.push(linkRoute(link, online)!));
+        await tester.pumpAndSettle();
+      }
+    }
+
+    void begin() {
+      final storage = MemoryStorage();
+      store = SaveStore(storage);
+      online = OnlineStore(storage);
+    }
+
+    Future<void> tap(WidgetTester tester, Finder what) async {
+      await tester.ensureVisible(what.first);
+      await tester.pumpAndSettle();
+      await tester.tap(what.first);
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> openOwn(WidgetTester tester) async {
+      await tap(tester, find.text('Missionen'));
+      await tap(tester, find.text('Eigene'));
+    }
+
+    for (final (size, scale) in const [
+      (Size(400, 1400), 1.0),
+      (Size(320, 1400), 1.6),
+      (Size(860, 1000), 1.0),
+    ]) {
+      testWidgets('a work is published, changed and taken back at $size', (
+        tester,
+      ) async {
+        begin();
+        await online.remember(server, 'Anna');
+        final work = OwnWork(WorkKind.map, drafts: [islands()]);
+        await store.workshop.save(work);
+        await open(tester, size: size, textScale: scale);
+        await openOwn(tester);
+        await tap(tester, find.byType(PopupMenuButton<VoidCallback>));
+        await tap(tester, find.text('Weitergeben'));
+        await tap(tester, find.text('Link und QR-Code'));
+        // The answer gets lost, and the next attempt uses the same key.
+        final before = answer;
+        answer = (action) =>
+            action == 'publish' ? {'error': 'internal'} : before(action);
+        await tap(tester, find.text('Link erstellen'));
+        expect(find.byType(QrView), findsNothing);
+        answer = before;
+        await tester.pump(const Duration(seconds: 10));
+        await tester.pumpAndSettle();
+        await tap(tester, find.text('Link erstellen'));
+        expect(find.text('http://desk/#/work/$code'), findsOneWidget);
+        expect(find.byType(QrView), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        final sent = [
+          for (final (action, body) in requests)
+            if (action == 'publish') body,
+        ];
+        expect(sent, hasLength(2));
+        expect(sent.first['key'], sent.last['key']);
+        expect(isWork(sent.last['work']), isTrue);
+        // The key is nothing for others.
+        expect(
+          jsonEncode(sent.last['work']),
+          isNot(contains(sent.last['key'])),
+        );
+        expect(find.text('Neue Fassung hochladen'), findsNothing);
+
+        final shared = <String>[];
+        shareText = (text) async => shared.add(text);
+        await tap(tester, find.text('Teilen'));
+        expect(shared.single, contains('„Inseln“'));
+        expect(WorkLink.parse(shared.single)!.code, code);
+
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        final changed = (await store.workshop.list()).single
+          ..draft.name = 'Neue Inseln';
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 5)),
+        );
+        await store.workshop.save(changed);
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        await openOwn(tester);
+        await tap(tester, find.byType(PopupMenuButton<VoidCallback>));
+        await tap(tester, find.text('Weitergeben'));
+        await tap(tester, find.text('Link und QR-Code'));
+        await tap(tester, find.text('Neue Fassung hochladen'));
+        expect(requests.last.$2['key'], sent.first['key']);
+        expect(find.text('Neue Fassung hochladen'), findsNothing);
+        expect(find.text('http://desk/#/work/$code'), findsOneWidget);
+
+        await tester.pump(const Duration(seconds: 10));
+        await tester.pumpAndSettle();
+        await tap(tester, find.text('Link löschen'));
+        await tap(tester, find.widgetWithText(FilledButton, 'Link löschen'));
+        expect(requests.last.$1, 'unpublish');
+        expect(find.text('Link erstellen'), findsOneWidget);
+        expect(await store.workshop.published(work.id), isNull);
+        expect(tester.takeException(), isNull);
+      }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+    }
+
+    testWidgets('a link is opened, known again and replaced', (tester) async {
+      begin();
+      final work = OwnWork(WorkKind.scenario, drafts: [islands()]);
+      answer = (action) => {'work': work.toShared()};
+      await open(tester, link: 'http://desk/#/work/$code');
+      expect(find.text('Inseln'), findsOneWidget);
+      expect(find.text('Weitergegeben über desk'), findsOneWidget);
+      await tap(tester, find.text('Zu meinen hinzufügen'));
+      // It shows where it went.
+      expect(find.byType(CampaignsScreen), findsOneWidget);
+      expect(find.text('Inseln'), findsOneWidget);
+      expect((await store.workshop.list()).single.id, work.id);
+
+      await open(
+        tester,
+        link: 'fogfront://open/work/$code?server=http://desk/',
+      );
+      expect(find.text('Genau das hast du schon.'), findsOneWidget);
+      work.draft
+        ..name = 'Andere'
+        ..goal = const Conquer([(10, 6)]);
+      await open(tester, link: 'http://desk/#/work/$code');
+      await tap(tester, find.text('Beide behalten'));
+      expect(await store.workshop.list(), hasLength(2));
+      await open(tester, link: 'http://desk/#/work/$code');
+      await tap(tester, find.text('Durch diese ersetzen'));
+      expect(await store.workshop.list(), hasLength(2));
+      expect((await store.workshop.load(work.id))!.title, 'Andere');
+      await tester.pump(const Duration(seconds: 10));
+    });
+
+    testWidgets('what is wrong with a link is told', (tester) async {
+      for (final (reply, text) in [
+        ({'error': 'unknownWork'}, 'Diesen Link gibt es nicht mehr.'),
+        ({'error': 'blocked'}, 'Dieser Inhalt wurde gemeldet'),
+        (
+          {
+            'work': {'kind': 'map'},
+          },
+          'Darin steckt keine Karte',
+        ),
+      ]) {
+        begin();
+        answer = (_) => reply;
+        await open(tester, link: 'http://desk/#/work/$code');
+        expect(find.textContaining(text), findsOneWidget);
+        expect(find.text('Noch einmal versuchen'), findsOneWidget);
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
+
+    testWidgets('a work can be reported', (tester) async {
+      begin();
+      final work = OwnWork(WorkKind.map, drafts: [islands()]);
+      answer = (action) =>
+          action == 'work' ? {'work': work.toShared()} : {'ok': true};
+      await open(tester, link: 'http://desk/#/work/$code');
+      await tap(tester, find.text('Inhalt melden'));
+      await tap(tester, find.widgetWithText(FilledButton, 'Melden'));
+      expect(requests.last.$1, 'report');
+      expect(requests.last.$2['code'], code);
+      expect(await store.workshop.list(), isEmpty);
+      await tester.pump(const Duration(seconds: 10));
+    });
+
+    testWidgets('a pasted link is opened, too', (tester) async {
+      begin();
+      final work = OwnWork(WorkKind.map, drafts: [islands()]);
+      answer = (action) => {'work': work.toShared()};
+      await open(tester);
+      await openOwn(tester);
+      await tap(tester, find.text('Einlesen'));
+      await tester.enterText(
+        find.byType(TextField),
+        '„Inseln“ für Fogfront: http://desk/#/work/$code',
+      );
+      await tester.pumpAndSettle();
+      await tap(tester, find.widgetWithText(FilledButton, 'Übernehmen'));
+      expect(find.byType(WorkScreen), findsOneWidget);
+      expect(find.text('Inseln'), findsOneWidget);
+    });
+
+    testWidgets('deleting a work deletes its link', (tester) async {
+      begin();
+      final work = OwnWork(WorkKind.map, drafts: [islands()]);
+      await store.workshop.save(work);
+      await store.workshop.setPublished(
+        work.id,
+        Published(server, 'k' * 32, code: code, at: work.changed),
+      );
+      answer = (_) => {'error': 'internal'};
+      await open(tester);
+      await openOwn(tester);
+      await tap(tester, find.byType(PopupMenuButton<VoidCallback>));
+      await tap(tester, find.text('Löschen'));
+      expect(find.textContaining('Der Link dazu'), findsOneWidget);
+      await tap(tester, find.widgetWithText(FilledButton, 'Löschen'));
+      expect(find.textContaining('ließ sich nicht löschen'), findsOneWidget);
+      await tap(tester, find.text('Abbrechen'));
+      expect(await store.workshop.list(), hasLength(1));
+      answer = (_) => {'ok': true};
+      await tester.pump(const Duration(seconds: 10));
+      await tester.pumpAndSettle();
+      await tap(tester, find.byType(PopupMenuButton<VoidCallback>));
+      await tap(tester, find.text('Löschen'));
+      await tap(tester, find.widgetWithText(FilledButton, 'Löschen'));
+      expect(requests.last.$1, 'unpublish');
+      expect(await store.workshop.list(), isEmpty);
+      expect(await store.workshop.allPublished(), isEmpty);
+    });
+
+    test('the key to a link is in the backup', () async {
+      begin();
+      final at = DateTime.fromMillisecondsSinceEpoch(5000);
+      await store.workshop.setPublished(
+        'abcdefgh',
+        Published(server, 'k' * 32, code: code, at: at),
+      );
+      final backup = await writeBackup(store, online);
+      final other = SaveStore(MemoryStorage());
+      await readBackup(backup, other, OnlineStore(MemoryStorage()));
+      final again = (await other.workshop.published('abcdefgh'))!;
+      expect((again.key, again.code, again.at), ('k' * 32, code, at));
     });
   });
 

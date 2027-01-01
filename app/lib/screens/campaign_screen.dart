@@ -135,11 +135,19 @@ mixin Missions<T extends StatefulWidget> on State<T> {
 
 /// All there is to play with a goal: stories, scenarios and courses.
 class CampaignsScreen extends StatefulWidget {
-  const CampaignsScreen(this.store, {super.key, this.online});
+  const CampaignsScreen(
+    this.store, {
+    super.key,
+    this.online,
+    this.beginsWithOwn = false,
+  });
   final SaveStore store;
 
   /// For playing on own maps with others.
   final OnlineStore? online;
+
+  /// Whether the page with what players have made is shown first.
+  final bool beginsWithOwn;
 
   static Future<void> open(
     BuildContext context,
@@ -181,7 +189,11 @@ class _CampaignsScreenState extends State<CampaignsScreen> with Missions {
     return DefaultTabController(
       length: CampaignKind.values.length + 1,
       // Whoever is new begins with the courses.
-      initialIndex: results.isEmpty ? CampaignKind.course.index : 0,
+      initialIndex: widget.beginsWithOwn
+          ? CampaignKind.values.length
+          : results.isEmpty
+          ? CampaignKind.course.index
+          : 0,
       child: Scaffold(
         appBar: AppBar(
           title: Text(l.missions),

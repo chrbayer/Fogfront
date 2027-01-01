@@ -697,6 +697,196 @@ void main() {
     });
   });
 
+  group('works passed on by link', () {
+    Map<String, dynamic> work({String name = 'Insel', String kind = 'map'}) => {
+      'fogfrontWork': 1,
+      'id': 'abcdefgh',
+      'kind': kind,
+      'name': '',
+      'drafts': [
+        {
+          'id': 'ijklmnop',
+          'name': name,
+          'width': 12,
+          'height': 10,
+          'map': 'AB118.',
+          'rules': 'basic-1',
+          'before': 'Es war einmal \u001b[31m',
+          'units': [
+            {
+              'at': [1, 1],
+              'type': 'army',
+            },
+          ],
+        },
+      ],
+    };
+
+    test(
+      'can be opened, replaced and taken away, also after a restart',
+      () async {
+        var (server, api) = await start();
+        final key = ServerApi.newKey();
+        final code = await api.publish(work(), key);
+        expect(WorkLink.isCode(code), isTrue);
+        expect(await api.work(code), work());
+        // The same once more, as after an answer that got lost.
+        expect(await api.publish(work(), key), code);
+        await server.stop();
+        (server, api) = await start();
+        expect(await api.publish(work(name: 'Neu'), key), code);
+        expect(await api.work(code), work(name: 'Neu'));
+        final other = await api.publish(work(), ServerApi.newKey());
+        expect(other, isNot(code));
+        await expectLater(
+          api.unpublish(ServerApi.newKey()),
+          refuses(ServerError.unknownWork),
+        );
+        await api.unpublish(key);
+        await expectLater(api.work(code), refuses(ServerError.unknownWork));
+        expect(await api.work(other), work());
+        // Neither the key nor a code can be read from the file.
+        await server.stop();
+        final bytes = File('${folder.path}/fogfront.db').readAsBytesSync();
+        expect(latin1.decode(bytes), isNot(contains(key)));
+      },
+    );
+
+    test('are blocked by a report until the operator decides', () async {
+      final (_, api) = await start();
+      final key = ServerApi.newKey();
+      final code = await api.publish(work(), key);
+      await api.report(code);
+      await expectLater(api.work(code), refuses(ServerError.blocked));
+      await expectLater(
+        api.publish(work(name: 'Neu'), key),
+        refuses(ServerError.blocked),
+      );
+
+      final lines = <String>[];
+      bool manage(List<String> arguments) => manageWorks(
+        '${folder.path}/fogfront.db',
+        arguments,
+        (line) => lines.add(line),
+      );
+      expect(manage(['--works']), isTrue);
+      expect(lines.first, allOf(contains(code), contains('reported')));
+      expect(lines.first, contains('map "Insel"'));
+      expect(manage(['--show-work', code]), isTrue);
+      expect(lines.join(), contains('Es war einmal'));
+      expect(lines.join(), isNot(contains('\u001b')));
+      expect(manage(['--allow-work', code]), isTrue);
+      expect(await api.work(code), work());
+      // That was decided already, but a new version is something new.
+      await api.report(code);
+      expect(await api.work(code), work());
+      await api.publish(work(name: 'Neu'), key);
+      await api.report(code);
+      await expectLater(api.work(code), refuses(ServerError.blocked));
+      expect(manage(['--delete-work', code]), isTrue);
+      await expectLater(api.work(code), refuses(ServerError.unknownWork));
+      expect(manage(['--delete-work', code]), isFalse);
+      expect(manage(['--works', 'x']), isFalse);
+    });
+
+    test('are deleted if nobody opens them for a year', () async {
+      var (server, api) = await start();
+      final old = await api.publish(work(), ServerApi.newKey());
+      final used = await api.publish(work(), ServerApi.newKey());
+      await server.stop();
+      int ago(int days) =>
+          DateTime.now().subtract(Duration(days: days)).millisecondsSinceEpoch;
+      sqlite3.open('${folder.path}/fogfront.db')
+        ..execute('UPDATE works SET used = ?', [ago(364)])
+        ..close();
+      (server, api) = await start();
+      await api.work(used);
+      await server.stop();
+      sqlite3.open('${folder.path}/fogfront.db')
+        ..execute('UPDATE works SET used = used - ?', [
+          const Duration(days: 2).inMilliseconds,
+        ])
+        ..close();
+      (server, api) = await start();
+      expect(await api.work(used), work());
+      await expectLater(api.work(old), refuses(ServerError.unknownWork));
+    });
+
+    test('have to be works, and there is an end to them', () async {
+      final (_, api) = await start();
+      final draft = (work()['drafts'] as List).single as Map<String, dynamic>;
+      for (final bad in [
+        <String, dynamic>{},
+        {...work(), 'fogfrontWork': 2},
+        {...work(), 'kind': 'virus'},
+        {...work(), 'drafts': <Object>[]},
+        {
+          ...work(),
+          'drafts': [draft, draft],
+        },
+        {...work(), 'intro': 'x' * 2000},
+        {
+          ...work(),
+          'drafts': [
+            {...draft, 'map': 'AB119.'},
+          ],
+        },
+        {
+          ...work(),
+          'drafts': [
+            {...draft, 'width': 5000},
+          ],
+        },
+        {
+          ...work(),
+          'drafts': [
+            {...draft, 'file': 'x' * 2000},
+          ],
+        },
+      ]) {
+        await expectLater(
+          api.publish(bad, ServerApi.newKey()),
+          refuses(ServerError.badRequest),
+          reason: '$bad',
+        );
+      }
+      await expectLater(
+        api.publish(work(), 'short'),
+        refuses(ServerError.badRequest),
+      );
+      for (var i = 0; i < 30; i++) {
+        await api.publish(work(), ServerApi.newKey());
+      }
+      await expectLater(
+        api.publish(work(), ServerApi.newKey()),
+        refuses(ServerError.tooManyAttempts),
+      );
+      // Nobody can try out codes.
+      for (var i = 0; i < 10; i++) {
+        await expectLater(
+          api.work('A' * WorkLink.codeLength),
+          refuses(ServerError.unknownWork),
+        );
+      }
+      await expectLater(
+        api.work('A' * WorkLink.codeLength),
+        refuses(ServerError.tooManyAttempts),
+      );
+    });
+
+    test('take a password where games do', () async {
+      final (_, api) = await start(password: 'secret');
+      final key = ServerApi.newKey();
+      await expectLater(
+        api.publish(work(), key),
+        refuses(ServerError.wrongPassword),
+      );
+      final code = await api.publish(work(), key, password: 'secret');
+      // Opening one is free, like joining a game.
+      expect(await api.work(code), work());
+    });
+  });
+
   test('the review is only for finished games and survives restarts', () async {
     var (server, api) = await start();
     final (anna, ben) = await pair(api);
@@ -770,6 +960,7 @@ void main() {
       ..execute('DROP INDEX games_listing')
       ..execute('ALTER TABLE games DROP COLUMN listing')
       ..execute('ALTER TABLE tickets DROP COLUMN wake')
+      ..execute('DROP TABLE works')
       ..execute('PRAGMA user_version = 2');
     db.close();
     (server, api) = await start(port: port);

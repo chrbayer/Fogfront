@@ -45,7 +45,8 @@ abstract interface class MusicOutput {
   Future<bool> othersPlay();
 }
 
-/// Music before a game and quiet sounds of the landscape during it. Silent
+/// Music before a game and quiet sounds of the landscape wherever there is a
+/// map: during a game and in the editor. Silent
 /// until [Music.start] was called.
 final music = Music();
 
@@ -58,10 +59,16 @@ class Music with WidgetsBindingObserver {
   static const _patience = Duration(seconds: 3);
 
   MusicOutput? _output;
-  int _games = 0;
 
-  /// Null in a game that has not shown its map yet.
-  Map<Track, double>? _scene;
+  /// Games and editors that are open, the one on top last. What its map shows
+  /// belongs to each; null if it has not shown it yet.
+  final Map<Object, Map<Track, double>?> _maps = {};
+
+  /// How many pages are open that are for reading.
+  int _readers = 0;
+
+  /// How much of the title is left while somebody reads: half as loud.
+  static const _reading = 0.25;
 
   /// Every track that plays or is paused, with its share of the sound. The
   /// volume is the square root of it: then the loudness stays the same while
@@ -82,12 +89,13 @@ class Music with WidgetsBindingObserver {
   Map<Track, double> get _wanted {
     if (!_visible || !sounds.on) return const {};
     final title = settings[Setting.music]
-        ? const {Track.title: 1.0}
+        ? {Track.title: _readers > 0 ? _reading : 1.0}
         : const <Track, double>{};
-    if (_games == 0) return title;
+    if (_maps.isEmpty) return title;
     if (!settings[Setting.ambience]) return const {};
     // The title goes on until there is something to go over into.
-    return _scene ?? (_levels.containsKey(Track.title) ? title : const {});
+    return _maps.values.last ??
+        (_levels.containsKey(Track.title) ? title : const {});
   }
 
   /// Whether the player has switched [track] off: then it ends at once.
@@ -125,28 +133,42 @@ class Music with WidgetsBindingObserver {
     settings.removeListener(_settle);
   }
 
-  /// A game is on screen: the title fades out.
-  void enterGame() {
-    _games++;
-    _scene = null;
+  /// [who] shows a map on screen, such as a game: the title fades out.
+  void enterMap(Object who) {
+    _maps[who] = null;
     _settle();
   }
 
-  void leaveGame() {
-    _games--;
-    _scene = null;
+  /// Whoever was there before is heard again.
+  void leaveMap(Object who) {
+    _maps.remove(who);
     _settle();
   }
 
-  /// What the map shows, as shares from 0 to 1. Nothing at all is silent.
-  void showScene(Map<Track, double> shares) {
-    // In coarse steps, so that small movements change nothing.
+  /// What the map of [who] shows, as shares from 0 to 1. Nothing at all is
+  /// silent. With less [loudness] all of it is softer.
+  void showScene(Object who, Map<Track, double> shares, {double loudness = 1}) {
+    if (!_maps.containsKey(who)) return;
+    // In coarse steps, so that small movements change nothing. The volume is
+    // the square root of each share.
     final scene = {
       for (final MapEntry(key: track, value: share) in shares.entries)
-        if (share > 0.03) track: math.max(1, (20 * share).round()) / 20,
+        if (share > 0.03)
+          track: math.max(1, (20 * share).round()) / 20 * loudness * loudness,
     };
-    if (mapEquals(scene, _scene)) return;
-    _scene = scene;
+    if (mapEquals(scene, _maps[who])) return;
+    _maps[who] = scene;
+    _settle();
+  }
+
+  /// A page to read is open: the title stays, but softer.
+  void beginReading() {
+    _readers++;
+    _settle();
+  }
+
+  void endReading() {
+    _readers--;
     _settle();
   }
 

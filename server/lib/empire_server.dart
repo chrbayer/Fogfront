@@ -3,3 +3,4 @@ library;
 
 export 'src/config.dart';
 export 'src/server.dart';
+export 'src/works.dart';

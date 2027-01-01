@@ -1223,10 +1223,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ambienceHint =>
-      'Quietly in the background, matching what the map shows';
+      'Quietly in the background, matching what the map shows, also in the map editor';
 
   @override
-  String get musicHint => 'On the start page, not during a game';
+  String get musicHint => 'Before and between games, softer in the manual';
 
   @override
   String get vibration => 'Vibration';
@@ -4421,13 +4421,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importWorkHint =>
-      'Open a file or paste the text you were sent. What you already have stays as it is.';
+      'Open a file or paste the link or text you were sent. What you already have stays as it is.';
 
   @override
   String get openFile => 'Open file';
 
   @override
-  String get pasteWork => 'Or paste the text';
+  String get pasteWork => 'Or paste the link or text';
 
   @override
   String get importNow => 'Import';
@@ -4496,7 +4496,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shareWorkHint =>
-      'As a file it fits into any mail or message. The text does the same but is long. Both can be imported under “My own”.';
+      'Without a server it works as a file or a long text. Both can be imported under “My own”.';
 
   @override
   String get asFile => 'Save as file';
@@ -5048,7 +5048,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get manualWorkshopText =>
-      '“Missions”, “My own” is where your own maps, scenarios and campaigns are made. A map is for ordinary games with two to four players, on this device or online. A scenario is an assignment for you alone against the computer. A campaign puts such assignments in a row.\n\nThe easiest start is a random map or a copy of a mission from the game. With “Empty sea” you draw everything yourself.\n\nIn the editor you choose the tool at the bottom. “Ground” paints with your finger, the circle on the left changes the brush size. “City” and “Unit” place something with a tap. Put a unit on a suitable ship to load it. The eraser takes units away first, then cities. Two fingers always move and zoom the map; with “Look”, “City” and “Unit” one is enough. Everything is saved at once and can be undone.\n\nWith “Look”, tap a city or unit to change its name, owner, hit points or cargo. In scenarios this is also where units get their mark: “Target” for what has to be destroyed, “Protect” and “Bonus star” for the stars.\n\nThe sliders at the top open the goal, time limit, opponent, story, picture and rules. The picture is made of painted pieces suggested to suit your map: time of day, landscape, weather and units. You can change each of them, roll the dice or take a picture from the game.\n\nThe arrow at the top starts a trial that saves nothing and earns no stars. If something is missing, it tells you what. Whether an assignment can be won only shows when you play it.\n\nIf you change the goal or the bonus stars, the stars for them are lost. Games already begun go on as they were.\n\n“Pass on” turns your work into a file or a text for friends, “Import” brings it in. The backup includes everything as well. Your own maps do not count in the career.\n\nOnline: choose “Play online” in the menu of a map, or “Your own map” when you create a game. The map is sent to the server, and the others have nothing to load. Before the start they are told that you know the map, and they only see what they explore. In games visible to everyone, invented names for places take the place of yours.';
+      '“Missions”, “My own” is where your own maps, scenarios and campaigns are made. A map is for ordinary games with two to four players, on this device or online. A scenario is an assignment for you alone against the computer. A campaign puts such assignments in a row.\n\nThe easiest start is a random map or a copy of a mission from the game. With “Empty sea” you draw everything yourself.\n\nIn the editor you choose the tool at the bottom. “Ground” paints with your finger, the circle on the left changes the brush size. “City” and “Unit” place something with a tap. Put a unit on a suitable ship to load it. The eraser takes units away first, then cities. Two fingers always move and zoom the map; with “Look”, “City” and “Unit” one is enough. Everything is saved at once and can be undone.\n\nWith “Look”, tap a city or unit to change its name, owner, hit points or cargo. In scenarios this is also where units get their mark: “Target” for what has to be destroyed, “Protect” and “Bonus star” for the stars.\n\nThe sliders at the top open the goal, time limit, opponent, story, picture and rules. The picture is made of painted pieces suggested to suit your map: time of day, landscape, weather and units. You can change each of them, roll the dice or take a picture from the game.\n\nThe arrow at the top starts a trial that saves nothing and earns no stars. If something is missing, it tells you what. Whether an assignment can be won only shows when you play it.\n\nIf you change the goal or the bonus stars, the stars for them are lost. Games already begun go on as they were.\n\n“Pass on” turns your work into a link with a QR code for friends. For this it lies on the server, without a public list. After a change you upload the new version under the same link, and you can delete it at any time. Without a server, a file or a text does it. “Import” accepts any of them. The backup includes everything as well. Your own maps do not count in the career.\n\nOnline: choose “Play online” in the menu of a map, or “Your own map” when you create a game. The map is sent to the server, and the others have nothing to load. Before the start they are told that you know the map, and they only see what they explore. In games visible to everyone, invented names for places take the place of yours.';
 
   @override
   String get careerTitle => 'Your achievements';
@@ -5166,4 +5166,107 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get playOnline => 'Play online';
+
+  @override
+  String get asLink => 'Link and QR code';
+
+  @override
+  String get shareByLink => 'Pass on by link';
+
+  @override
+  String get publish => 'Create link';
+
+  @override
+  String publishHint(String name) {
+    return '“$name” is copied to the server, and you get a link and a QR code for it. Whoever has the link can look at it and take it over. There is no public list.';
+  }
+
+  @override
+  String get publishPrivacy =>
+      'Put nothing personal into names and texts, as a link can be passed on. You can delete it at any time. If nobody opens it for a year, it disappears by itself.';
+
+  @override
+  String get shareLink => 'Share';
+
+  @override
+  String shareLinkText(String name, String link) {
+    return '“$name” for Fogfront: $link';
+  }
+
+  @override
+  String get linkHint =>
+      'The link opens in the browser or in the app. It can also be imported under “My own”.';
+
+  @override
+  String get publishedOlder =>
+      'You have changed something since. The link still leads to the old version.';
+
+  @override
+  String get publishAgain => 'Upload the new version';
+
+  @override
+  String get publishedAgain => 'The link now leads to the new version.';
+
+  @override
+  String get unpublish => 'Delete link';
+
+  @override
+  String get unpublishQuestion =>
+      'The link will no longer work. Whoever has taken over the work keeps it, and so do you.';
+
+  @override
+  String get deleteLinkToo => 'Its link is deleted as well.';
+
+  @override
+  String get deleteAnyway =>
+      'The link could not be deleted. Delete the work here anyway? Then you can no longer end the link. It disappears once nobody has opened it for a year.';
+
+  @override
+  String get sharedWork => 'For you';
+
+  @override
+  String sharedWorkFrom(String server) {
+    return 'Passed on through $server';
+  }
+
+  @override
+  String get takeWork => 'Add to my own';
+
+  @override
+  String get workKnown => 'You have exactly this already.';
+
+  @override
+  String get showOwn => 'Show my own';
+
+  @override
+  String workOther(String name) {
+    return 'You already have another version of this: “$name”. Replacing it loses your own changes to it.';
+  }
+
+  @override
+  String get replaceWork => 'Replace with this one';
+
+  @override
+  String get keepBoth => 'Keep both';
+
+  @override
+  String get reportWork => 'Report content';
+
+  @override
+  String get reportWorkQuestion =>
+      'Does it contain anything illegal or insulting? After your report nobody can open it until the operator of the server has checked it.';
+
+  @override
+  String get reportNow => 'Report';
+
+  @override
+  String get reported =>
+      'Thank you. The content is blocked until it has been checked.';
+
+  @override
+  String get srvUnknownWork => 'This link no longer exists.';
+
+  @override
+  String get srvBlocked =>
+      'This content was reported and is blocked until the operator has checked it.';
 }

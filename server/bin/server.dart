@@ -14,6 +14,9 @@ Future<void> main(List<String> arguments) async {
   if (arguments.contains('--health')) {
     exit(await _isHealthy(config) ? 0 : 1);
   }
+  if (arguments.any((a) => a.contains('work'))) {
+    exit(manageWorks(config.database, arguments) ? 0 : 64);
+  }
   final server = await EmpireServer.start(config);
   print(
     'Listening on port ${server.port}'

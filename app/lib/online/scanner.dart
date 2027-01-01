@@ -25,10 +25,10 @@ Future<GameLink?> scanLink(BuildContext context) async {
 
 /// Scans any QR code. Null if the player went back, or cannot use the camera
 /// and has been told so.
-Future<String?> scanText(BuildContext context) async {
+Future<String?> scanText(BuildContext context, {String? prompt}) async {
   final l = AppLocalizations.of(context);
   try {
-    return await _channel.invokeMethod<String>('scan', l.scanPrompt);
+    return await _channel.invokeMethod<String>('scan', prompt ?? l.scanPrompt);
   } on PlatformException catch (e) {
     debugPrint('Scanner: $e');
     if (context.mounted) showMessage(context, l.scanDenied);

@@ -65,6 +65,49 @@ void main() {
     }
   });
 
+  testWidgets('goes back to the editor after trying out its map', (t) async {
+    music.start(out);
+    await fade(t);
+    music.enterMap('editor');
+    music.showScene('editor', {Track.sea: 1}, loudness: 0.5);
+    await fade(t);
+    expect(out.volumes.keys, [Track.sea]);
+    expect(out.volumes[Track.sea], closeTo(0.5, 0.01));
+    music.enterMap('game');
+    music.showScene('game', {Track.forest: 1});
+    await fade(t);
+    expect(out.volumes.keys, [Track.forest]);
+    expect(out.volumes[Track.forest], closeTo(1, 0.01));
+    // The screen of the game is only gone once the editor is back.
+    music.showScene('editor', {Track.land: 1}, loudness: 0.5);
+    await fade(t);
+    expect(out.volumes.keys, [Track.forest]);
+    music.leaveMap('game');
+    await fade(t);
+    expect(out.volumes.keys, [Track.land]);
+    expect(out.volumes[Track.land], closeTo(0.5, 0.01));
+    music.leaveMap('editor');
+    await fade(t);
+    expect(out.volumes.keys, [Track.title]);
+    // Too late: nobody is there any more.
+    music.showScene('editor', {Track.land: 1});
+    await fade(t);
+    expect(out.volumes.keys, [Track.title]);
+  });
+
+  testWidgets('is softer while somebody reads', (t) async {
+    music.start(out);
+    await fade(t);
+    expect(out.volumes[Track.title], closeTo(1, 0.01));
+    music.beginReading();
+    await fade(t);
+    expect(out.volumes[Track.title], closeTo(0.5, 0.01));
+    expect(out.log, ['play title']);
+    music.endReading();
+    await fade(t);
+    expect(out.volumes[Track.title], closeTo(1, 0.01));
+  });
+
   testWidgets('begins softly', (t) async {
     music.start(out);
     await t.pump(const Duration(milliseconds: 40));
@@ -78,8 +121,8 @@ void main() {
   testWidgets('the title gives way to what the map shows', (t) async {
     music.start(out);
     await fade(t);
-    music.enterGame();
-    music.showScene({Track.sea: 0.5, Track.land: 0.5});
+    music.enterMap(1);
+    music.showScene(1, {Track.sea: 0.5, Track.land: 0.5});
     for (var i = 0; i < 70; i++) {
       await t.pump(const Duration(milliseconds: 40));
       // As loud as before all the time, and without a jump.
@@ -89,10 +132,10 @@ void main() {
     expect(out.volumes[Track.sea], closeTo(0.707, 0.001));
     // Small movements of the map change nothing.
     final before = out.log.length;
-    music.showScene({Track.sea: 0.49, Track.land: 0.51});
+    music.showScene(1, {Track.sea: 0.49, Track.land: 0.51});
     await fade(t);
     expect(out.log, hasLength(before));
-    music.showScene({Track.sea: 0.2, Track.fog: 0.8});
+    music.showScene(1, {Track.sea: 0.2, Track.fog: 0.8});
     await t.pump();
     for (var i = 0; i < 70; i++) {
       final before = {...out.volumes};
@@ -102,14 +145,14 @@ void main() {
         expect((value * value - _square(before[key])).abs(), lessThan(0.021));
       }
     }
-    music.showScene({Track.fog: 1});
+    music.showScene(1, {Track.fog: 1});
     await fade(t);
     expect(out.volumes, {Track.fog: 1});
     // The device is passed on.
-    music.showScene(const {});
+    music.showScene(1, const {});
     await fade(t);
     expect(out.volumes, isEmpty);
-    music.leaveGame();
+    music.leaveMap(1);
     await fade(t);
     expect(out.volumes, {Track.title: 1});
     expect(out.log.last, 'play title');
@@ -118,9 +161,9 @@ void main() {
   testWidgets('a game left at once does not end the title', (t) async {
     music.start(out);
     await fade(t);
-    music.enterGame();
+    music.enterMap(1);
     await t.pump(const Duration(milliseconds: 300));
-    music.leaveGame();
+    music.leaveMap(1);
     await fade(t);
     expect(out.log, ['play title']);
     expect(out.volumes, {Track.title: 1});
@@ -168,8 +211,8 @@ void main() {
     sounds.toggle();
     await fade(t);
 
-    music.enterGame();
-    music.showScene({Track.land: 1});
+    music.enterMap(1);
+    music.showScene(1, {Track.land: 1});
     await fade(t);
     settings.toggle(Setting.ambience);
     await t.pump();
@@ -186,8 +229,8 @@ void main() {
     music.start(out);
     await fade(t);
     await t.pump(const Duration(seconds: 4));
-    music.enterGame();
-    music.showScene({Track.sea: 1});
+    music.enterMap(1);
+    music.showScene(1, {Track.sea: 1});
     await fade(t);
     await t.pump(const Duration(seconds: 4));
     expect(out.log, isEmpty);

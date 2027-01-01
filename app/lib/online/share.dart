@@ -8,7 +8,9 @@ import 'qr_view.dart';
 
 class CopyButton extends StatelessWidget {
   const CopyButton(this.link, {super.key});
-  final GameLink link;
+
+  /// A `GameLink` or `WorkLink`.
+  final Object link;
 
   @override
   Widget build(BuildContext context) {

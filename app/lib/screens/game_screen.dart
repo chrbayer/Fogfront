@@ -114,7 +114,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   void _hearEnd() {
     if (!_session.isOver || _endHeard) return;
     _endHeard = true;
-    music.showScene(const {});
+    music.showScene(this, const {});
     _endTimer = Timer(
       const Duration(milliseconds: 900),
       () => sounds.play(_won ? Sound.victory : Sound.defeat),
@@ -145,7 +145,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     placeNames = _names;
-    music.enterGame();
+    music.enterMap(this);
     _camera.addListener(_listenSoon);
     _controller.addListener(_listenSoon);
     _listenSoon();
@@ -234,7 +234,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       ..stop(Sound.defeat);
     _camera.removeListener(_listenSoon);
     _controller.removeListener(_listenSoon);
-    music.leaveGame();
+    music.leaveMap(this);
     _replay.dispose();
     _coach?.dispose();
     _controller.dispose();
@@ -414,9 +414,9 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     _sceneTimer = Timer(const Duration(milliseconds: 400), () {
       // While the device is passed on, nothing may be heard of the map.
       if (_session.locked || _session.isOver && !_resultClosed) {
-        return music.showScene(const {});
+        return music.showScene(this, const {});
       }
-      music.showScene(landscape(_camera, _session.view));
+      music.showScene(this, landscape(_camera, _session.view));
     });
   }
 

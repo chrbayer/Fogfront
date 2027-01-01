@@ -8,7 +8,10 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/app_localizations.dart';
 import '../map/terrain_art.dart';
 import '../online/create_screen.dart';
+import '../online/link_screen.dart';
 import '../online/online_store.dart';
+import '../online/scanner.dart';
+import '../online/work_share.dart';
 import '../session/campaign.dart';
 import '../session/files.dart';
 import '../session/game_session.dart';
@@ -130,16 +133,48 @@ class _WorkshopPageState extends State<WorkshopPage> with Missions {
 
   Future<void> _delete(OwnWork work) async {
     final l = AppLocalizations.of(context);
+    final online = widget.online;
+    final published = await store.workshop.published(work.id);
+    if (!mounted) return;
+    final isPublished = online != null && published?.code != null;
     final sure = await confirm(
       context,
       title: l.deleteWork,
-      text: l.deleteWorkQuestion(work.title.isEmpty ? l.unnamed : work.title),
+      text: [
+        l.deleteWorkQuestion(work.titleIn(l)),
+        if (isPublished) l.deleteLinkToo,
+      ].join('\n\n'),
       action: l.delete,
     );
-    if (!sure) return;
+    if (!sure || !mounted) return;
+    if (isPublished && !await unpublish(context, online, work.id)) {
+      if (!mounted) return;
+      final anyway = await confirm(
+        context,
+        title: l.deleteWork,
+        text: l.deleteAnyway,
+        action: l.delete,
+      );
+      if (!anyway) return;
+      await store.workshop.setPublished(work.id, null);
+    }
     await store.workshop.delete(work.id);
     await store.campaign.forget(work.missions);
     await load();
+  }
+
+  Future<void> _publish(OnlineStore online, OwnWork work) async {
+    final problems = [for (final d in work.drafts) ...d.problems(work.kind)];
+    if (problems.isNotEmpty) return showProblems(context, problems);
+    if (work.drafts.isEmpty) {
+      return showMessage(context, AppLocalizations.of(context).notPlayable);
+    }
+    await Navigator.push(
+      context,
+      MaterialPageRoute<void>(
+        builder: (_) => PublishScreen(work, store: online),
+      ),
+    );
   }
 
   Future<void> _share(OwnWork work) => showDialog<void>(
@@ -153,6 +188,17 @@ class _WorkshopPageState extends State<WorkshopPage> with Missions {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 12,
           children: [
+            if (widget.online case final online?) ...[
+              FilledButton.icon(
+                icon: const Icon(Icons.qr_code),
+                label: Text(l.asLink),
+                onPressed: () {
+                  Navigator.pop(context);
+                  _publish(online, work);
+                },
+              ),
+              const Divider(),
+            ],
             Text(l.shareWorkHint),
             OutlinedButton.icon(
               icon: const Icon(Icons.save_alt),
@@ -200,6 +246,12 @@ class _WorkshopPageState extends State<WorkshopPage> with Missions {
       builder: (_) => const _ImportDialog(),
     );
     if (text == null || !mounted) return;
+    if (widget.online case final online?) {
+      if (workRoute(text, online) case final route?) {
+        await Navigator.push(context, route);
+        return load();
+      }
+    }
     try {
       final work = await store.workshop.add(OwnWork.read(text));
       await load();
@@ -309,16 +361,7 @@ class _WorkshopPageState extends State<WorkshopPage> with Missions {
                           work.title.isEmpty ? l.unnamed : work.title,
                           style: text.titleLarge,
                         ),
-                        Text(
-                          [
-                            l.workKind(work.kind),
-                            if (work.kind == WorkKind.campaign)
-                              l.missionCount(work.drafts.length),
-                            if (work.kind == WorkKind.map)
-                              l.playersN(work.draft.players),
-                            work.rules.map(l.rulesName).join(', '),
-                          ].join(' · '),
-                        ),
+                        Text(l.workDetails(work)),
                         if (!isReady)
                           Text(
                             l.notPlayable,
@@ -422,6 +465,15 @@ class _ImportDialogState extends State<_ImportDialog> {
         spacing: 16,
         children: [
           Text(l.importWorkHint),
+          if (canScan)
+            ScanButton(
+              onPressed: () async {
+                final text = await scanText(context, prompt: l.scan);
+                if (text != null && context.mounted) {
+                  Navigator.pop(context, text);
+                }
+              },
+            ),
           OutlinedButton.icon(
             onPressed: _file,
             icon: const Icon(Icons.file_open_outlined),

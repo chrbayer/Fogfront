@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:empire_ai/empire_ai.dart';
 import 'package:empire_core/empire_core.dart';
+import 'package:empire_protocol/empire_protocol.dart';
 
 import '../city_names.dart';
 import 'campaign.dart';
@@ -935,10 +936,22 @@ class OwnWork {
     'drafts': [for (final d in drafts) d.toJson()],
   };
 
+  /// Whether it is the same, no matter when it was stored.
+  bool isLike(OwnWork other) {
+    String text(OwnWork w) => jsonEncode({...w.toJson(), 'changed': 0});
+    return text(this) == text(other);
+  }
+
   static const _mark = 'FOGFRONT:';
 
+  /// For passing it on through a server.
+  Map<String, dynamic> toShared() => {'fogfrontWork': 1, ...toJson()};
+
+  static OwnWork fromShared(Map<String, dynamic> json) =>
+      read(jsonEncode(json));
+
   /// For passing it on as a file.
-  String toFile() => jsonEncode({'fogfrontWork': 1, ...toJson()});
+  String toFile() => jsonEncode(toShared());
 
   /// For passing it on as a message. Nothing in it gets changed on the way,
   /// like quotation marks would.
@@ -964,6 +977,44 @@ class OwnWork {
       throw FormatException('$e');
     }
   }
+}
+
+/// Where a work was put on a server.
+class Published {
+  const Published(this.server, this.key, {this.code, this.at});
+
+  Published.fromJson(Map<String, dynamic> j)
+    : server = Uri.parse(j['server'] as String),
+      key = j['key'] as String,
+      code = j['code'] as String?,
+      at = switch (j['at']) {
+        final int ms => DateTime.fromMillisecondsSinceEpoch(ms),
+        _ => null,
+      };
+
+  final Uri server;
+
+  /// Whoever has it can change what is behind the link, or end it. So it is
+  /// never part of the work itself.
+  final String key;
+
+  /// Null as long as it is not certain that the server has it.
+  final String? code;
+
+  /// When the work was changed last, as it is on the server.
+  final DateTime? at;
+
+  WorkLink? get link => switch (code) {
+    final code? => WorkLink(server, code),
+    null => null,
+  };
+
+  Map<String, dynamic> toJson() => {
+    'server': '$server',
+    'key': key,
+    'code': ?code,
+    'at': ?at?.millisecondsSinceEpoch,
+  };
 }
 
 /// Everything the player has made, on this device.
@@ -997,6 +1048,47 @@ class Workshop {
     } on Object {
       return null;
     }
+  }
+
+  static const _publishedKey = 'published';
+
+  /// What is on a server, by the id of the work.
+  Future<Map<String, Published>> allPublished() async {
+    try {
+      final text = await _storage.read(_publishedKey);
+      return text == null ? {} : _readPublished(jsonDecode(text));
+    } on Object {
+      return {};
+    }
+  }
+
+  static Map<String, Published> _readPublished(Object? json) => {
+    for (final MapEntry(:key, :value) in (json as Map<String, dynamic>).entries)
+      key: Published.fromJson(value as Map<String, dynamic>),
+  };
+
+  Future<Published?> published(String id) async => (await allPublished())[id];
+
+  /// Null if it is not there any more.
+  Future<void> setPublished(String id, Published? published) async {
+    final all = await allPublished();
+    published == null ? all.remove(id) : all[id] = published;
+    await _writePublished(all);
+  }
+
+  Future<void> _writePublished(Map<String, Published> all) =>
+      _storage.write(_publishedKey, jsonEncode(all));
+
+  /// Takes over the links of a backup, unless there are newer ones here.
+  Future<void> importPublished(Object? json) async {
+    if (json == null) return;
+    final Map<String, Published> read;
+    try {
+      read = _readPublished(json);
+    } on Object {
+      return;
+    }
+    await _writePublished({...read, ...await allPublished()});
   }
 
   // One after another, so an older state never overwrites a newer one.

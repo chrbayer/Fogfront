@@ -114,6 +114,10 @@ class _OnlineGamesState extends State<OnlineGames> {
       await Navigator.push(context, route);
       return widget.onReturn?.call();
     }
+    if (workRoute(text, widget.store) case final route?) {
+      await Navigator.push(context, route);
+      return widget.onReturn?.call();
+    }
     final link = GameLink.parse(text);
     if (link == null) {
       return showMessage(context, AppLocalizations.of(context).scanInvalid);

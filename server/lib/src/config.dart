@@ -8,6 +8,7 @@ class ServerConfig {
     this.web,
     this.password = '',
     this.maxGames = 200,
+    this.maxWorks = 1000,
     this.behindProxy = false,
     this.certificate,
     this.key,
@@ -65,6 +66,7 @@ class ServerConfig {
       web: text('WEB'),
       password: text('PASSWORD') ?? '',
       maxGames: number('MAX_GAMES', 200),
+      maxWorks: number('MAX_WORKS', 1000),
       behindProxy: flag('BEHIND_PROXY'),
       localPush: flag('LOCAL_PUSH'),
       certificate: certificate,
@@ -80,11 +82,14 @@ class ServerConfig {
   /// Folder with the web app, if it is to be delivered as well.
   final String? web;
 
-  /// Needed to create games. Empty if everyone may.
+  /// Needed to create games and to put maps on the server. Empty if everyone may.
   final String password;
 
   /// Waiting and running games together.
   final int maxGames;
+
+  /// Maps, scenarios and campaigns passed on by link.
+  final int maxWorks;
 
   /// Whether to believe the client address a proxy reports. Without a proxy
   /// anybody could make one up.

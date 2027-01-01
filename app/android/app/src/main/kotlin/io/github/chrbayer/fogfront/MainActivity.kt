@@ -43,10 +43,13 @@ class MainActivity : FlutterActivity() {
             }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "fogfront/files")
             .setMethodCallHandler { call, result ->
-                if (call.method == "save") {
-                    files.save(call.argument("name")!!, call.argument("data")!!, result)
-                } else {
-                    result.notImplemented()
+                when (call.method) {
+                    "save" -> files.save(call.argument("name")!!, call.argument("data")!!, result)
+                    "share" -> {
+                        files.share(call.arguments as String)
+                        result.success(null)
+                    }
+                    else -> result.notImplemented()
                 }
             }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "fogfront/audio")

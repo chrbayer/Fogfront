@@ -69,10 +69,7 @@ class ServerApi {
   /// answer got lost, for example because the server was just restarted.
   /// Otherwise a seat would be taken by somebody who does not know of it.
   Future<String> _takeSeat(String action, Map<String, dynamic> body) async {
-    final random = Random.secure();
-    final ticket = base64Url.encode([
-      for (var i = 0; i < 24; i++) random.nextInt(256),
-    ]);
+    final ticket = newKey();
     for (var attempt = 1; ; attempt++) {
       try {
         final answer = await _post(action, {...body, 'ticket': ticket});
@@ -118,6 +115,35 @@ class ServerApi {
       state: GameState.fromJson(answer['state'] as Map<String, dynamic>),
       places: placesFromJson(answer['places']),
     );
+  }
+
+  /// Puts something made in the editor on the server and returns the code of
+  /// its link. Whoever has the [key] can replace it, which keeps the code, and
+  /// take it away.
+  Future<String> publish(
+    Map<String, dynamic> work,
+    String key, {
+    String password = '',
+  }) async =>
+      (await _post('publish', {
+            'work': work,
+            'key': key,
+            'password': password,
+          }))['code']
+          as String;
+
+  Future<Map<String, dynamic>> work(String code) async =>
+      (await _post('work', {'code': code}))['work'] as Map<String, dynamic>;
+
+  Future<void> unpublish(String key) => _post('unpublish', {'key': key});
+
+  /// Nobody gets it any more until the operator has looked at it.
+  Future<void> report(String code) => _post('report', {'code': code});
+
+  /// A long random text that nobody can guess.
+  static String newKey() {
+    final random = Random.secure();
+    return base64Url.encode([for (var i = 0; i < 24; i++) random.nextInt(256)]);
   }
 
   void close() => _client.close();

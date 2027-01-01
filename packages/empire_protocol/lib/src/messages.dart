@@ -33,6 +33,12 @@ enum ServerError {
 
   /// The game was opened with the same ticket elsewhere.
   replaced,
+
+  /// There is no work under this link (any more).
+  unknownWork,
+
+  /// Somebody has reported the work, and the operator has not decided yet.
+  blocked,
   internal,
 }
 

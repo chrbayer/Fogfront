@@ -29,6 +29,12 @@ class Files(private val activity: Activity) {
         }
     }
 
+    /** Lets the player choose the app that gets [text]. */
+    fun share(text: String) {
+        val intent = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
+        activity.startActivity(Intent.createChooser(intent, null))
+    }
+
     fun onResult(resultCode: Int, answer: Intent?) {
         val result = waiting ?: return
         val uri = answer?.data

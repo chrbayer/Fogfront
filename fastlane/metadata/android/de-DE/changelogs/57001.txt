@@ -1,0 +1,4 @@
+• Eigene Karten, Szenarien und Kampagnen per Link oder QR-Code weitergeben, auch über das Teilen-Menü
+• Unter demselben Link lässt sich eine neue Fassung hochladen, löschen geht jederzeit
+• Im Karteneditor spielt keine Titelmusik mehr, dafür klingt leise die Landschaft
+• In der Anleitung ist die Musik leiser

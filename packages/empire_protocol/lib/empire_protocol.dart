@@ -4,3 +4,4 @@ library;
 export 'src/legal.dart';
 export 'src/link.dart';
 export 'src/messages.dart';
+export 'src/work.dart';

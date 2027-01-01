@@ -1,0 +1,4 @@
+• Pass on your own maps, scenarios and campaigns by link or QR code, also through the share menu
+• Upload a new version under the same link, or delete it at any time
+• No more title music in the map editor: you quietly hear the landscape instead
+• Softer music in the manual

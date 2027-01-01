@@ -5,6 +5,32 @@ import 'package:empire_protocol/empire_protocol.dart';
 import 'package:test/test.dart';
 
 void main() {
+  test('links to works are found in messages and lead to the same', () {
+    final server = Uri.parse('https://example.org/');
+    final link = WorkLink(server, 'ABCDEFGH2345');
+    for (final text in [
+      '$link',
+      '${link.appUri}',
+      '„Insel“ für Fogfront: $link',
+      'Schau mal:\n$link\nGruß',
+    ]) {
+      final parsed = WorkLink.parse(text)!;
+      expect((parsed.server, parsed.code), (server, link.code), reason: text);
+      // They are no invitations.
+      expect(GameLink.parse(text), isNull);
+    }
+    expect(WorkLink.parse('/work/ABCDEFGH2345', here: server), isNotNull);
+    for (final text in [
+      '',
+      'ABCDEFGH2345',
+      '/work/ABCDEFGH2345',
+      'https://example.org/#/work/abc',
+      'https://example.org/#/join/ABC234',
+    ]) {
+      expect(WorkLink.parse(text), isNull, reason: text);
+    }
+  });
+
   group('links', () {
     final server = Uri.parse('https://play.example.org/');
     final ticket = 'a-_Z' * 8;

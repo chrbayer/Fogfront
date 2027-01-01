@@ -20,6 +20,12 @@ Future<bool> Function(String name, String text) saveTextFile = _save;
 /// Lets the player choose a file, null if they go back.
 Future<String?> Function() openTextFile = _open;
 
+/// Opens the menu of Android for passing on [text] to another app. Tests
+/// replace it.
+Future<void> Function(String text) shareText = _share;
+
+Future<void> _share(String text) => _channel.invokeMethod<void>('share', text);
+
 Future<bool> _save(String name, String text) async {
   final data = utf8.encode(text);
   if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {

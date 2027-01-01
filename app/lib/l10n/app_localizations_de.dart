@@ -1225,10 +1225,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get ambienceHint =>
-      'Leise im Hintergrund, passend zum Kartenausschnitt';
+      'Leise im Hintergrund, passend zum Kartenausschnitt, auch im Karteneditor';
 
   @override
-  String get musicHint => 'Auf dem Startbildschirm, nicht während einer Partie';
+  String get musicHint =>
+      'Vor und zwischen den Partien, in der Anleitung leiser';
 
   @override
   String get vibration => 'Vibration';
@@ -4432,13 +4433,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get importWorkHint =>
-      'Öffne eine Datei oder füge den Text ein, den du bekommen hast. Vorhandenes bleibt erhalten.';
+      'Öffne eine Datei oder füge den Link oder Text ein, den du bekommen hast. Vorhandenes bleibt erhalten.';
 
   @override
   String get openFile => 'Datei öffnen';
 
   @override
-  String get pasteWork => 'Oder Text einfügen';
+  String get pasteWork => 'Oder Link oder Text einfügen';
 
   @override
   String get importNow => 'Übernehmen';
@@ -4507,7 +4508,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get shareWorkHint =>
-      'Als Datei passt es in jede Mail oder Nachricht. Der Text tut dasselbe, ist aber lang. Einlesen lässt sich beides unter „Eigene“.';
+      'Ohne Server geht es als Datei oder als langer Text. Einlesen lässt sich beides unter „Eigene“.';
 
   @override
   String get asFile => 'Als Datei sichern';
@@ -5061,7 +5062,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get manualWorkshopText =>
-      'Unter „Missionen“, „Eigene“ entstehen eigene Karten, Szenarien und Kampagnen. Eine Karte ist für gewöhnliche Partien mit zwei bis vier Spielern, an diesem Gerät oder online. Ein Szenario ist ein Auftrag für dich allein gegen den Computer. Eine Kampagne reiht solche Aufträge aneinander.\n\nAm leichtesten beginnst du mit einer gewürfelten Karte oder der Kopie einer Mission aus dem Spiel. Mit „Leeres Meer“ zeichnest du alles selbst.\n\nIm Editor wählst du unten das Werkzeug. „Gelände“ malt mit dem Finger, der Kreis links ändert die Pinselgröße. „Stadt“ und „Einheit“ setzen mit einem Tipp. Wer eine Einheit auf ein passendes Schiff setzt, lädt sie ein. Der Radierer nimmt zuerst Einheiten weg, dann Städte. Zwei Finger verschieben und vergrößern die Karte immer, mit „Ansehen“, „Stadt“ und „Einheit“ genügt einer. Alles wird sofort gespeichert und lässt sich rückgängig machen.\n\nTippe mit „Ansehen“ auf eine Stadt oder Einheit, um Namen, Besitzer, Trefferpunkte oder Ladung zu ändern. In Szenarien bekommen Einheiten dort auch ihr Zeichen: „Ziel“ für das, was vernichtet werden muss, „Schützen“ und „Zusatzstern“ für die Sterne.\n\nDie Regler oben öffnen Auftrag, Frist, Gegner, Geschichte, Bild und Regeln. Das Bild entsteht aus gemalten Teilen, die zu deiner Karte vorgeschlagen werden: Tageszeit, Landschaft, Wetter und Einheiten. Du kannst jedes davon ändern, würfeln oder ein Bild aus dem Spiel nehmen.\n\nDer Pfeil oben startet einen Versuch, der nichts speichert und keine Sterne bringt. Fehlt noch etwas, sagt er dir, was. Ob ein Auftrag zu schaffen ist, zeigt aber nur das Spielen.\n\nÄnderst du Ziel oder Zusatzsterne, verfallen die Sterne dafür. Begonnene Spiele laufen mit dem alten Stand weiter.\n\n„Weitergeben“ macht aus deinem Werk eine Datei oder einen Text für Freunde, „Einlesen“ holt es herein. Auch die Sicherung enthält alles. In der Bilanz zählen eigene Karten nicht.\n\nOnline: „Online spielen“ im Menü einer Karte oder „Eigene Karte“ beim Erstellen einer Partie. Die Karte geht dabei an den Server, deine Mitspieler müssen nichts laden. Sie lesen vor dem Start, dass du die Karte kennst, und sehen von ihr nur, was sie erkunden. In Partien, die für alle sichtbar sind, erscheinen erfundene Ortsnamen statt deiner eigenen.';
+      'Unter „Missionen“, „Eigene“ entstehen eigene Karten, Szenarien und Kampagnen. Eine Karte ist für gewöhnliche Partien mit zwei bis vier Spielern, an diesem Gerät oder online. Ein Szenario ist ein Auftrag für dich allein gegen den Computer. Eine Kampagne reiht solche Aufträge aneinander.\n\nAm leichtesten beginnst du mit einer gewürfelten Karte oder der Kopie einer Mission aus dem Spiel. Mit „Leeres Meer“ zeichnest du alles selbst.\n\nIm Editor wählst du unten das Werkzeug. „Gelände“ malt mit dem Finger, der Kreis links ändert die Pinselgröße. „Stadt“ und „Einheit“ setzen mit einem Tipp. Wer eine Einheit auf ein passendes Schiff setzt, lädt sie ein. Der Radierer nimmt zuerst Einheiten weg, dann Städte. Zwei Finger verschieben und vergrößern die Karte immer, mit „Ansehen“, „Stadt“ und „Einheit“ genügt einer. Alles wird sofort gespeichert und lässt sich rückgängig machen.\n\nTippe mit „Ansehen“ auf eine Stadt oder Einheit, um Namen, Besitzer, Trefferpunkte oder Ladung zu ändern. In Szenarien bekommen Einheiten dort auch ihr Zeichen: „Ziel“ für das, was vernichtet werden muss, „Schützen“ und „Zusatzstern“ für die Sterne.\n\nDie Regler oben öffnen Auftrag, Frist, Gegner, Geschichte, Bild und Regeln. Das Bild entsteht aus gemalten Teilen, die zu deiner Karte vorgeschlagen werden: Tageszeit, Landschaft, Wetter und Einheiten. Du kannst jedes davon ändern, würfeln oder ein Bild aus dem Spiel nehmen.\n\nDer Pfeil oben startet einen Versuch, der nichts speichert und keine Sterne bringt. Fehlt noch etwas, sagt er dir, was. Ob ein Auftrag zu schaffen ist, zeigt aber nur das Spielen.\n\nÄnderst du Ziel oder Zusatzsterne, verfallen die Sterne dafür. Begonnene Spiele laufen mit dem alten Stand weiter.\n\n„Weitergeben“ macht aus deinem Werk einen Link mit QR-Code für Freunde. Dafür liegt es auf dem Server, ohne öffentliche Liste. Nach einer Änderung lädst du unter demselben Link die neue Fassung hoch, und löschen kannst du ihn jederzeit. Ohne Server geht es als Datei oder Text. „Einlesen“ nimmt alles davon an. Auch die Sicherung enthält alles. In der Bilanz zählen eigene Karten nicht.\n\nOnline: „Online spielen“ im Menü einer Karte oder „Eigene Karte“ beim Erstellen einer Partie. Die Karte geht dabei an den Server, deine Mitspieler müssen nichts laden. Sie lesen vor dem Start, dass du die Karte kennst, und sehen von ihr nur, was sie erkunden. In Partien, die für alle sichtbar sind, erscheinen erfundene Ortsnamen statt deiner eigenen.';
 
   @override
   String get careerTitle => 'Deine Erfolge';
@@ -5180,4 +5181,106 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get playOnline => 'Online spielen';
+
+  @override
+  String get asLink => 'Link und QR-Code';
+
+  @override
+  String get shareByLink => 'Per Link weitergeben';
+
+  @override
+  String get publish => 'Link erstellen';
+
+  @override
+  String publishHint(String name) {
+    return '„$name“ wird auf den Server kopiert, und du bekommst einen Link und einen QR-Code dazu. Wer den Link hat, kann es sich ansehen und übernehmen. Es gibt keine öffentliche Liste.';
+  }
+
+  @override
+  String get publishPrivacy =>
+      'Schreib nichts Persönliches in Namen und Texte, denn ein Link lässt sich weitergeben. Löschen kannst du ihn jederzeit. Öffnet ihn ein Jahr lang niemand, verschwindet er von selbst.';
+
+  @override
+  String get shareLink => 'Teilen';
+
+  @override
+  String shareLinkText(String name, String link) {
+    return '„$name“ für Fogfront: $link';
+  }
+
+  @override
+  String get linkHint =>
+      'Der Link öffnet sich im Browser oder in der App. Einlesen lässt er sich auch unter „Eigene“.';
+
+  @override
+  String get publishedOlder =>
+      'Du hast seitdem etwas geändert. Hinter dem Link steht noch die alte Fassung.';
+
+  @override
+  String get publishAgain => 'Neue Fassung hochladen';
+
+  @override
+  String get publishedAgain => 'Der Link führt jetzt zur neuen Fassung.';
+
+  @override
+  String get unpublish => 'Link löschen';
+
+  @override
+  String get unpublishQuestion =>
+      'Der Link funktioniert dann nicht mehr. Wer das Werk schon übernommen hat, behält es. Bei dir bleibt es auch.';
+
+  @override
+  String get deleteLinkToo => 'Der Link dazu wird ebenfalls gelöscht.';
+
+  @override
+  String get deleteAnyway =>
+      'Der Link ließ sich nicht löschen. Trotzdem hier löschen? Dann kannst du ihn nicht mehr beenden. Er verschwindet, wenn ihn ein Jahr lang niemand öffnet.';
+
+  @override
+  String get sharedWork => 'Für dich';
+
+  @override
+  String sharedWorkFrom(String server) {
+    return 'Weitergegeben über $server';
+  }
+
+  @override
+  String get takeWork => 'Zu meinen hinzufügen';
+
+  @override
+  String get workKnown => 'Genau das hast du schon.';
+
+  @override
+  String get showOwn => 'Eigene anzeigen';
+
+  @override
+  String workOther(String name) {
+    return 'Du hast davon schon eine andere Fassung: „$name“. Beim Ersetzen gehen deine eigenen Änderungen daran verloren.';
+  }
+
+  @override
+  String get replaceWork => 'Durch diese ersetzen';
+
+  @override
+  String get keepBoth => 'Beide behalten';
+
+  @override
+  String get reportWork => 'Inhalt melden';
+
+  @override
+  String get reportWorkQuestion =>
+      'Steht darin etwas Verbotenes oder Beleidigendes? Nach deiner Meldung kann es niemand mehr öffnen, bis der Betreiber des Servers es geprüft hat.';
+
+  @override
+  String get reportNow => 'Melden';
+
+  @override
+  String get reported => 'Danke, der Inhalt ist gesperrt, bis er geprüft ist.';
+
+  @override
+  String get srvUnknownWork => 'Diesen Link gibt es nicht mehr.';
+
+  @override
+  String get srvBlocked =>
+      'Dieser Inhalt wurde gemeldet und ist gesperrt, bis der Betreiber ihn geprüft hat.';
 }

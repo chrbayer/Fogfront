@@ -273,9 +273,20 @@ Der vierte Bereich „Eigene“ gehört den Spielern.
 - **Begonnene Partien** tragen ihre Mission und die Ortsnamen selbst in sich. Sie laufen weiter, auch wenn das Werk geändert oder gelöscht wird.
 - **Editor:** `editor_screen.dart` zeichnet mit denselben Bildern wie die Partie (`draft_view.dart`). Rückgängig merkt sich ganze Stände als Text.
 - **Bilder:** `picture.dart` beschreibt ein Bild mit wenigen Angaben (Tageszeit, Landschaft, Wetter, Beiwerk, zwei Einheiten), `own_scenery.dart` malt es aus den Teilen der mitgelieferten Bilder. `Picture.suggest` schlägt eines nach Karte, Einheiten und Ziel vor. So braucht niemand eine Bilddatei, und ein Werk bleibt klein genug, um es als Text zu verschicken.
+- **Per Link:** siehe unten.
 - **Weitergeben:** als Datei oder als Text (`FOGFRONT:` und gepacktes JSON). Beim Einlesen wird alles geprüft, denn es kommt von Fremden; ein schon vorhandenes Werk bleibt neben dem neuen bestehen.
 - **Online:** Eigene Karten (keine Szenarien) gehen beim Erstellen als `StartMap` an den Server, siehe unten.
 - **Grenzen:** In der Bilanz zählen sie nicht, auch online nicht. Ob ein Auftrag zu schaffen ist, prüft die App nicht.
+
+### Weitergeben per Link
+
+- `PublishScreen` legt ein Werk auf den Server (`api/publish`), `WorkScreen` öffnet einen Link (`…#/work/CODE`, in der App `fogfront://open/work/CODE`). Beides steht in `app/lib/online/work_share.dart`.
+- Der Code hat zwölf Zeichen und ist nicht zu erraten. Es gibt bewusst keine Liste und keine Suche.
+- Den Schlüssel zum Ändern und Löschen denkt sich die App aus (`Published`). Er steht im eigenen Speicher und in der Sicherung, nie im Werk selbst; sonst bekäme ihn jeder mit. Der Server kennt nur seinen Hash. Die App merkt ihn sich vor dem Senden: Geht die Antwort verloren, führt der nächste Versuch zum selben Link.
+- Der Server prüft nur grob, ob es ein Werk ist (`isWork`). Genau prüft die App, die es öffnet, denn nur sie kennt die Regeln für Missionen.
+- Ein Werk behält seine Kennung. So merkt die App beim Öffnen, dass es schon da ist, und fragt bei einer anderen Fassung, ob sie ersetzen soll.
+- Eine Meldung sperrt sofort; der Betreiber entscheidet danach (`docs/server.md`).
+- Die Protokollversion blieb gleich. Ältere Apps spielen also weiter mit, nur das Weitergeben braucht einen Server ab 0.57.0.
 
 ### Online auf eigenen Karten
 
@@ -382,13 +393,15 @@ Alles außer der Titelmusik ist selbst gemacht, damit eine Veröffentlichung auf
   „Lizenzen“. `tool/art/make_music.sh` macht aus dem Original in
   `tool/art/music`, einer nahtlosen Schleife, die Dateien in
   `app/assets/music`: Ogg, dazu MP3 für Windows und ältere Safari-Versionen. `app/lib/sound/music.dart`
-  spielt sie auf dem Startbildschirm, blendet sie zu Beginn einer Partie aus
+  spielt sie überall, wo keine Karte offen ist, in der Anleitung halb so laut.
+  Partie und Karteneditor blenden sie aus (`enterMap`)
   und schweigt, wenn auf Android schon eine andere App Musik spielt. Auf
   Android übernimmt das `Music.kt` mit `AudioTrack`, denn `MediaPlayer`
   (`audioplayers`) macht bei jeder Wiederholung eine hörbare Pause.
 - **Landschaft:** `tool/art/make_ambience.py` berechnet Wellen, Dünung der Tiefsee, Wind mit Vögeln,
   Wald, Gebirge, Wüste, Fluss, Sumpf, Hafen, Baustelle und ein dumpfes Rauschen
   für Unbekanntes als nahtlose Schleifen.
+  Im Karteneditor sind sie halb so laut, auf Probe.
   `landscape.dart` misst, was im Bild ist (Häfen in Sicht und eigene
   Baustellen zählen dabei wie zehn Felder), und `music.dart` mischt danach.
   Beim Überblenden bleibt die Summe der Leistungen gleich, damit weder Stufen

@@ -58,8 +58,9 @@ Die App schlägt `https://fogfront.criby.de/` vor (`OnlineStore.publicServer`), 
 
 | Variable | Vorgabe | Bedeutung |
 |---|---|---|
-| `FOGFRONT_PASSWORD` | leer | Nötig zum Erstellen von Partien. Zum Beitreten reicht der Code. |
+| `FOGFRONT_PASSWORD` | leer | Nötig zum Erstellen von Partien und von Links zu eigenen Karten. Zum Beitreten reicht der Code. |
 | `FOGFRONT_MAX_GAMES` | 200 | Höchstzahl wartender und laufender Partien |
+| `FOGFRONT_MAX_WORKS` | 1000 | Höchstzahl der Karten, Szenarien und Kampagnen, die per Link weitergegeben werden |
 | `FOGFRONT_BEHIND_PROXY` | false | `true` nur hinter einem eigenen Webserver: Er meldet dann die Adressen der Spieler, die für die Sperre nach Fehlversuchen gebraucht werden. |
 | `FOGFRONT_TLS_CERT`, `FOGFRONT_TLS_KEY` | leer | Eigenes Zertifikat statt eines Webservers davor. Nach einer Erneuerung neu starten. |
 | `FOGFRONT_LOCAL_PUSH` | false | `true` erlaubt Benachrichtigungen über einen Push-Dienst (z. B. ntfy) im eigenen Netz, auch unverschlüsselt. Sonst sind nur öffentliche Adressen mit https erlaubt. |
@@ -71,6 +72,21 @@ Die App schlägt `https://fogfront.criby.de/` vor (`OnlineStore.publicServer`), 
 
 Die Android-App meldet sich, wenn man am Zug ist, wenn jemand der eigenen Partie beitritt und wenn eine Partie beginnt. Ohne weiteres Zutun fragt sie etwa alle 15 Minuten nach. Sofort geht es, wenn auf dem Handy eine UnifiedPush-App wie [ntfy](https://f-droid.org/packages/io.heckel.ntfy/) installiert ist; danach einmal Fogfront öffnen. Der Server braucht dafür nur ausgehende Verbindungen ins Internet.
 
+## Karten per Link
+
+Spieler können eigene Karten, Szenarien und Kampagnen per Link weitergeben. Sie liegen dann auf dem Server. Eine Liste davon bekommt niemand außer dem Betreiber:
+
+```bash
+docker exec fogfront /app/bin/server --works               # alle, gemeldete zuerst
+docker exec fogfront /app/bin/server --show-work CODE      # alle Texte darin
+docker exec fogfront /app/bin/server --allow-work CODE     # wieder freigeben
+docker exec fogfront /app/bin/server --delete-work CODE    # löschen
+```
+
+- Wird ein Werk gemeldet, ist es sofort für alle gesperrt, und im Protokoll (`docker logs fogfront`) steht eine Zeile mit `was reported`. Dort oder mit `--works` ab und zu nachsehen.
+- Nach `--allow-work` sperren weitere Meldungen nicht mehr, bis jemand eine neue Fassung hochlädt.
+- Der Code ist der letzte Teil des Links.
+
 ## Impressum und Datenschutz
 
 Die Texte stehen in `server/lib/src/legal.dart` und beschreiben, was der Server wirklich speichert. Wer daran etwas ändert, muss auch die Texte ändern. Sie ersetzen keine Rechtsberatung. Damit Browser nichts bei Google laden, holt die Web-Version auch Ersatzschriften nur vom eigenen Server (`app/web/flutter_bootstrap.js`); seltene Zeichen in Namen erscheinen dort als Kästchen.
@@ -80,7 +96,8 @@ Die Texte stehen in `server/lib/src/legal.dart` und beschreiben, was der Server 
 - Alles liegt in `/data/fogfront.db`. Ein Verzeichnis des Rechners statt eines Volumes muss `10001:10001` gehören.
 - Sicherung: Container anhalten und das Verzeichnis kopieren.
 - Automatisch gelöscht werden unberührte Partien: wartende nach 7, beendete nach 30, laufende nach 90 Tagen.
-- Je Adresse sind höchstens 20 neue Partien pro Stunde, 50 pro Tag und 100 gleichzeitige Verbindungen erlaubt. Bei IPv6 zählt das ganze Netz (/64). Die Adressen stehen nur im Arbeitsspeicher.
+- Karten per Link werden gelöscht, wenn sie 365 Tage lang niemand öffnet.
+- Je Adresse sind höchstens 20 neue Partien pro Stunde, 50 pro Tag und 100 gleichzeitige Verbindungen erlaubt, dazu 30 hochgeladene Karten pro Stunde, 100 pro Tag und 10 Meldungen pro Tag. Bei IPv6 zählt das ganze Netz (/64). Die Adressen stehen nur im Arbeitsspeicher.
 - Partien mit einem Platz für alle stehen bis zum Start in einer Liste, die jeder abrufen kann, ohne Namen und Code. Aus ihr kann eine Adresse höchstens 20 Partien pro Stunde beitreten.
-- Seit 0.50.0 hat die Datenbank die Version 4. Beim ersten Start wird sie umgestellt, und ältere Server öffnen sie dann nicht mehr. Deshalb vorher sichern. App und Server müssen zusammen aktualisiert werden.
+- Seit 0.57.0 hat die Datenbank die Version 5. Beim ersten Start wird sie umgestellt, und ältere Server öffnen sie dann nicht mehr. Deshalb vorher sichern. App und Server müssen zusammen aktualisiert werden.
 - Nach 10 Fehlversuchen in 10 Minuten (Code, Ticket, Passwort) ist eine Adresse vorübergehend gesperrt.
